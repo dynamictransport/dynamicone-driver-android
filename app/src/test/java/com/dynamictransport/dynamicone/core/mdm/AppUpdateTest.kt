@@ -12,6 +12,7 @@ import com.dynamictransport.dynamicone.testing.FakeDeviceManagementGateway
 import com.dynamictransport.dynamicone.testing.FakeDevicePolicyController
 import com.dynamictransport.dynamicone.testing.FakeRemoteSessionCommands
 import com.dynamictransport.dynamicone.testing.InMemoryPreferencesDataStore
+import com.dynamictransport.dynamicone.testing.ManagedDeviceHarness
 import com.dynamictransport.dynamicone.testing.MutableClock
 import com.dynamictransport.dynamicone.testing.NoOpLogger
 import com.dynamictransport.dynamicone.testing.appUpdater
@@ -54,8 +55,10 @@ class AppUpdateTest {
     private fun TestScope.phone(): Phone {
         val ledger = DeviceCommandLedger(dataStore, clock)
         val updater = appUpdater(ledger, gateway, installer, scheduler, backgroundScope)
+        val managed = ManagedDeviceHarness(DeviceManagementStateStore(dataStore), policy, gateway, clock)
         val executor = DeviceCommandExecutor(
-            ledger, DeviceCommandReporter(ledger, gateway), policy, FakeDeviceAlerts(), FakeRemoteSessionCommands(), updater, NoOpLogger,
+            ledger, DeviceCommandReporter(ledger, gateway), policy, FakeDeviceAlerts(), FakeRemoteSessionCommands(), updater,
+            managed.settings, managed.checkIns, NoOpLogger,
         )
         return Phone(executor, updater)
     }

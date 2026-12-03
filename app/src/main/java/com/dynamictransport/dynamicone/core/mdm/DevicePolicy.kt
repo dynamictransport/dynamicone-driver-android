@@ -1,6 +1,7 @@
 package com.dynamictransport.dynamicone.core.mdm
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.admin.DeviceAdminReceiver
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -20,13 +21,17 @@ import javax.inject.Singleton
  */
 class DeviceOwnerReceiver : DeviceAdminReceiver()
 
-/** The five restrictions of the policy (docs/29 §3.5). */
+/** The restrictions of the policy (docs/29 §3.5, §6.1). */
 enum class DeviceRestriction(val key: String) {
     FACTORY_RESET(UserManager.DISALLOW_FACTORY_RESET),
     UNKNOWN_SOURCES(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES),
     USB_FILE_TRANSFER(UserManager.DISALLOW_USB_FILE_TRANSFER),
     SAFE_BOOT(UserManager.DISALLOW_SAFE_BOOT),
     ADD_USER(UserManager.DISALLOW_ADD_USER),
+    DATA_ROAMING(UserManager.DISALLOW_DATA_ROAMING),
+
+    /** Not set with the others: it follows the company wallpaper ([DeviceWallpaperSync], docs/29 §6.3). */
+    SET_WALLPAPER(UserManager.DISALLOW_SET_WALLPAPER),
 }
 
 /** `DevicePolicyManager` behind an interface. Every call may throw `SecurityException` when the app lacks the role. */
@@ -49,6 +54,18 @@ interface DevicePolicyController {
 
     /** Grants one of the app's own runtime permissions without asking; device owner only. */
     fun grantOwnPermission(permission: String): Boolean
+
+    /** docs/29 §6.2 needs Android 9; an older phone cannot keep apps off mobile data. */
+    val canRestrictMeteredData: Boolean
+
+    /**
+     * The apps that get no mobile data from now on; an empty list lifts the restriction. Wi-Fi is never touched.
+     * @return the packages the system refused.
+     */
+    fun setMeteredDataDisabledPackages(packages: List<String>): List<String>
+
+    /** Turns the phone's location setting on; Android 11+, nothing happens below (docs/29 §6.4). */
+    fun enableLocation()
 }
 
 @Singleton
@@ -78,8 +95,21 @@ class AndroidDevicePolicyController @Inject constructor(
 
     override fun setUninstallBlocked(blocked: Boolean) = manager.setUninstallBlocked(admin, context.packageName, blocked)
 
-    override fun grantOwnPermission(permission: String): Boolean =
-        manager.setPermissionGrantState(admin, context.packageName, permission, DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED)
+    @SuppressLint("InlinedApi") // Only compared as text.
+    override fun grantOwnPermission(permission: String): Boolean {
+        // Background location is a permission of its own since Android 10 only.
+        if (permission == Manifest.permission.ACCESS_BACKGROUND_LOCATION && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        return manager.setPermissionGrantState(admin, context.packageName, permission, DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED)
+    }
+
+    override val canRestrictMeteredData: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+
+    override fun setMeteredDataDisabledPackages(packages: List<String>): List<String> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) manager.setMeteredDataDisabledPackages(admin, packages) else packages
+
+    override fun enableLocation() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) manager.setLocationEnabled(admin, true)
+    }
 }
 
 /** Applies the server's policy and lifts it again when the device is retired (docs/29 §2, §3.5). */
@@ -137,6 +167,7 @@ class DevicePolicyApplier @Inject constructor(
             DeviceRestriction.USB_FILE_TRANSFER to policy.blockUsbFileTransfer,
             DeviceRestriction.SAFE_BOOT to policy.blockSafeBoot,
             DeviceRestriction.ADD_USER to policy.blockAddUser,
+            DeviceRestriction.DATA_ROAMING to policy.blockDataRoaming,
         )
 
         private val OWNER_PERMISSIONS: List<String> = buildList {

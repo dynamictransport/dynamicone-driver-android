@@ -43,6 +43,11 @@ interface MdmApi {
     @Streaming
     @GET("app-releases/{releaseId}/download")
     suspend fun downloadAppRelease(@Path("releaseId") releaseId: String): Response<ResponseBody>
+
+    /** docs/29 §6.3: the company wallpaper, JPEG or PNG, read as a stream. 404 `wallpaper_not_found`. */
+    @Streaming
+    @GET("wallpapers/{id}")
+    suspend fun downloadWallpaper(@Path("id") wallpaperId: String): Response<ResponseBody>
 }
 
 @Serializable
@@ -88,8 +93,25 @@ data class MdmCheckInRequestDto(
     val pushToken: String?,
     val locale: String,
     val policyVersionApplied: Int?,
+    // docs/29 §6.5; all null (left out) on a phone that is not device owner.
+    val mobileDataPeriodMb: Long?,
+    val mobileDataPeriodStart: String?,
+    val mobileDataRestricted: Boolean?,
+    val wallpaperIdApplied: String?,
+    val location: MdmLocationDto?,
 ) {
+    /** The position stays out of logs. */
     override fun toString(): String = "MdmCheckInRequestDto(appVersionCode=$appVersionCode)"
+}
+
+@Serializable
+data class MdmLocationDto(
+    val lat: Double,
+    val lon: Double,
+    val accuracyM: Double?,
+    val at: String,
+) {
+    override fun toString(): String = "MdmLocationDto"
 }
 
 @Serializable
@@ -107,6 +129,22 @@ data class MdmPolicyDto(
     val blockUsbFileTransfer: Boolean = false,
     val blockSafeBoot: Boolean = false,
     val blockAddUser: Boolean = false,
+    // docs/29 §6.1; an older server sends none of them.
+    val blockDataRoaming: Boolean = false,
+    val blockWallpaperChange: Boolean = false,
+    val restrictMobileData: Boolean = false,
+    val mobileDataLimitMb: Long? = null,
+    val dataPeriodStart: String? = null,
+    val dataAllowedPackages: List<String>? = null,
+    val trackLocation: Boolean = false,
+    val wallpaper: MdmWallpaperDto? = null,
+)
+
+@Serializable
+data class MdmWallpaperDto(
+    val id: String? = null,
+    val sha256: String? = null,
+    val sizeBytes: Long? = null,
 )
 
 @Serializable
@@ -128,6 +166,7 @@ object MdmErrorCodes {
     const val ENROLLMENT_CODE_INVALID = "enrollment_code_invalid"
     const val COMMAND_NOT_FOUND = "command_not_found"
     const val APP_RELEASE_NOT_FOUND = "app_release_not_found"
+    const val WALLPAPER_NOT_FOUND = "wallpaper_not_found"
 }
 
 /** Path of the MDM endpoints below the Driver API base URL. */

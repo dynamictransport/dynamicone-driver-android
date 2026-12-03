@@ -8,6 +8,9 @@ import com.dynamictransport.dynamicone.core.network.RemoteException
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandTypes
 import com.dynamictransport.dynamicone.domain.model.DeviceCredential
+import com.dynamictransport.dynamicone.domain.model.DeviceLocation
+import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
+import com.dynamictransport.dynamicone.domain.model.DeviceWallpaper
 import com.dynamictransport.dynamicone.testing.TEST_DEVICE_ID
 import com.dynamictransport.dynamicone.testing.TEST_DEVICE_SECRET
 import com.dynamictransport.dynamicone.testing.TEST_JSON
@@ -17,6 +20,7 @@ import com.dynamictransport.dynamicone.testing.problemResponse
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -183,6 +187,115 @@ class MdmApiContractTest {
         assertEquals("Erkan Barlaz", reply.commands[1].payload["requestedBy"])
         assertEquals("s-1", reply.commands[1].payload["sessionId"])
         assertNull(reply.commands[2].expiresAt)
+    }
+
+    @Test
+    fun `check-in reports mobile data, wallpaper and location and reads the fields of the new policy`() = runBlocking {
+        server.enqueue(
+            jsonResponse(
+                """
+                {
+                  "checkInSeconds": 900,
+                  "policy": {"version": 4, "blockFactoryReset": true,
+                             "blockDataRoaming": true, "blockWallpaperChange": true, "restrictMobileData": false,
+                             "mobileDataLimitMb": 5000, "dataPeriodStart": "2026-12-01T00:00:00+01:00",
+                             "dataAllowedPackages": ["com.whatsapp", "com.whatsapp.w4b", "com.google.android.apps.maps"],
+                             "trackLocation": true,
+                             "wallpaper": {"id": "3c0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61",
+                                           "sha256": "AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12", "sizeBytes": 412345}},
+                  "commands": [{"id": "c-1", "type": "locate", "expiresAt": "2026-12-03T14:10:00Z"}]
+                }
+                """.trimIndent(),
+            ),
+        )
+
+        val reply = gateway.checkIn(
+            deviceStatus(),
+            pushToken = "fcm-1",
+            policyVersionApplied = 3,
+            managed = DeviceManagedReport(
+                mobileDataPeriodMb = 1_234,
+                mobileDataPeriodStart = "2026-12-01T00:00:00+01:00",
+                mobileDataRestricted = false,
+                wallpaperIdApplied = "3c0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61",
+                location = DeviceLocation(54.5189, 18.5305, 12.5, Instant.parse("2026-12-03T14:05:00Z")),
+            ),
+        )
+
+        val body = server.takeRequest().json()
+        assertEquals(1_234L, body.getValue("mobileDataPeriodMb").jsonPrimitive.long)
+        assertEquals("2026-12-01T00:00:00+01:00", body.getValue("mobileDataPeriodStart").jsonPrimitive.content)
+        assertFalse(body.getValue("mobileDataRestricted").jsonPrimitive.boolean)
+        assertEquals("3c0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61", body.getValue("wallpaperIdApplied").jsonPrimitive.content)
+        val location = body.getValue("location").jsonObject
+        assertEquals(54.5189, location.getValue("lat").jsonPrimitive.double, 0.0)
+        assertEquals(18.5305, location.getValue("lon").jsonPrimitive.double, 0.0)
+        assertEquals(12.5, location.getValue("accuracyM").jsonPrimitive.double, 0.0)
+        assertEquals("2026-12-03T14:05:00Z", location.getValue("at").jsonPrimitive.content)
+
+        val policy = reply.policy!!
+        assertTrue(policy.blockDataRoaming && policy.blockWallpaperChange && policy.trackLocation)
+        assertFalse(policy.restrictMobileData)
+        assertEquals(5_000L, policy.mobileDataLimitMb)
+        assertEquals("2026-12-01T00:00:00+01:00", policy.dataPeriodStart)
+        assertEquals(listOf("com.whatsapp", "com.whatsapp.w4b", "com.google.android.apps.maps"), policy.dataAllowedPackages)
+        assertEquals(
+            DeviceWallpaper("3c0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61", "ab12".repeat(16), 412_345),
+            policy.wallpaper,
+        )
+        assertEquals(DeviceCommandTypes.LOCATE, reply.commands.single().type)
+    }
+
+    @Test
+    fun `an older server and a phone that is not device owner know nothing of the new fields`() = runBlocking {
+        server.enqueue(jsonResponse("""{"checkInSeconds":900,"policy":{"version":3,"blockFactoryReset":true},"commands":[]}"""))
+        server.enqueue(
+            jsonResponse(
+                """{"policy":{"version":3,"mobileDataLimitMb":null,"dataPeriodStart":null,"dataAllowedPackages":null,
+                   "wallpaper":{"id":"../enroll","sha256":"xyz","sizeBytes":10}}}""",
+            ),
+        )
+
+        val old = gateway.checkIn(deviceStatus(isDeviceOwner = false), pushToken = null, policyVersionApplied = null).policy!!
+
+        val body = server.takeRequest().json()
+        for (field in listOf("mobileDataPeriodMb", "mobileDataPeriodStart", "mobileDataRestricted", "wallpaperIdApplied", "location")) {
+            assertFalse(field, field in body)
+        }
+        assertFalse(old.blockDataRoaming || old.blockWallpaperChange || old.restrictMobileData || old.trackLocation)
+        assertNull(old.mobileDataLimitMb)
+        assertNull(old.dataPeriodStart)
+        assertTrue(old.dataAllowedPackages.isEmpty())
+        assertNull(old.wallpaper)
+
+        // Nulls are as good as missing; a wallpaper the phone could not check is no wallpaper.
+        val nulls = gateway.checkIn(deviceStatus(), pushToken = null, policyVersionApplied = null).policy!!
+        assertNull(nulls.mobileDataLimitMb)
+        assertTrue(nulls.dataAllowedPackages.isEmpty())
+        assertNull(nulls.wallpaper)
+    }
+
+    @Test
+    fun `a wallpaper is downloaded as a stream with the device credential`() = runBlocking {
+        val image = ByteArray(50_000) { (it % 251).toByte() }
+        server.enqueue(MockResponse().setHeader("Content-Type", "image/jpeg").setBody(Buffer().write(image)))
+        server.enqueue(problemResponse(404, MdmErrorCodes.WALLPAPER_NOT_FOUND))
+        val target = File.createTempFile("wallpaper", ".img").apply { deleteOnExit() }
+
+        gateway.downloadWallpaper("3c0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61", target, maxBytes = image.size + 1L)
+
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/api/driver/v1/mdm/wallpapers/3c0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61", request.requestUrl?.encodedPath)
+        assertEquals("Device 6f1d2c3b4a594e6f8a7b9c0d1e2f3a4b.$TEST_DEVICE_SECRET", request.getHeader("Authorization"))
+        assertArrayEquals(image, target.readBytes())
+
+        try {
+            gateway.downloadWallpaper("3c0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61", target, maxBytes = 100)
+            fail("expected NotFound")
+        } catch (e: RemoteException.NotFound) {
+            assertEquals(MdmErrorCodes.WALLPAPER_NOT_FOUND, e.problem?.code)
+        }
     }
 
     @Test

@@ -3,7 +3,17 @@ package com.dynamictransport.dynamicone.testing
 import android.content.Intent
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.AppUpdater
+import com.dynamictransport.dynamicone.core.common.AppDirectories
 import com.dynamictransport.dynamicone.core.mdm.DeviceAlerts
+import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInSender
+import com.dynamictransport.dynamicone.core.mdm.DeviceLocationSource
+import com.dynamictransport.dynamicone.core.mdm.DeviceLocator
+import com.dynamictransport.dynamicone.core.mdm.DeviceManagementStateStore
+import com.dynamictransport.dynamicone.core.mdm.DeviceWallpaperSetter
+import com.dynamictransport.dynamicone.core.mdm.DeviceWallpaperSync
+import com.dynamictransport.dynamicone.core.mdm.InstalledApps
+import com.dynamictransport.dynamicone.core.mdm.ManagedDeviceSettings
+import com.dynamictransport.dynamicone.core.mdm.MobileDataUsage
 import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInScheduler
 import com.dynamictransport.dynamicone.core.mdm.DeviceCommandLedger
 import com.dynamictransport.dynamicone.core.mdm.DeviceCommandReporter
@@ -24,6 +34,8 @@ import com.dynamictransport.dynamicone.domain.model.DeviceCommand
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCredential
 import com.dynamictransport.dynamicone.domain.model.DeviceEnrollment
+import com.dynamictransport.dynamicone.domain.model.DeviceLocation
+import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
 import com.dynamictransport.dynamicone.domain.model.DeviceStatus
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
 import com.dynamictransport.dynamicone.domain.model.RemoteSessionRequest
@@ -35,6 +47,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
 import java.nio.file.Files
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 
@@ -108,7 +121,101 @@ class FakeDevicePolicyController(
         grantedPermissions += permission
         return true
     }
+
+    override var canRestrictMeteredData: Boolean = true
+
+    /** Every list the system was told, in order. */
+    val meteredDataCalls = mutableListOf<List<String>>()
+
+    override fun setMeteredDataDisabledPackages(packages: List<String>): List<String> {
+        failure?.let { throw it }
+        meteredDataCalls += packages
+        return emptyList()
+    }
+
+    var locationEnabled = 0
+        private set
+
+    override fun enableLocation() {
+        locationEnabled++
+    }
 }
+
+class FakeMobileDataUsage(var bytes: Long? = 0L) : MobileDataUsage {
+    /** The start of every period that was asked for. */
+    val starts = mutableListOf<Long>()
+
+    override fun bytesBetween(startMillis: Long, endMillis: Long): Long? {
+        starts += startMillis
+        return bytes
+    }
+}
+
+class FakeInstalledApps(
+    override val ownPackage: String = "com.dynamictransport.dynamicone",
+    var launchers: Set<String> = setOf("com.dynamictransport.dynamicone", "com.android.chrome", "com.whatsapp", "com.google.android.youtube"),
+) : InstalledApps {
+    override fun launcherPackages(): Set<String> = launchers
+}
+
+/** Stands in for `WallpaperManager`: remembers the images and whether the driver's block was lifted at that moment. */
+class FakeDeviceWallpaperSetter(private val controller: FakeDevicePolicyController) : DeviceWallpaperSetter {
+    var works = true
+    val images = mutableListOf<ByteArray>()
+    val blockedWhileSetting = mutableListOf<Boolean?>()
+
+    override fun set(image: File): Boolean {
+        blockedWhileSetting += controller.restrictions[DeviceRestriction.SET_WALLPAPER]
+        if (works) images += image.readBytes()
+        return works
+    }
+}
+
+class FakeDeviceLocationSource(
+    var freshFix: DeviceLocation? = null,
+    var lastKnownFix: DeviceLocation? = null,
+) : DeviceLocationSource {
+    /** The timeout of every fresh read, in order. */
+    val freshReads = mutableListOf<Long>()
+    var lastKnownReads = 0
+
+    override suspend fun fresh(timeoutMillis: Long): DeviceLocation? {
+        freshReads += timeoutMillis
+        return freshFix
+    }
+
+    override fun lastKnown(): DeviceLocation? {
+        lastKnownReads++
+        return lastKnownFix
+    }
+}
+
+/** docs/29 §6 without Android: the settings of a managed phone and the check-in that reports them. */
+class ManagedDeviceHarness(
+    val state: DeviceManagementStateStore,
+    val controller: FakeDevicePolicyController = FakeDevicePolicyController(),
+    val gateway: DeviceManagementGateway = FakeDeviceManagementGateway(),
+    val clock: Clock = MutableClock(),
+    pushTokens: DevicePushTokenSource = FakeDevicePushTokenSource(),
+) {
+    val usage = FakeMobileDataUsage()
+    val apps = FakeInstalledApps()
+    val wallpaperSetter = FakeDeviceWallpaperSetter(controller)
+    val location = FakeDeviceLocationSource()
+    val cacheDir: File = Files.createTempDirectory("managed-device-test").toFile().apply { deleteOnExit() }
+    val settings = ManagedDeviceSettings(
+        controller,
+        state,
+        usage,
+        apps,
+        DeviceWallpaperSync(gateway, wallpaperSetter, controller, state, AppDirectories(cacheDir, cacheDir), NoOpLogger, Dispatchers.Unconfined),
+        DeviceLocator(location, clock),
+        clock,
+        NoOpLogger,
+    )
+    val checkIns = DeviceCheckInSender(gateway, FixedDeviceStatusCollector(), pushTokens, state, settings)
+}
+
 
 class FakeDeviceAlerts(var canNotify: Boolean = true) : DeviceAlerts {
     val rings = mutableListOf<Int>()
@@ -194,11 +301,15 @@ class FakeDeviceManagementGateway : DeviceManagementGateway {
         return enrollment
     }
 
-    override suspend fun checkIn(status: DeviceStatus, pushToken: String?, policyVersionApplied: Int?): DeviceCheckIn {
+    /** The docs/29 §6.5 part of every check-in that arrived, in order. */
+    val managedReports = mutableListOf<DeviceManagedReport>()
+
+    override suspend fun checkIn(status: DeviceStatus, pushToken: String?, policyVersionApplied: Int?, managed: DeviceManagedReport): DeviceCheckIn {
         calls += "check-in"
         checkInFailure?.let { throw it }
         lastPushToken = pushToken
         lastPolicyVersionApplied = policyVersionApplied
+        managedReports += managed
         return (if (checkIns.size > 1) checkIns.removeFirst() else checkIns.firstOrNull()) ?: DeviceCheckIn(900, null, emptyList())
     }
 
@@ -226,6 +337,15 @@ class FakeDeviceManagementGateway : DeviceManagementGateway {
             throw it
         }
         target.writeBytes(downloadBytes.copyOf(minOf(downloadBytes.size.toLong(), maxBytes).toInt()))
+    }
+
+    /** What the server sends for each wallpaper id (docs/29 §6.3); an unknown id is a 404. */
+    val wallpapers = mutableMapOf<String, ByteArray>()
+
+    override suspend fun downloadWallpaper(wallpaperId: String, target: File, maxBytes: Long) {
+        calls += "wallpaper:$wallpaperId"
+        val bytes = wallpapers[wallpaperId] ?: throw RemoteException.NotFound()
+        target.writeBytes(bytes.copyOf(minOf(bytes.size.toLong(), maxBytes).toInt()))
     }
 }
 
@@ -281,6 +401,7 @@ class FakeRemoteControlAccess(
 class FakeDeviceManagementRepository : DeviceManagementRepository {
     override val enrolled = MutableStateFlow(false)
     override val lastCheckInAt = MutableStateFlow<Instant?>(null)
+    override val locationShared = MutableStateFlow(false)
     var enrollResult = EnrollResult.ENROLLED
     var checkInResult = CheckInResult.DONE
     val codes = mutableListOf<String>()

@@ -13,6 +13,8 @@
     <string name="mdm_status_accessibility">Удалённая помощь касанием</string>
     <string name="mdm_status_on">Включено</string>
     <string name="mdm_status_off">Выключено</string>
+    <string name="mdm_status_location">Местоположение</string>
+    <string name="mdm_status_location_shared">Офис видит, где находится этот телефон.</string>
     <string name="mdm_last_check_in">Последняя связь с офисом: %1$s</string>
     <string name="mdm_last_check_in_never">Связи с офисом ещё не было.</string>
     <string name="mdm_enrol_title">Подключить этот телефон</string>

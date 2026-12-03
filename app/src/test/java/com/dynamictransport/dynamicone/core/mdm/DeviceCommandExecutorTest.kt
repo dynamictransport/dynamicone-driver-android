@@ -2,6 +2,7 @@ package com.dynamictransport.dynamicone.core.mdm
 
 import com.dynamictransport.dynamicone.core.network.RemoteException
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
+import com.dynamictransport.dynamicone.domain.model.DeviceLocation
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandStatus
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandTypes
 import com.dynamictransport.dynamicone.testing.FakeDeviceAlerts
@@ -9,6 +10,7 @@ import com.dynamictransport.dynamicone.testing.FakeDeviceManagementGateway
 import com.dynamictransport.dynamicone.testing.FakeDevicePolicyController
 import com.dynamictransport.dynamicone.testing.FakeRemoteSessionCommands
 import com.dynamictransport.dynamicone.testing.InMemoryPreferencesDataStore
+import com.dynamictransport.dynamicone.testing.ManagedDeviceHarness
 import com.dynamictransport.dynamicone.testing.MutableClock
 import com.dynamictransport.dynamicone.testing.NoOpLogger
 import com.dynamictransport.dynamicone.testing.TEST_NOW
@@ -30,11 +32,12 @@ class DeviceCommandExecutorTest {
     private val policy = FakeDevicePolicyController()
     private val alerts = FakeDeviceAlerts()
     private val remoteSessions = FakeRemoteSessionCommands()
+    private val managed = ManagedDeviceHarness(DeviceManagementStateStore(dataStore), policy, gateway, clock)
 
     /** A new instance is the app after a restart: only the stored ids survive. */
     private fun executor(): DeviceCommandExecutor {
         val ledger = DeviceCommandLedger(dataStore, clock)
-        return DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), policy, alerts, remoteSessions, appUpdater(ledger, gateway), NoOpLogger)
+        return DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), policy, alerts, remoteSessions, appUpdater(ledger, gateway), managed.settings, managed.checkIns, NoOpLogger)
     }
 
     private fun result(id: String): DeviceCommandResult = gateway.results.last { it.first == id }.second
@@ -119,7 +122,7 @@ class DeviceCommandExecutorTest {
             }
         }
         val ledger = DeviceCommandLedger(dataStore, clock)
-        val executor = DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), observingPolicy, alerts, remoteSessions, appUpdater(ledger, gateway), NoOpLogger)
+        val executor = DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), observingPolicy, alerts, remoteSessions, appUpdater(ledger, gateway), managed.settings, managed.checkIns, NoOpLogger)
 
         assertEquals(1, executor.execute(listOf(command("c-1", DeviceCommandTypes.WIPE))))
 
@@ -141,7 +144,7 @@ class DeviceCommandExecutorTest {
         val gatewayDown = FakeDeviceManagementGateway().apply { resultFailure = RemoteException.Offline() }
         val ledger = DeviceCommandLedger(dataStore, clock)
         // The restart takes the process down before the result reaches the server.
-        DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gatewayDown), policy, alerts, remoteSessions, appUpdater(ledger, gatewayDown), NoOpLogger)
+        DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gatewayDown), policy, alerts, remoteSessions, appUpdater(ledger, gatewayDown), managed.settings, managed.checkIns, NoOpLogger)
             .execute(listOf(command("c-1", DeviceCommandTypes.REBOOT)))
         assertEquals(listOf("reboot"), policy.calls)
 
@@ -240,6 +243,73 @@ class DeviceCommandExecutorTest {
         assertEquals(listOf("s-1"), remoteSessions.ended)
         assertEquals(DeviceCommandStatus.SUCCEEDED, result("c-2").status)
         assertEquals(DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_INVALID_PAYLOAD), result("c-3"))
+    }
+
+    private val fix = DeviceLocation(54.5189, 18.5305, 12.5, TEST_NOW)
+
+    private suspend fun trackingOn() = managed.state.setHeldPolicy(dataPeriodStart = null, trackLocation = true)
+
+    @Test
+    fun `locate reads a new fix, sends it with a check-in and only then answers succeeded`() = runBlocking {
+        trackingOn()
+        managed.location.freshFix = fix
+
+        assertEquals(1, executor().execute(listOf(command("c-1", DeviceCommandTypes.LOCATE))))
+
+        assertEquals(listOf(DeviceLocator.LOCATE_TIMEOUT_MILLIS), managed.location.freshReads)
+        assertEquals(listOf("check-in", "result:c-1:succeeded"), gateway.calls)
+        assertEquals(fix, gateway.managedReports.single().location)
+        assertEquals(DeviceCommandResult.succeeded(), result("c-1"))
+    }
+
+    @Test
+    fun `locate without a position is failed no_fix and sends no check-in`() = runBlocking {
+        trackingOn()
+        // What the phone remembers from an hour ago is not an answer to "where is it now".
+        managed.location.lastKnownFix = fix.copy(at = TEST_NOW.minusSeconds(3_600))
+
+        executor().execute(listOf(command("c-1", DeviceCommandTypes.LOCATE)))
+
+        assertEquals(DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_NO_FIX), result("c-1"))
+        assertEquals(listOf("result:c-1:failed"), gateway.calls)
+    }
+
+    @Test
+    fun `locate is unsupported while tracking is off and without device owner`() = runBlocking {
+        managed.location.freshFix = fix
+        executor().execute(listOf(command("c-1", DeviceCommandTypes.LOCATE)))
+        assertEquals(DeviceCommandResult.unsupported(DeviceCommandExecutor.DETAIL_LOCATION_OFF), result("c-1"))
+
+        trackingOn()
+        policy.isDeviceOwner = false
+        executor().execute(listOf(command("c-2", DeviceCommandTypes.LOCATE)))
+        assertEquals(DeviceCommandResult.unsupported(DeviceCommandExecutor.DETAIL_NOT_DEVICE_OWNER), result("c-2"))
+
+        // No position was read for either.
+        assertTrue(managed.location.freshReads.isEmpty())
+        assertEquals(0, managed.location.lastKnownReads)
+    }
+
+    @Test
+    fun `a fix whose check-in failed travels with the next check-in`() = runBlocking {
+        trackingOn()
+        managed.location.freshFix = fix
+        gateway.checkInFailure = RemoteException.Offline()
+
+        executor().execute(listOf(command("c-1", DeviceCommandTypes.LOCATE)))
+        assertEquals(DeviceCommandStatus.SUCCEEDED, result("c-1").status)
+        assertTrue(gateway.managedReports.isEmpty())
+
+        gateway.checkInFailure = null
+        managed.location.freshFix = null
+        clock.now = TEST_NOW.plus(Duration.ofMinutes(15))
+        managed.checkIns.send()
+        assertEquals(fix, gateway.managedReports.single().location)
+
+        // Delivered once: the check-in after that reads the position anew.
+        clock.now = TEST_NOW.plus(Duration.ofMinutes(30))
+        managed.checkIns.send()
+        assertNull(gateway.managedReports.last().location)
     }
 
     @Test

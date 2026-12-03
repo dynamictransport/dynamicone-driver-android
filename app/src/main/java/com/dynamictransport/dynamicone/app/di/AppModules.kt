@@ -206,15 +206,23 @@ import com.dynamictransport.dynamicone.domain.repository.ViewedFileCleaner
 import com.dynamictransport.dynamicone.domain.repository.WakeUpCallRepository
 import com.dynamictransport.dynamicone.core.mdm.AndroidAppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceAlerts
+import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceLocationSource
 import com.dynamictransport.dynamicone.core.mdm.AndroidDevicePolicyController
 import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceStatusCollector
+import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceWallpaperSetter
+import com.dynamictransport.dynamicone.core.mdm.AndroidInstalledApps
+import com.dynamictransport.dynamicone.core.mdm.AndroidMobileDataUsage
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.DeviceAlerts
 import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInScheduler
 import com.dynamictransport.dynamicone.core.mdm.DeviceCredentialStore
+import com.dynamictransport.dynamicone.core.mdm.DeviceLocationSource
 import com.dynamictransport.dynamicone.core.mdm.DeviceManagementDataStore
 import com.dynamictransport.dynamicone.core.mdm.DevicePolicyController
 import com.dynamictransport.dynamicone.core.mdm.DeviceStatusCollector
+import com.dynamictransport.dynamicone.core.mdm.DeviceWallpaperSetter
+import com.dynamictransport.dynamicone.core.mdm.InstalledApps
+import com.dynamictransport.dynamicone.core.mdm.MobileDataUsage
 import com.dynamictransport.dynamicone.core.mdm.RemoteSessionCommands
 import com.dynamictransport.dynamicone.core.mdm.WorkManagerDeviceCheckInScheduler
 import com.dynamictransport.dynamicone.core.network.MDM_PATH
@@ -706,6 +714,18 @@ abstract class BindingsModule {
 
     @Binds
     abstract fun bindAppUpdateInstaller(impl: AndroidAppUpdateInstaller): AppUpdateInstaller
+
+    @Binds
+    abstract fun bindMobileDataUsage(impl: AndroidMobileDataUsage): MobileDataUsage
+
+    @Binds
+    abstract fun bindInstalledApps(impl: AndroidInstalledApps): InstalledApps
+
+    @Binds
+    abstract fun bindDeviceWallpaperSetter(impl: AndroidDeviceWallpaperSetter): DeviceWallpaperSetter
+
+    @Binds
+    abstract fun bindDeviceLocationSource(impl: AndroidDeviceLocationSource): DeviceLocationSource
 
     @Binds
     abstract fun bindDeviceCheckInScheduler(impl: WorkManagerDeviceCheckInScheduler): DeviceCheckInScheduler

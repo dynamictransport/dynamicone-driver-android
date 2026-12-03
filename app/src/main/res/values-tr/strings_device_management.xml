@@ -13,6 +13,8 @@
     <string name="mdm_status_accessibility">Dokunarak uzaktan yardım</string>
     <string name="mdm_status_on">Açık</string>
     <string name="mdm_status_off">Kapalı</string>
+    <string name="mdm_status_location">Konum</string>
+    <string name="mdm_status_location_shared">Ofis bu telefonun nerede olduğunu görüyor.</string>
     <string name="mdm_last_check_in">Ofisle son bağlantı: %1$s</string>
     <string name="mdm_last_check_in_never">Ofisle henüz bağlantı kurulmadı.</string>
     <string name="mdm_enrol_title">Bu telefonu bağla</string>

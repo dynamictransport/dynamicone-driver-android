@@ -4,6 +4,7 @@ import com.dynamictransport.dynamicone.domain.model.CheckInResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCheckIn
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
 import com.dynamictransport.dynamicone.domain.model.DeviceEnrollment
+import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
 import com.dynamictransport.dynamicone.domain.model.DeviceStatus
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +20,9 @@ interface DeviceManagementRepository {
 
     val lastCheckInAt: Flow<Instant?>
 
+    /** True while the office's policy tells this phone to send its position (docs/29 §6.4); the driver is told. */
+    val locationShared: Flow<Boolean>
+
     suspend fun isEnrolled(): Boolean
 
     /** Exchanges the office's enrolment code for the device credential and sends the first check-in. */
@@ -32,7 +36,13 @@ interface DeviceManagementRepository {
 interface DeviceManagementGateway {
     suspend fun enroll(enrollmentCode: String, installationId: String, status: DeviceStatus): DeviceEnrollment
 
-    suspend fun checkIn(status: DeviceStatus, pushToken: String?, policyVersionApplied: Int?): DeviceCheckIn
+    /** [managed] holds the fields of docs/29 §6.5. */
+    suspend fun checkIn(
+        status: DeviceStatus,
+        pushToken: String?,
+        policyVersionApplied: Int?,
+        managed: DeviceManagedReport = DeviceManagedReport.NONE,
+    ): DeviceCheckIn
 
     suspend fun postCommandResult(commandId: String, result: DeviceCommandResult)
 
@@ -43,4 +53,7 @@ interface DeviceManagementGateway {
      * [maxBytes]. The caller owns the file, also when the call fails.
      */
     suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long)
+
+    /** docs/29 §6.3: the wallpaper image [wallpaperId], streamed into [target] like an app release. */
+    suspend fun downloadWallpaper(wallpaperId: String, target: File, maxBytes: Long)
 }

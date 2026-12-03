@@ -45,6 +45,7 @@ class DevicePolicyAndCredentialTest {
                 DeviceRestriction.USB_FILE_TRANSFER to false,
                 DeviceRestriction.SAFE_BOOT to true,
                 DeviceRestriction.ADD_USER to true,
+                DeviceRestriction.DATA_ROAMING to false,
             ),
             controller.restrictions,
         )
@@ -98,9 +99,13 @@ class DevicePolicyAndCredentialTest {
     }
 
     @Test
-    fun `the restrictions are the five of the contract`() {
+    fun `the restrictions are those of the contract`() {
         assertEquals(
-            listOf("no_factory_reset", "no_install_unknown_sources", "no_usb_file_transfer", "no_safe_boot", "no_add_user"),
+            listOf(
+                "no_factory_reset", "no_install_unknown_sources", "no_usb_file_transfer", "no_safe_boot", "no_add_user",
+                // docs/29 §6.1
+                "no_data_roaming", "no_set_wallpaper",
+            ),
             DeviceRestriction.entries.map { it.key },
         )
     }

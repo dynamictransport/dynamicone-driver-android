@@ -269,7 +269,91 @@ The check-in already reports `appVersion` / `appVersionCode`, so the office know
 update arrived. A debug build can only be replaced by a debug build signed with the same key,
 a release build by a release build: a mismatch ends in `install_failed:conflict`.
 
-## 6. Not in this phase
+## 6. Mobile data, wallpaper and location (agreed 2026-12-03, app 0.4.0)
 
-QR provisioning of a factory-reset phone, location, kiosk mode, password reset. The test phone is made device owner with
+Everything here needs device owner; a phone that is not device owner ignores the fields and
+reports nothing for them. All of it is evaluated at **every** check-in, not only when
+`policy.version` changes.
+
+### 6.1 New policy fields (check-in response, `policy`)
+
+```json
+{
+  "blockDataRoaming": false,
+  "blockWallpaperChange": true,
+  "restrictMobileData": false,
+  "mobileDataLimitMb": 5000,
+  "dataPeriodStart": "2026-12-01T00:00:00+01:00",
+  "dataAllowedPackages": ["com.whatsapp", "com.whatsapp.w4b", "com.google.android.apps.maps"],
+  "trackLocation": true,
+  "wallpaper": { "id": "uuid", "sha256": "64 hex digits", "sizeBytes": 412345 }
+}
+```
+
+Every field may be missing (an older server): missing booleans are false, the rest null/empty.
+
+| field | device action |
+|---|---|
+| `blockDataRoaming` | `DISALLOW_DATA_ROAMING` |
+| `blockWallpaperChange` | `DISALLOW_SET_WALLPAPER` (set after the company wallpaper is applied) |
+| `restrictMobileData`, `mobileDataLimitMb` | see §6.2 |
+| `trackLocation` | see §6.4 |
+| `wallpaper` | see §6.3; `null` = leave the wallpaper alone |
+
+### 6.2 Mobile data
+
+Usage = received + sent bytes on mobile networks since `dataPeriodStart` (the first day of the
+month, office time), from `NetworkStatsManager.querySummaryForDevice(TYPE_MOBILE, null, start, now)`
+(a device owner needs no extra permission). Reported in megabytes (1 MB = 1 048 576 bytes).
+
+Mobile data is **restricted** when `restrictMobileData` is true, or `mobileDataLimitMb` is not
+null and usage >= the limit. Restricted means
+`DevicePolicyManager.setMeteredDataDisabledPackages(admin, packages)` with every installed package
+that has a launcher activity, except the app itself and `dataAllowedPackages`. Not restricted
+means the same call with an empty list. Wi-Fi is never touched. The call is made only when the
+wanted state or the package list changed. Between check-ins the app does not watch the counter;
+the check-in interval (15 minutes) is the precision of the quota.
+
+### 6.3 Wallpaper
+
+When `wallpaper.id` differs from the id the phone applied last: download
+`GET mdm/wallpapers/{id}` (device credential; `200` JPEG or PNG with `Content-Length`,
+`404 wallpaper_not_found`), check length and SHA-256, then
+`WallpaperManager.setBitmap(bitmap, null, true, FLAG_SYSTEM or FLAG_LOCK)` and remember the id.
+The bitmap is decoded no larger than twice the screen's longest side. A failure is retried at
+the next check-in; nothing is reported except `wallpaperIdApplied`.
+
+### 6.4 Location
+
+When `trackLocation` is true the app grants itself `ACCESS_FINE_LOCATION`,
+`ACCESS_COARSE_LOCATION` and `ACCESS_BACKGROUND_LOCATION` with `setPermissionGrantState`, turns
+location on with `setLocationEnabled(admin, true)` (API 30+), and sends the best position it can
+get with every check-in: `LocationManager.getCurrentLocation` (API 30+, up to 10 seconds), else
+the newest `getLastKnownLocation` of the enabled providers. No Play Services dependency. When
+`trackLocation` is false no position is read or sent. Only the last position is kept by the
+server; there is no track.
+
+Command `locate` (payload none, needs device owner): a fresh fix (up to 20 seconds), then a
+check-in that carries it, then the result: `succeeded`; `failed` / `no_fix`; `unsupported` /
+`location_off` when `trackLocation` is false; `unsupported` / `not_device_owner`.
+
+### 6.5 New check-in request fields
+
+```json
+{
+  "mobileDataPeriodMb": 1234,
+  "mobileDataPeriodStart": "2026-12-01T00:00:00+01:00",
+  "mobileDataRestricted": false,
+  "wallpaperIdApplied": "uuid or null",
+  "location": { "lat": 54.5189, "lon": 18.5305, "accuracyM": 12.5, "at": "2026-12-03T14:05:00Z" }
+}
+```
+
+`mobileDataPeriodStart` echoes the `dataPeriodStart` the figure was measured from (the last
+policy the phone holds); both are null until a policy with `dataPeriodStart` arrived. `location`
+is null when tracking is off or no position is known.
+
+## 7. Not in this phase
+
+QR provisioning of a factory-reset phone, a location track, kiosk mode, password reset. The test phone is made device owner with
 `adb shell dpm set-device-owner com.dynamictransport.dynamicone/.core.mdm.DeviceOwnerReceiver`.

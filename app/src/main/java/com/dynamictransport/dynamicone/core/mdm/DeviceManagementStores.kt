@@ -135,12 +135,53 @@ class DeviceManagementStateStore @Inject constructor(
         dataStore.edit { it[ACCOUNT_PUSH_ACTIVE] = active }
     }
 
+    /** `dataPeriodStart` of the last policy the phone holds, as the server wrote it (docs/29 §6.5). */
+    suspend fun dataPeriodStart(): String? = dataStore.data.first()[DATA_PERIOD_START]
+
+    /** `trackLocation` of the last policy the phone holds (docs/29 §6.4). */
+    suspend fun tracksLocation(): Boolean = dataStore.data.first()[TRACK_LOCATION] ?: false
+
+    val locationShared: Flow<Boolean> = dataStore.data.map { it[TRACK_LOCATION] ?: false }.distinctUntilChanged()
+
+    /** What the next check-in needs of the policy before the server's answer is there. */
+    suspend fun setHeldPolicy(dataPeriodStart: String?, trackLocation: Boolean) {
+        dataStore.edit {
+            if (dataPeriodStart == null) it.remove(DATA_PERIOD_START) else it[DATA_PERIOD_START] = dataPeriodStart
+            it[TRACK_LOCATION] = trackLocation
+        }
+    }
+
+    /**
+     * The apps kept off mobile data by the last call that worked (docs/29 §6.2): the system is told again only when
+     * the list changes. It describes the phone, not the enrolment, and outlives [clearEnrolment].
+     */
+    suspend fun meteredDataDisabledPackages(): List<String> =
+        dataStore.data.first()[METERED_PACKAGES]?.split(PACKAGE_SEPARATOR)?.filter { it.isNotEmpty() }.orEmpty()
+
+    suspend fun mobileDataRestricted(): Boolean = dataStore.data.first()[MOBILE_DATA_RESTRICTED] ?: false
+
+    suspend fun setMobileData(restricted: Boolean, disabledPackages: List<String>) {
+        dataStore.edit {
+            it[MOBILE_DATA_RESTRICTED] = restricted
+            it[METERED_PACKAGES] = disabledPackages.joinToString(PACKAGE_SEPARATOR)
+        }
+    }
+
+    /** The id of the company wallpaper on the phone (docs/29 §6.3); like the list above it describes the phone. */
+    suspend fun wallpaperIdApplied(): String? = dataStore.data.first()[WALLPAPER_ID]
+
+    suspend fun setWallpaperIdApplied(id: String) {
+        dataStore.edit { it[WALLPAPER_ID] = id }
+    }
+
     /** The device was retired: nothing of the old enrolment is kept. */
     suspend fun clearEnrolment() {
         dataStore.edit {
             it.remove(LAST_CHECK_IN)
             it.remove(CHECK_IN_SECONDS)
             it.remove(POLICY_VERSION)
+            it.remove(DATA_PERIOD_START)
+            it.remove(TRACK_LOCATION)
         }
     }
 
@@ -152,6 +193,12 @@ class DeviceManagementStateStore @Inject constructor(
         private val CHECK_IN_SECONDS = longPreferencesKey("check_in_seconds")
         private val POLICY_VERSION = intPreferencesKey("policy_version_applied")
         private val ACCOUNT_PUSH_ACTIVE = booleanPreferencesKey("account_push_active")
+        private val DATA_PERIOD_START = stringPreferencesKey("data_period_start")
+        private val TRACK_LOCATION = booleanPreferencesKey("track_location")
+        private val METERED_PACKAGES = stringPreferencesKey("metered_data_disabled_packages")
+        private val MOBILE_DATA_RESTRICTED = booleanPreferencesKey("mobile_data_restricted")
+        private val WALLPAPER_ID = stringPreferencesKey("wallpaper_id_applied")
+        private const val PACKAGE_SEPARATOR = "\n"
     }
 }
 

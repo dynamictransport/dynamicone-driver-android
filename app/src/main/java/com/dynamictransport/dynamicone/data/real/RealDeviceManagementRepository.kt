@@ -3,22 +3,25 @@ package com.dynamictransport.dynamicone.data.real
 import com.dynamictransport.dynamicone.core.common.AppLogger
 import com.dynamictransport.dynamicone.core.common.toInstantOrNull
 import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInScheduler
+import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInSender
 import com.dynamictransport.dynamicone.core.mdm.DeviceCommandExecutor
 import com.dynamictransport.dynamicone.core.mdm.DeviceCommandLedger
 import com.dynamictransport.dynamicone.core.mdm.DeviceCredentialStore
 import com.dynamictransport.dynamicone.core.mdm.DeviceManagementStateStore
 import com.dynamictransport.dynamicone.core.mdm.DevicePolicyApplier
 import com.dynamictransport.dynamicone.core.mdm.DeviceStatusCollector
+import com.dynamictransport.dynamicone.core.mdm.ManagedDeviceSettings
 import com.dynamictransport.dynamicone.core.network.MdmApi
 import com.dynamictransport.dynamicone.core.network.MdmCheckInRequestDto
 import com.dynamictransport.dynamicone.core.network.MdmCheckInResponseDto
 import com.dynamictransport.dynamicone.core.network.MdmCommandResultRequestDto
 import com.dynamictransport.dynamicone.core.network.MdmEnrollRequestDto
 import com.dynamictransport.dynamicone.core.network.MdmErrorCodes
+import com.dynamictransport.dynamicone.core.network.MdmLocationDto
+import com.dynamictransport.dynamicone.core.network.MdmWallpaperDto
 import com.dynamictransport.dynamicone.core.network.RemoteException
 import com.dynamictransport.dynamicone.core.network.apiCall
 import com.dynamictransport.dynamicone.core.network.requireSuccess
-import com.dynamictransport.dynamicone.core.push.DevicePushTokenSource
 import com.dynamictransport.dynamicone.core.security.SessionPreferences
 import com.dynamictransport.dynamicone.domain.model.CheckInResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCheckIn
@@ -26,6 +29,8 @@ import com.dynamictransport.dynamicone.domain.model.DeviceCommand
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCredential
 import com.dynamictransport.dynamicone.domain.model.DeviceEnrollment
+import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
+import com.dynamictransport.dynamicone.domain.model.DeviceWallpaper
 import com.dynamictransport.dynamicone.domain.model.DevicePolicy
 import com.dynamictransport.dynamicone.domain.model.DeviceStatus
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
@@ -43,6 +48,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.ResponseBody
+import retrofit2.Response
 import java.io.File
 import java.time.Clock
 import java.time.Instant
@@ -77,7 +84,12 @@ class ApiDeviceManagementGateway @Inject constructor(
         return DeviceEnrollment(DeviceCredential(deviceId, deviceSecret), response.checkInSeconds)
     }
 
-    override suspend fun checkIn(status: DeviceStatus, pushToken: String?, policyVersionApplied: Int?): DeviceCheckIn = apiCall {
+    override suspend fun checkIn(
+        status: DeviceStatus,
+        pushToken: String?,
+        policyVersionApplied: Int?,
+        managed: DeviceManagedReport,
+    ): DeviceCheckIn = apiCall {
         api.checkIn(
             MdmCheckInRequestDto(
                 appVersion = status.appVersion,
@@ -95,6 +107,11 @@ class ApiDeviceManagementGateway @Inject constructor(
                 pushToken = pushToken,
                 locale = status.locale,
                 policyVersionApplied = policyVersionApplied,
+                mobileDataPeriodMb = managed.mobileDataPeriodMb,
+                mobileDataPeriodStart = managed.mobileDataPeriodStart,
+                mobileDataRestricted = managed.mobileDataRestricted,
+                wallpaperIdApplied = managed.wallpaperIdApplied,
+                location = managed.location?.let { MdmLocationDto(it.lat, it.lon, it.accuracyM, it.at.toString()) },
             ),
         )
     }.toDomain()
@@ -107,10 +124,17 @@ class ApiDeviceManagementGateway @Inject constructor(
         apiCall { api.declineRemoteSession(sessionId).requireSuccess() }
     }
 
-    override suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long) {
+    override suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long) =
+        download(target, maxBytes) { api.downloadAppRelease(releaseId) }
+
+    override suspend fun downloadWallpaper(wallpaperId: String, target: File, maxBytes: Long) =
+        download(target, maxBytes) { api.downloadWallpaper(wallpaperId) }
+
+    /** The body goes to [target] as it arrives, never through memory; reading stops after [maxBytes]. */
+    private suspend fun download(target: File, maxBytes: Long, call: suspend () -> Response<ResponseBody>) {
         apiCall {
             withContext(Dispatchers.IO) {
-                val response = api.downloadAppRelease(releaseId)
+                val response = call()
                 response.requireSuccess()
                 val body = response.body() ?: throw RemoteException.InvalidResponse()
                 body.use {
@@ -137,7 +161,22 @@ class ApiDeviceManagementGateway @Inject constructor(
         policy = policy?.let { dto ->
             // A policy without a version cannot be reported back as applied: it is left alone.
             dto.version?.let { version ->
-                DevicePolicy(version, dto.blockFactoryReset, dto.blockUnknownSources, dto.blockUsbFileTransfer, dto.blockSafeBoot, dto.blockAddUser)
+                DevicePolicy(
+                    version = version,
+                    blockFactoryReset = dto.blockFactoryReset,
+                    blockUnknownSources = dto.blockUnknownSources,
+                    blockUsbFileTransfer = dto.blockUsbFileTransfer,
+                    blockSafeBoot = dto.blockSafeBoot,
+                    blockAddUser = dto.blockAddUser,
+                    blockDataRoaming = dto.blockDataRoaming,
+                    blockWallpaperChange = dto.blockWallpaperChange,
+                    restrictMobileData = dto.restrictMobileData,
+                    mobileDataLimitMb = dto.mobileDataLimitMb?.takeIf { it >= 0 },
+                    dataPeriodStart = dto.dataPeriodStart?.takeIf { it.isNotBlank() },
+                    dataAllowedPackages = dto.dataAllowedPackages.orEmpty().map { it.trim() }.filter { it.isNotEmpty() },
+                    trackLocation = dto.trackLocation,
+                    wallpaper = dto.wallpaper?.toDomain(),
+                )
             }
         },
         commands = commands.orEmpty().mapNotNull { dto ->
@@ -146,10 +185,24 @@ class ApiDeviceManagementGateway @Inject constructor(
         },
     )
 
+    /** A wallpaper the phone could not check (docs/29 §6.3) is no wallpaper: the one on the phone is left alone. */
+    private fun MdmWallpaperDto.toDomain(): DeviceWallpaper? {
+        val id = id?.trim()?.takeIf { WALLPAPER_ID.matches(it) } ?: return null
+        val sha256 = sha256?.trim()?.takeIf { SHA_256.matches(it) } ?: return null
+        val sizeBytes = sizeBytes?.takeIf { it > 0 } ?: return null
+        return DeviceWallpaper(id, sha256.lowercase(), sizeBytes)
+    }
+
     /** The payloads of docs/29 §3.4 are flat: texts and numbers. Nested values are not part of the contract. */
     private fun JsonObject?.plainValues(): Map<String, String> = this.orEmpty()
         .filterValues { it is JsonPrimitive && it !is JsonNull }
         .mapValues { (_, value) -> (value as JsonPrimitive).content }
+
+    private companion object {
+        /** The id becomes a part of the download path: nothing but a uuid is accepted. */
+        val WALLPAPER_ID = Regex("[0-9a-fA-F]{8}-?([0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12}")
+        val SHA_256 = Regex("[0-9a-fA-F]{64}")
+    }
 }
 
 /**
@@ -166,7 +219,8 @@ class RealDeviceManagementRepository @Inject constructor(
     private val statusCollector: DeviceStatusCollector,
     private val policyApplier: DevicePolicyApplier,
     private val executor: DeviceCommandExecutor,
-    private val pushTokens: DevicePushTokenSource,
+    private val checkIns: DeviceCheckInSender,
+    private val managed: ManagedDeviceSettings,
     private val scheduler: DeviceCheckInScheduler,
     private val appInfo: AppInfo,
     private val clock: Clock,
@@ -180,6 +234,8 @@ class RealDeviceManagementRepository @Inject constructor(
     override val enrolled: Flow<Boolean> = if (enabled) credentials.enrolled else flowOf(false)
 
     override val lastCheckInAt: Flow<Instant?> = if (enabled) state.lastCheckInAt else flowOf(null)
+
+    override val locationShared: Flow<Boolean> = if (enabled) state.locationShared else flowOf(false)
 
     override suspend fun isEnrolled(): Boolean = enabled && credentials.read() != null
 
@@ -233,7 +289,7 @@ class RealDeviceManagementRepository @Inject constructor(
         if (credentials.read() == null) return CheckInResult.NOT_ENROLLED to 0
         policyApplier.onEnrolled()
         val reply = try {
-            gateway.checkIn(statusCollector.collect(), pushTokens.current(), state.policyVersionApplied())
+            checkIns.send()
         } catch (e: RemoteException.Unauthorized) {
             if (e.problem?.code != MdmErrorCodes.DEVICE_NOT_ENROLLED) return CheckInResult.FAILED to 0
             retire()
@@ -254,7 +310,11 @@ class RealDeviceManagementRepository @Inject constructor(
                 scheduler.startPeriodic(wanted, replace = true)
             }
         }
-        reply.policy?.let { policyApplier.apply(it) }
+        reply.policy?.let {
+            policyApplier.apply(it)
+            // docs/29 §6: evaluated at every check-in, whatever the policy's version.
+            managed.apply(it)
+        }
         return CheckInResult.DONE to executor.execute(reply.commands)
     }
 
@@ -263,6 +323,7 @@ class RealDeviceManagementRepository @Inject constructor(
         credentials.clear()
         scheduler.stop()
         policyApplier.clear()
+        managed.clear()
         ledger.clear()
         state.clearEnrolment()
         logger.event("device_retired")
@@ -280,6 +341,7 @@ class RealDeviceManagementRepository @Inject constructor(
 object UnavailableDeviceManagementRepository : DeviceManagementRepository {
     override val enrolled: Flow<Boolean> = flowOf(false)
     override val lastCheckInAt: Flow<Instant?> = flowOf(null)
+    override val locationShared: Flow<Boolean> = flowOf(false)
 
     override suspend fun isEnrolled(): Boolean = false
 

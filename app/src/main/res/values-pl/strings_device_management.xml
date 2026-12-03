@@ -13,6 +13,8 @@
     <string name="mdm_status_accessibility">Zdalna pomoc dotykiem</string>
     <string name="mdm_status_on">Włączone</string>
     <string name="mdm_status_off">Wyłączone</string>
+    <string name="mdm_status_location">Lokalizacja</string>
+    <string name="mdm_status_location_shared">Biuro widzi, gdzie jest ten telefon.</string>
     <string name="mdm_last_check_in">Ostatni kontakt z biurem: %1$s</string>
     <string name="mdm_last_check_in_never">Nie było jeszcze kontaktu z biurem.</string>
     <string name="mdm_enrol_title">Połącz ten telefon</string>

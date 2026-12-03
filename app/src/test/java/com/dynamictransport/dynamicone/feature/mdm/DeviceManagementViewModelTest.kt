@@ -91,6 +91,23 @@ class DeviceManagementViewModelTest {
     }
 
     @Test
+    fun `the driver is told that the position is shared, on an enrolled device owner only`() = runTest {
+        repository.enrolled.value = true
+        repository.locationShared.value = true
+        val viewModel = viewModel()
+        keepCollecting(viewModel.uiState)
+        // The stored policy alone is not enough: a phone that is not device owner sends no position.
+        assertFalse(viewModel.uiState.value.locationShared)
+
+        policy.isDeviceOwner = true
+        viewModel.refresh()
+        assertTrue(viewModel.uiState.value.locationShared)
+
+        repository.locationShared.value = false
+        assertFalse(viewModel.uiState.value.locationShared)
+    }
+
+    @Test
     fun `remote help is switched on by the app where allowed and left to the settings otherwise`() = runTest {
         val viewModel = viewModel()
         keepCollecting(viewModel.uiState)

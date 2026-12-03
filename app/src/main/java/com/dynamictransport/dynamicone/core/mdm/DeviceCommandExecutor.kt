@@ -71,6 +71,8 @@ class DeviceCommandExecutor @Inject constructor(
     private val alerts: DeviceAlerts,
     private val remoteSessions: RemoteSessionCommands,
     private val appUpdates: AppUpdater,
+    private val managed: ManagedDeviceSettings,
+    private val checkIns: DeviceCheckInSender,
     private val logger: AppLogger,
 ) {
     /** Commands waiting in this process: for the driver (remote session consent) or for the system's installer. */
@@ -125,6 +127,7 @@ class DeviceCommandExecutor @Inject constructor(
             DeviceCommandTypes.REMOTE_SESSION_REQUEST -> remoteSessionRequest(command)
             DeviceCommandTypes.REMOTE_SESSION_END -> Outcome.Done(remoteSessionEnd(command))
             DeviceCommandTypes.APP_UPDATE -> appUpdate(command)
+            DeviceCommandTypes.LOCATE -> Outcome.Done(locate())
             else -> Outcome.Done(DeviceCommandResult.unsupported(DETAIL_UNKNOWN_TYPE))
         }
     } catch (e: CancellationException) {
@@ -213,6 +216,22 @@ class DeviceCommandExecutor @Inject constructor(
     }
 
     /**
+     * docs/29 §6.4: a new fix, a check-in that carries it, then the result: the office reads the position as soon
+     * as it sees `succeeded`.
+     */
+    private suspend fun locate(): DeviceCommandResult {
+        if (!policy.isDeviceOwner) return DeviceCommandResult.unsupported(DETAIL_NOT_DEVICE_OWNER)
+        if (!managed.tracksLocation()) return DeviceCommandResult.unsupported(DETAIL_LOCATION_OFF)
+        managed.locate() ?: return DeviceCommandResult.failed(DETAIL_NO_FIX)
+        try {
+            checkIns.send()
+        } catch (_: RemoteException) {
+            // The fix is kept: the check-in that follows every finished command carries it.
+        }
+        return DeviceCommandResult.succeeded()
+    }
+
+    /**
      * The process ended while the command ran: it is not run a second time. An `app.update` ends the process when it
      * works (docs/29 §5.1 step 8): the installed version tells how it went.
      */
@@ -247,6 +266,10 @@ class DeviceCommandExecutor @Inject constructor(
         const val DETAIL_NO_SPACE = "no_space"
         const val DETAIL_DOWNLOAD_FAILED = "download_failed"
         const val DETAIL_CHECKSUM_MISMATCH = "checksum_mismatch"
+
+        // docs/29 §6.4
+        const val DETAIL_LOCATION_OFF = "location_off"
+        const val DETAIL_NO_FIX = "no_fix"
 
         /** Followed by `aborted`, `blocked`, `conflict`, `incompatible`, `invalid`, `storage`, `failure` or `timeout`. */
         const val DETAIL_INSTALL_FAILED_PREFIX = "install_failed:"

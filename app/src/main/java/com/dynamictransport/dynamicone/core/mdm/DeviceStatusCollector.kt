@@ -17,7 +17,10 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The phone's state for enrolment and check-in (docs/29 §3.1, §3.2). No location, no account data. */
+/**
+ * The phone's state for enrolment and check-in (docs/29 §3.1, §3.2). No account data; the fields of §6.5 come from
+ * [ManagedDeviceSettings].
+ */
 fun interface DeviceStatusCollector {
     fun collect(): DeviceStatus
 }

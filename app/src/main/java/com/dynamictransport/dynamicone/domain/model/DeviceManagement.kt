@@ -36,7 +36,10 @@ data class DeviceStatus(
     val serialNumber: String?,
 )
 
-/** The restrictions the office wants on this phone (docs/29 §3.5). */
+/**
+ * What the office wants on this phone: the restrictions of docs/29 §3.5 and the fields of §6.1. An older server
+ * sends none of the §6 fields: they keep their defaults and nothing of §6 happens.
+ */
 data class DevicePolicy(
     val version: Int,
     val blockFactoryReset: Boolean,
@@ -44,7 +47,40 @@ data class DevicePolicy(
     val blockUsbFileTransfer: Boolean,
     val blockSafeBoot: Boolean,
     val blockAddUser: Boolean,
+    val blockDataRoaming: Boolean = false,
+    /** In force once the company wallpaper is on the phone (docs/29 §6.3). */
+    val blockWallpaperChange: Boolean = false,
+    val restrictMobileData: Boolean = false,
+    val mobileDataLimitMb: Long? = null,
+    /** ISO-8601 offset date-time, kept as the server wrote it: it is echoed back unchanged (docs/29 §6.5). */
+    val dataPeriodStart: String? = null,
+    val dataAllowedPackages: List<String> = emptyList(),
+    val trackLocation: Boolean = false,
+    /** Null: the wallpaper is left alone. */
+    val wallpaper: DeviceWallpaper? = null,
 )
+
+/** The company wallpaper (docs/29 §6.3). [sha256] is 64 hex digits, lower case. */
+data class DeviceWallpaper(val id: String, val sha256: String, val sizeBytes: Long)
+
+/** A position of the phone (docs/29 §6.4, §6.5). */
+data class DeviceLocation(val lat: Double, val lon: Double, val accuracyM: Double?, val at: Instant)
+
+/**
+ * The check-in fields of docs/29 §6.5. Everything is null on a phone that is not device owner: it reports nothing
+ * for them.
+ */
+data class DeviceManagedReport(
+    val mobileDataPeriodMb: Long? = null,
+    val mobileDataPeriodStart: String? = null,
+    val mobileDataRestricted: Boolean? = null,
+    val wallpaperIdApplied: String? = null,
+    val location: DeviceLocation? = null,
+) {
+    companion object {
+        val NONE = DeviceManagedReport()
+    }
+}
 
 /** A command of the office (docs/29 §3.4). [payload] holds the payload's plain values as text. */
 data class DeviceCommand(
@@ -90,6 +126,9 @@ object DeviceCommandTypes {
 
     /** docs/29 §5.1. */
     const val APP_UPDATE = "app.update"
+
+    /** docs/29 §6.4. */
+    const val LOCATE = "locate"
 }
 
 data class DeviceEnrollment(val credential: DeviceCredential, val checkInSeconds: Long?)

@@ -31,6 +31,20 @@ import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** SHA-256 of [file] as 64 hex digits, lower case; the file is read as a stream. */
+internal fun sha256Hex(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            digest.update(buffer, 0, read)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
+}
+
 /** The payload of `app.update` (docs/29 §5.1). */
 data class AppUpdateRequest(
     val releaseId: String,
@@ -166,7 +180,7 @@ class AppUpdater @Inject constructor(
                 logger.warn("app update download", e)
                 return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_DOWNLOAD_FAILED)
             }
-            if (file.length() != request.sizeBytes || sha256(file) != request.sha256) {
+            if (file.length() != request.sizeBytes || sha256Hex(file) != request.sha256) {
                 return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_CHECKSUM_MISMATCH)
             }
             val session = try {
@@ -262,19 +276,6 @@ class AppUpdater @Inject constructor(
     }
 
     private fun installFailed(reason: String?) = DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_INSTALL_FAILED_PREFIX + reason)
-
-    private fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
 
     companion object {
         /** docs/29 §5.1 step 4: twice the APK (the download and the installer's copy) and 50 MB. */

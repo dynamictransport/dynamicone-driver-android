@@ -95,11 +95,18 @@ class DeviceManagementScreensTest {
         composeRule.onNodeWithTag("mdm_enrolled").assertIsDisplayed()
         composeRule.onNodeWithTag("mdm_owner").assertIsDisplayed()
         composeRule.onNodeWithTag("mdm_accessibility").assertIsDisplayed()
+        composeRule.onNodeWithTag("mdm_location").assertDoesNotExist()
         composeRule.onNodeWithTag("mdm_last_check_in").assertIsDisplayed().assertTextContains("Last contact with the office", substring = true)
         composeRule.onNodeWithTag("mdm_check_in_now").performScrollTo().performClick()
         composeRule.onNodeWithTag("mdm_accessibility_open").performScrollTo().performClick()
 
         assertEquals(listOf("check-in", "accessibility"), events)
+    }
+
+    @Test
+    fun aPhoneThatSharesItsPositionSaysSo() {
+        show(DeviceManagementUiState(enrolled = true, deviceOwner = true, lastCheckInAt = TEST_NOW, locationShared = true))
+        composeRule.onNodeWithTag("mdm_location").assertIsDisplayed()
     }
 
     @Test

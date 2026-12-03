@@ -33,6 +33,15 @@
         tools:ignore="ProtectedPermissions" />
     <!-- Device management (docs/29 §3.1): the device owner reads the serial number for the office's device list. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!--
+      Device management (docs/29 §6.4): while the office's policy says so, a managed phone sends its position with
+      each check-in, also from the background. The device owner grants these to itself; nobody else is ever asked.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- Device management (docs/29 §6.3): the company wallpaper on a managed phone. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -44,6 +53,16 @@
     <uses-feature
         android:name="android.hardware.telephony"
         android:required="false" />
+    <!-- The location permissions (managed phones only) must not make a GPS receiver a requirement either. -->
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.network"
+        android:required="false" />
 
     <queries>
         <intent>
@@ -53,6 +72,11 @@
         <!-- Truck navigation apps addressed directly for guidance (NavigationLinks.TRUCK_NAVIGATION_PACKAGES). -->
         <package android:name="com.tomtom.gplay.navapp.gofleet" />
         <package android:name="com.tomtom.gplay.navapp" />
+        <!-- Device management (docs/29 §6.2): the apps a mobile data restriction is set on are those with a launcher icon. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application

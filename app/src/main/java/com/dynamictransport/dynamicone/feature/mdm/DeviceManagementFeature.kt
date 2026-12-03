@@ -81,6 +81,8 @@ data class DeviceManagementUiState(
     val deviceOwner: Boolean = false,
     val accessibilityEnabled: Boolean = false,
     val lastCheckInAt: Instant? = null,
+    /** The office's policy has the phone send its position (docs/29 §6.4): the driver is told. */
+    val locationShared: Boolean = false,
     val code: String = "",
     val busy: Boolean = false,
     @param:StringRes val error: Int? = null,
@@ -105,18 +107,21 @@ class DeviceManagementViewModel @Inject constructor(
     private val facts = MutableStateFlow(readFacts())
     private val singleFlight = SingleFlight()
 
+    private data class Office(val enrolled: Boolean, val lastCheckInAt: Instant?, val locationShared: Boolean)
+
     val uiState: StateFlow<DeviceManagementUiState> = combine(
-        repository.enrolled,
-        repository.lastCheckInAt,
+        combine(repository.enrolled, repository.lastCheckInAt, repository.locationShared, ::Office),
         form,
         facts,
         singleFlight.busy,
-    ) { enrolled, lastCheckIn, form, facts, busy ->
+    ) { office, form, facts, busy ->
         DeviceManagementUiState(
-            enrolled = enrolled,
+            enrolled = office.enrolled,
             deviceOwner = facts.deviceOwner,
             accessibilityEnabled = facts.accessibilityEnabled,
-            lastCheckInAt = lastCheckIn,
+            lastCheckInAt = office.lastCheckInAt,
+            // Only a device owner sends its position, whatever the stored policy says.
+            locationShared = office.enrolled && facts.deviceOwner && office.locationShared,
             code = form.code,
             busy = busy,
             error = form.error,
@@ -254,6 +259,14 @@ fun DeviceManagementScreen(
                     ok = state.accessibilityEnabled,
                     tag = "mdm_accessibility",
                 )
+                if (state.locationShared) {
+                    StateRow(
+                        label = stringResource(R.string.mdm_status_location),
+                        value = stringResource(R.string.mdm_status_location_shared),
+                        ok = false,
+                        tag = "mdm_location",
+                    )
+                }
                 if (state.enrolled) {
                     Spacer(Modifier.size(4.dp))
                     Text(

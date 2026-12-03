@@ -15,6 +15,7 @@ import com.dynamictransport.dynamicone.domain.model.CheckInResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCheckIn
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandTypes
 import com.dynamictransport.dynamicone.domain.model.DeviceCredential
+import com.dynamictransport.dynamicone.domain.model.DeviceLocation
 import com.dynamictransport.dynamicone.domain.model.DevicePolicy
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
 import com.dynamictransport.dynamicone.testing.FakeAppInfo
@@ -26,6 +27,7 @@ import com.dynamictransport.dynamicone.testing.FakeDevicePushTokenSource
 import com.dynamictransport.dynamicone.testing.FakeRemoteSessionCommands
 import com.dynamictransport.dynamicone.testing.FixedDeviceStatusCollector
 import com.dynamictransport.dynamicone.testing.InMemoryPreferencesDataStore
+import com.dynamictransport.dynamicone.testing.ManagedDeviceHarness
 import com.dynamictransport.dynamicone.testing.MutableClock
 import com.dynamictransport.dynamicone.testing.NoOpLogger
 import com.dynamictransport.dynamicone.testing.TEST_DEVICE_ID
@@ -57,6 +59,7 @@ class DeviceManagementRepositoryTest {
     private val state = DeviceManagementStateStore(deviceStore)
     private val ledger = DeviceCommandLedger(deviceStore, clock)
     private val sessionPreferences = SessionPreferences(sessionStore)
+    private val managed = ManagedDeviceHarness(state, controller, gateway, clock, pushTokens)
 
     private val policy = DevicePolicy(3, blockFactoryReset = true, blockUnknownSources = true, blockUsbFileTransfer = false, blockSafeBoot = true, blockAddUser = true)
 
@@ -68,8 +71,12 @@ class DeviceManagementRepositoryTest {
         sessionPreferences = sessionPreferences,
         statusCollector = FixedDeviceStatusCollector(),
         policyApplier = DevicePolicyApplier(controller, state, NoOpLogger),
-        executor = DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), controller, alerts, FakeRemoteSessionCommands(), appUpdater(ledger, gateway), NoOpLogger),
-        pushTokens = pushTokens,
+        executor = DeviceCommandExecutor(
+            ledger, DeviceCommandReporter(ledger, gateway), controller, alerts, FakeRemoteSessionCommands(), appUpdater(ledger, gateway),
+            managed.settings, managed.checkIns, NoOpLogger,
+        ),
+        checkIns = managed.checkIns,
+        managed = managed.settings,
         scheduler = scheduler,
         appInfo = appInfo,
         clock = clock,
@@ -143,6 +150,51 @@ class DeviceManagementRepositoryTest {
 
         repository.checkIn()
         assertEquals(3, gateway.lastPolicyVersionApplied)
+    }
+
+    @Test
+    fun `mobile data, wallpaper and location are looked at with every check-in, not only with a new policy version`() = runBlocking {
+        val repository = enrolled()
+        val quota = policy.copy(blockDataRoaming = true, mobileDataLimitMb = 100, dataPeriodStart = "2026-09-01T00:00:00+02:00", trackLocation = true)
+        gateway.checkIns += DeviceCheckIn(900, quota, emptyList())
+        managed.location.freshFix = DeviceLocation(54.5189, 18.5305, 12.5, TEST_NOW)
+
+        // The first check-in knows no policy yet: nothing of docs/29 §6.5 can be measured.
+        repository.checkIn()
+        assertNull(gateway.managedReports[0].mobileDataPeriodMb)
+        assertNull(gateway.managedReports[0].mobileDataPeriodStart)
+        assertNull(gateway.managedReports[0].location)
+        assertEquals(true, controller.restrictions[DeviceRestriction.DATA_ROAMING])
+        assertTrue(controller.meteredDataCalls.isEmpty())
+
+        // Same policy version, but the counter passed the limit meanwhile.
+        managed.usage.bytes = 150L * 1_048_576
+        repository.checkIn()
+        assertEquals(150L, gateway.managedReports[1].mobileDataPeriodMb)
+        assertEquals("2026-09-01T00:00:00+02:00", gateway.managedReports[1].mobileDataPeriodStart)
+        assertEquals(false, gateway.managedReports[1].mobileDataRestricted)
+        assertEquals(54.5189, gateway.managedReports[1].location!!.lat, 0.0)
+        assertEquals(1, controller.meteredDataCalls.size)
+
+        repository.checkIn()
+        assertEquals(true, gateway.managedReports[2].mobileDataRestricted)
+        assertEquals(1, controller.meteredDataCalls.size)
+    }
+
+    @Test
+    fun `a retired device gets its mobile data back and stops sharing its position`() = runBlocking {
+        val repository = enrolled()
+        gateway.checkIns += DeviceCheckIn(900, policy.copy(restrictMobileData = true, trackLocation = true), emptyList())
+        repository.checkIn()
+        assertTrue(repository.locationShared.first())
+
+        gateway.checkInFailure = RemoteException.Unauthorized(ApiProblem(401, MdmErrorCodes.DEVICE_NOT_ENROLLED, null, null))
+        repository.checkIn()
+
+        assertEquals(emptyList<String>(), controller.meteredDataCalls.last())
+        assertFalse(repository.locationShared.first())
+        assertEquals(false, controller.restrictions[DeviceRestriction.DATA_ROAMING])
+        assertEquals(false, controller.restrictions[DeviceRestriction.SET_WALLPAPER])
     }
 
     @Test

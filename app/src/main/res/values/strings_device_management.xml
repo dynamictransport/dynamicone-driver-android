@@ -13,6 +13,8 @@
     <string name="mdm_status_accessibility">Remote help with touch</string>
     <string name="mdm_status_on">On</string>
     <string name="mdm_status_off">Off</string>
+    <string name="mdm_status_location">Location</string>
+    <string name="mdm_status_location_shared">The office sees where this phone is.</string>
     <string name="mdm_last_check_in">Last contact with the office: %1$s</string>
     <string name="mdm_last_check_in_never">No contact with the office yet.</string>
     <string name="mdm_enrol_title">Connect this phone</string>
