@@ -43,6 +43,10 @@ enum class RemoteKey(val wireName: String) {
     HOME("home"),
     RECENTS("recents"),
     NOTIFICATIONS("notifications"),
+
+    /** Keyboard keys of the office's computer, applied to the focused field (docs/29 §4.1). */
+    BACKSPACE("backspace"),
+    ENTER("enter"),
 }
 
 /** What the office does on the phone; coordinates are fractions 0..1 of the frame. */
@@ -55,7 +59,11 @@ sealed interface RemoteInput {
 
     data class Key(val key: RemoteKey) : RemoteInput
 
+    /** Replaces the content of the focused field. */
     data class Text(val value: String) : RemoteInput
+
+    /** Typed on the office's keyboard: inserted at the cursor of the focused field. */
+    data class Type(val value: String) : RemoteInput
 }
 
 sealed interface ServerMessage {
@@ -114,6 +122,7 @@ object RemoteStreamMessages {
             }
             "key" -> RemoteKey.entries.firstOrNull { it.wireName == message.text("k") }?.let { ServerMessage.Input(RemoteInput.Key(it)) }
             "text" -> message.text("v")?.let { ServerMessage.Input(RemoteInput.Text(it.take(MAX_TEXT_LENGTH))) }
+            "type" -> message.text("v")?.takeIf { it.isNotEmpty() }?.let { ServerMessage.Input(RemoteInput.Type(it.take(MAX_TEXT_LENGTH))) }
             "quality" -> ServerMessage.Quality(message.number("fps")?.toInt(), message.number("maxSide")?.toInt(), message.number("q")?.toInt())
             "end" -> ServerMessage.End
             else -> null

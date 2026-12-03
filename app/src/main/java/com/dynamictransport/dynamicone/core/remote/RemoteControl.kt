@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Path
 import android.hardware.display.DisplayManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -144,8 +145,35 @@ object RemoteGestures {
             is RemoteInput.Tap -> GestureStroke(x(input.x), y(input.y), x(input.x), y(input.y), TAP_MILLIS)
             is RemoteInput.LongPress -> GestureStroke(x(input.x), y(input.y), x(input.x), y(input.y), longPressMillis)
             is RemoteInput.Swipe -> GestureStroke(x(input.x1), y(input.y1), x(input.x2), y(input.y2), input.durationMillis.coerceAtLeast(1))
-            is RemoteInput.Key, is RemoteInput.Text -> null
+            is RemoteInput.Key, is RemoteInput.Text, is RemoteInput.Type -> null
         }
+    }
+}
+
+/** A field's content and where its cursor is afterwards. */
+data class FieldEdit(val text: String, val cursor: Int)
+
+/** Keyboard editing on a field's text (docs/29 §4.1 `type`, `key` backspace); a selection is replaced or removed. */
+object RemoteTextEdits {
+    fun insert(text: String, selectionStart: Int, selectionEnd: Int, typed: String): FieldEdit {
+        val (start, end) = range(text, selectionStart, selectionEnd)
+        return FieldEdit(text.substring(0, start) + typed + text.substring(end), start + typed.length)
+    }
+
+    /** Null when there is nothing before the cursor to remove. */
+    fun backspace(text: String, selectionStart: Int, selectionEnd: Int): FieldEdit? {
+        val (start, end) = range(text, selectionStart, selectionEnd)
+        if (start != end) return FieldEdit(text.substring(0, start) + text.substring(end), start)
+        if (start == 0) return null
+        // An emoji or another character outside the basic plane is two chars and goes as one.
+        val from = text.offsetByCodePoints(start, -1)
+        return FieldEdit(text.substring(0, from) + text.substring(start), from)
+    }
+
+    /** A field that reports no cursor is edited at its end. */
+    private fun range(text: String, selectionStart: Int, selectionEnd: Int): Pair<Int, Int> {
+        if (selectionStart !in 0..text.length || selectionEnd !in 0..text.length) return text.length to text.length
+        return minOf(selectionStart, selectionEnd) to maxOf(selectionStart, selectionEnd)
     }
 }
 
@@ -183,17 +211,77 @@ class RemoteControlService : AccessibilityService(), RemoteInputInjector {
     override fun inject(input: RemoteInput) {
         main.post {
             when (input) {
-                is RemoteInput.Key -> performGlobalAction(
-                    when (input.key) {
-                        RemoteKey.BACK -> GLOBAL_ACTION_BACK
-                        RemoteKey.HOME -> GLOBAL_ACTION_HOME
-                        RemoteKey.RECENTS -> GLOBAL_ACTION_RECENTS
-                        RemoteKey.NOTIFICATIONS -> GLOBAL_ACTION_NOTIFICATIONS
-                    },
-                )
+                is RemoteInput.Key -> when (input.key) {
+                    RemoteKey.BACK -> performGlobalAction(GLOBAL_ACTION_BACK)
+                    RemoteKey.HOME -> performGlobalAction(GLOBAL_ACTION_HOME)
+                    RemoteKey.RECENTS -> performGlobalAction(GLOBAL_ACTION_RECENTS)
+                    RemoteKey.NOTIFICATIONS -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
+                    RemoteKey.BACKSPACE -> edit { text, start, end -> RemoteTextEdits.backspace(text, start, end) }
+                    RemoteKey.ENTER -> enter()
+                }
                 is RemoteInput.Text -> setText(input.value)
+                is RemoteInput.Type -> edit { text, start, end -> RemoteTextEdits.insert(text, start, end, input.value) }
                 else -> touch(input)
             }
+        }
+    }
+
+    /**
+     * What the office typed into a password field so far. Android only shows dots for such a field, so its real
+     * content cannot be read back; the service remembers its own typing for the field that has the focus.
+     */
+    private var secretField: String? = null
+    private var secretText: String = ""
+
+    private fun focusedField(): AccessibilityNodeInfo? =
+        (findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT))
+            ?.takeIf { it.isEditable }
+
+    /** docs/29 §4.1 `type` and `key` backspace: the focused field's text is changed at its cursor. */
+    private fun edit(change: (text: String, selectionStart: Int, selectionEnd: Int) -> FieldEdit?) {
+        val field = focusedField() ?: return
+        val shown = if (field.isShowingHintText) "" else field.text?.toString().orEmpty()
+        val key = "${field.windowId}:${field.viewIdResourceName}"
+        val current = when {
+            !field.isPassword -> shown
+            // Still the field and the length this service left behind: its own typing is the content.
+            secretField == key && secretText.length == shown.length -> secretText
+            // Somebody typed on the phone meanwhile, or it is another field: the unreadable content is replaced.
+            else -> ""
+        }
+        val unknown = field.isPassword && current.length != shown.length
+        val result = change(
+            current,
+            if (unknown) current.length else field.textSelectionStart,
+            if (unknown) current.length else field.textSelectionEnd,
+        ) ?: return
+        field.performAction(
+            AccessibilityNodeInfo.ACTION_SET_TEXT,
+            Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, result.text) },
+        )
+        field.performAction(
+            AccessibilityNodeInfo.ACTION_SET_SELECTION,
+            Bundle().apply {
+                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, result.cursor)
+                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, result.cursor)
+            },
+        )
+        if (field.isPassword) {
+            secretField = key
+            secretText = result.text
+        } else {
+            secretField = null
+            secretText = ""
+        }
+    }
+
+    /** The keyboard's action key (search, send, next); a new line in a field that has several lines. */
+    private fun enter() {
+        val field = focusedField() ?: return
+        if (field.isMultiLine) {
+            edit { text, start, end -> RemoteTextEdits.insert(text, start, end, "\n") }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            field.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
         }
     }
 

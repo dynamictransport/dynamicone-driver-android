@@ -254,6 +254,31 @@ class RemoteStreamSessionTest {
     }
 
     @Test
+    fun `the office's keyboard arrives as typed text and as backspace and enter keys`() {
+        assertEquals(ServerMessage.Input(RemoteInput.Type("ş")), RemoteStreamMessages.parse("""{"t":"type","v":"ş"}"""))
+        assertNull(RemoteStreamMessages.parse("""{"t":"type","v":""}"""))
+        assertNull(RemoteStreamMessages.parse("""{"t":"type"}"""))
+        assertEquals(ServerMessage.Input(RemoteInput.Key(RemoteKey.BACKSPACE)), RemoteStreamMessages.parse("""{"t":"key","k":"backspace"}"""))
+        assertEquals(ServerMessage.Input(RemoteInput.Key(RemoteKey.ENTER)), RemoteStreamMessages.parse("""{"t":"key","k":"enter"}"""))
+        assertNull(RemoteGestures.stroke(RemoteInput.Type("a"), 1080, 2400, 650))
+    }
+
+    @Test
+    fun `typing goes in at the cursor and backspace removes what is before it`() {
+        assertEquals(FieldEdit("Gdańsk", 6), RemoteTextEdits.insert("Gdań", 4, 4, "sk"))
+        assertEquals(FieldEdit("aXc", 2), RemoteTextEdits.insert("abc", 1, 2, "X"))
+        // A selection made backwards, and a field that reports no cursor (-1): typed at the end.
+        assertEquals(FieldEdit("aXc", 2), RemoteTextEdits.insert("abc", 2, 1, "X"))
+        assertEquals(FieldEdit("abcX", 4), RemoteTextEdits.insert("abc", -1, -1, "X"))
+        assertEquals(FieldEdit("ac", 1), RemoteTextEdits.backspace("abc", 2, 2))
+        assertEquals(FieldEdit("a", 1), RemoteTextEdits.backspace("abc", 1, 3))
+        assertEquals(FieldEdit("ab", 2), RemoteTextEdits.backspace("abc", -1, -1))
+        assertEquals(FieldEdit("a", 1), RemoteTextEdits.backspace("a🚚", 3, 3))
+        assertNull(RemoteTextEdits.backspace("abc", 0, 0))
+        assertNull(RemoteTextEdits.backspace("", -1, -1))
+    }
+
+    @Test
     fun `frames keep the screen's shape with the longest side at most the limit`() {
         assertEquals(FrameSize(432, 960), FrameSize.fit(FrameSize(1080, 2400), 960))
         assertEquals(FrameSize(960, 432), FrameSize.fit(FrameSize(2400, 1080), 960))

@@ -185,7 +185,13 @@ Server → device (text), coordinates are fractions 0..1 of the frame:
 - `{"t":"long","x":0.5,"y":0.31}`
 - `{"t":"swipe","x1":0.5,"y1":0.8,"x2":0.5,"y2":0.2,"ms":300}`
 - `{"t":"key","k":"back | home | recents | notifications"}`
-- `{"t":"text","v":"typed text"}` — set on the focused editable node
+- `{"t":"key","k":"backspace | enter"}` — the office's keyboard (since 0.4.0): backspace removes the
+  selection or the character before the cursor of the focused field; enter is the keyboard's action
+  key (`ACTION_IME_ENTER`, API 30+) or a new line in a multi-line field
+- `{"t":"text","v":"typed text"}` — set on the focused editable node (replaces its content)
+- `{"t":"type","v":"a"}` — since 0.4.0: inserted at the cursor of the focused editable node. A
+  password field shows only dots, so the service remembers what it typed there itself; content
+  somebody typed on the phone is replaced
 - `{"t":"quality","fps":5,"maxSide":960,"q":50}`
 - `{"t":"end"}` — the office closed the session
 
@@ -199,6 +205,12 @@ service is off by default. It is turned on once per device: by hand in Settings,
 app itself when it holds `WRITE_SECURE_SETTINGS` (granted over adb on the test device:
 `adb shell pm grant com.dynamictransport.dynamicone android.permission.WRITE_SECURE_SETTINGS`).
 The service does nothing outside an accepted session.
+
+Since 0.4.0 the service declares `android:isAccessibilityTool="true"`. Android 14+ drops touches
+injected by a service that is not an accessibility tool on views an app marks as sensitive
+(`accessibilityDataSensitive`): Google Play's Install / Continue buttons did not react to the
+office's taps (seen on the test phone, 3 December 2026). The app is not distributed through Play,
+so the declaration needs no store approval.
 
 ## 5. App update from DynamicONE (agreed 2026-12-03)
 
