@@ -204,9 +204,11 @@ import com.dynamictransport.dynamicone.domain.repository.VehicleDocumentReposito
 import com.dynamictransport.dynamicone.domain.repository.VehiclePositionRepository
 import com.dynamictransport.dynamicone.domain.repository.ViewedFileCleaner
 import com.dynamictransport.dynamicone.domain.repository.WakeUpCallRepository
+import com.dynamictransport.dynamicone.core.mdm.AndroidAppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceAlerts
 import com.dynamictransport.dynamicone.core.mdm.AndroidDevicePolicyController
 import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceStatusCollector
+import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.DeviceAlerts
 import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInScheduler
 import com.dynamictransport.dynamicone.core.mdm.DeviceCredentialStore
@@ -701,6 +703,9 @@ abstract class BindingsModule {
 
     @Binds
     abstract fun bindDeviceAlerts(impl: AndroidDeviceAlerts): DeviceAlerts
+
+    @Binds
+    abstract fun bindAppUpdateInstaller(impl: AndroidAppUpdateInstaller): AppUpdateInstaller
 
     @Binds
     abstract fun bindDeviceCheckInScheduler(impl: WorkManagerDeviceCheckInScheduler): DeviceCheckInScheduler

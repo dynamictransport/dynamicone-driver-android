@@ -1,8 +1,12 @@
 package com.dynamictransport.dynamicone.testing
 
 import android.content.Intent
+import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
+import com.dynamictransport.dynamicone.core.mdm.AppUpdater
 import com.dynamictransport.dynamicone.core.mdm.DeviceAlerts
 import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInScheduler
+import com.dynamictransport.dynamicone.core.mdm.DeviceCommandLedger
+import com.dynamictransport.dynamicone.core.mdm.DeviceCommandReporter
 import com.dynamictransport.dynamicone.core.mdm.DevicePolicyController
 import com.dynamictransport.dynamicone.core.mdm.DeviceRestriction
 import com.dynamictransport.dynamicone.core.mdm.DeviceStatusCollector
@@ -25,7 +29,12 @@ import com.dynamictransport.dynamicone.domain.model.EnrollResult
 import com.dynamictransport.dynamicone.domain.model.RemoteSessionRequest
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementGateway
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.io.File
+import java.nio.file.Files
 import java.time.Duration
 import java.time.Instant
 
@@ -203,7 +212,57 @@ class FakeDeviceManagementGateway : DeviceManagementGateway {
         calls += "decline:$sessionId"
         declined += sessionId
     }
+
+    var downloadFailure: Exception? = null
+
+    /** What the server sends as the APK. */
+    var downloadBytes = ByteArray(0)
+
+    override suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long) {
+        calls += "download:$releaseId"
+        downloadFailure?.let {
+            // A download that broke off leaves a part of the file behind.
+            target.writeBytes(downloadBytes.copyOf(downloadBytes.size / 2))
+            throw it
+        }
+        target.writeBytes(downloadBytes.copyOf(minOf(downloadBytes.size.toLong(), maxBytes).toInt()))
+    }
 }
+
+/** Stands in for `PackageInstaller`: remembers what it was given; the test plays the system's answer. */
+class FakeAppUpdateInstaller(
+    override var installedVersionCode: Long = 4,
+    override var freeBytes: Long = 1L shl 30,
+) : AppUpdateInstaller {
+    override val downloadDirectory: File = Files.createTempDirectory("app-update-test").toFile().apply { deleteOnExit() }
+
+    /** Command id and the bytes of the file at the moment of the hand-over. */
+    val installs = mutableListOf<Pair<String, ByteArray>>()
+    val abandoned = mutableListOf<Int>()
+    var installFailure: Exception? = null
+
+    override fun install(commandId: String, apk: File): Int {
+        installFailure?.let { throw it }
+        installs += commandId to apk.readBytes()
+        return SESSION_ID
+    }
+
+    override fun abandon(sessionId: Int) {
+        abandoned += sessionId
+    }
+
+    companion object {
+        const val SESSION_ID = 7
+    }
+}
+
+fun appUpdater(
+    ledger: DeviceCommandLedger,
+    gateway: DeviceManagementGateway,
+    installer: AppUpdateInstaller = FakeAppUpdateInstaller(),
+    scheduler: DeviceCheckInScheduler = FakeDeviceCheckInScheduler(),
+    scope: CoroutineScope = CoroutineScope(Job()),
+) = AppUpdater(installer, gateway, ledger, DeviceCommandReporter(ledger, gateway), scheduler, NoOpLogger, scope, Dispatchers.Unconfined)
 
 class FakeDevicePushTokenSource(var token: String? = "fcm-token-1") : DevicePushTokenSource {
     override suspend fun current(): String? = token

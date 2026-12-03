@@ -1,0 +1,388 @@
+package com.dynamictransport.dynamicone.core.mdm
+
+import android.content.pm.PackageInstaller
+import com.dynamictransport.dynamicone.core.network.RemoteException
+import com.dynamictransport.dynamicone.domain.model.DeviceCommand
+import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
+import com.dynamictransport.dynamicone.domain.model.DeviceCommandTypes
+import com.dynamictransport.dynamicone.testing.FakeAppUpdateInstaller
+import com.dynamictransport.dynamicone.testing.FakeDeviceAlerts
+import com.dynamictransport.dynamicone.testing.FakeDeviceCheckInScheduler
+import com.dynamictransport.dynamicone.testing.FakeDeviceManagementGateway
+import com.dynamictransport.dynamicone.testing.FakeDevicePolicyController
+import com.dynamictransport.dynamicone.testing.FakeRemoteSessionCommands
+import com.dynamictransport.dynamicone.testing.InMemoryPreferencesDataStore
+import com.dynamictransport.dynamicone.testing.MutableClock
+import com.dynamictransport.dynamicone.testing.NoOpLogger
+import com.dynamictransport.dynamicone.testing.appUpdater
+import com.dynamictransport.dynamicone.testing.command
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.io.IOException
+import java.security.MessageDigest
+
+/**
+ * docs/29 §5.1: `app.update` in the contract's order, the deferred result, the installer's answers, and what the
+ * phone says after the update replaced the process.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class AppUpdateTest {
+
+    private val dataStore = InMemoryPreferencesDataStore()
+    private val clock = MutableClock()
+    private val gateway = FakeDeviceManagementGateway()
+    private val policy = FakeDevicePolicyController()
+    private val installer = FakeAppUpdateInstaller(installedVersionCode = 4)
+    private val scheduler = FakeDeviceCheckInScheduler()
+
+    /** Invented bytes standing in for the APK. */
+    private val apk = ByteArray(5_000) { (it % 251).toByte() }
+
+    private class Phone(val executor: DeviceCommandExecutor, val updater: AppUpdater)
+
+    /** A new instance is the app after a restart: only the stored ids survive. */
+    private fun TestScope.phone(): Phone {
+        val ledger = DeviceCommandLedger(dataStore, clock)
+        val updater = appUpdater(ledger, gateway, installer, scheduler, backgroundScope)
+        val executor = DeviceCommandExecutor(
+            ledger, DeviceCommandReporter(ledger, gateway), policy, FakeDeviceAlerts(), FakeRemoteSessionCommands(), updater, NoOpLogger,
+        )
+        return Phone(executor, updater)
+    }
+
+    private fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    private fun update(
+        id: String = "c-1",
+        versionCode: String? = "5",
+        sizeBytes: String? = apk.size.toString(),
+        sha256: String? = sha256(apk).uppercase(),
+        releaseId: String? = RELEASE_ID,
+    ): DeviceCommand = command(
+        id,
+        DeviceCommandTypes.APP_UPDATE,
+        listOfNotNull(
+            releaseId?.let { "releaseId" to it },
+            versionCode?.let { "versionCode" to it },
+            "versionName" to "0.4.0",
+            sizeBytes?.let { "sizeBytes" to it },
+            sha256?.let { "sha256" to it },
+        ).toMap(),
+    )
+
+    private fun result(id: String): DeviceCommandResult = gateway.results.last { it.first == id }.second
+
+    private fun downloadFile() = File(installer.downloadDirectory, AppUpdater.DOWNLOAD_FILE_NAME)
+
+    private fun installFailed(reason: String) = DeviceCommandResult.failed("install_failed:$reason")
+
+    @Test
+    fun `the wire names are the contract's`() {
+        assertEquals("app.update", DeviceCommandTypes.APP_UPDATE)
+        assertEquals("already_installed", DeviceCommandExecutor.DETAIL_ALREADY_INSTALLED)
+        assertEquals("installed", DeviceCommandExecutor.DETAIL_INSTALLED)
+        assertEquals("no_space", DeviceCommandExecutor.DETAIL_NO_SPACE)
+        assertEquals("download_failed", DeviceCommandExecutor.DETAIL_DOWNLOAD_FAILED)
+        assertEquals("checksum_mismatch", DeviceCommandExecutor.DETAIL_CHECKSUM_MISMATCH)
+        assertEquals("install_failed:", DeviceCommandExecutor.DETAIL_INSTALL_FAILED_PREFIX)
+        assertEquals(5 * 60 * 1000L, AppUpdater.INSTALL_TIMEOUT_MILLIS)
+    }
+
+    @Test
+    fun `without device owner the update is unsupported, before the payload is even read`() = runTest {
+        policy.isDeviceOwner = false
+        gateway.downloadBytes = apk
+
+        phone().executor.execute(listOf(update("c-1"), update("c-2", sha256 = null)))
+
+        assertEquals(DeviceCommandResult.unsupported("not_device_owner"), result("c-1"))
+        assertEquals(DeviceCommandResult.unsupported("not_device_owner"), result("c-2"))
+        assertFalse(gateway.calls.any { it.startsWith("download") })
+        assertTrue(installer.installs.isEmpty())
+    }
+
+    @Test
+    fun `a missing or malformed payload is invalid_payload and nothing is downloaded`() = runTest {
+        // Newer than every payload here: the payload is judged before the installed version.
+        installer.installedVersionCode = 9
+        val broken = listOf(
+            command("c-0", DeviceCommandTypes.APP_UPDATE),
+            update("c-1", releaseId = null),
+            update("c-2", releaseId = "../commands"),
+            update("c-3", versionCode = null),
+            update("c-4", versionCode = "five"),
+            update("c-5", versionCode = "0"),
+            update("c-6", sizeBytes = null),
+            update("c-7", sizeBytes = "-1"),
+            update("c-8", sha256 = null),
+            update("c-9", sha256 = "abc123"),
+            update("c-10", sha256 = "z".repeat(64)),
+        )
+
+        assertEquals(broken.size, phone().executor.execute(broken))
+
+        broken.forEach { assertEquals(it.id, DeviceCommandResult.failed("invalid_payload"), result(it.id)) }
+        assertFalse(gateway.calls.any { it.startsWith("download") })
+    }
+
+    @Test
+    fun `the installed version or a newer one answers already_installed without a download`() = runTest {
+        installer.installedVersionCode = 5
+
+        phone().executor.execute(listOf(update("c-1", versionCode = "5"), update("c-2", versionCode = "4")))
+
+        assertEquals(DeviceCommandResult.succeeded("already_installed"), result("c-1"))
+        assertEquals(DeviceCommandResult.succeeded("already_installed"), result("c-2"))
+        assertFalse(gateway.calls.any { it.startsWith("download") })
+    }
+
+    @Test
+    fun `less free space than twice the file and 50 MB is no_space`() = runTest {
+        gateway.downloadBytes = apk
+        val needed = apk.size * 2L + 50L * 1024 * 1024
+        installer.freeBytes = needed - 1
+
+        phone().executor.execute(listOf(update("c-1")))
+
+        assertEquals(DeviceCommandResult.failed("no_space"), result("c-1"))
+        assertFalse(gateway.calls.any { it.startsWith("download") })
+
+        // Exactly enough: the update goes on.
+        installer.freeBytes = needed
+        assertEquals(0, phone().executor.execute(listOf(update("c-2"))))
+        assertEquals(listOf("c-2"), installer.installs.map { it.first })
+    }
+
+    @Test
+    fun `a network or HTTP error is download_failed and the partial file is deleted`() = runTest {
+        gateway.downloadBytes = apk
+        val phone = phone()
+
+        gateway.downloadFailure = RemoteException.NotFound()
+        phone.executor.execute(listOf(update("c-1")))
+        gateway.downloadFailure = RemoteException.Offline()
+        phone.executor.execute(listOf(update("c-2")))
+        gateway.downloadFailure = IOException("disk")
+        phone.executor.execute(listOf(update("c-3")))
+
+        listOf("c-1", "c-2", "c-3").forEach { assertEquals(DeviceCommandResult.failed("download_failed"), result(it)) }
+        assertEquals(3, gateway.calls.count { it == "download:$RELEASE_ID" })
+        assertFalse(downloadFile().exists())
+        assertTrue(installer.installs.isEmpty())
+    }
+
+    @Test
+    fun `another length or another SHA-256 is checksum_mismatch, the file is deleted and never installed`() = runTest {
+        gateway.downloadBytes = apk
+        val phone = phone()
+
+        phone.executor.execute(
+            listOf(
+                update("c-1", sha256 = sha256(apk + 1)),
+                update("c-2", sizeBytes = (apk.size + 1).toString()),
+                // The server sends more than it announced: reading stops, the length gives it away.
+                update("c-3", sizeBytes = (apk.size - 10).toString()),
+            ),
+        )
+
+        listOf("c-1", "c-2", "c-3").forEach { assertEquals(DeviceCommandResult.failed("checksum_mismatch"), result(it)) }
+        assertFalse(downloadFile().exists())
+        assertTrue(installer.installs.isEmpty())
+    }
+
+    @Test
+    fun `a verified file goes to the installer and the result is deferred`() = runTest {
+        gateway.downloadBytes = apk
+        val phone = phone()
+
+        assertEquals(0, phone.executor.execute(listOf(update())))
+        // The command comes back with every check-in: it neither runs again nor is answered while the installer works.
+        assertEquals(0, phone.executor.execute(listOf(update())))
+
+        assertEquals("c-1", installer.installs.single().first)
+        assertArrayEquals(apk, installer.installs.single().second)
+        assertEquals(1, gateway.calls.count { it.startsWith("download") })
+        assertTrue(gateway.results.isEmpty())
+        assertFalse(downloadFile().exists())
+        assertEquals(0, scheduler.requests)
+    }
+
+    @Test
+    fun `a session the installer cannot take is install_failed at once`() = runTest {
+        gateway.downloadBytes = apk
+        val phone = phone()
+
+        installer.installFailure = IOException("no space left")
+        phone.executor.execute(listOf(update("c-1")))
+        installer.installFailure = SecurityException("not the owner")
+        phone.executor.execute(listOf(update("c-2")))
+
+        assertEquals(installFailed("storage"), result("c-1"))
+        assertEquals(installFailed("failure"), result("c-2"))
+        assertFalse(downloadFile().exists())
+    }
+
+    @Test
+    fun `the installer's statuses map to the contract's reasons`() {
+        val expected = mapOf(
+            PackageInstaller.STATUS_SUCCESS to null,
+            PackageInstaller.STATUS_FAILURE_ABORTED to "aborted",
+            PackageInstaller.STATUS_FAILURE_BLOCKED to "blocked",
+            PackageInstaller.STATUS_FAILURE_CONFLICT to "conflict",
+            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE to "incompatible",
+            PackageInstaller.STATUS_FAILURE_INVALID to "invalid",
+            PackageInstaller.STATUS_FAILURE_STORAGE to "storage",
+            PackageInstaller.STATUS_FAILURE to "failure",
+            PackageInstaller.STATUS_PENDING_USER_ACTION to "blocked",
+            // A status this version does not know.
+            99 to "failure",
+        )
+
+        expected.forEach { (status, reason) -> assertEquals("status $status", reason, AppInstallAnswer.fromInstallerStatus(status).reason) }
+        assertEquals(AppInstallAnswer.SUCCESS, AppInstallAnswer.fromInstallerStatus(PackageInstaller.STATUS_SUCCESS))
+        assertEquals(AppInstallAnswer.PENDING_USER_ACTION, AppInstallAnswer.fromInstallerStatus(PackageInstaller.STATUS_PENDING_USER_ACTION))
+    }
+
+    @Test
+    fun `a failure the installer answers finishes the deferred command and asks for a check-in`() = runTest {
+        gateway.downloadBytes = apk
+        val phone = phone()
+        phone.executor.execute(listOf(update()))
+
+        phone.updater.onInstallerAnswer("c-1", AppInstallAnswer.CONFLICT, FakeAppUpdateInstaller.SESSION_ID)
+
+        assertEquals(installFailed("conflict"), result("c-1"))
+        assertEquals(1, scheduler.requests)
+        assertTrue(installer.abandoned.isEmpty())
+        // The command comes back once more: the stored result is posted, nothing runs.
+        assertEquals(0, phone.executor.execute(listOf(update())))
+        assertEquals(1, installer.installs.size)
+        assertEquals(installFailed("conflict"), result("c-1"))
+        // No late timeout.
+        advanceTimeBy(AppUpdater.INSTALL_TIMEOUT_MILLIS + 1)
+        runCurrent()
+        assertTrue(gateway.results.all { it.second == installFailed("conflict") })
+    }
+
+    @Test
+    fun `a prompt for the driver counts as blocked and the session is abandoned`() = runTest {
+        gateway.downloadBytes = apk
+        val phone = phone()
+        phone.executor.execute(listOf(update()))
+
+        phone.updater.onInstallerAnswer("c-1", AppInstallAnswer.PENDING_USER_ACTION, FakeAppUpdateInstaller.SESSION_ID)
+
+        assertEquals(installFailed("blocked"), result("c-1"))
+        assertEquals(listOf(FakeAppUpdateInstaller.SESSION_ID), installer.abandoned)
+    }
+
+    @Test
+    fun `no answer within five minutes is install_failed timeout`() = runTest {
+        gateway.downloadBytes = apk
+        val phone = phone()
+        phone.executor.execute(listOf(update()))
+
+        advanceTimeBy(AppUpdater.INSTALL_TIMEOUT_MILLIS - 1)
+        runCurrent()
+        assertTrue(gateway.results.isEmpty())
+        advanceTimeBy(2)
+        runCurrent()
+
+        assertEquals(installFailed("timeout"), result("c-1"))
+        assertEquals(listOf(FakeAppUpdateInstaller.SESSION_ID), installer.abandoned)
+        assertEquals(1, scheduler.requests)
+        // An answer that still arrives does not change what the office was told.
+        phone.updater.onInstallerAnswer("c-1", AppInstallAnswer.FAILURE, FakeAppUpdateInstaller.SESSION_ID)
+        assertEquals(1, gateway.results.size)
+    }
+
+    @Test
+    fun `a second update while one runs is busy, and the next one runs when the first is over`() = runTest {
+        gateway.downloadBytes = apk
+        val phone = phone()
+        phone.executor.execute(listOf(update("c-1")))
+
+        assertEquals(1, phone.executor.execute(listOf(update("c-2"))))
+        assertEquals(DeviceCommandResult.failed("busy"), result("c-2"))
+        assertEquals(1, installer.installs.size)
+
+        phone.updater.onInstallerAnswer("c-1", AppInstallAnswer.ABORTED, FakeAppUpdateInstaller.SESSION_ID)
+        assertEquals(0, phone.executor.execute(listOf(update("c-3"))))
+        assertEquals(listOf("c-1", "c-3"), installer.installs.map { it.first })
+    }
+
+    @Test
+    fun `an update that failed before the installer does not leave the phone busy`() = runTest {
+        gateway.downloadBytes = apk
+        gateway.downloadFailure = RemoteException.Offline()
+        val phone = phone()
+        phone.executor.execute(listOf(update("c-1")))
+
+        gateway.downloadFailure = null
+        assertEquals(0, phone.executor.execute(listOf(update("c-2"))))
+
+        assertEquals(listOf("c-2"), installer.installs.map { it.first })
+    }
+
+    @Test
+    fun `after the update replaced the process the command is answered installed`() = runTest {
+        gateway.downloadBytes = apk
+        phone().executor.execute(listOf(update()))
+        assertTrue(gateway.results.isEmpty())
+
+        // The new version starts and checks in: the command is in the ledger without a result.
+        installer.installedVersionCode = 5
+        assertEquals(1, phone().executor.execute(listOf(update())))
+
+        assertEquals(DeviceCommandResult.succeeded("installed"), result("c-1"))
+        assertEquals(1, installer.installs.size)
+        assertEquals(1, gateway.calls.count { it.startsWith("download") })
+    }
+
+    @Test
+    fun `a process that died without the update is answered interrupted and nothing is installed again`() = runTest {
+        gateway.downloadBytes = apk
+        phone().executor.execute(listOf(update()))
+
+        assertEquals(1, phone().executor.execute(listOf(update())))
+
+        assertEquals(DeviceCommandResult.failed("interrupted"), result("c-1"))
+        assertEquals(1, installer.installs.size)
+    }
+
+    @Test
+    fun `the installer's answer reaching a new process finishes the command once`() = runTest {
+        gateway.downloadBytes = apk
+        phone().executor.execute(listOf(update()))
+
+        // The answer started a new process: nothing waits in memory, the ledger knows the command.
+        val restarted = phone()
+        installer.installedVersionCode = 5
+        restarted.updater.onInstallerAnswer("c-1", AppInstallAnswer.SUCCESS, FakeAppUpdateInstaller.SESSION_ID)
+
+        assertEquals(DeviceCommandResult.succeeded("installed"), result("c-1"))
+        assertEquals(1, scheduler.requests)
+        // The check-in that follows posts the stored result again and does nothing else.
+        assertEquals(0, restarted.executor.execute(listOf(update())))
+        assertTrue(gateway.results.all { it.second == DeviceCommandResult.succeeded("installed") })
+
+        // An answer for a command this phone never started is ignored.
+        restarted.updater.onInstallerAnswer("c-unknown", AppInstallAnswer.SUCCESS, null)
+        assertNull(gateway.results.firstOrNull { it.first == "c-unknown" })
+    }
+
+    private companion object {
+        /** Invented sample value. */
+        const val RELEASE_ID = "0b0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61"
+    }
+}

@@ -32,6 +32,7 @@ import com.dynamictransport.dynamicone.testing.TEST_DEVICE_ID
 import com.dynamictransport.dynamicone.testing.TEST_DEVICE_SECRET
 import com.dynamictransport.dynamicone.testing.TEST_NOW
 import com.dynamictransport.dynamicone.testing.XorCryptoBox
+import com.dynamictransport.dynamicone.testing.appUpdater
 import com.dynamictransport.dynamicone.testing.command
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -67,7 +68,7 @@ class DeviceManagementRepositoryTest {
         sessionPreferences = sessionPreferences,
         statusCollector = FixedDeviceStatusCollector(),
         policyApplier = DevicePolicyApplier(controller, state, NoOpLogger),
-        executor = DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), controller, alerts, FakeRemoteSessionCommands(), NoOpLogger),
+        executor = DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), controller, alerts, FakeRemoteSessionCommands(), appUpdater(ledger, gateway), NoOpLogger),
         pushTokens = pushTokens,
         scheduler = scheduler,
         appInfo = appInfo,

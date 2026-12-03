@@ -70,9 +70,10 @@ class DeviceCommandExecutor @Inject constructor(
     private val policy: DevicePolicyController,
     private val alerts: DeviceAlerts,
     private val remoteSessions: RemoteSessionCommands,
+    private val appUpdates: AppUpdater,
     private val logger: AppLogger,
 ) {
-    /** Commands waiting for the driver in this process (the remote session consent screen). */
+    /** Commands waiting in this process: for the driver (remote session consent) or for the system's installer. */
     private val waiting: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
 
     private sealed interface Outcome {
@@ -123,6 +124,7 @@ class DeviceCommandExecutor @Inject constructor(
             DeviceCommandTypes.WIPE -> wipe(command)
             DeviceCommandTypes.REMOTE_SESSION_REQUEST -> remoteSessionRequest(command)
             DeviceCommandTypes.REMOTE_SESSION_END -> Outcome.Done(remoteSessionEnd(command))
+            DeviceCommandTypes.APP_UPDATE -> appUpdate(command)
             else -> Outcome.Done(DeviceCommandResult.unsupported(DETAIL_UNKNOWN_TYPE))
         }
     } catch (e: CancellationException) {
@@ -201,11 +203,26 @@ class DeviceCommandExecutor @Inject constructor(
         return DeviceCommandResult.succeeded()
     }
 
-    /** The process ended while the command ran: it is not run a second time. */
-    private suspend fun interrupted(command: DeviceCommand): DeviceCommandResult {
-        if (command.type != DeviceCommandTypes.REMOTE_SESSION_REQUEST) return DeviceCommandResult.failed(DETAIL_INTERRUPTED)
-        command.payload["sessionId"]?.takeIf { it.isNotBlank() }?.let { remoteSessions.declineUnanswered(it) }
-        return DeviceCommandResult.succeeded(DETAIL_TIMEOUT)
+    /**
+     * docs/29 §5.1: the device owner role first, then the payload, the download and the installer. A successful
+     * install replaces the process, so the result is deferred once the installer has the package.
+     */
+    private suspend fun appUpdate(command: DeviceCommand): Outcome {
+        if (!policy.isDeviceOwner) return Outcome.Done(DeviceCommandResult.unsupported(DETAIL_NOT_DEVICE_OWNER))
+        return appUpdates.update(command)?.let { Outcome.Done(it) } ?: Outcome.Deferred
+    }
+
+    /**
+     * The process ended while the command ran: it is not run a second time. An `app.update` ends the process when it
+     * works (docs/29 §5.1 step 8): the installed version tells how it went.
+     */
+    private suspend fun interrupted(command: DeviceCommand): DeviceCommandResult = when (command.type) {
+        DeviceCommandTypes.REMOTE_SESSION_REQUEST -> {
+            command.payload["sessionId"]?.takeIf { it.isNotBlank() }?.let { remoteSessions.declineUnanswered(it) }
+            DeviceCommandResult.succeeded(DETAIL_TIMEOUT)
+        }
+        DeviceCommandTypes.APP_UPDATE -> appUpdates.afterRestart(command)
+        else -> DeviceCommandResult.failed(DETAIL_INTERRUPTED)
     }
 
     companion object {
@@ -223,5 +240,15 @@ class DeviceCommandExecutor @Inject constructor(
         const val DETAIL_TIMEOUT = "timeout"
         const val DETAIL_DECLINED = "declined"
         const val DETAIL_ACCEPTED = "accepted"
+
+        // docs/29 §5.1
+        const val DETAIL_ALREADY_INSTALLED = "already_installed"
+        const val DETAIL_INSTALLED = "installed"
+        const val DETAIL_NO_SPACE = "no_space"
+        const val DETAIL_DOWNLOAD_FAILED = "download_failed"
+        const val DETAIL_CHECKSUM_MISMATCH = "checksum_mismatch"
+
+        /** Followed by `aborted`, `blocked`, `conflict`, `incompatible`, `invalid`, `storage`, `failure` or `timeout`. */
+        const val DETAIL_INSTALL_FAILED_PREFIX = "install_failed:"
     }
 }

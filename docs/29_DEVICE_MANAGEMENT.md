@@ -200,8 +200,64 @@ app itself when it holds `WRITE_SECURE_SETTINGS` (granted over adb on the test d
 `adb shell pm grant com.dynamictransport.dynamicone android.permission.WRITE_SECURE_SETTINGS`).
 The service does nothing outside an accepted session.
 
-## 5. Not in this phase
+## 5. App update from DynamicONE (agreed 2026-12-03)
 
-Silent app updates (APK hosting + `PackageInstaller`), QR provisioning of a factory-reset
-phone, location, kiosk mode, password reset. The test phone is made device owner with
+Intune no longer distributes the app to managed phones, so the office uploads each APK to
+DynamicONE and the phone installs it by itself. Only the app's own package is ever installed.
+
+### 5.1 Command `app.update` (needs device owner)
+
+Payload:
+
+```json
+{
+  "releaseId": "uuid",
+  "versionCode": 5,
+  "versionName": "0.4.0",
+  "sizeBytes": 5254962,
+  "sha256": "64 hex digits, upper or lower case"
+}
+```
+
+The command lives for 24 hours. Device action, in this order:
+
+1. Not device owner → `unsupported` / `not_device_owner`.
+2. Missing or malformed payload → `failed` / `invalid_payload`.
+3. Installed `versionCode` >= payload `versionCode` → `succeeded` / `already_installed`.
+4. Free space below `sizeBytes` × 2 + 50 MB → `failed` / `no_space`.
+5. Download (§5.2) into the app's cache directory. Any network or HTTP error → `failed` /
+   `download_failed`. Delete the file on every exit path.
+6. The file's length and SHA-256 must equal the payload → otherwise `failed` / `checksum_mismatch`.
+7. `PackageInstaller` session: `MODE_FULL_INSTALL`, `setAppPackageName(own package)`,
+   `setRequireUserAction(USER_ACTION_NOT_REQUIRED)` on API 31+, write the file, `commit` with a
+   `PendingIntent` to an unexported receiver.
+8. The result is **deferred**: a successful install replaces the process before anything can be
+   posted.
+   - Installer answers a failure → `failed` / `install_failed:{reason}` where reason is one of
+     `aborted`, `blocked`, `conflict` (signature differs from the installed app), `incompatible`,
+     `invalid`, `storage`, `failure`. `STATUS_PENDING_USER_ACTION` counts as `blocked` (the
+     session is abandoned; a managed phone never shows an install prompt).
+   - No answer within 5 minutes and the process is still alive → `failed` / `install_failed:timeout`.
+   - After the update Android sends `MY_PACKAGE_REPLACED`; the app requests a check-in. The
+     command comes back because it has no result yet. For an `app.update` command found in the
+     ledger without a result and not waiting in this process: installed `versionCode` >= payload
+     `versionCode` → `succeeded` / `installed`, otherwise `failed` / `interrupted`.
+
+Only one `app.update` runs at a time; a second one arriving meanwhile answers `failed` / `busy`.
+
+### 5.2 `GET mdm/app-releases/{releaseId}/download` (device credential)
+
+`200` with `Content-Type: application/vnd.android.package-archive` and `Content-Length`; the body
+is the APK. `404 app_release_not_found` when the release does not exist or was removed. `401
+device_not_enrolled` as everywhere. The download is streamed to disk, never held in memory.
+
+### 5.3 What the office sees
+
+The check-in already reports `appVersion` / `appVersionCode`, so the office knows when the
+update arrived. A debug build can only be replaced by a debug build signed with the same key,
+a release build by a release build: a mismatch ends in `install_failed:conflict`.
+
+## 6. Not in this phase
+
+QR provisioning of a factory-reset phone, location, kiosk mode, password reset. The test phone is made device owner with
 `adb shell dpm set-device-owner com.dynamictransport.dynamicone/.core.mdm.DeviceOwnerReceiver`.

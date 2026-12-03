@@ -135,6 +135,20 @@
             android:name=".core.mdm.DeviceAlertReceiver"
             android:exported="false" />
 
+        <!-- The system installer's answer to an app update from DynamicONE (docs/29 §5.1). -->
+        <receiver
+            android:name=".core.mdm.AppUpdateStatusReceiver"
+            android:exported="false" />
+
+        <!-- After an update a managed phone checks in at once (docs/29 §5.1); a system broadcast. -->
+        <receiver
+            android:name=".core.mdm.AppUpdatedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- The office asks to see the screen (docs/29 §4); opened only by the request's full-screen notification. -->
         <activity
             android:name=".core.remote.RemoteSessionActivity"

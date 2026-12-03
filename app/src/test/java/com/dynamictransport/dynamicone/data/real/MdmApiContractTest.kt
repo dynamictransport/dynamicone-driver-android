@@ -25,7 +25,10 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import okhttp3.mockwebserver.SocketPolicy
+import okio.Buffer
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -35,6 +38,7 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.io.File
 import java.time.Instant
 
 /**
@@ -240,6 +244,73 @@ class MdmApiContractTest {
         assertEquals("POST", request.method)
         assertEquals("/api/driver/v1/mdm/remote-sessions/s-1/decline", request.requestUrl?.encodedPath)
         assertTrue(request.getHeader("Authorization")!!.startsWith("Device "))
+    }
+
+    @Test
+    fun `an app release is downloaded as a stream into the file with the device credential`() = runBlocking {
+        val apk = ByteArray(200_000) { (it % 251).toByte() }
+        server.enqueue(
+            MockResponse()
+                .setHeader("Content-Type", "application/vnd.android.package-archive")
+                .setBody(Buffer().write(apk)),
+        )
+        val target = File.createTempFile("release", ".apk").apply { deleteOnExit() }
+
+        gateway.downloadAppRelease("0b0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61", target, maxBytes = apk.size + 1L)
+
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/api/driver/v1/mdm/app-releases/0b0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61/download", request.requestUrl?.encodedPath)
+        assertEquals("Device 6f1d2c3b4a594e6f8a7b9c0d1e2f3a4b.$TEST_DEVICE_SECRET", request.getHeader("Authorization"))
+        assertArrayEquals(apk, target.readBytes())
+    }
+
+    @Test
+    fun `a download never writes more than the announced size`() = runBlocking {
+        server.enqueue(MockResponse().setBody(Buffer().write(ByteArray(50_000))))
+        val target = File.createTempFile("release", ".apk").apply { deleteOnExit() }
+
+        gateway.downloadAppRelease("r-1", target, maxBytes = 10_001)
+
+        assertEquals(10_001L, target.length())
+    }
+
+    @Test
+    fun `a removed release is a 404 with app_release_not_found and a retired device a 401`() = runBlocking {
+        val target = File.createTempFile("release", ".apk").apply { deleteOnExit() }
+        server.enqueue(problemResponse(404, MdmErrorCodes.APP_RELEASE_NOT_FOUND))
+        server.enqueue(problemResponse(401, MdmErrorCodes.DEVICE_NOT_ENROLLED))
+
+        try {
+            gateway.downloadAppRelease("r-1", target, maxBytes = 100)
+            fail("expected NotFound")
+        } catch (e: RemoteException.NotFound) {
+            assertEquals("app_release_not_found", e.problem?.code)
+        }
+        try {
+            gateway.downloadAppRelease("r-1", target, maxBytes = 100)
+            fail("expected Unauthorized")
+        } catch (e: RemoteException.Unauthorized) {
+            assertEquals(MdmErrorCodes.DEVICE_NOT_ENROLLED, e.problem?.code)
+        }
+        assertEquals(0L, target.length())
+    }
+
+    @Test
+    fun `a download that breaks off is a failure, never a short file taken for the whole`() = runBlocking {
+        server.enqueue(
+            MockResponse()
+                .setBody(Buffer().write(ByteArray(50_000)))
+                .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY),
+        )
+        val target = File.createTempFile("release", ".apk").apply { deleteOnExit() }
+
+        try {
+            gateway.downloadAppRelease("r-1", target, maxBytes = 50_001)
+            fail("expected Offline")
+        } catch (_: RemoteException.Offline) {
+            // The caller deletes the file.
+        }
     }
 
     @Test

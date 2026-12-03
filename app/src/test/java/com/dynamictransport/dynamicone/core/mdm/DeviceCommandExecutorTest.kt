@@ -12,6 +12,7 @@ import com.dynamictransport.dynamicone.testing.InMemoryPreferencesDataStore
 import com.dynamictransport.dynamicone.testing.MutableClock
 import com.dynamictransport.dynamicone.testing.NoOpLogger
 import com.dynamictransport.dynamicone.testing.TEST_NOW
+import com.dynamictransport.dynamicone.testing.appUpdater
 import com.dynamictransport.dynamicone.testing.command
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -33,7 +34,7 @@ class DeviceCommandExecutorTest {
     /** A new instance is the app after a restart: only the stored ids survive. */
     private fun executor(): DeviceCommandExecutor {
         val ledger = DeviceCommandLedger(dataStore, clock)
-        return DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), policy, alerts, remoteSessions, NoOpLogger)
+        return DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), policy, alerts, remoteSessions, appUpdater(ledger, gateway), NoOpLogger)
     }
 
     private fun result(id: String): DeviceCommandResult = gateway.results.last { it.first == id }.second
@@ -118,7 +119,7 @@ class DeviceCommandExecutorTest {
             }
         }
         val ledger = DeviceCommandLedger(dataStore, clock)
-        val executor = DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), observingPolicy, alerts, remoteSessions, NoOpLogger)
+        val executor = DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), observingPolicy, alerts, remoteSessions, appUpdater(ledger, gateway), NoOpLogger)
 
         assertEquals(1, executor.execute(listOf(command("c-1", DeviceCommandTypes.WIPE))))
 
@@ -140,7 +141,7 @@ class DeviceCommandExecutorTest {
         val gatewayDown = FakeDeviceManagementGateway().apply { resultFailure = RemoteException.Offline() }
         val ledger = DeviceCommandLedger(dataStore, clock)
         // The restart takes the process down before the result reaches the server.
-        DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gatewayDown), policy, alerts, remoteSessions, NoOpLogger)
+        DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gatewayDown), policy, alerts, remoteSessions, appUpdater(ledger, gatewayDown), NoOpLogger)
             .execute(listOf(command("c-1", DeviceCommandTypes.REBOOT)))
         assertEquals(listOf("reboot"), policy.calls)
 

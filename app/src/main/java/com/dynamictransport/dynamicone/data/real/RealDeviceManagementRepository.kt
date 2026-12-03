@@ -33,13 +33,17 @@ import com.dynamictransport.dynamicone.domain.model.EnrollmentCode
 import com.dynamictransport.dynamicone.domain.repository.AppInfo
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementGateway
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.io.File
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
@@ -101,6 +105,31 @@ class ApiDeviceManagementGateway @Inject constructor(
 
     override suspend fun declineRemoteSession(sessionId: String) {
         apiCall { api.declineRemoteSession(sessionId).requireSuccess() }
+    }
+
+    override suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long) {
+        apiCall {
+            withContext(Dispatchers.IO) {
+                val response = api.downloadAppRelease(releaseId)
+                response.requireSuccess()
+                val body = response.body() ?: throw RemoteException.InvalidResponse()
+                body.use {
+                    it.byteStream().use { input ->
+                        target.outputStream().use { output ->
+                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                            var written = 0L
+                            while (written < maxBytes) {
+                                ensureActive()
+                                val read = input.read(buffer, 0, minOf(buffer.size.toLong(), maxBytes - written).toInt())
+                                if (read < 0) break
+                                output.write(buffer, 0, read)
+                                written += read
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun MdmCheckInResponseDto.toDomain() = DeviceCheckIn(

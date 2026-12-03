@@ -87,6 +87,9 @@ object DeviceCommandTypes {
     const val WIPE = "wipe"
     const val REMOTE_SESSION_REQUEST = "remoteSession.request"
     const val REMOTE_SESSION_END = "remoteSession.end"
+
+    /** docs/29 §5.1. */
+    const val APP_UPDATE = "app.update"
 }
 
 data class DeviceEnrollment(val credential: DeviceCredential, val checkInSeconds: Long?)

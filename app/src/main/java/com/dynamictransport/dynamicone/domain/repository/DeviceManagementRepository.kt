@@ -7,6 +7,7 @@ import com.dynamictransport.dynamicone.domain.model.DeviceEnrollment
 import com.dynamictransport.dynamicone.domain.model.DeviceStatus
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 import java.time.Instant
 
 /**
@@ -36,4 +37,10 @@ interface DeviceManagementGateway {
     suspend fun postCommandResult(commandId: String, result: DeviceCommandResult)
 
     suspend fun declineRemoteSession(sessionId: String)
+
+    /**
+     * docs/29 §5.2: the APK of [releaseId], streamed into [target] and never held in memory. Reading stops after
+     * [maxBytes]. The caller owns the file, also when the call fails.
+     */
+    suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long)
 }

@@ -5,10 +5,13 @@ import kotlinx.serialization.json.JsonObject
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response as HttpResponse
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Streaming
 import java.util.concurrent.TimeUnit
 
 /**
@@ -32,6 +35,14 @@ interface MdmApi {
     /** 204. */
     @POST("remote-sessions/{sessionId}/decline")
     suspend fun declineRemoteSession(@Path("sessionId") sessionId: String): Response<Unit>
+
+    /**
+     * docs/29 §5.2: the APK as `application/vnd.android.package-archive`, read as a stream. 404
+     * `app_release_not_found`.
+     */
+    @Streaming
+    @GET("app-releases/{releaseId}/download")
+    suspend fun downloadAppRelease(@Path("releaseId") releaseId: String): Response<ResponseBody>
 }
 
 @Serializable
@@ -116,6 +127,7 @@ object MdmErrorCodes {
     const val DEVICE_NOT_ENROLLED = "device_not_enrolled"
     const val ENROLLMENT_CODE_INVALID = "enrollment_code_invalid"
     const val COMMAND_NOT_FOUND = "command_not_found"
+    const val APP_RELEASE_NOT_FOUND = "app_release_not_found"
 }
 
 /** Path of the MDM endpoints below the Driver API base URL. */
@@ -138,6 +150,19 @@ class DeviceAuthInterceptor(
     }
 }
 
+/** docs/29 §5.2: an APK comes over the phone's mobile network; a stalled download gets more patience than a JSON call. */
+class DownloadTimeoutInterceptor : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): HttpResponse {
+        val request = chain.request()
+        if (request.method != "GET" || !request.url.encodedPath.endsWith("/download")) return chain.proceed(request)
+        return chain.withReadTimeout(DOWNLOAD_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS).proceed(request)
+    }
+
+    companion object {
+        const val DOWNLOAD_READ_TIMEOUT_SECONDS = 120
+    }
+}
+
 object MdmHttpClients {
 
     /**
@@ -146,6 +171,7 @@ object MdmHttpClients {
      */
     fun device(base: OkHttpClient, source: DeviceAuthorizationSource): OkHttpClient = base.newBuilder()
         .addInterceptor(DeviceAuthInterceptor(source))
+        .addInterceptor(DownloadTimeoutInterceptor())
         .build()
 
     /** The remote session stream stays open for the whole session: no read timeout. */
