@@ -28,8 +28,11 @@ interface DeviceManagementRepository {
     /** Exchanges the office's enrolment code for the device credential and sends the first check-in. */
     suspend fun enroll(code: String): EnrollResult
 
-    /** Reports the device state, applies the policy and runs the commands the server returns. */
-    suspend fun checkIn(): CheckInResult
+    /**
+     * Reports the device state, applies the policy and runs the commands the server returns. With [quick] (a push,
+     * which has only seconds) a command that downloads is left for the worker's check-in.
+     */
+    suspend fun checkIn(quick: Boolean = false): CheckInResult
 }
 
 /** The MDM endpoints (docs/29 §3). Failures are `RemoteException`s; nothing is retried here. */

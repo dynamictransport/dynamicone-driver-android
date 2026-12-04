@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.CancellationException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,6 +89,40 @@ class AppUpdateTest {
     private fun downloadFile() = File(installer.downloadDirectory, AppUpdater.DOWNLOAD_FILE_NAME)
 
     private fun installFailed(reason: String) = DeviceCommandResult.failed("install_failed:$reason")
+
+    @Test
+    fun `a push has only seconds - the update is left for the worker's check-in and runs there`() = runTest {
+        gateway.downloadBytes = apk
+        val phone = phone()
+
+        assertEquals(0, phone.executor.execute(listOf(update()), quick = true))
+
+        assertEquals(1, scheduler.requests)
+        assertTrue(gateway.calls.none { it.startsWith("download:") })
+        assertTrue(gateway.results.isEmpty())
+
+        // The worker's check-in brings the same command again.
+        assertEquals(0, phone.executor.execute(listOf(update())))
+        assertEquals(listOf("c-1"), installer.installs.map { it.first })
+        assertTrue(gateway.results.isEmpty())
+    }
+
+    @Test
+    fun `a check-in the system stopped during the download starts the update again instead of reporting interrupted`() = runTest {
+        gateway.downloadBytes = apk
+        gateway.downloadFailure = CancellationException("worker stopped")
+        val phone = phone()
+
+        assertTrue(runCatching { phone.executor.execute(listOf(update())) }.exceptionOrNull() is CancellationException)
+        assertTrue(gateway.results.isEmpty())
+        assertFalse(downloadFile().exists())
+
+        gateway.downloadFailure = null
+        assertEquals(0, phone.executor.execute(listOf(update())))
+
+        assertEquals(listOf("c-1"), installer.installs.map { it.first })
+        assertTrue(gateway.results.isEmpty())
+    }
 
     @Test
     fun `the wire names are the contract's`() {

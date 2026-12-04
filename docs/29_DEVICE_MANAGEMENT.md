@@ -154,7 +154,8 @@ Store the applied `version` and report it as `policyVersionApplied`.
 
 ### 3.6 Push
 
-Data-only, high priority: `{ "type": "device.command" }`. The app answers with a check-in.
+Data-only, high priority: `{ "type": "device.command" }`. The app answers with a check-in
+(an `app.update` is handed to the worker's check-in, §5.1).
 Nothing else is in the push.
 
 ## 4. Remote session
@@ -256,6 +257,13 @@ The command lives for 24 hours. Device action, in this order:
      `versionCode` → `succeeded` / `installed`, otherwise `failed` / `interrupted`.
 
 Only one `app.update` runs at a time; a second one arriving meanwhile answers `failed` / `busy`.
+
+The download takes minutes on a slow network, so it never runs inside the check-in a push
+started (§3.6, about 15 seconds): that check-in leaves an `app.update` it has not started
+untouched and asks for the worker's check-in, which runs it. When the system stops a check-in
+during steps 4–7, the command is forgotten and starts again with the next check-in; it is not
+reported as `interrupted`. (Until 0.4.1 a published release failed with `interrupted` on every
+phone the push reached, and only the server's retry six hours later installed it.)
 
 ### 5.2 `GET mdm/app-releases/{releaseId}/download` (device credential)
 

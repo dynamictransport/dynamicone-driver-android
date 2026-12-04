@@ -9,6 +9,8 @@ import com.dynamictransport.dynamicone.domain.model.DeviceCommandTypes
 import com.dynamictransport.dynamicone.domain.model.RemoteSessionRequest
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementGateway
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -88,12 +90,17 @@ class DeviceCommandExecutor @Inject constructor(
         data object Reported : Outcome
     }
 
-    /** @return how many commands were finished by this call; the caller checks in again when there were any. */
-    suspend fun execute(commands: List<DeviceCommand>): Int {
+    /**
+     * @param quick the caller has only seconds (a push, docs/29 §3.6): a command that takes longer is left for the
+     * check-in of the worker, which is asked for here.
+     * @return how many commands were finished by this call; the caller checks in again when there were any.
+     */
+    suspend fun execute(commands: List<DeviceCommand>, quick: Boolean = false): Int {
         var finished = 0
         for (command in commands) {
             val handled = ledger.find(command.id)
             when {
+                quick && handled == null && command.type in LONG_RUNNING -> appUpdates.postpone()
                 handled?.result != null -> reporter.post(command.id, handled.result)
                 handled != null -> if (command.id !in waiting) {
                     reporter.report(command.id, interrupted(command))
@@ -102,7 +109,15 @@ class DeviceCommandExecutor @Inject constructor(
                 else -> {
                     ledger.begin(command.id, command.expiresAt)
                     logger.event("device_command", mapOf("type" to command.type))
-                    when (val outcome = run(command)) {
+                    val outcome = try {
+                        run(command)
+                    } catch (e: CancellationException) {
+                        // The system stopped the check-in (docs/29 §5.1 step 5): the download starts again with the
+                        // next one instead of being reported as interrupted.
+                        if (command.type in LONG_RUNNING) withContext(NonCancellable) { ledger.forget(command.id) }
+                        throw e
+                    }
+                    when (outcome) {
                         is Outcome.Done -> {
                             reporter.report(command.id, outcome.result)
                             finished++
@@ -245,6 +260,9 @@ class DeviceCommandExecutor @Inject constructor(
     }
 
     companion object {
+        /** Commands that download: minutes on a slow network. */
+        val LONG_RUNNING = setOf(DeviceCommandTypes.APP_UPDATE)
+
         const val DEFAULT_RING_SECONDS = 60
         const val MIN_RING_SECONDS = 5
         const val MAX_RING_SECONDS = 600

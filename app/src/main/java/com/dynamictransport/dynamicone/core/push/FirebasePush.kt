@@ -241,9 +241,10 @@ class DriverMessagingService : FirebaseMessagingService() {
         if (appInfo.isDemoMode) return
         when (message.data[EXTRA_TYPE]) {
             // The office has a command for this phone (docs/29 §3.6): the answer is a check-in, with or without a
-            // signed-in account. When it cannot finish here, the worker sends it as soon as the system allows.
+            // signed-in account. When it cannot finish here, the worker sends it as soon as the system allows; an
+            // app update (a download of minutes) is always left to the worker.
             TYPE_DEVICE_COMMAND -> if (appInfo.isDeviceManagementEnabled) {
-                val result = runBlocking { withTimeoutOrNull(SIGNAL_TIMEOUT_MILLIS) { deviceManagement.checkIn() } }
+                val result = runBlocking { withTimeoutOrNull(SIGNAL_TIMEOUT_MILLIS) { deviceManagement.checkIn(quick = true) } }
                 if (result == null || result == CheckInResult.OFFLINE || result == CheckInResult.FAILED) deviceCheckIns.requestCheckIn()
             }
             // The planner rings this device, or silences it because another device answered (docs/25 §4).

@@ -142,6 +142,9 @@ class AppUpdater @Inject constructor(
     private var sessionId: Int? = null
     private var timeout: Job? = null
 
+    /** The update came with a check-in that has only seconds (a push): the worker's check-in runs it. */
+    fun postpone() = scheduler.requestCheckIn()
+
     /**
      * Steps 2–7 of docs/29 §5.1; the caller has checked the device owner role.
      * @return null when the installer has the package: the result is deferred (step 8).

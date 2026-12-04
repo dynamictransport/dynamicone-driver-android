@@ -245,6 +245,9 @@ class DeviceCommandLedger @Inject constructor(
         )
     }
 
+    /** A command that was stopped before it did anything lasting: it runs again when it comes back. */
+    suspend fun forget(id: String) = update { entries -> entries.filterNot { it.id == id && it.status == null } }
+
     suspend fun clear() {
         dataStore.edit { it.remove(HANDLED) }
     }

@@ -271,13 +271,13 @@ class RealDeviceManagementRepository @Inject constructor(
         return EnrollResult.ENROLLED
     }
 
-    override suspend fun checkIn(): CheckInResult {
+    override suspend fun checkIn(quick: Boolean): CheckInResult {
         if (!enabled) return CheckInResult.NOT_ENROLLED
         return checkInMutex.withLock {
             var result = CheckInResult.DONE
             // A finished command is followed by one more check-in (docs/29 §3.2); the rounds are bounded.
             for (round in 1..MAX_ROUNDS) {
-                val (outcome, finished) = checkInOnce()
+                val (outcome, finished) = checkInOnce(quick)
                 result = outcome
                 if (outcome != CheckInResult.DONE || finished == 0) break
             }
@@ -285,7 +285,7 @@ class RealDeviceManagementRepository @Inject constructor(
         }
     }
 
-    private suspend fun checkInOnce(): Pair<CheckInResult, Int> {
+    private suspend fun checkInOnce(quick: Boolean): Pair<CheckInResult, Int> {
         if (credentials.read() == null) return CheckInResult.NOT_ENROLLED to 0
         policyApplier.onEnrolled()
         val reply = try {
@@ -315,7 +315,7 @@ class RealDeviceManagementRepository @Inject constructor(
             // docs/29 §6: evaluated at every check-in, whatever the policy's version.
             managed.apply(it)
         }
-        return CheckInResult.DONE to executor.execute(reply.commands)
+        return CheckInResult.DONE to executor.execute(reply.commands, quick)
     }
 
     /** docs/29 §2: the credential goes, the worker stops and the restrictions are lifted. */
@@ -347,5 +347,5 @@ object UnavailableDeviceManagementRepository : DeviceManagementRepository {
 
     override suspend fun enroll(code: String): EnrollResult = EnrollResult.FAILED
 
-    override suspend fun checkIn(): CheckInResult = CheckInResult.NOT_ENROLLED
+    override suspend fun checkIn(quick: Boolean): CheckInResult = CheckInResult.NOT_ENROLLED
 }

@@ -406,6 +406,7 @@ class FakeDeviceManagementRepository : DeviceManagementRepository {
     var checkInResult = CheckInResult.DONE
     val codes = mutableListOf<String>()
     var checkIns = 0
+    var quickCheckIns = 0
 
     override suspend fun isEnrolled(): Boolean = enrolled.value
 
@@ -418,8 +419,9 @@ class FakeDeviceManagementRepository : DeviceManagementRepository {
         return enrollResult
     }
 
-    override suspend fun checkIn(): CheckInResult {
+    override suspend fun checkIn(quick: Boolean): CheckInResult {
         checkIns++
+        if (quick) quickCheckIns++
         return checkInResult
     }
 }
