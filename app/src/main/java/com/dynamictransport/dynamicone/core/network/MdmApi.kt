@@ -44,6 +44,10 @@ interface MdmApi {
     @GET("app-releases/{releaseId}/download")
     suspend fun downloadAppRelease(@Path("releaseId") releaseId: String): Response<ResponseBody>
 
+    /** docs/29 §8.2: 204. */
+    @POST("apps")
+    suspend fun reportApps(@Body body: MdmAppsReportDto): Response<Unit>
+
     /** docs/29 §6.3: the company wallpaper, JPEG or PNG, read as a stream. 404 `wallpaper_not_found`. */
     @Streaming
     @GET("wallpapers/{id}")
@@ -99,6 +103,8 @@ data class MdmCheckInRequestDto(
     val mobileDataRestricted: Boolean?,
     val wallpaperIdApplied: String?,
     val location: MdmLocationDto?,
+    // docs/29 §8.1; null on a phone that is not device owner.
+    val appsHash: String? = null,
 ) {
     /** The position stays out of logs. */
     override fun toString(): String = "MdmCheckInRequestDto(appVersionCode=$appVersionCode)"
@@ -119,6 +125,31 @@ data class MdmCheckInResponseDto(
     val checkInSeconds: Long? = null,
     val policy: MdmPolicyDto? = null,
     val commands: List<MdmCommandDto>? = null,
+    val reportApps: Boolean = false,
+)
+
+@Serializable
+data class MdmAppsReportDto(
+    val hash: String,
+    val apps: List<MdmReportedAppDto>,
+) {
+    override fun toString(): String = "MdmAppsReportDto(apps=${apps.size})"
+}
+
+@Serializable
+data class MdmReportedAppDto(
+    val packageName: String,
+    val label: String,
+    val system: Boolean,
+    val hidden: Boolean,
+    val protected: Boolean,
+    /** Base64 PNG. */
+    val icon: String?,
+)
+
+@Serializable
+data class MdmAppControlDto(
+    val visiblePackages: List<String>? = null,
 )
 
 @Serializable
@@ -138,6 +169,8 @@ data class MdmPolicyDto(
     val dataAllowedPackages: List<String>? = null,
     val trackLocation: Boolean = false,
     val wallpaper: MdmWallpaperDto? = null,
+    // docs/29 §8; null = app control off.
+    val appControl: MdmAppControlDto? = null,
 )
 
 @Serializable

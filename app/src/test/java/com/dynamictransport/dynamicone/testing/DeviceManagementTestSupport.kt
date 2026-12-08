@@ -4,7 +4,11 @@ import android.content.Intent
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.AppUpdater
 import com.dynamictransport.dynamicone.core.common.AppDirectories
+import com.dynamictransport.dynamicone.core.mdm.CatalogApp
 import com.dynamictransport.dynamicone.core.mdm.DeviceAlerts
+import com.dynamictransport.dynamicone.core.mdm.DeviceAppControl
+import com.dynamictransport.dynamicone.core.mdm.PhoneAppCatalog
+import com.dynamictransport.dynamicone.domain.model.PhoneApp
 import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInSender
 import com.dynamictransport.dynamicone.core.mdm.DeviceLocationSource
 import com.dynamictransport.dynamicone.core.mdm.DeviceLocator
@@ -139,6 +143,39 @@ class FakeDevicePolicyController(
     override fun enableLocation() {
         locationEnabled++
     }
+
+    /** The apps hidden right now; [refusedToHide] are apps the system will not hide. */
+    val hiddenApps = mutableSetOf<String>()
+    val refusedToHide = mutableSetOf<String>()
+
+    override fun setApplicationHidden(packageName: String, hidden: Boolean): Boolean {
+        failure?.let { throw it }
+        if (hidden && packageName in refusedToHide) return false
+        calls += (if (hidden) "hide:" else "show:") + packageName
+        if (hidden) hiddenApps += packageName else hiddenApps -= packageName
+        return true
+    }
+
+    override fun isApplicationHidden(packageName: String): Boolean = packageName in hiddenApps
+}
+
+/** The phone's launcher apps; hidden ones stay listed, like the package manager lists them. */
+class FakePhoneAppCatalog(
+    override val ownPackage: String = "com.dynamictransport.dynamicone",
+    var apps: List<CatalogApp> = listOf(
+        CatalogApp("com.dynamictransport.dynamicone", "DynamicONE", false),
+        CatalogApp("com.google.android.dialer", "Phone", true),
+        CatalogApp("com.google.android.youtube", "YouTube", true),
+        CatalogApp("de.dkv.app", "DKV", false),
+        CatalogApp("com.whatsapp", "WhatsApp", false),
+    ),
+    var protected: Set<String> = setOf("com.dynamictransport.dynamicone", "com.google.android.dialer"),
+) : PhoneAppCatalog {
+    override fun launcherApps(alsoHidden: Set<String>): List<CatalogApp> = apps
+
+    override fun protectedPackages(): Set<String> = protected
+
+    override fun icon(packageName: String): ByteArray? = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47)
 }
 
 class FakeMobileDataUsage(var bytes: Long? = 0L) : MobileDataUsage {
@@ -202,6 +239,8 @@ class ManagedDeviceHarness(
     val apps = FakeInstalledApps()
     val wallpaperSetter = FakeDeviceWallpaperSetter(controller)
     val location = FakeDeviceLocationSource()
+    val catalog = FakePhoneAppCatalog()
+    val appControl = DeviceAppControl(controller, state, catalog, NoOpLogger)
     val cacheDir: File = Files.createTempDirectory("managed-device-test").toFile().apply { deleteOnExit() }
     val settings = ManagedDeviceSettings(
         controller,
@@ -210,6 +249,7 @@ class ManagedDeviceHarness(
         apps,
         DeviceWallpaperSync(gateway, wallpaperSetter, controller, state, AppDirectories(cacheDir, cacheDir), NoOpLogger, Dispatchers.Unconfined),
         DeviceLocator(location, clock),
+        appControl,
         clock,
         NoOpLogger,
     )
@@ -346,6 +386,16 @@ class FakeDeviceManagementGateway : DeviceManagementGateway {
         calls += "wallpaper:$wallpaperId"
         val bytes = wallpapers[wallpaperId] ?: throw RemoteException.NotFound()
         target.writeBytes(bytes.copyOf(minOf(bytes.size.toLong(), maxBytes).toInt()))
+    }
+
+    /** Every app list that arrived (docs/29 §8.2), with its fingerprint. */
+    val appReports = mutableListOf<Pair<String, List<PhoneApp>>>()
+    var appsFailure: RemoteException? = null
+
+    override suspend fun reportApps(hash: String, apps: List<PhoneApp>) {
+        calls += "apps"
+        appsFailure?.let { throw it }
+        appReports += hash to apps
     }
 }
 

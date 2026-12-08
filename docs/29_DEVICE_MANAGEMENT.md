@@ -365,3 +365,51 @@ is null when tracking is off or no position is known.
 
 QR provisioning of a factory-reset phone, a location track, kiosk mode, password reset. The test phone is made device owner with
 `adb shell dpm set-device-owner com.dynamictransport.dynamicone/.core.mdm.DeviceOwnerReceiver`.
+
+## 8. App control (agreed 2026-12-08, app 0.5.0)
+
+The office decides which apps a driver sees. Apps are only **hidden**
+(`DevicePolicyManager.setApplicationHidden`), never uninstalled: data stays and an app comes back at
+once. Device owner only; a phone that is not device owner sends no `appsHash` and hides nothing.
+
+### 8.1 Check-in
+
+Request: `"appsHash": "32 hex digits"`, the fingerprint of the app list of §8.2 without icons
+(SHA-256 of the sorted `package|label|system|hidden|protected` lines, first 32 hex digits).
+
+Response: `"reportApps": true` when the server does not hold a list with that fingerprint, and in
+`policy`:
+
+```json
+{ "appControl": { "visiblePackages": ["com.dynamictransport.dynamicone", "de.dkv.app"] } }
+```
+
+`appControl` null or missing = app control is off: every app the phone hid is shown again.
+Evaluated at every check-in, like §6.
+
+### 8.2 `POST mdm/apps` (device credential)
+
+Sent when the check-in answered `reportApps`, and after a check-in that hid or showed an app.
+
+```json
+{
+  "hash": "the appsHash of the same list",
+  "apps": [
+    { "packageName": "com.google.android.youtube", "label": "YouTube", "system": true,
+      "hidden": false, "protected": false, "icon": "base64 PNG, 64×64, or null" }
+  ]
+}
+```
+
+`204`. `400 validation_failed` for more than 400 apps, a malformed package name or a repeated one.
+The apps are those with a launcher activity (`MATCH_UNINSTALLED_PACKAGES`, so hidden ones are
+listed too, but only with `FLAG_INSTALLED`), plus the apps this app hid. Labels are cut at 120
+characters. A failed send is not retried by itself: the next check-in asks again.
+
+### 8.3 Applying
+
+Hidden = every listed app − `visiblePackages` − protected apps. **Protected** (never hidden): the
+app itself, every home screen app (`CATEGORY_HOME`), the default dialer and `com.android.systemui`.
+Only apps whose hidden state differs are touched. The packages hidden now are stored on the phone
+(they outlive the enrolment) so they can be shown again. On retirement (`401 device_not_enrolled`)
+every hidden app is shown again. A newly installed app is hidden at the next check-in.

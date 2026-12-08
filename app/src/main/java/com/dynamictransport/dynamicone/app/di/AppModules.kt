@@ -212,6 +212,7 @@ import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceStatusCollector
 import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceWallpaperSetter
 import com.dynamictransport.dynamicone.core.mdm.AndroidInstalledApps
 import com.dynamictransport.dynamicone.core.mdm.AndroidMobileDataUsage
+import com.dynamictransport.dynamicone.core.mdm.AndroidPhoneAppCatalog
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.DeviceAlerts
 import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInScheduler
@@ -223,6 +224,7 @@ import com.dynamictransport.dynamicone.core.mdm.DeviceStatusCollector
 import com.dynamictransport.dynamicone.core.mdm.DeviceWallpaperSetter
 import com.dynamictransport.dynamicone.core.mdm.InstalledApps
 import com.dynamictransport.dynamicone.core.mdm.MobileDataUsage
+import com.dynamictransport.dynamicone.core.mdm.PhoneAppCatalog
 import com.dynamictransport.dynamicone.core.mdm.RemoteSessionCommands
 import com.dynamictransport.dynamicone.core.mdm.WorkManagerDeviceCheckInScheduler
 import com.dynamictransport.dynamicone.core.network.MDM_PATH
@@ -720,6 +722,9 @@ abstract class BindingsModule {
 
     @Binds
     abstract fun bindInstalledApps(impl: AndroidInstalledApps): InstalledApps
+
+    @Binds
+    abstract fun bindPhoneAppCatalog(impl: AndroidPhoneAppCatalog): PhoneAppCatalog
 
     @Binds
     abstract fun bindDeviceWallpaperSetter(impl: AndroidDeviceWallpaperSetter): DeviceWallpaperSetter

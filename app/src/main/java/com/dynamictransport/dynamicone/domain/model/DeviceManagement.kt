@@ -58,6 +58,22 @@ data class DevicePolicy(
     val trackLocation: Boolean = false,
     /** Null: the wallpaper is left alone. */
     val wallpaper: DeviceWallpaper? = null,
+    /**
+     * docs/29 §8. Null: app control is off and every app this app hid is shown again. Otherwise only these packages
+     * (and the protected ones) stay visible among the apps with a home-screen icon.
+     */
+    val visiblePackages: Set<String>? = null,
+)
+
+/** An app with a home-screen icon, as reported to the office (docs/29 §8.2). */
+class PhoneApp(
+    val packageName: String,
+    val label: String,
+    val system: Boolean,
+    val hidden: Boolean,
+    val protected: Boolean,
+    /** Small PNG, or null when the phone could not draw the icon. */
+    val iconPng: ByteArray?,
 )
 
 /** The company wallpaper (docs/29 §6.3). [sha256] is 64 hex digits, lower case. */
@@ -76,6 +92,8 @@ data class DeviceManagedReport(
     val mobileDataRestricted: Boolean? = null,
     val wallpaperIdApplied: String? = null,
     val location: DeviceLocation? = null,
+    /** docs/29 §8.1: fingerprint of the app list; the server asks for the list when it does not know it. */
+    val appsHash: String? = null,
 ) {
     companion object {
         val NONE = DeviceManagedReport()
@@ -137,6 +155,8 @@ data class DeviceCheckIn(
     val checkInSeconds: Long?,
     val policy: DevicePolicy?,
     val commands: List<DeviceCommand>,
+    /** docs/29 §8.1: the server wants the app list (`mdm/apps`). */
+    val reportApps: Boolean = false,
 )
 
 enum class EnrollResult {

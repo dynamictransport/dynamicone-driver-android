@@ -2,6 +2,7 @@ package com.dynamictransport.dynamicone.data.real
 
 import com.dynamictransport.dynamicone.core.common.AppLogger
 import com.dynamictransport.dynamicone.core.common.toInstantOrNull
+import com.dynamictransport.dynamicone.core.mdm.AppControlRule
 import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInScheduler
 import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInSender
 import com.dynamictransport.dynamicone.core.mdm.DeviceCommandExecutor
@@ -12,6 +13,8 @@ import com.dynamictransport.dynamicone.core.mdm.DevicePolicyApplier
 import com.dynamictransport.dynamicone.core.mdm.DeviceStatusCollector
 import com.dynamictransport.dynamicone.core.mdm.ManagedDeviceSettings
 import com.dynamictransport.dynamicone.core.network.MdmApi
+import com.dynamictransport.dynamicone.core.network.MdmAppsReportDto
+import com.dynamictransport.dynamicone.core.network.MdmReportedAppDto
 import com.dynamictransport.dynamicone.core.network.MdmCheckInRequestDto
 import com.dynamictransport.dynamicone.core.network.MdmCheckInResponseDto
 import com.dynamictransport.dynamicone.core.network.MdmCommandResultRequestDto
@@ -35,6 +38,7 @@ import com.dynamictransport.dynamicone.domain.model.DevicePolicy
 import com.dynamictransport.dynamicone.domain.model.DeviceStatus
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
 import com.dynamictransport.dynamicone.domain.model.EnrollmentCode
+import com.dynamictransport.dynamicone.domain.model.PhoneApp
 import com.dynamictransport.dynamicone.domain.repository.AppInfo
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementGateway
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementRepository
@@ -53,6 +57,7 @@ import retrofit2.Response
 import java.io.File
 import java.time.Clock
 import java.time.Instant
+import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -112,6 +117,7 @@ class ApiDeviceManagementGateway @Inject constructor(
                 mobileDataRestricted = managed.mobileDataRestricted,
                 wallpaperIdApplied = managed.wallpaperIdApplied,
                 location = managed.location?.let { MdmLocationDto(it.lat, it.lon, it.accuracyM, it.at.toString()) },
+                appsHash = managed.appsHash,
             ),
         )
     }.toDomain()
@@ -122,6 +128,16 @@ class ApiDeviceManagementGateway @Inject constructor(
 
     override suspend fun declineRemoteSession(sessionId: String) {
         apiCall { api.declineRemoteSession(sessionId).requireSuccess() }
+    }
+
+    override suspend fun reportApps(hash: String, apps: List<PhoneApp>) {
+        val body = MdmAppsReportDto(
+            hash = hash,
+            apps = apps.map {
+                MdmReportedAppDto(it.packageName, it.label, it.system, it.hidden, it.protected, it.iconPng?.let(Base64.getEncoder()::encodeToString))
+            },
+        )
+        apiCall { api.reportApps(body).requireSuccess() }
     }
 
     override suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long) =
@@ -176,6 +192,9 @@ class ApiDeviceManagementGateway @Inject constructor(
                     dataAllowedPackages = dto.dataAllowedPackages.orEmpty().map { it.trim() }.filter { it.isNotEmpty() },
                     trackLocation = dto.trackLocation,
                     wallpaper = dto.wallpaper?.toDomain(),
+                    visiblePackages = dto.appControl?.let { control ->
+                        control.visiblePackages.orEmpty().map { it.trim() }.filterTo(mutableSetOf()) { it.isNotEmpty() }
+                    },
                 )
             }
         },
@@ -183,6 +202,7 @@ class ApiDeviceManagementGateway @Inject constructor(
             val id = dto.id?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             DeviceCommand(id = id, type = dto.type.orEmpty(), payload = dto.payload.plainValues(), expiresAt = dto.expiresAt?.toInstantOrNull())
         },
+        reportApps = reportApps,
     )
 
     /** A wallpaper the phone could not check (docs/29 §6.3) is no wallpaper: the one on the phone is left alone. */
@@ -310,12 +330,24 @@ class RealDeviceManagementRepository @Inject constructor(
                 scheduler.startPeriodic(wanted, replace = true)
             }
         }
-        reply.policy?.let {
+        val appsChanged = reply.policy?.let {
             policyApplier.apply(it)
-            // docs/29 §6: evaluated at every check-in, whatever the policy's version.
+            // docs/29 §6, §8: evaluated at every check-in, whatever the policy's version.
             managed.apply(it)
-        }
+        } ?: false
+        // docs/29 §8.2: the office asked for the list, or apps were just hidden or shown.
+        if (reply.reportApps || appsChanged) reportApps()
         return CheckInResult.DONE to executor.execute(reply.commands, quick)
+    }
+
+    /** A list that cannot be sent now is asked for again by the next check-in: its fingerprint stays unknown to the server. */
+    private suspend fun reportApps() {
+        val apps = managed.apps() ?: return
+        try {
+            gateway.reportApps(AppControlRule.hash(apps), apps)
+        } catch (e: RemoteException) {
+            logger.warn("device apps report", e)
+        }
     }
 
     /** docs/29 §2: the credential goes, the worker stops and the restrictions are lifted. */

@@ -174,6 +174,17 @@ class DeviceManagementStateStore @Inject constructor(
         dataStore.edit { it[WALLPAPER_ID] = id }
     }
 
+    /**
+     * The apps this app hid (docs/29 §8): a hidden app no longer shows up among the launcher apps, so this list is how
+     * the phone finds them again to show them. Like the lists above it describes the phone and outlives the enrolment.
+     */
+    suspend fun hiddenPackages(): Set<String> =
+        dataStore.data.first()[HIDDEN_PACKAGES]?.split(PACKAGE_SEPARATOR)?.filterTo(mutableSetOf()) { it.isNotEmpty() }.orEmpty()
+
+    suspend fun setHiddenPackages(packages: Set<String>) {
+        dataStore.edit { it[HIDDEN_PACKAGES] = packages.sorted().joinToString(PACKAGE_SEPARATOR) }
+    }
+
     /** The device was retired: nothing of the old enrolment is kept. */
     suspend fun clearEnrolment() {
         dataStore.edit {
@@ -198,6 +209,7 @@ class DeviceManagementStateStore @Inject constructor(
         private val METERED_PACKAGES = stringPreferencesKey("metered_data_disabled_packages")
         private val MOBILE_DATA_RESTRICTED = booleanPreferencesKey("mobile_data_restricted")
         private val WALLPAPER_ID = stringPreferencesKey("wallpaper_id_applied")
+        private val HIDDEN_PACKAGES = stringPreferencesKey("hidden_packages")
         private const val PACKAGE_SEPARATOR = "\n"
     }
 }

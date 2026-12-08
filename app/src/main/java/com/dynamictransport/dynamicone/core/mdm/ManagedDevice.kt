@@ -8,6 +8,7 @@ import com.dynamictransport.dynamicone.domain.model.DeviceCheckIn
 import com.dynamictransport.dynamicone.domain.model.DeviceLocation
 import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
 import com.dynamictransport.dynamicone.domain.model.DevicePolicy
+import com.dynamictransport.dynamicone.domain.model.PhoneApp
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementGateway
 import java.time.Clock
 import javax.inject.Inject
@@ -25,6 +26,7 @@ class ManagedDeviceSettings @Inject constructor(
     private val apps: InstalledApps,
     private val wallpaper: DeviceWallpaperSync,
     private val locator: DeviceLocator,
+    private val appControl: DeviceAppControl,
     private val clock: Clock,
     private val logger: AppLogger,
 ) {
@@ -48,24 +50,35 @@ class ManagedDeviceSettings @Inject constructor(
             } else {
                 null
             },
+            appsHash = appControl.hash(),
         )
     }
+
+    /** The app list for `mdm/apps` (docs/29 §8.2), with icons; null when the phone cannot tell. */
+    suspend fun apps(): List<PhoneApp>? = appControl.apps(withIcons = true)
 
     /** The check-in with [report] reached the server. */
     fun onDelivered(report: DeviceManagedReport) = locator.onDelivered(report.location)
 
-    /** The server's answer: the §6 fields of [policy] are put in force. */
-    suspend fun apply(policy: DevicePolicy) {
-        if (!controller.isDeviceOwner) return
+    /**
+     * The server's answer: the §6 and §8 fields of [policy] are put in force.
+     * @return true when an app was hidden or shown, so the office's app list is out of date.
+     */
+    suspend fun apply(policy: DevicePolicy): Boolean {
+        if (!controller.isDeviceOwner) return false
         state.setHeldPolicy(policy.dataPeriodStart, policy.trackLocation)
+        // Apps first: a newly hidden app is then also left out of the mobile data list below.
+        val appsChanged = appControl.apply(policy.visiblePackages)
         applyMobileData(policy)
         wallpaper.sync(policy.wallpaper, policy.blockWallpaperChange)
         if (policy.trackLocation) prepareLocation() else locator.forget()
+        return appsChanged
     }
 
-    /** The device was retired: every app gets its mobile data back. The restrictions go with the others. */
+    /** The device was retired: every app comes back and gets its mobile data back. The restrictions go with the others. */
     suspend fun clear() {
         locator.forget()
+        appControl.clear()
         if (!controller.isDeviceOwner || !controller.canRestrictMeteredData) return
         if (state.meteredDataDisabledPackages().isEmpty() && !state.mobileDataRestricted()) return
         if (guarded("metered_data") { controller.setMeteredDataDisabledPackages(emptyList()) }) state.setMobileData(restricted = false, disabledPackages = emptyList())

@@ -182,6 +182,33 @@ class DeviceManagementRepositoryTest {
     }
 
     @Test
+    fun `the app list goes to the office when it asks or when apps were hidden, and a failed send is not fatal`() = runBlocking {
+        val repository = enrolled()
+        gateway.checkIns += DeviceCheckIn(900, policy, emptyList(), reportApps = true)
+        gateway.checkIns += DeviceCheckIn(900, policy.copy(visiblePackages = setOf("de.dkv.app")), emptyList())
+        gateway.checkIns += DeviceCheckIn(900, policy.copy(visiblePackages = setOf("de.dkv.app")), emptyList())
+
+        repository.checkIn()
+        assertEquals(1, gateway.appReports.size)
+        assertEquals(gateway.managedReports[0].appsHash, gateway.appReports[0].first)
+
+        // App control hid YouTube and WhatsApp: the office learns it without asking.
+        repository.checkIn()
+        assertEquals(2, gateway.appReports.size)
+        assertTrue(gateway.appReports[1].second.single { it.packageName == "com.whatsapp" }.hidden)
+
+        // Nothing changed and nobody asked: no list.
+        repository.checkIn()
+        assertEquals(2, gateway.appReports.size)
+
+        gateway.checkIns.clear()
+        gateway.checkIns += DeviceCheckIn(900, policy, emptyList(), reportApps = true)
+        gateway.appsFailure = RemoteException.Offline()
+        assertEquals(CheckInResult.DONE, repository.checkIn())
+        assertTrue(controller.hiddenApps.isEmpty())
+    }
+
+    @Test
     fun `a retired device gets its mobile data back and stops sharing its position`() = runBlocking {
         val repository = enrolled()
         gateway.checkIns += DeviceCheckIn(900, policy.copy(restrictMobileData = true, trackLocation = true), emptyList())

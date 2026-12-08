@@ -66,6 +66,11 @@ interface DevicePolicyController {
 
     /** Turns the phone's location setting on; Android 11+, nothing happens below (docs/29 §6.4). */
     fun enableLocation()
+
+    /** Hides or shows another app (docs/29 §8); device owner only. @return true when the system did it. */
+    fun setApplicationHidden(packageName: String, hidden: Boolean): Boolean
+
+    fun isApplicationHidden(packageName: String): Boolean
 }
 
 @Singleton
@@ -110,6 +115,11 @@ class AndroidDevicePolicyController @Inject constructor(
     override fun enableLocation() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) manager.setLocationEnabled(admin, true)
     }
+
+    override fun setApplicationHidden(packageName: String, hidden: Boolean): Boolean =
+        manager.setApplicationHidden(admin, packageName, hidden)
+
+    override fun isApplicationHidden(packageName: String): Boolean = manager.isApplicationHidden(admin, packageName)
 }
 
 /** Applies the server's policy and lifts it again when the device is retired (docs/29 §2, §3.5). */

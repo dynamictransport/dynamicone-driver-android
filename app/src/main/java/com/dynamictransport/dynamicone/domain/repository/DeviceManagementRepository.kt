@@ -7,6 +7,7 @@ import com.dynamictransport.dynamicone.domain.model.DeviceEnrollment
 import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
 import com.dynamictransport.dynamicone.domain.model.DeviceStatus
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
+import com.dynamictransport.dynamicone.domain.model.PhoneApp
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 import java.time.Instant
@@ -59,4 +60,7 @@ interface DeviceManagementGateway {
 
     /** docs/29 §6.3: the wallpaper image [wallpaperId], streamed into [target] like an app release. */
     suspend fun downloadWallpaper(wallpaperId: String, target: File, maxBytes: Long)
+
+    /** docs/29 §8.2: the phone's apps with a home-screen icon, under the fingerprint the check-in sends. */
+    suspend fun reportApps(hash: String, apps: List<PhoneApp>)
 }
