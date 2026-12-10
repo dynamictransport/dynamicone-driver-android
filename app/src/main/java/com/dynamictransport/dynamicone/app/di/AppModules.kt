@@ -677,6 +677,14 @@ object RepositoryModule {
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class BindingsModule {
+    @Binds
+    abstract fun bindAppLocales(impl: com.dynamictransport.dynamicone.app.AndroidAppLocales): com.dynamictransport.dynamicone.app.AppLocales
+
+    @Binds
+    abstract fun bindAppLanguageChooser(
+        impl: com.dynamictransport.dynamicone.app.AppLanguageController,
+    ): com.dynamictransport.dynamicone.app.AppLanguageChooser
+
 
     @Binds
     abstract fun bindIdGenerator(impl: UuidIdGenerator): IdGenerator

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_wake_up">Oyatma zəngləri</string>
+    <string name="wake_up_channel_description">Ofis sənə zəng edəndə zəngli saat səsi ilə çalır.</string>
+    <string name="wake_up_title_named">%1$s sənə zəng edir</string>
+    <string name="wake_up_title_office">Ofis sənə zəng edir</string>
+    <string name="wake_up_reason_call_office">Zəhmət olmasa, ofisə zəng et.</string>
+    <string name="wake_up_reason_departure_time">Yola düşmək vaxtıdır.</string>
+    <string name="wake_up_reason_loading_time_changed">Yükləmə vaxtı dəyişib.</string>
+    <string name="wake_up_reason_trip_changed">Reysin dəyişib.</string>
+    <string name="wake_up_reason_other">Ofisin indi sənə ehtiyacı var.</string>
+    <string name="wake_up_trip">Reys %1$s</string>
+    <string name="wake_up_acknowledge">OYANMIŞAM</string>
+    <string name="wake_up_office">Ofis</string>
+    <string name="wake_up_home_ringing">%1$s sənə zəng edir</string>
+    <string name="wake_up_home_acknowledged_pending">%1$s zəng etdi · %2$s · cavab göndərilməyi gözləyir</string>
+    <string name="wake_up_home_acknowledged">%1$s zəng etdi · %2$s · cavab verildi</string>
+    <string name="wake_up_home_no_answer">%1$s zəng etdi · %2$s · cavab verilmədi</string>
+    <string name="wake_up_home_stopped">%1$s zəng etdi · %2$s · başqa cihazda cavab verildi</string>
+    <string name="wake_up_permission_notifications">Oyatma zəngləri səssiz qalır: bildirişlər söndürülüb.</string>
+    <string name="wake_up_permission_full_screen">Oyatma zəngləri kilid ekranının üstündə açıla bilmir.</string>
+    <string name="wake_up_permission_battery">Oyatma zəngləri gecikə bilər: batareya optimallaşdırması tətbiqi məhdudlaşdırır.</string>
+    <string name="wake_up_permission_dnd">“Narahat etməyin” tam səssiz rejimdə olanda oyatma zəngləri səslənmir.</string>
+    <string name="wake_up_permission_open">İCAZƏ VER</string>
+</resources>

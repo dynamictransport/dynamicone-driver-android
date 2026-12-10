@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="notification_channel_messages">Паведамленні</string>
+    <string name="notification_new_message">Новае паведамленне</string>
+    <string name="notifications_blocked">Апавяшчэнні выключаны. Уключыце іх, каб даведвацца пра новыя паведамленні.</string>
+    <string name="notifications_enable">Уключыць</string>
+    <string name="push_message_title_trip" tools:ignore="UnusedResources">Рэйс %1$s: новае паведамленне</string>
+    <string name="push_message_title_general" tools:ignore="UnusedResources">Новае паведамленне з офіса</string>
+    <string name="push_message_body" tools:ignore="UnusedResources">Націсніце, каб адкрыць.</string>
+</resources>

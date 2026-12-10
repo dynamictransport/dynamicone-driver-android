@@ -11,6 +11,12 @@
     <string name="language_pl" translatable="false">Polski</string>
     <string name="language_tr" translatable="false">Türkçe</string>
     <string name="language_ru" translatable="false">Русский</string>
+    <string name="language_uk" translatable="false">Українська</string>
+    <string name="language_be" translatable="false">Беларуская</string>
+    <string name="language_uz" translatable="false">O‘zbekcha</string>
+    <string name="language_ky" translatable="false">Кыргызча</string>
+    <string name="language_tg" translatable="false">Тоҷикӣ</string>
+    <string name="language_az" translatable="false">Azərbaycanca</string>
 
     <!-- Common -->
     <string name="common_back">Back</string>

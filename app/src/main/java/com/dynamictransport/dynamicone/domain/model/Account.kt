@@ -46,6 +46,11 @@ data class UserProfile(
     val photoSha256: String? = null,
     /** `me.jobTitle` (docs/22): HR job title shown under the name; null when there is none. */
     val jobTitle: String? = null,
+    /**
+     * `me.languageCode` (docs/30): the app's default language chosen by the server from the employee's citizenship;
+     * null when there is none or the server is older. The app never derives it from anything else.
+     */
+    val languageCode: String? = null,
 )
 
 /**

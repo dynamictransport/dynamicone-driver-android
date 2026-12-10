@@ -12,6 +12,7 @@ import com.dynamictransport.dynamicone.feature.auth.LoginViewModel
 import com.dynamictransport.dynamicone.feature.incident.ReportIncidentViewModel
 import com.dynamictransport.dynamicone.feature.tripdetail.TRIP_ID_ARG
 import com.dynamictransport.dynamicone.testing.FakeAppInfo
+import com.dynamictransport.dynamicone.testing.FakeAppLanguageChooser
 import com.dynamictransport.dynamicone.testing.FakeAuthRepository
 import com.dynamictransport.dynamicone.testing.FakeIncidentRepository
 import com.dynamictransport.dynamicone.testing.FakeTripRepository
@@ -36,7 +37,7 @@ class LoginViewModelTest {
 
     private val auth = FakeAuthRepository()
 
-    private fun viewModel() = LoginViewModel(auth, FakeAppInfo(isDemoMode = true))
+    private fun viewModel() = LoginViewModel(auth, FakeAppInfo(isDemoMode = true), FakeAppLanguageChooser())
 
     @Test
     fun `empty credentials show an error without calling the backend`() = runTest {

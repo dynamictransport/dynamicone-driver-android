@@ -31,9 +31,14 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var restAlarm: RestAlarmController
 
+    @Inject
+    lateinit var appLanguage: AppLanguageController
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        // AppCompat reads the per-app language only once an activity exists (docs/30).
+        appLanguage.start()
         // Phones stay upright; tablets turn freely (mounted landscape in the truck).
         applyScreenOrientationPolicy()
         // Short splash: only until the local session check is done (no network wait).

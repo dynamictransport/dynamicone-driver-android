@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_snapshots">Запити фото дороги</string>
+    <string name="snapshot_notification_title">Запитано фото дороги</string>
+    <string name="snapshot_notification_body">%1$s просить фото дороги. Відкрийте застосунок, щоб його зробити.</string>
+    <string name="snapshot_notification_body_office">Офіс просить фото дороги. Відкрийте застосунок, щоб його зробити.</string>
+    <string name="snapshot_notification_take">Зробити фото</string>
+    <string name="snapshot_notification_dismiss">Не зараз</string>
+    <string name="snapshot_office">Офіс</string>
+    <string name="snapshot_banner_taken">%1$s зробив(-ла) фото дороги</string>
+    <string name="snapshot_banner_taken_office">Офіс зробив фото дороги</string>
+    <string name="snapshot_banner_failed">Фото дороги не зроблено: %1$s</string>
+    <string name="snapshot_home_waiting">%1$s запитав(-ла) фото дороги</string>
+    <string name="snapshot_home_pending_upload">Фото дороги для %1$s · %2$s · очікує відправлення</string>
+    <string name="snapshot_home_uploaded">Фото дороги надіслано: %1$s · %2$s</string>
+    <string name="snapshot_home_failed">Фото дороги не зроблено: %1$s</string>
+    <string name="snapshot_reason_camera">камера недоступна</string>
+    <string name="snapshot_reason_permission">немає дозволу на камеру</string>
+    <string name="snapshot_reason_expired">строк запиту минув</string>
+    <string name="snapshot_reason_dismissed">відхилено</string>
+</resources>

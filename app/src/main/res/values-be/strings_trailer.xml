@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Пацвярджэнне прычэпа пасля прыняцця рэйса (docs/20) -->
+    <string name="trailer_title">Прычэп</string>
+    <string name="trailer_question">Які прычэп пад вашым цягачом?</string>
+    <string name="trailer_change_hint">Каб змяніць, выберыце іншы прычэп.</string>
+    <string name="trailer_planned">Запланаваны</string>
+    <string name="trailer_search">Пошук па нумары</string>
+    <string name="trailer_search_clear">Ачысціць пошук</string>
+    <string name="trailer_no_match">Па вашым запыце прычэп не знойдзены.</string>
+    <string name="trailer_confirm">ПАЦВЕРДЗІЦЬ ПРЫЧЭП</string>
+    <string name="trailer_confirmed_banner">Пацверджана: %1$s</string>
+    <string name="trailer_confirmed_banner_at">Пацверджана: %1$s · %2$s</string>
+    <string name="trailer_confirmed_label">Прычэп (пацверджаны)</string>
+    <string name="trailer_confirmed_message">Прычэп пацверджаны.</string>
+    <string name="trailer_locked">Рэйс пачаты: прычэп тут змяніць нельга.</string>
+    <string name="trailer_none_title">У спісе няма актыўнага прычэпа</string>
+    <string name="trailer_none_body">Патэлефануйце ў офіс. Праграма не можа дадаць прычэп.</string>
+
+    <!-- Экран рэйса, пакуль рэйс нельга пачаць -->
+    <string name="trailer_required_hint">Перад пачаткам пацвердзіце прычэп пад вашым цягачом.</string>
+    <string name="trailer_select_action">ВЫБРАЦЬ ПРЫЧЭП</string>
+</resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_attendance">İş vaxtı</string>
+    <string name="nav_attendance_records">Qeydlərim</string>
+    <string name="profile_more">Daha çox</string>
+    <string name="attendance_title">İş vaxtı</string>
+    <string name="attendance_action_start">İŞƏ BAŞLA</string>
+    <string name="attendance_action_end">İŞİ BİTİR</string>
+    <string name="attendance_cancel_scan">OXUTMANI DAYANDIR</string>
+    <string name="attendance_open_nfc_settings">NFC-Nİ YANDIR</string>
+    <string name="attendance_state_in">Siz işdəsiniz</string>
+    <string name="attendance_state_out">Siz işdə deyilsiniz</string>
+    <string name="attendance_since">Giriş %1$s · %2$s</string>
+    <string name="attendance_scan_in_title">Giriş etiketini oxudun</string>
+    <string name="attendance_scan_out_title">Çıxış etiketini oxudun</string>
+    <string name="attendance_scan_in_body">Telefonun arxasını ofisdəki GİRİŞ etiketinə yaxınlaşdırın.</string>
+    <string name="attendance_scan_out_body">Telefonun arxasını ofisdəki ÇIXIŞ etiketinə yaxınlaşdırın.</string>
+    <string name="attendance_outcome_recorded_in">Giriş qeydə alındı: %1$s</string>
+    <string name="attendance_outcome_recorded_out">Çıxış qeydə alındı: %1$s</string>
+    <string name="attendance_outcome_saved">Serverə qoşulmaq olmur. Qeyd bu telefonda saxlanıldı və avtomatik göndəriləcək.</string>
+    <string name="attendance_hold_access">Göndərilmədi: bu hesab üçün iş vaxtının qeydiyyatı aktiv deyil. Qeyd bu telefonda qalır və ofis onu aktivləşdirən kimi göndəriləcək.</string>
+    <string name="attendance_access_removed">Bu hesab üçün iş vaxtının qeydiyyatı artıq aktiv deyil. Ofislə əlaqə saxlayın.</string>
+    <string name="attendance_outcome_unreadable">Etiketi oxumaq olmadı. Telefonu yenidən etiketə yaxınlaşdırın.</string>
+    <string name="attendance_nfc_disabled">NFC sönülüdür. İş vaxtını qeydə almaq üçün NFC-ni yandırın.</string>
+    <string name="attendance_nfc_not_supported">Bu telefonda NFC yoxdur. İş vaxtını qeydə almaq üçün NFC-li telefon lazımdır.</string>
+    <plurals name="attendance_waiting">
+        <item quantity="one">%d iş vaxtı qeydi bu telefonda gözləyir və bağlantı bərpa olunanda göndəriləcək.</item>
+        <item quantity="other">%d iş vaxtı qeydi bu telefonda gözləyir və bağlantı bərpa olunanda göndəriləcək.</item>
+    </plurals>
+    <string name="attendance_failed_title">Qeydə alınmadı: %1$s · %2$s</string>
+    <string name="attendance_resend">Yenidən göndər</string>
+    <string name="attendance_remove">Sil</string>
+    <string name="attendance_today">Bu gün</string>
+    <string name="attendance_today_empty">Bu gün hələ qeyd yoxdur.</string>
+    <string name="attendance_punch_line">%1$s %2$s</string>
+    <string name="attendance_direction_in">Giriş</string>
+    <string name="attendance_direction_out">Çıxış</string>
+    <string name="attendance_all_records">Bütün iş vaxtı qeydlərim</string>
+    <string name="attendance_failure_tag_unknown">Bu etiket iş vaxtı üçün qeydiyyatda deyil. Ofislə əlaqə saxlayın.</string>
+    <string name="attendance_failure_wrong_tag_in">Bu, giriş etiketi deyil. İşə başlamaq üçün GİRİŞ etiketini oxudun.</string>
+    <string name="attendance_failure_wrong_tag_out">Bu, çıxış etiketi deyil. İşi bitirmək üçün ÇIXIŞ etiketini oxudun.</string>
+    <string name="attendance_failure_time">Server bu qeydin vaxtını qəbul etmədi. Ofislə əlaqə saxlayın.</string>
+    <string name="attendance_failure_access">Bu hesab üçün iş vaxtının qeydiyyatı aktiv deyil. Ofislə əlaqə saxlayın.</string>
+    <string name="attendance_failure_rejected">Server bu qeydi qəbul etmədi.</string>
+    <string name="attendance_records_title">İş vaxtı qeydlərim</string>
+    <string name="attendance_records_empty">Bu ay iş vaxtı qeydi yoxdur.</string>
+    <string name="attendance_worked">İşlənmiş vaxt</string>
+    <string name="attendance_day_complete">Tamamdır</string>
+    <string name="attendance_day_open">Davam edir</string>
+    <string name="attendance_day_incomplete">Qeyd çatışmır</string>
+    <string name="attendance_day_review">Yoxlanılır</string>
+    <string name="attendance_day_unknown">Məlum deyil</string>
+</resources>

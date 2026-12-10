@@ -63,7 +63,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.os.LocaleListCompat
 import com.dynamictransport.dynamicone.R
 import com.dynamictransport.dynamicone.core.design.component.ActionTone
 import com.dynamictransport.dynamicone.core.design.component.ChoiceRow
@@ -80,6 +79,7 @@ import com.dynamictransport.dynamicone.domain.model.SyncState
 import com.dynamictransport.dynamicone.domain.model.Trip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 const val PRIMARY_ACTION_TAG = "primary_action"
 
@@ -400,6 +400,12 @@ enum class AppLanguage(val tag: String?, @param:StringRes val label: Int) {
     POLISH("pl", R.string.language_pl),
     TURKISH("tr", R.string.language_tr),
     RUSSIAN("ru", R.string.language_ru),
+    UKRAINIAN("uk", R.string.language_uk),
+    BELARUSIAN("be", R.string.language_be),
+    UZBEK("uz", R.string.language_uz),
+    KYRGYZ("ky", R.string.language_ky),
+    TAJIK("tg", R.string.language_tg),
+    AZERBAIJANI("az", R.string.language_az),
     ;
 
     companion object {
@@ -409,9 +415,10 @@ enum class AppLanguage(val tag: String?, @param:StringRes val label: Int) {
             return entries.firstOrNull { it.tag != null && it.tag == language } ?: SYSTEM
         }
 
-        fun apply(language: AppLanguage) {
-            val locales = language.tag?.let { LocaleListCompat.forLanguageTags(it) } ?: LocaleListCompat.getEmptyLocaleList()
-            AppCompatDelegate.setApplicationLocales(locales)
+        /** The app language for a server language tag (`uz-Latn` → Uzbek); null when the app does not have it. */
+        fun forTag(tag: String?): AppLanguage? {
+            val language = tag?.let { Locale.forLanguageTag(it).language }?.takeIf { it.isNotEmpty() } ?: return null
+            return entries.firstOrNull { it.tag == language }
         }
     }
 }
@@ -430,7 +437,7 @@ fun LanguageOptions(selected: AppLanguage, onSelect: (AppLanguage) -> Unit, modi
 }
 
 @Composable
-fun LanguagePickerDialog(onDismiss: () -> Unit) {
+fun LanguagePickerDialog(onSelect: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.login_language)) },
@@ -439,7 +446,7 @@ fun LanguagePickerDialog(onDismiss: () -> Unit) {
                 selected = AppLanguage.current(),
                 onSelect = {
                     onDismiss()
-                    AppLanguage.apply(it)
+                    onSelect(it)
                 },
             )
         },

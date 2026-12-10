@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Будзільнік (docs/16) -->
+    <string name="rest_alarm_channel_alarm">Будзільнік</string>
+    <string name="rest_alarm_channel_alarm_description">Звініць гукам будзільніка, калі заканчваецца ваш штодзённы адпачынак.</string>
+    <string name="rest_alarm_channel_reminder">Напаміны пра адпачынак</string>
+    <string name="rest_alarm_channel_reminder_description">Апавяшчэнне, калі заканчваецца ваш штодзённы адпачынак.</string>
+    <string name="rest_alarm_title">Ваш адпачынак скончыўся</string>
+    <string name="rest_alarm_title_soon">Ваш адпачынак хутка скончыцца</string>
+    <string name="rest_alarm_body_before">Ваш штодзённы адпачынак скончыцца ў %1$s. Рыхтуйцеся пачаць змену.</string>
+    <string name="rest_alarm_body_ended">Ваш штодзённы адпачынак скончыўся ў %1$s. Можна пачынаць змену.</string>
+    <string name="rest_alarm_test_title">Тэставы сігнал</string>
+    <string name="rest_alarm_test_body">Так гучыць будзільнік.</string>
+    <string name="rest_alarm_start_shift">ПАЧАЦЬ ЗМЕНУ</string>
+    <string name="rest_alarm_snooze">Адкласці на 10 хв</string>
+    <string name="rest_alarm_stop">Выключыць будзільнік</string>
+
+    <!-- Налады будзільніка -->
+    <string name="rest_alarm_settings_title">Будзільнік адпачынку</string>
+    <string name="rest_alarm_settings_intro">Праграма будзіць вас, калі паводле тахографа заканчваецца ваш штодзённы адпачынак. Будзільнік ставіцца на гэтым тэлефоне і звініць таксама без інтэрнэту.</string>
+    <string name="rest_alarm_settings_mode">Як будзіць?</string>
+    <string name="rest_alarm_mode_alarm">Гук будзільніка (на ўвесь экран)</string>
+    <string name="rest_alarm_mode_notification">Толькі апавяшчэнне</string>
+    <string name="rest_alarm_settings_when">Калі?</string>
+    <string name="rest_alarm_lead_at_end">Калі адпачынак скончыцца</string>
+    <string name="rest_alarm_lead_before">За %1$d хв да канца</string>
+    <string name="rest_alarm_settings_permissions">Налады тэлефона</string>
+    <string name="rest_alarm_permission_notifications">Апавяшчэнні</string>
+    <string name="rest_alarm_permission_exact">Будзільнікі і напаміны (своечасова)</string>
+    <string name="rest_alarm_permission_full_screen">На ўвесь экран на экране блакіроўкі</string>
+    <string name="rest_alarm_permission_on">Дазволена</string>
+    <string name="rest_alarm_permission_off">Не дазволена – будзільнік можа спазніцца або не прагучаць</string>
+    <string name="rest_alarm_permission_open">ДАЗВОЛІЦЬ</string>
+    <string name="rest_alarm_settings_dnd">Рэжым «Не турбаваць» можа заглушыць будзільнік. Дазвольце будзільнікі ў наладах рэжыму «Не турбаваць».</string>
+    <string name="rest_alarm_try">Праверыць будзільнік</string>
+
+    <!-- Картка тахографа -->
+    <string name="driver_day_title">Тахограф</string>
+    <string name="driver_day_rest">Штодзённы адпачынак</string>
+    <string name="driver_day_rest_over">Ваш адпачынак скончыўся</string>
+    <string name="driver_day_rest_ends_at">Скончыцца ў %1$s</string>
+    <string name="driver_day_rest_ended_at">Скончыўся ў %1$s</string>
+    <string name="driver_day_rest_left">Засталося %1$s</string>
+    <string name="driver_day_rest_over_body">Можна пачынаць змену.</string>
+    <string name="driver_day_alarm_at">Будзільнік у %1$s</string>
+    <string name="driver_day_alarm_snoozed">Адкладзены да %1$s</string>
+    <string name="driver_day_alarm_off_for_rest">Выключыць</string>
+    <string name="driver_day_alarm_dismissed">Будзільнік выключаны на гэты адпачынак</string>
+    <string name="driver_day_alarm_on_again">Уключыць</string>
+    <string name="driver_day_alarm_no_notifications">Апавяшчэнні выключаны: будзільнік не можа званіць.</string>
+    <string name="driver_day_alarm_inexact">«Будзільнікі і напаміны» выключаны: будзільнік можа спазніцца на некалькі хвілін.</string>
+    <string name="driver_day_alarm_settings">Налады</string>
+    <string name="driver_day_driving_left">Кіравання сёння засталося: %1$s</string>
+    <string name="driver_day_driving_exceeded">Час кіравання перавышаны на %1$s</string>
+    <string name="driver_day_break_due">Наступны перапынак да %1$s</string>
+    <string name="driver_day_break_due_with">Наступны перапынак да %1$s (%2$s)</string>
+    <string name="driver_day_shift_latest_end">Змена павінна скончыцца да %1$s</string>
+    <string name="driver_day_outdated">Даныя тахографа састарэлі: апошнія ад %1$s</string>
+    <string name="driver_day_outdated_unknown">Даныя тахографа састарэлі</string>
+    <string name="driver_day_infringement">Тахограф паказвае парушэнне.</string>
+    <string name="driver_day_as_of">Даныя тахографа %1$s · арыенціровачна</string>
+    <string name="driver_day_as_of_stale">Апошнія даныя тахографа: %1$s · арыенціровачна</string>
+    <string name="driver_day_indicative">Значэнні арыенціровачныя; вырашальныя даныя тахографа.</string>
+    <string name="driver_day_not_linked">Няма даных тахографа: ваша картка вадзіцеля не прывязана ў Webfleet, таму будзільнік адпачынку нельга паставіць. Звяжыцеся з офісам.</string>
+    <string name="driver_day_no_data">Даных тахографа пакуль няма. Будзільнік адпачынку паставіцца, калі даныя прыйдуць.</string>
+
+    <!-- Пачатак змены: метка аўтамабіля і штодзённая праверка -->
+    <string name="start_shift_title">Пачатак змены</string>
+    <string name="check_title">Штодзённая праверка аўтамабіля</string>
+    <string name="start_shift_cancel">Скасаваць</string>
+    <string name="start_shift_rest_title">Ваш адпачынак яшчэ не скончыўся</string>
+    <string name="start_shift_rest_body">Паводле тахографа ваш штодзённы адпачынак скончыцца ў %1$s (засталося %2$s).</string>
+    <string name="start_shift_rest_note">Калі пачаць зараз, офіс убачыць, што змена пачалася да канца адпачынку.</string>
+    <string name="start_shift_rest_confirm">УСЁ РОЎНА ПАЧАЦЬ</string>
+    <string name="start_shift_rest_wait">Пачакаць</string>
+    <string name="start_shift_scan_title">Адсканіруйце метку аўтамабіля</string>
+    <string name="start_shift_scan_body">Падыдзіце да цягача і прыкладзіце заднюю частку тэлефона да меткі DynamicONE на аўтамабілі.</string>
+    <string name="start_shift_tag_help">Метка не чытаецца? Звяжыцеся з офісам.</string>
+    <string name="start_shift_use_planned">Метка не чытаецца: выкарыстаць %1$s</string>
+    <string name="start_shift_tag_unknown">Гэта метка не прывязана да аўтамабіля. Адсканіруйце метку свайго цягача або звяжыцеся з офісам.</string>
+    <string name="start_shift_nfc_disabled">NFC выключаны. Уключыце NFC, каб адсканіраваць метку аўтамабіля.</string>
+    <string name="start_shift_nfc_not_supported">У гэтым тэлефоне няма NFC, таму метку аўтамабіля нельга адсканіраваць.</string>
+    <string name="start_shift_tag_read">Метка прачытана</string>
+    <string name="start_shift_vehicle_verified">Аўтамабіль распазнаны.</string>
+    <string name="start_shift_vehicle_unverified">Няма злучэння: аўтамабіль праверыцца пры адпраўцы змены.</string>
+    <string name="start_shift_vehicle_manual">Метка не адсканіравана: офіс праверыць аўтамабіль.</string>
+    <string name="start_shift_trailer">Прычэп: %1$s</string>
+    <string name="start_shift_other_vehicle">Гэта не ваш запланаваны аўтамабіль (%1$s). Лагіст гэта ўбачыць.</string>
+    <string name="start_shift_begin_check">ПАЧАЦЬ ПРАВЕРКУ</string>
+    <string name="start_shift_rescan">Адсканіраваць іншую метку</string>
+    <string name="check_progress">Пункт %1$d з %2$d</string>
+    <string name="check_ok">OK</string>
+    <string name="check_defect">ПРАБЛЕМА</string>
+    <string name="check_not_applicable">НЕ ДАТЫЧЫЦЦА</string>
+    <string name="check_answer_ok">OK</string>
+    <string name="check_answer_defect">Праблема</string>
+    <string name="check_answer_not_applicable">Не датычыцца</string>
+    <string name="check_defect_photo_required">Сфатаграфуйце праблему</string>
+    <string name="check_defect_photo_optional">Фота праблемы (неабавязкова)</string>
+    <string name="check_take_photo">Зрабіць фота</string>
+    <string name="check_photo_remove">Выдаліць фота</string>
+    <string name="check_note_optional">Кароткая нататка (неабавязкова)</string>
+    <string name="check_defect_done">ДАЛЕЙ</string>
+    <string name="check_no_defect_after_all">Усё ж няма праблемы</string>
+    <string name="check_photo_required">Спачатку сфатаграфуйце праблему.</string>
+    <string name="check_photo_failed">Не ўдалося захаваць фота. Зрабіце яго зноў.</string>
+    <string name="check_camera_unavailable">На гэтым тэлефоне не знойдзена праграма камеры.</string>
+    <string name="check_camera_permission">Каб зрабіць фота, патрэбны дазвол на камеру.</string>
+    <plurals name="check_summary_items">
+        <item quantity="one">Праверана %d пазіцыя</item>
+        <item quantity="few">Праверана %d пазіцыі</item>
+        <item quantity="many">Праверана %d пазіцый</item>
+        <item quantity="other">Праверана %d пазіцыі</item>
+    </plurals>
+    <string name="check_summary_no_defects">Праблем няма</string>
+    <plurals name="check_summary_defects">
+        <item quantity="one">Паведамлена %d праблема</item>
+        <item quantity="few">Паведамлена %d праблемы</item>
+        <item quantity="many">Паведамлена %d праблем</item>
+        <item quantity="other">Паведамлена %d праблемы</item>
+    </plurals>
+    <plurals name="check_summary_not_applicable">
+        <item quantity="one">%d пазіцыя не датычыцца</item>
+        <item quantity="few">%d пазіцыі не датычацца</item>
+        <item quantity="many">%d пазіцый не датычацца</item>
+        <item quantity="other">%d пазіцыі не датычыцца</item>
+    </plurals>
+    <plurals name="check_photo_count">
+        <item quantity="one">%d фота</item>
+        <item quantity="few">%d фота</item>
+        <item quantity="many">%d фота</item>
+        <item quantity="other">%d фота</item>
+    </plurals>
+    <string name="check_edit">Змяніць</string>
+    <string name="check_summary_defects_note">Праблемы не блакіруюць змену: офіс атрымае іх з фота і вырашыць наконт аўтамабіля.</string>
+    <string name="start_shift_summary_rest">Пачата да канца адпачынку</string>
+    <string name="start_shift_submit">АДПРАВІЦЬ ПРАВЕРКУ І ПАЧАЦЬ ЗМЕНУ</string>
+    <string name="start_shift_start_over">ПАЧАЦЬ НАНОВА</string>
+    <string name="start_shift_recorded">Змена пачата</string>
+    <string name="start_shift_saved">Захавана на гэтым тэлефоне</string>
+    <string name="start_shift_saved_body">Змена і праверка адправяцца аўтаматычна, калі з’явіцца інтэрнэт.</string>
+    <plurals name="start_shift_defects_reported">
+        <item quantity="one">У офіс паведамлена %d праблема.</item>
+        <item quantity="few">У офіс паведамлена %d праблемы.</item>
+        <item quantity="many">У офіс паведамлена %d праблем.</item>
+        <item quantity="other">У офіс паведамлена %d праблемы.</item>
+    </plurals>
+    <string name="start_shift_done">OK</string>
+
+    <!-- Экран змены -->
+    <string name="shift_end_during_trip">Рэйс не завершаны. Можна завяршыць змену для штодзённага адпачынку і працягнуць рэйс у наступную змену.</string>
+    <string name="shift_ended_by">Кім завершана</string>
+    <string name="shift_ended_by_tachograph">Тахограф: пачаўся штодзённы адпачынак</string>
+    <string name="shift_vehicle_identified">Аўтамабіль</string>
+    <string name="shift_vehicle_manual">Метка не адсканіравана – офіс праверыць</string>
+    <string name="shift_vehicle_check">Штодзённая праверка</string>
+    <string name="shift_rest_note">Адпачынак</string>
+    <string name="shift_started_before_rest_end">Пачата да канца адпачынку</string>
+    <string name="shift_command_start">Пачатак змены %1$s</string>
+    <string name="shift_command_end">Канец змены %1$s</string>
+    <string name="shift_command_waiting">Чакае на гэтым тэлефоне; адправіцца аўтаматычна.</string>
+    <plurals name="shift_photos_waiting">
+        <item quantity="one">%d фота чакае адпраўкі</item>
+        <item quantity="few">%d фота чакаюць адпраўкі</item>
+        <item quantity="many">%d фота чакаюць адпраўкі</item>
+        <item quantity="other">%d фота чакае адпраўкі</item>
+    </plurals>
+    <plurals name="shift_photos_failed">
+        <item quantity="one">Сервер не прыняў %d фота</item>
+        <item quantity="few">Сервер не прыняў %d фота</item>
+        <item quantity="many">Сервер не прыняў %d фота</item>
+        <item quantity="other">Сервер не прыняў %d фота</item>
+    </plurals>
+    <string name="shift_hold_access">Не адпраўлена: для гэтага ўліковага запісу не ўключаны доступ вадзіцеля. Даныя застаюцца на гэтым тэлефоне і адправяцца, як толькі офіс яго ўключыць.</string>
+    <string name="shift_failure_tag_unknown">Не запісана: адсканіраваная метка не прывязана да аўтамабіля.</string>
+    <string name="shift_failure_check_invalid">Не запісана: спіс праверкі змяніўся. Пачніце нанова.</string>
+    <string name="shift_failure_time">Не запісана: на тэлефоне няправільны час або запіс занадта стары.</string>
+    <string name="shift_failure_already_active">Не запісана: ужо ідзе іншая змена.</string>
+    <string name="shift_failure_not_active">Не запісана: змена ўжо завершана.</string>
+    <string name="shift_failure_rejected">Не запісана: сервер адхіліў.</string>
+
+    <!-- Рэйс -->
+    <string name="trip_shift_start_first">Перш чым працягваць, пачніце змену каля аўтамабіля.</string>
+</resources>

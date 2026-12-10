@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dynamictransport.dynamicone.R
+import com.dynamictransport.dynamicone.app.AppLanguageChooser
+import com.dynamictransport.dynamicone.feature.common.AppLanguage
 import com.dynamictransport.dynamicone.domain.model.LoginResult
 import com.dynamictransport.dynamicone.domain.repository.AppInfo
 import com.dynamictransport.dynamicone.domain.repository.AuthRepository
@@ -35,6 +37,7 @@ data class LoginUiState(
 class LoginViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     appInfo: AppInfo,
+    private val appLanguage: AppLanguageChooser,
 ) : ViewModel() {
 
     private val form = MutableStateFlow(LoginUiState(isDemoMode = appInfo.isDemoMode))
@@ -56,6 +59,10 @@ class LoginViewModel @Inject constructor(
 
     fun onUsernameChanged(value: String) =
         form.update { it.copy(username = value, twoFactorRequired = false, twoFactorCode = "", error = null) }
+
+    fun onLanguageSelected(language: AppLanguage) {
+        viewModelScope.launch { appLanguage.choose(language) }
+    }
 
     fun onPasswordChanged(value: String) = form.update { it.copy(password = value, error = null) }
 

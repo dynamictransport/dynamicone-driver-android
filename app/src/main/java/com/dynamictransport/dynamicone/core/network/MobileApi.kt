@@ -182,6 +182,8 @@ data class MobileProfileResponseDto(
     val photoSha256: String? = null,
     /** HR job title (docs/22); null when the account has none. */
     val jobTitle: String? = null,
+    /** BCP 47 default app language from the employee's citizenship (docs/30); older servers do not send it. */
+    val languageCode: String? = null,
 )
 
 @Serializable

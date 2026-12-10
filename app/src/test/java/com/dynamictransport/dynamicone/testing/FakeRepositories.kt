@@ -64,6 +64,14 @@ import java.util.Locale
 
 // Test doubles of the domain repositories. Test-only: never part of the app.
 
+class FakeAppLanguageChooser : com.dynamictransport.dynamicone.app.AppLanguageChooser {
+    val chosen = mutableListOf<com.dynamictransport.dynamicone.feature.common.AppLanguage>()
+
+    override suspend fun choose(language: com.dynamictransport.dynamicone.feature.common.AppLanguage) {
+        chosen += language
+    }
+}
+
 class FakeAuthRepository : AuthRepository {
     override val sessionState = MutableStateFlow<SessionState>(SessionState.LoggedIn("drv-1"))
     override val sessionExpired = MutableStateFlow(false)

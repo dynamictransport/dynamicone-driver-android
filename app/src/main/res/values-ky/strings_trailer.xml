@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trailer confirmation after accepting a trip (docs/20_DRIVER_TRAILER_CONFIRMATION.md) -->
+    <string name="trailer_title">Прицеп</string>
+    <string name="trailer_question">Тягачыңызда кайсы прицеп турат?</string>
+    <string name="trailer_change_hint">Өзгөртүү үчүн башка прицепти тандаңыз.</string>
+    <string name="trailer_planned">Пландалган</string>
+    <string name="trailer_search">Номер боюнча издөө</string>
+    <string name="trailer_search_clear">Издөөнү тазалоо</string>
+    <string name="trailer_no_match">Издөөңүзгө дал келген прицеп жок.</string>
+    <string name="trailer_confirm">ПРИЦЕПТИ ЫРАСТОО</string>
+    <string name="trailer_confirmed_banner">Ырасталды: %1$s</string>
+    <string name="trailer_confirmed_banner_at">Ырасталды: %1$s · %2$s</string>
+    <string name="trailer_confirmed_label">Прицеп (ырасталды)</string>
+    <string name="trailer_confirmed_message">Прицеп ырасталды.</string>
+    <string name="trailer_locked">Рейс башталды: прицепти бул жерден өзгөртүүгө болбойт.</string>
+    <string name="trailer_none_title">Тизмеде активдүү прицеп жок</string>
+    <string name="trailer_none_body">Кеңсеге чалыңыз. Колдонмо прицеп кошо албайт.</string>
+
+    <!-- Trip screen while the trip cannot start yet -->
+    <string name="trailer_required_hint">Баштоодон мурун тягачыңыздагы прицепти ырастаңыз.</string>
+    <string name="trailer_select_action">ПРИЦЕПТИ ТАНДОО</string>
+</resources>

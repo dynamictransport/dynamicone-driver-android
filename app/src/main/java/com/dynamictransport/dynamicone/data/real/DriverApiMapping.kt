@@ -466,7 +466,7 @@ internal object DriverApiMapping {
 
     /** An inconsistent answer is an invalid response, never an empty or zero payroll. */
     fun payroll(month: YearMonth, dto: DriverPayrollResponseDto): MonthlyPayroll = when (dto.state) {
-        DriverPayrollStateNames.UNPUBLISHED -> MonthlyPayroll.Unpublished(month, languageTag(dto.languageCode))
+        DriverPayrollStateNames.UNPUBLISHED -> MonthlyPayroll.Unpublished(month)
         DriverPayrollStateNames.PUBLISHED -> {
             val snapshot = dto.payroll ?: throw RemoteException.InvalidResponse()
             val snapshotMonth = if (snapshot.year != null && snapshot.month != null) {
@@ -486,7 +486,6 @@ internal object DriverApiMapping {
                 publishedAt = dto.publishedAtUtc?.toInstantOrNull(),
                 currencies = snapshot.currencies.orEmpty().map(::payrollCurrency),
                 finalized = finalized,
-                languageCode = languageTag(dto.languageCode),
             )
         }
         else -> throw RemoteException.InvalidResponse()

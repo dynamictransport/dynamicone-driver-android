@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tar_phase_upcoming">TAR ще не почався</string>
+    <string name="tar_phase_active">TAR діє</string>
+    <string name="tar_phase_ending_soon">TAR скоро закінчиться</string>
+    <string name="tar_phase_expired">Строк TAR минув</string>
+    <string name="tar_phase_past">Минулий TAR</string>
+    <string name="tar_until_start">До початку TAR</string>
+    <string name="tar_until_end">До кінця TAR</string>
+    <string name="tar_terminal_time">Час терміналу · %1$s</string>
+    <string name="tar_copy">Скопіювати код TAR</string>
+    <string name="tar_copied">Код TAR скопійовано</string>
+    <string name="trip_stale_offline">Немає зв’язку · останнє оновлення %1$s</string>
+    <string name="trip_stale_failed">Не вдалося оновити · останнє оновлення %1$s</string>
+    <string name="trip_stale_no_details">Не вдалося оновити · деталі рейсу ще не завантажено</string>
+    <string name="tar_channel">Попередження TAR</string>
+    <string name="tar_channel_description">Звуковий сигнал за 60, 30, 15 і 5 хвилин до кінця вікна терміналу.</string>
+    <string name="tar_warning_title">TAR %1$s · залишилося %2$d хв</string>
+    <string name="tar_warning_body">%1$s · кінець вікна %2$s (%3$s)</string>
+</resources>

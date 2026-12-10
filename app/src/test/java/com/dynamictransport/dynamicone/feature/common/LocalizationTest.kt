@@ -19,6 +19,12 @@ class LocalizationTest {
         "pl" to setOf("one", "few", "many", "other"),
         "tr" to setOf("one", "other"),
         "ru" to setOf("one", "few", "many", "other"),
+        "uk" to setOf("one", "few", "many", "other"),
+        "be" to setOf("one", "few", "many", "other"),
+        "uz" to setOf("one", "other"),
+        "ky" to setOf("one", "other"),
+        "tg" to setOf("one", "other"),
+        "az" to setOf("one", "other"),
     )
 
     private data class Entry(val text: String, val plurals: Map<String, String>?)

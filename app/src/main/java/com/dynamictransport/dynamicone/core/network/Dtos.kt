@@ -51,6 +51,8 @@ data class DriverProfileResponseDto(
     val preferredLanguageCode: String? = null,
     /** The driver's current fleet vehicle; null without one (backend PR #133). */
     val assignedVehicle: AssignedVehicleDto? = null,
+    /** BCP 47 default app language from the employee's citizenship (docs/30); older servers do not send it. */
+    val languageCode: String? = null,
 )
 
 /** `me.assignedVehicle` of the Driver and Mobile API. */

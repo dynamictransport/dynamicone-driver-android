@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_attendance">Davomat</string>
+    <string name="nav_attendance_records">Yozuvlarim</string>
+    <string name="profile_more">Yana</string>
+    <string name="attendance_title">Davomat</string>
+    <string name="attendance_action_start">ISHNI BOSHLASH</string>
+    <string name="attendance_action_end">ISHNI TUGATISH</string>
+    <string name="attendance_cancel_scan">SKANERLASHNI TO‘XTATISH</string>
+    <string name="attendance_open_nfc_settings">NFC NI YOQISH</string>
+    <string name="attendance_state_in">Siz ishdasiz</string>
+    <string name="attendance_state_out">Siz ishda emassiz</string>
+    <string name="attendance_since">Kelgan vaqt %1$s · %2$s</string>
+    <string name="attendance_scan_in_title">Kelish metkasini skanerlang</string>
+    <string name="attendance_scan_out_title">Ketish metkasini skanerlang</string>
+    <string name="attendance_scan_in_body">Telefonning orqa tomonini ofisdagi KELISH metkasiga tuting.</string>
+    <string name="attendance_scan_out_body">Telefonning orqa tomonini ofisdagi KETISH metkasiga tuting.</string>
+    <string name="attendance_outcome_recorded_in">Kelish qayd etildi: %1$s</string>
+    <string name="attendance_outcome_recorded_out">Ketish qayd etildi: %1$s</string>
+    <string name="attendance_outcome_saved">Server bilan aloqa yo‘q. Yozuv telefonda saqlandi va avtomatik yuboriladi.</string>
+    <string name="attendance_hold_access">Yuborilmadi: bu hisob uchun davomat qayd etish yoqilmagan. Yozuv telefonda saqlanadi va ofis yoqishi bilan yuboriladi.</string>
+    <string name="attendance_access_removed">Bu hisob uchun davomat qayd etish endi yoqilmagan. Ofisga murojaat qiling.</string>
+    <string name="attendance_outcome_unreadable">Metkani o‘qib bo‘lmadi. Telefonni metkaga qayta tuting.</string>
+    <string name="attendance_nfc_disabled">NFC o‘chiq. Ish vaqtini qayd etish uchun NFC ni yoqing.</string>
+    <string name="attendance_nfc_not_supported">Bu telefonda NFC yo‘q. Ish vaqtini qayd etish uchun NFC li telefon kerak.</string>
+    <plurals name="attendance_waiting">
+        <item quantity="one">%d ta davomat yozuvi telefonda kutmoqda va aloqa qaytganda yuboriladi.</item>
+        <item quantity="other">%d ta davomat yozuvi telefonda kutmoqda va aloqa qaytganda yuboriladi.</item>
+    </plurals>
+    <string name="attendance_failed_title">Qayd etilmadi: %1$s · %2$s</string>
+    <string name="attendance_resend">Qayta yuborish</string>
+    <string name="attendance_remove">O‘chirish</string>
+    <string name="attendance_today">Bugun</string>
+    <string name="attendance_today_empty">Bugun hali yozuvlar yo‘q.</string>
+    <string name="attendance_punch_line">%1$s %2$s</string>
+    <string name="attendance_direction_in">Kelish</string>
+    <string name="attendance_direction_out">Ketish</string>
+    <string name="attendance_all_records">Barcha davomat yozuvlarim</string>
+    <string name="attendance_failure_tag_unknown">Bu metka davomat uchun ro‘yxatdan o‘tmagan. Ofisga murojaat qiling.</string>
+    <string name="attendance_failure_wrong_tag_in">Bu kelish metkasi emas. Ishni boshlash uchun KELISH metkasini skanerlang.</string>
+    <string name="attendance_failure_wrong_tag_out">Bu ketish metkasi emas. Ishni tugatish uchun KETISH metkasini skanerlang.</string>
+    <string name="attendance_failure_time">Server bu yozuv vaqtini qabul qilmadi. Ofisga murojaat qiling.</string>
+    <string name="attendance_failure_access">Bu hisob uchun davomat qayd etish yoqilmagan. Ofisga murojaat qiling.</string>
+    <string name="attendance_failure_rejected">Server bu yozuvni qabul qilmadi.</string>
+    <string name="attendance_records_title">Davomat yozuvlarim</string>
+    <string name="attendance_records_empty">Bu oyda davomat yozuvlari yo‘q.</string>
+    <string name="attendance_worked">Ishlangan vaqt</string>
+    <string name="attendance_day_complete">To‘liq</string>
+    <string name="attendance_day_open">Davom etmoqda</string>
+    <string name="attendance_day_incomplete">Yozuv yetishmaydi</string>
+    <string name="attendance_day_review">Tekshirilmoqda</string>
+    <string name="attendance_day_unknown">Noma’lum</string>
+</resources>

@@ -1,7 +1,5 @@
 package com.dynamictransport.dynamicone.feature.payroll
 
-import android.content.res.Configuration
-import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,18 +28,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -68,6 +59,7 @@ import com.dynamictransport.dynamicone.domain.repository.AppInfo
 import com.dynamictransport.dynamicone.domain.repository.PayrollRepository
 import com.dynamictransport.dynamicone.feature.common.DriverFormats
 import com.dynamictransport.dynamicone.feature.common.LabeledDivider
+import com.dynamictransport.dynamicone.feature.common.currentLocale
 import com.dynamictransport.dynamicone.feature.common.messageRes
 import com.dynamictransport.dynamicone.feature.common.payrollTypeLabelRes
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -103,11 +95,6 @@ data class PayrollUiState(
     /** The connected source has no payroll (demo). */
     val unavailable: Boolean = false,
     val isDemoMode: Boolean = false,
-    /**
-     * The server's language for the payroll (BCP 47); null keeps the app's language. While a month is still loading
-     * the language of the last answer on this screen is kept, so the month name does not switch back and forth.
-     */
-    val languageCode: String? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -126,24 +113,20 @@ class PayrollViewModel @Inject constructor(
     private val results = MutableStateFlow<Map<YearMonth, RefreshResult>>(emptyMap())
     private var refreshJob: Job? = null
     private var refreshToken = 0
-    private var lastLanguageCode: String? = null
 
     private val payroll = month.flatMapLatest { selected -> payrollRepository.observePayroll(selected).map { selected to it } }
 
     val uiState: StateFlow<PayrollUiState> = combine(payroll, refreshing, results) { (selected, data), busy, all ->
         val result = all[selected]
-        val confirmed = data.takeIf { result == RefreshResult.SUCCESS }
-        if (confirmed != null) lastLanguageCode = confirmed.languageCode
         PayrollUiState(
             month = selected,
             canGoBack = selected > EARLIEST_MONTH,
             canGoForward = selected < latestMonth,
-            payroll = confirmed,
+            payroll = data.takeIf { result == RefreshResult.SUCCESS },
             refreshing = busy,
             loadError = result?.takeIf { it != RefreshResult.SUCCESS && it != RefreshResult.NOT_SUPPORTED }?.messageRes(),
             unavailable = result == RefreshResult.NOT_SUPPORTED,
             isDemoMode = appInfo.isDemoMode,
-            languageCode = lastLanguageCode,
         )
     }.stateIn(
         viewModelScope,
@@ -209,36 +192,6 @@ fun PayrollRoute(onBack: () -> Unit, viewModel: PayrollViewModel = hiltViewModel
     )
 }
 
-/**
- * The payroll in its own language ([PayrollLanguages]): month, dates, numbers, labels and line types follow the
- * server's language, and every text carries it for the screen reader. The screen's own controls (title, back,
- * refresh, month arrows, error and retry) stay in the app's language like every other screen.
- */
-internal class PayrollDocument(val locale: Locale, private val resources: Resources) {
-    fun string(@StringRes id: Int, vararg args: Any): String = resources.getString(id, *args)
-
-    fun text(value: String): AnnotatedString =
-        AnnotatedString(value, SpanStyle(localeList = LocaleList(locale.toLanguageTag())))
-
-    fun text(@StringRes id: Int, vararg args: Any): AnnotatedString = text(string(id, *args))
-}
-
-@Composable
-private fun rememberPayrollDocument(languageCode: String?): PayrollDocument {
-    val context = LocalContext.current
-    val configuration = LocalConfiguration.current
-    val appResources = LocalResources.current
-    return remember(context, configuration, appResources, languageCode) {
-        val language = PayrollLanguages.resolve(languageCode)
-        if (language == null) {
-            PayrollDocument(configuration.locales[0], appResources)
-        } else {
-            val documentConfiguration = Configuration(configuration).apply { setLocale(language.resourceLocale) }
-            PayrollDocument(language.formatLocale, context.createConfigurationContext(documentConfiguration).resources)
-        }
-    }
-}
-
 @Composable
 fun PayrollScreen(
     state: PayrollUiState,
@@ -247,7 +200,7 @@ fun PayrollScreen(
     onNextMonth: () -> Unit,
     onRefresh: () -> Unit,
 ) {
-    val doc = rememberPayrollDocument(state.languageCode)
+    val locale = currentLocale()
     Scaffold(
         topBar = {
             DriverTopBar(
@@ -277,7 +230,7 @@ fun PayrollScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Dimens.ScreenPadding, vertical = 12.dp),
         ) {
-            MonthSelector(state, doc, onPreviousMonth, onNextMonth)
+            MonthSelector(state, locale, onPreviousMonth, onNextMonth)
             val payroll = state.payroll
             val loadError = state.loadError
             when {
@@ -289,11 +242,11 @@ fun PayrollScreen(
                 )
                 payroll is MonthlyPayroll.Unpublished -> EmptyState(
                     icon = Icons.Filled.EventBusy,
-                    title = doc.text(R.string.payroll_unpublished),
+                    title = stringResource(R.string.payroll_unpublished),
                     body = null,
                     modifier = Modifier.testTag("payroll_unpublished"),
                 )
-                payroll is MonthlyPayroll.Published -> PublishedPayroll(payroll, doc)
+                payroll is MonthlyPayroll.Published -> PublishedPayroll(payroll, locale)
                 loadError != null -> EmptyState(
                     icon = Icons.Filled.CloudOff,
                     title = stringResource(loadError),
@@ -314,13 +267,13 @@ fun PayrollScreen(
 }
 
 @Composable
-private fun MonthSelector(state: PayrollUiState, doc: PayrollDocument, onPreviousMonth: () -> Unit, onNextMonth: () -> Unit) {
+private fun MonthSelector(state: PayrollUiState, locale: Locale, onPreviousMonth: () -> Unit, onNextMonth: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         IconButton(onClick = onPreviousMonth, enabled = state.canGoBack, modifier = Modifier.size(56.dp).testTag("payroll_previous")) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.payroll_previous_month))
         }
         Text(
-            text = doc.text(DriverFormats.month(state.month, doc.locale).replaceFirstChar { it.titlecase(doc.locale) }),
+            text = DriverFormats.month(state.month, locale).replaceFirstChar { it.titlecase(locale) },
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
             modifier = Modifier
@@ -334,69 +287,69 @@ private fun MonthSelector(state: PayrollUiState, doc: PayrollDocument, onPreviou
 }
 
 @Composable
-private fun PublishedPayroll(payroll: MonthlyPayroll.Published, doc: PayrollDocument) {
+private fun PublishedPayroll(payroll: MonthlyPayroll.Published, locale: Locale) {
     payroll.publishedAt?.let {
         Text(
-            text = doc.text(R.string.payroll_published_at, DriverFormats.dayTime(it, doc.locale)),
+            text = stringResource(R.string.payroll_published_at, DriverFormats.dayTime(it, locale)),
             style = MaterialTheme.typography.bodyMedium,
             color = DriverTheme.colors.muted,
         )
     }
     if (payroll.currencies.isEmpty()) {
-        EmptyState(icon = Icons.Filled.Info, title = doc.text(R.string.payroll_no_currency), body = null)
+        EmptyState(icon = Icons.Filled.Info, title = stringResource(R.string.payroll_no_currency), body = null)
     }
     // Currencies stay separate: amounts in different currencies are never added together.
-    payroll.currencies.forEach { CurrencyCard(it, doc) }
-    payroll.finalized?.let { FinalizedCard(it, doc) }
-    StatusBanner(doc.text(R.string.payroll_disclaimer), Icons.Filled.Info, StatusTone.Neutral)
+    payroll.currencies.forEach { CurrencyCard(it, locale) }
+    payroll.finalized?.let { FinalizedCard(it, locale) }
+    StatusBanner(stringResource(R.string.payroll_disclaimer), Icons.Filled.Info, StatusTone.Neutral)
 }
 
 @Composable
-private fun CurrencyCard(currency: PayrollCurrency, doc: PayrollDocument) {
+private fun CurrencyCard(currency: PayrollCurrency, locale: Locale) {
     val code = currency.currencyCode.takeIf { it.isNotBlank() }
     val key = code ?: "UNKNOWN"
     val colors = DriverTheme.colors
     SectionCard(modifier = Modifier.testTag("payroll_currency_$key")) {
         Text(
-            text = doc.text(R.string.payroll_currency, code ?: doc.string(R.string.value_unknown)),
+            text = stringResource(R.string.payroll_currency, code ?: stringResource(R.string.value_unknown)),
             style = MaterialTheme.typography.titleMedium,
         )
         Spacer(Modifier.height(8.dp))
         // The final figure first and large. It is the balance before statutory deductions: never called net pay.
         Column(modifier = Modifier.fillMaxWidth().testTag("payroll_balance_$key")) {
-            Text(doc.text(R.string.payroll_balance), style = MaterialTheme.typography.titleSmall, color = colors.muted)
+            Text(stringResource(R.string.payroll_balance), style = MaterialTheme.typography.titleSmall, color = colors.muted)
             Text(
-                text = signedMoney(currency.balanceBeforeStatutoryDeductions, AmountKind.NEUTRAL, code, doc),
+                text = signedMoney(currency.balanceBeforeStatutoryDeductions, AmountKind.NEUTRAL, code, locale),
                 style = MaterialTheme.typography.displaySmall,
             )
-            Text(doc.text(R.string.payroll_balance_note), style = MaterialTheme.typography.bodySmall, color = colors.muted)
+            Text(stringResource(R.string.payroll_balance_note), style = MaterialTheme.typography.bodySmall, color = colors.muted)
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.CardGap), modifier = Modifier.fillMaxWidth()) {
             SummaryFigure(
-                label = doc.text(R.string.payroll_gross_earnings),
+                label = stringResource(R.string.payroll_gross_earnings),
                 amount = currency.grossEarnings,
                 kind = AmountKind.EARNING,
                 currency = code,
-                doc = doc,
+                locale = locale,
                 modifier = Modifier.weight(1f).testTag("payroll_earnings_total_$key"),
             )
             SummaryFigure(
-                label = doc.text(R.string.payroll_total_deductions),
+                label = stringResource(R.string.payroll_total_deductions),
                 amount = currency.totalDeductions,
                 kind = AmountKind.DEDUCTION,
                 currency = code,
-                doc = doc,
+                locale = locale,
                 modifier = Modifier.weight(1f).testTag("payroll_deductions_total_$key"),
             )
         }
         LabeledDivider()
-        SectionTitle(doc.text(R.string.payroll_earnings), AmountKind.EARNING)
-        AmountRow(doc.text(R.string.payroll_base_gross), currency.baseGross, code, doc, kind = AmountKind.EARNING)
-        LinesSection(doc.text(R.string.payroll_additions), currency.additions, AmountKind.EARNING, code, doc, "payroll_additions_$key")
+        SectionTitle(stringResource(R.string.payroll_earnings), AmountKind.EARNING)
+        AmountRow(stringResource(R.string.payroll_base_gross), currency.baseGross, code, locale, kind = AmountKind.EARNING)
+        LinesSection(stringResource(R.string.payroll_additions), currency.additions, AmountKind.EARNING, code, locale, "payroll_additions_$key")
         LabeledDivider()
-        SectionTitle(doc.text(R.string.payroll_deductions), AmountKind.DEDUCTION)
-        LinesSection(null, currency.deductions, AmountKind.DEDUCTION, code, doc, "payroll_deductions_$key")
+        SectionTitle(stringResource(R.string.payroll_deductions), AmountKind.DEDUCTION)
+        LinesSection(null, currency.deductions, AmountKind.DEDUCTION, code, locale, "payroll_deductions_$key")
     }
 }
 
@@ -417,72 +370,57 @@ private fun AmountKind.color() = when (this) {
  * The category sign in front of the amount as published. Amounts are never recalculated or re-signed: a zero or
  * negative amount is shown exactly as the server sent it.
  */
-private fun signedMoney(amount: BigDecimal?, kind: AmountKind, currency: String?, doc: PayrollDocument): AnnotatedString {
-    if (amount == null) return doc.text(R.string.value_unknown)
-    val formatted = DriverFormats.money(amount, currency, doc.locale)
-    if (amount.signum() <= 0) return doc.text(formatted)
-    return doc.text(
-        when (kind) {
-            AmountKind.EARNING -> "+$formatted"
-            AmountKind.DEDUCTION -> "−$formatted"
-            AmountKind.NEUTRAL -> formatted
-        },
-    )
-}
-
 @Composable
-private fun SummaryFigure(
-    label: AnnotatedString,
-    amount: BigDecimal?,
-    kind: AmountKind,
-    currency: String?,
-    doc: PayrollDocument,
-    modifier: Modifier,
-) {
-    Column(modifier = modifier) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = DriverTheme.colors.muted)
-        Text(signedMoney(amount, kind, currency, doc), style = MaterialTheme.typography.titleLarge, color = kind.color())
+private fun signedMoney(amount: BigDecimal?, kind: AmountKind, currency: String?, locale: Locale): String {
+    if (amount == null) return stringResource(R.string.value_unknown)
+    val formatted = DriverFormats.money(amount, currency, locale)
+    if (amount.signum() <= 0) return formatted
+    return when (kind) {
+        AmountKind.EARNING -> "+$formatted"
+        AmountKind.DEDUCTION -> "−$formatted"
+        AmountKind.NEUTRAL -> formatted
     }
 }
 
 @Composable
-private fun SectionTitle(title: AnnotatedString, kind: AmountKind) {
+private fun SummaryFigure(label: String, amount: BigDecimal?, kind: AmountKind, currency: String?, locale: Locale, modifier: Modifier) {
+    Column(modifier = modifier) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = DriverTheme.colors.muted)
+        Text(signedMoney(amount, kind, currency, locale), style = MaterialTheme.typography.titleLarge, color = kind.color())
+    }
+}
+
+@Composable
+private fun SectionTitle(title: String, kind: AmountKind) {
     Text(title, style = MaterialTheme.typography.titleMedium, color = kind.color(), modifier = Modifier.padding(top = 4.dp, bottom = 2.dp))
 }
 
 /** Lines in the category the server put them in; their sign is never recalculated from the type. */
 @Composable
-private fun LinesSection(
-    title: AnnotatedString?,
-    lines: List<PayrollLine>,
-    kind: AmountKind,
-    currency: String?,
-    doc: PayrollDocument,
-    tag: String,
-) {
+private fun LinesSection(title: String?, lines: List<PayrollLine>, kind: AmountKind, currency: String?, locale: Locale, tag: String) {
     Column(modifier = Modifier.testTag(tag)) {
         title?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
         if (lines.isEmpty()) {
-            Text(doc.text(R.string.payroll_none), style = MaterialTheme.typography.bodyMedium, color = DriverTheme.colors.muted)
+            Text(stringResource(R.string.payroll_none), style = MaterialTheme.typography.bodyMedium, color = DriverTheme.colors.muted)
         }
         lines.forEach { line ->
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 4.dp)) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         // An unknown type is shown as the server named it: the app does not invent a translation.
-                        text = doc.text(payrollTypeLabelRes(line.type)?.let { doc.string(it) } ?: line.type.ifBlank { doc.string(R.string.value_unknown) }),
+                        text = payrollTypeLabelRes(line.type)?.let { stringResource(it) } ?: line.type.ifBlank { stringResource(R.string.value_unknown) },
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     line.effectiveFrom?.let {
                         Text(
-                            text = doc.text(R.string.payroll_effective_from, DriverFormats.date(it, doc.locale)),
+                            text = stringResource(R.string.payroll_effective_from, DriverFormats.date(it, locale)),
                             style = MaterialTheme.typography.bodySmall,
                             color = DriverTheme.colors.muted,
                         )
                     }
                 }
                 Text(
-                    text = signedMoney(line.amount, kind, currency, doc),
+                    text = signedMoney(line.amount, kind, currency, locale),
                     style = MaterialTheme.typography.titleSmall,
                     color = kind.color(),
                 )
@@ -492,16 +430,16 @@ private fun LinesSection(
 }
 
 @Composable
-private fun FinalizedCard(finalized: FinalizedMonthlyPay, doc: PayrollDocument) {
+private fun FinalizedCard(finalized: FinalizedMonthlyPay, locale: Locale) {
     SectionCard(modifier = Modifier.testTag("payroll_finalized")) {
-        Text(doc.text(R.string.payroll_finalized_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.payroll_finalized_title), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(4.dp))
-        finalized.baseGross?.let { AmountRow(doc.text(R.string.payroll_finalized_base), it, finalized.currency, doc) }
-        finalized.overtimeGross?.let { AmountRow(doc.text(R.string.payroll_finalized_overtime), it, finalized.currency, doc) }
+        finalized.baseGross?.let { AmountRow(stringResource(R.string.payroll_finalized_base), it, finalized.currency, locale) }
+        finalized.overtimeGross?.let { AmountRow(stringResource(R.string.payroll_finalized_overtime), it, finalized.currency, locale) }
         finalized.overtimeHours?.let {
             Row(modifier = Modifier.fillMaxWidth()) {
-                Text(doc.text(R.string.payroll_finalized_hours), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Text(doc.text(DriverFormats.decimal(it, doc.locale)), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.payroll_finalized_hours), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(DriverFormats.decimal(it, locale), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -509,10 +447,10 @@ private fun FinalizedCard(finalized: FinalizedMonthlyPay, doc: PayrollDocument) 
 
 @Composable
 private fun AmountRow(
-    label: AnnotatedString,
+    label: String,
     amount: BigDecimal?,
     currency: String?,
-    doc: PayrollDocument,
+    locale: Locale,
     modifier: Modifier = Modifier,
     kind: AmountKind = AmountKind.NEUTRAL,
     emphasized: Boolean = false,
@@ -525,7 +463,7 @@ private fun AmountRow(
             modifier = Modifier.weight(1f),
         )
         Text(
-            text = signedMoney(amount, kind, currency, doc),
+            text = signedMoney(amount, kind, currency, locale),
             style = MaterialTheme.typography.titleMedium,
             color = kind.color(),
         )

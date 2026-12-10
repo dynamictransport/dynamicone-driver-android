@@ -6,7 +6,6 @@ import com.dynamictransport.dynamicone.core.network.DriverExecutionResponseDto
 import com.dynamictransport.dynamicone.core.network.DriverLocationDto
 import com.dynamictransport.dynamicone.core.network.DriverMessageDto
 import com.dynamictransport.dynamicone.core.network.DriverPayrollResponseDto
-import com.dynamictransport.dynamicone.core.network.DriverPayrollSnapshotDto
 import com.dynamictransport.dynamicone.core.network.DriverProfileResponseDto
 import com.dynamictransport.dynamicone.core.network.DriverStatusNames
 import com.dynamictransport.dynamicone.core.network.DriverStatusResponseDto
@@ -198,28 +197,13 @@ class DriverApiMappingTest {
     }
 
     @Test
-    fun `the payroll language is the server's BCP 47 tag in canonical form, never derived`() {
-        val month = YearMonth.of(2026, 11)
-        fun published(languageCode: String?) = DriverApiMapping.payroll(
-            month,
-            DriverPayrollResponseDto(
-                payroll = DriverPayrollSnapshotDto(year = 2026, month = 11, currencies = emptyList()),
-                state = "Published",
-                languageCode = languageCode,
-            ),
-        ).languageCode
-
-        assertEquals("uk", published("uk"))
-        assertEquals("tr", published(" TR "))
-        assertEquals("uz-Latn-UZ", published("uz_latn_uz"))
-        assertEquals("ka", published("ka"))
-        assertNull(published(null))
-        assertNull(published(""))
-        assertNull(published("und"))
-        assertEquals(
-            "be",
-            DriverApiMapping.payroll(month, DriverPayrollResponseDto(state = "Unpublished", languageCode = "be")).languageCode,
-        )
+    fun `a server language tag is read in canonical form, never derived`() {
+        assertEquals("uk", DriverApiMapping.languageTag("uk"))
+        assertEquals("tr", DriverApiMapping.languageTag(" TR "))
+        assertEquals("uz-Latn-UZ", DriverApiMapping.languageTag("uz_latn_uz"))
+        assertNull(DriverApiMapping.languageTag(null))
+        assertNull(DriverApiMapping.languageTag(""))
+        assertNull(DriverApiMapping.languageTag("und"))
     }
 
     @Test

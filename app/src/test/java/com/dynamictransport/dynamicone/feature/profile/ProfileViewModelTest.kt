@@ -6,6 +6,7 @@ import com.dynamictransport.dynamicone.domain.model.AssignedVehicle
 import com.dynamictransport.dynamicone.domain.model.AssignedVehicleState
 import com.dynamictransport.dynamicone.domain.model.SessionState
 import com.dynamictransport.dynamicone.testing.FakeAppInfo
+import com.dynamictransport.dynamicone.testing.FakeAppLanguageChooser
 import com.dynamictransport.dynamicone.testing.FakeAuthRepository
 import com.dynamictransport.dynamicone.testing.FakeNetworkMonitor
 import com.dynamictransport.dynamicone.testing.FakeSyncRepository
@@ -30,6 +31,7 @@ class ProfileViewModelTest {
         networkMonitor = FakeNetworkMonitor(),
         appInfo = FakeAppInfo(),
         demoControls = UnavailableDemoBackendControls,
+        appLanguage = FakeAppLanguageChooser(),
     )
 
     @Test

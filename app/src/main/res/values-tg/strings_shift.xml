@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wake-up alarm (docs/16) -->
+    <string name="rest_alarm_channel_alarm">Зангӯлаи бедорӣ</string>
+    <string name="rest_alarm_channel_alarm_description">Вақте ки истироҳати ҳаррӯзаи шумо тамом мешавад, бо садои зангӯла занг мезанад.</string>
+    <string name="rest_alarm_channel_reminder">Ёдрасиҳои истироҳат</string>
+    <string name="rest_alarm_channel_reminder_description">Огоҳинома, вақте ки истироҳати ҳаррӯзаи шумо тамом мешавад.</string>
+    <string name="rest_alarm_title">Истироҳати шумо тамом шуд</string>
+    <string name="rest_alarm_title_soon">Истироҳати шумо ба зудӣ тамом мешавад</string>
+    <string name="rest_alarm_body_before">Истироҳати ҳаррӯзаи шумо соати %1$s тамом мешавад. Барои оғози смена омода шавед.</string>
+    <string name="rest_alarm_body_ended">Истироҳати ҳаррӯзаи шумо соати %1$s тамом шуд. Шумо метавонед сменаро оғоз кунед.</string>
+    <string name="rest_alarm_test_title">Санҷиши зангӯла</string>
+    <string name="rest_alarm_test_body">Зангӯлаи бедорӣ ҳамин тавр садо медиҳад.</string>
+    <string name="rest_alarm_start_shift">ОҒОЗИ СМЕНА</string>
+    <string name="rest_alarm_snooze">Пас аз 10 дақ</string>
+    <string name="rest_alarm_stop">Хомӯш кардани зангӯла</string>
+    <!-- Wake-up alarm settings -->
+    <string name="rest_alarm_settings_title">Зангӯлаи истироҳат</string>
+    <string name="rest_alarm_settings_intro">Барнома шуморо вақте бедор мекунад, ки истироҳати ҳаррӯзаи шумо мувофиқи тахограф тамом мешавад. Зангӯла дар ин телефон гузошта мешавад ва бе интернет ҳам занг мезанад.</string>
+    <string name="rest_alarm_settings_mode">Шуморо чӣ тавр бедор кунад?</string>
+    <string name="rest_alarm_mode_alarm">Садои зангӯла (тамоми экран)</string>
+    <string name="rest_alarm_mode_notification">Танҳо огоҳинома</string>
+    <string name="rest_alarm_settings_when">Кай?</string>
+    <string name="rest_alarm_lead_at_end">Вақте ки истироҳат тамом мешавад</string>
+    <string name="rest_alarm_lead_before">%1$d дақ пеш аз анҷом</string>
+    <string name="rest_alarm_settings_permissions">Танзимоти телефон</string>
+    <string name="rest_alarm_permission_notifications">Огоҳиномаҳо</string>
+    <string name="rest_alarm_permission_exact">Зангӯлаҳо ва ёдрасиҳо (сари вақт)</string>
+    <string name="rest_alarm_permission_full_screen">Тамоми экран дар экрани қулф</string>
+    <string name="rest_alarm_permission_on">Иҷозат дода шуд</string>
+    <string name="rest_alarm_permission_off">Иҷозат нест – зангӯла метавонад дер ё бесадо бошад</string>
+    <string name="rest_alarm_permission_open">ИҶОЗАТ ДОДАН</string>
+    <string name="rest_alarm_settings_dnd">Реҷаи «Халал нарасонед» метавонад зангӯларо бесадо кунад. Дар танзимоти «Халал нарасонед» зангӯлаҳоро иҷозат диҳед.</string>
+    <string name="rest_alarm_try">Санҷиши зангӯла</string>
+    <!-- Tachograph card -->
+    <string name="driver_day_title">Тахограф</string>
+    <string name="driver_day_rest">Истироҳати ҳаррӯза</string>
+    <string name="driver_day_rest_over">Истироҳати шумо тамом шуд</string>
+    <string name="driver_day_rest_ends_at">Анҷом соати %1$s</string>
+    <string name="driver_day_rest_ended_at">Соати %1$s тамом шуд</string>
+    <string name="driver_day_rest_left">%1$s монд</string>
+    <string name="driver_day_rest_over_body">Шумо метавонед сменаро оғоз кунед.</string>
+    <string name="driver_day_alarm_at">Зангӯла соати %1$s</string>
+    <string name="driver_day_alarm_snoozed">То %1$s мавқуф шуд</string>
+    <string name="driver_day_alarm_off_for_rest">Хомӯш кардан</string>
+    <string name="driver_day_alarm_dismissed">Зангӯла барои ин истироҳат хомӯш шуд</string>
+    <string name="driver_day_alarm_on_again">Даргирондан</string>
+    <string name="driver_day_alarm_no_notifications">Огоҳиномаҳо хомӯшанд: зангӯла занг зада наметавонад.</string>
+    <string name="driver_day_alarm_inexact">«Зангӯлаҳо ва ёдрасиҳо» хомӯш аст: зангӯла метавонад якчанд дақиқа дер занг занад.</string>
+    <string name="driver_day_alarm_settings">Танзимот</string>
+    <string name="driver_day_driving_left">Ронандагӣ имрӯз боқӣ: %1$s</string>
+    <string name="driver_day_driving_exceeded">Вақти ронандагӣ %1$s зиёд шуд</string>
+    <string name="driver_day_break_due">Танаффуси навбатӣ то %1$s</string>
+    <string name="driver_day_break_due_with">Танаффуси навбатӣ то %1$s (%2$s)</string>
+    <string name="driver_day_shift_latest_end">Смена бояд то %1$s анҷом ёбад</string>
+    <string name="driver_day_outdated">Маълумоти тахограф кӯҳна аст: охирин маълум %1$s</string>
+    <string name="driver_day_outdated_unknown">Маълумоти тахограф кӯҳна аст</string>
+    <string name="driver_day_infringement">Тахограф вайронкуниро нишон медиҳад.</string>
+    <string name="driver_day_as_of">Маълумоти тахограф %1$s · тахминӣ</string>
+    <string name="driver_day_as_of_stale">Маълумоти охирини тахограф: %1$s · тахминӣ</string>
+    <string name="driver_day_indicative">Арзишҳо тахминӣ мебошанд; тахограф асос аст.</string>
+    <string name="driver_day_not_linked">Маълумоти тахограф нест: корти ронандаи шумо дар Webfleet пайваст нашудааст, бинобар ин зангӯлаи истироҳат гузошта намешавад. Бо офис тамос гиред.</string>
+    <string name="driver_day_no_data">Ҳанӯз маълумоти тахограф нест. Зангӯлаи истироҳат баъди омадани маълумот гузошта мешавад.</string>
+    <!-- Daily shift start: vehicle tag and daily check -->
+    <string name="start_shift_title">Оғози смена</string>
+    <string name="check_title">Санҷиши ҳаррӯзаи мошин</string>
+    <string name="start_shift_cancel">Бекор кардан</string>
+    <string name="start_shift_rest_title">Истироҳати шумо ҳанӯз тамом нашудааст</string>
+    <string name="start_shift_rest_body">Мувофиқи тахограф истироҳати ҳаррӯзаи шумо соати %1$s тамом мешавад (%2$s монд).</string>
+    <string name="start_shift_rest_note">Агар ҳозир оғоз кунед, офис мебинад, ки смена пеш аз анҷоми истироҳат оғоз шуд.</string>
+    <string name="start_shift_rest_confirm">БА ҲАР ҲОЛ ОҒОЗ КАРДАН</string>
+    <string name="start_shift_rest_wait">Интизор шудан</string>
+    <string name="start_shift_scan_title">Теги мошинро скан кунед</string>
+    <string name="start_shift_scan_body">Ба назди тягач равед ва пушти телефонро ба теги DynamicONE дар мошин наздик нигоҳ доред.</string>
+    <string name="start_shift_tag_help">Тег хонда намешавад? Бо офис тамос гиред.</string>
+    <string name="start_shift_use_planned">Тег хонда намешавад: %1$s-ро истифода баред</string>
+    <string name="start_shift_tag_unknown">Ин тег ба ягон мошин сабт нашудааст. Теги тягачи худро скан кунед ё бо офис тамос гиред.</string>
+    <string name="start_shift_nfc_disabled">NFC хомӯш аст. Барои скан кардани теги мошин NFC-ро даргиронед.</string>
+    <string name="start_shift_nfc_not_supported">Ин телефон NFC надорад, бинобар ин теги мошинро скан кардан мумкин нест.</string>
+    <string name="start_shift_tag_read">Тег хонда шуд</string>
+    <string name="start_shift_vehicle_verified">Мошин шинохта шуд.</string>
+    <string name="start_shift_vehicle_unverified">Алоқа нест: мошин ҳангоми фиристодани смена санҷида мешавад.</string>
+    <string name="start_shift_vehicle_manual">Тег скан нашуд: офис мошинро месанҷад.</string>
+    <string name="start_shift_trailer">Прицеп: %1$s</string>
+    <string name="start_shift_other_vehicle">Ин мошини нақшавии шумо нест (%1$s). Логист инро мебинад.</string>
+    <string name="start_shift_begin_check">ОҒОЗИ САНҶИШ</string>
+    <string name="start_shift_rescan">Теги дигарро скан кардан</string>
+    <string name="check_progress">Банди %1$d аз %2$d</string>
+    <string name="check_ok">OK</string>
+    <string name="check_defect">МУШКИЛОТ</string>
+    <string name="check_not_applicable">ТААЛЛУҚ НАДОРАД</string>
+    <string name="check_answer_ok">OK</string>
+    <string name="check_answer_defect">Мушкилот</string>
+    <string name="check_answer_not_applicable">Тааллуқ надорад</string>
+    <string name="check_defect_photo_required">Аз мушкилот акс гиред</string>
+    <string name="check_defect_photo_optional">Акси мушкилот (ихтиёрӣ)</string>
+    <string name="check_take_photo">Акс гирифтан</string>
+    <string name="check_photo_remove">Нест кардани акс</string>
+    <string name="check_note_optional">Шарҳи кӯтоҳ (ихтиёрӣ)</string>
+    <string name="check_defect_done">ИДОМА</string>
+    <string name="check_no_defect_after_all">Мушкилот нест</string>
+    <string name="check_photo_required">Аввал аз мушкилот акс гиред.</string>
+    <string name="check_photo_failed">Акс нигоҳ дошта нашуд. Аз нав акс гиред.</string>
+    <string name="check_camera_unavailable">Дар ин телефон барномаи камера ёфт нашуд.</string>
+    <string name="check_camera_permission">Барои акс гирифтан иҷозати камера лозим аст.</string>
+    <plurals name="check_summary_items">
+        <item quantity="one">%d банд санҷида шуд</item>
+        <item quantity="other">%d банд санҷида шуд</item>
+    </plurals>
+    <string name="check_summary_no_defects">Мушкилот нест</string>
+    <plurals name="check_summary_defects">
+        <item quantity="one">%d мушкилот хабар дода шуд</item>
+        <item quantity="other">%d мушкилот хабар дода шуд</item>
+    </plurals>
+    <plurals name="check_summary_not_applicable">
+        <item quantity="one">%d банд тааллуқ надорад</item>
+        <item quantity="other">%d банд тааллуқ надорад</item>
+    </plurals>
+    <plurals name="check_photo_count">
+        <item quantity="one">%d акс</item>
+        <item quantity="other">%d акс</item>
+    </plurals>
+    <string name="check_edit">Тағйир додан</string>
+    <string name="check_summary_defects_note">Мушкилот сменаро манъ намекунад: офис онҳоро бо аксҳо мегирад ва дар бораи мошин қарор мебарорад.</string>
+    <string name="start_shift_summary_rest">Пеш аз анҷоми истироҳат оғоз шуд</string>
+    <string name="start_shift_submit">ФИРИСТОДАНИ САНҶИШ ВА ОҒОЗИ СМЕНА</string>
+    <string name="start_shift_start_over">АЗ НАВ ОҒОЗ КАРДАН</string>
+    <string name="start_shift_recorded">Смена оғоз шуд</string>
+    <string name="start_shift_saved">Дар ин телефон нигоҳ дошта шуд</string>
+    <string name="start_shift_saved_body">Смена ва санҷиш ҳангоми пайдо шудани интернет худкор фиристода мешаванд.</string>
+    <plurals name="start_shift_defects_reported">
+        <item quantity="one">%d мушкилот ба офис хабар дода шуд.</item>
+        <item quantity="other">%d мушкилот ба офис хабар дода шуд.</item>
+    </plurals>
+    <string name="start_shift_done">OK</string>
+    <!-- Shift screen (daily shift) -->
+    <string name="shift_end_during_trip">Рейс идома дорад. Шумо метавонед сменаро барои истироҳати ҳаррӯза анҷом диҳед ва рейсро дар сменаи навбатӣ идома диҳед.</string>
+    <string name="shift_ended_by">Анҷом дод</string>
+    <string name="shift_ended_by_tachograph">Тахограф: истироҳати ҳаррӯза оғоз шуд</string>
+    <string name="shift_vehicle_identified">Мошин</string>
+    <string name="shift_vehicle_manual">Тег скан нашуд – офис месанҷад</string>
+    <string name="shift_vehicle_check">Санҷиши ҳаррӯза</string>
+    <string name="shift_rest_note">Истироҳат</string>
+    <string name="shift_started_before_rest_end">Пеш аз анҷоми истироҳат оғоз шуд</string>
+    <string name="shift_command_start">Оғози смена %1$s</string>
+    <string name="shift_command_end">Анҷоми смена %1$s</string>
+    <string name="shift_command_waiting">Дар ин телефон интизор аст; худкор фиристода мешавад.</string>
+    <plurals name="shift_photos_waiting">
+        <item quantity="one">%d акс дар навбати фиристодан</item>
+        <item quantity="other">%d акс дар навбати фиристодан</item>
+    </plurals>
+    <plurals name="shift_photos_failed">
+        <item quantity="one">Сервер %d аксро қабул накард</item>
+        <item quantity="other">Сервер %d аксро қабул накард</item>
+    </plurals>
+    <string name="shift_hold_access">Фиристода нашуд: дастрасии ронанда барои ин ҳисоб фаъол нест. Дар ин телефон мемонад ва баробари фаъол кардани офис фиристода мешавад.</string>
+    <string name="shift_failure_tag_unknown">Қайд нашуд: теги сканшуда ба ягон мошин сабт нашудааст.</string>
+    <string name="shift_failure_check_invalid">Қайд нашуд: рӯйхати санҷиш тағйир ёфт. Аз нав оғоз кунед.</string>
+    <string name="shift_failure_time">Қайд нашуд: вақти телефон нодуруст аст ё сабт хеле кӯҳна аст.</string>
+    <string name="shift_failure_already_active">Қайд нашуд: сменаи дигар аллакай идома дорад.</string>
+    <string name="shift_failure_not_active">Қайд нашуд: смена аллакай анҷом ёфта буд.</string>
+    <string name="shift_failure_rejected">Қайд нашуд: сервер рад кард.</string>
+    <!-- Trip -->
+    <string name="trip_shift_start_first">Пеш аз идома сменаро дар назди мошин оғоз кунед.</string>
+</resources>

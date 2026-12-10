@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Terminal appointment reference (TAR) on port terminal stops (docs/26_TERMINAL_APPOINTMENT_TAR.md) -->
+    <string name="tar_phase_upcoming">TAR ҳанӯз оғоз нашудааст</string>
+    <string name="tar_phase_active">Равзанаи TAR кушода аст</string>
+    <string name="tar_phase_ending_soon">TAR ба зудӣ тамом мешавад</string>
+    <string name="tar_phase_expired">Мӯҳлати TAR гузашт</string>
+    <string name="tar_phase_past">TAR-и гузашта</string>
+    <string name="tar_until_start">То оғози TAR</string>
+    <string name="tar_until_end">То анҷоми TAR</string>
+    <string name="tar_terminal_time">Вақти терминал · %1$s</string>
+    <string name="tar_copy">Нусха бардоштани рамзи TAR</string>
+    <string name="tar_copied">Рамзи TAR нусха бардошта шуд</string>
+    <string name="trip_stale_offline">Алоқа нест · навсозии охирин %1$s</string>
+    <string name="trip_stale_failed">Навсозӣ нашуд · навсозии охирин %1$s</string>
+    <string name="trip_stale_no_details">Навсозӣ нашуд · тафсилоти рейс ҳанӯз бор нашудааст</string>
+    <string name="tar_channel">Огоҳиҳои TAR</string>
+    <string name="tar_channel_description">60, 30, 15 ва 5 дақиқа пеш аз анҷоми равзанаи вақти терминал садо медиҳад.</string>
+    <string name="tar_warning_title">TAR %1$s · %2$d дақ монд</string>
+    <string name="tar_warning_body">%1$s · равзана соати %2$s тамом мешавад (%3$s)</string>
+</resources>

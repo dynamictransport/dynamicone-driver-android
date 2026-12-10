@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Remote road snapshots (docs/24): the planner asks the vehicle tablet for a photo of the road. -->
+<resources>
+    <string name="notification_channel_snapshots">Жолдун сүрөтүн сурап кайрылуулар</string>
+    <string name="snapshot_notification_title">Жолдун сүрөтү суралды</string>
+    <string name="snapshot_notification_body">%1$s жолдун сүрөтүн сурап жатат. Тартуу үчүн колдонмону ачыңыз.</string>
+    <string name="snapshot_notification_body_office">Кеңсе жолдун сүрөтүн сурап жатат. Тартуу үчүн колдонмону ачыңыз.</string>
+    <string name="snapshot_notification_take">Сүрөткө тартуу</string>
+    <string name="snapshot_notification_dismiss">Азыр эмес</string>
+    <string name="snapshot_office">Кеңсе</string>
+    <string name="snapshot_banner_taken">%1$s жолдун сүрөтүн тартты</string>
+    <string name="snapshot_banner_taken_office">Кеңсе жолдун сүрөтүн тартты</string>
+    <string name="snapshot_banner_failed">Жолдун сүрөтү тартылган жок: %1$s</string>
+    <string name="snapshot_home_waiting">%1$s жолдун сүрөтүн сурады</string>
+    <string name="snapshot_home_pending_upload">Жолдун сүрөтү (%1$s) · %2$s · жөнөтүүнү күтүүдө</string>
+    <string name="snapshot_home_uploaded">Жолдун сүрөтү жөнөтүлдү (%1$s) · %2$s</string>
+    <string name="snapshot_home_failed">Жолдун сүрөтү тартылган жок: %1$s</string>
+    <string name="snapshot_reason_camera">камера жеткиликсиз</string>
+    <string name="snapshot_reason_permission">камерага уруксат жок</string>
+    <string name="snapshot_reason_expired">суроонун мөөнөтү бүттү</string>
+    <string name="snapshot_reason_dismissed">баш тартылды</string>
+</resources>

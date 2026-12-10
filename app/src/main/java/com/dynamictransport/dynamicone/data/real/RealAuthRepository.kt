@@ -96,6 +96,7 @@ class RealAuthRepository @Inject constructor(
                     id = userId,
                     displayName = sessionPreferences.displayName().orEmpty(),
                     jobTitle = sessionPreferences.jobTitle(),
+                    languageCode = sessionPreferences.languageCode(),
                     personnelNo = null,
                     preferredLanguage = null,
                     modules = modules,

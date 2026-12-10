@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wake-up alarm (docs/16) -->
+    <string name="rest_alarm_channel_alarm">Ойготкуч</string>
+    <string name="rest_alarm_channel_alarm_description">Күнүмдүк эс алууңуз бүткөндө ойготкуч үнү менен шыңгырайт.</string>
+    <string name="rest_alarm_channel_reminder">Эс алуу эскертмелери</string>
+    <string name="rest_alarm_channel_reminder_description">Күнүмдүк эс алууңуз бүткөндө билдирме.</string>
+    <string name="rest_alarm_title">Эс алууңуз бүттү</string>
+    <string name="rest_alarm_title_soon">Эс алууңуз жакында бүтөт</string>
+    <string name="rest_alarm_body_before">Күнүмдүк эс алууңуз саат %1$s бүтөт. Сменаны баштоого даярданыңыз.</string>
+    <string name="rest_alarm_body_ended">Күнүмдүк эс алууңуз саат %1$s бүттү. Сменаны баштасаңыз болот.</string>
+    <string name="rest_alarm_test_title">Сыноо ойготкучу</string>
+    <string name="rest_alarm_test_body">Ойготкуч ушундай угулат.</string>
+    <string name="rest_alarm_start_shift">СМЕНАНЫ БАШТОО</string>
+    <string name="rest_alarm_snooze">10 мүн кийинкиге калтыруу</string>
+    <string name="rest_alarm_stop">Ойготкучту токтотуу</string>
+
+    <!-- Wake-up alarm settings -->
+    <string name="rest_alarm_settings_title">Эс алуу ойготкучу</string>
+    <string name="rest_alarm_settings_intro">Тахограф боюнча күнүмдүк эс алууңуз бүткөндө колдонмо сизди ойготот. Ойготкуч бул телефондо коюлат жана интернетсиз да шыңгырайт.</string>
+    <string name="rest_alarm_settings_mode">Кантип ойготсун?</string>
+    <string name="rest_alarm_mode_alarm">Ойготкуч үнү (толук экран)</string>
+    <string name="rest_alarm_mode_notification">Билдирме гана</string>
+    <string name="rest_alarm_settings_when">Качан?</string>
+    <string name="rest_alarm_lead_at_end">Эс алуу бүткөндө</string>
+    <string name="rest_alarm_lead_before">Бүтөөрдөн %1$d мүн мурун</string>
+    <string name="rest_alarm_settings_permissions">Телефондун жөндөөлөрү</string>
+    <string name="rest_alarm_permission_notifications">Билдирмелер</string>
+    <string name="rest_alarm_permission_exact">Ойготкучтар жана эскертмелер (так убагында)</string>
+    <string name="rest_alarm_permission_full_screen">Кулпуланган экранда толук экран</string>
+    <string name="rest_alarm_permission_on">Уруксат берилген</string>
+    <string name="rest_alarm_permission_off">Уруксат жок – ойготкуч кечигиши же үнсүз калышы мүмкүн</string>
+    <string name="rest_alarm_permission_open">УРУКСАТ БЕРҮҮ</string>
+    <string name="rest_alarm_settings_dnd">«Тынчымды алба» режими ойготкучтун үнүн басып коюшу мүмкүн. «Тынчымды алба» жөндөөлөрүндө ойготкучтарга уруксат бериңиз.</string>
+    <string name="rest_alarm_try">Ойготкучту сыноо</string>
+
+    <!-- Tachograph card -->
+    <string name="driver_day_title">Тахограф</string>
+    <string name="driver_day_rest">Күнүмдүк эс алуу</string>
+    <string name="driver_day_rest_over">Эс алууңуз бүттү</string>
+    <string name="driver_day_rest_ends_at">Бүтөт: %1$s</string>
+    <string name="driver_day_rest_ended_at">Бүттү: %1$s</string>
+    <string name="driver_day_rest_left">Калды: %1$s</string>
+    <string name="driver_day_rest_over_body">Сменаны баштасаңыз болот.</string>
+    <string name="driver_day_alarm_at">Ойготкуч: %1$s</string>
+    <string name="driver_day_alarm_snoozed">Кийинкиге калтырылды: %1$s</string>
+    <string name="driver_day_alarm_off_for_rest">Өчүрүү</string>
+    <string name="driver_day_alarm_dismissed">Бул эс алуу үчүн ойготкуч өчүрүлдү</string>
+    <string name="driver_day_alarm_on_again">Күйгүзүү</string>
+    <string name="driver_day_alarm_no_notifications">Билдирмелер өчүк: ойготкуч шыңгырай албайт.</string>
+    <string name="driver_day_alarm_inexact">«Ойготкучтар жана эскертмелер» өчүк: ойготкуч бир нече мүнөткө кечигиши мүмкүн.</string>
+    <string name="driver_day_alarm_settings">Жөндөөлөр</string>
+    <string name="driver_day_driving_left">Бүгүн айдоого калды: %1$s</string>
+    <string name="driver_day_driving_exceeded">Айдоо убактысы ашып кетти: %1$s</string>
+    <string name="driver_day_break_due">Кийинки тыныгуу: %1$s чейин</string>
+    <string name="driver_day_break_due_with">Кийинки тыныгуу: %1$s чейин (%2$s)</string>
+    <string name="driver_day_shift_latest_end">Смена бүтүшү керек: %1$s чейин</string>
+    <string name="driver_day_outdated">Тахограф маалыматы эскирген: акыркысы %1$s</string>
+    <string name="driver_day_outdated_unknown">Тахограф маалыматы эскирген</string>
+    <string name="driver_day_infringement">Тахограф бузууну көрсөтүп жатат.</string>
+    <string name="driver_day_as_of">Тахограф маалыматы %1$s · болжолдуу</string>
+    <string name="driver_day_as_of_stale">Тахографтын акыркы маалыматы: %1$s · болжолдуу</string>
+    <string name="driver_day_indicative">Маанилер болжолдуу; тахографтыкы гана туура.</string>
+    <string name="driver_day_not_linked">Тахограф маалыматы жок: айдоочу картаңыз Webfleet системасына байланышкан эмес, ошондуктан эс алуу ойготкучун коюуга болбойт. Кеңсеге кайрылыңыз.</string>
+    <string name="driver_day_no_data">Тахограф маалыматы азырынча жок. Маалымат келгенде эс алуу ойготкучу коюлат.</string>
+
+    <!-- Daily shift start: vehicle tag and daily check -->
+    <string name="start_shift_title">Сменаны баштоо</string>
+    <string name="check_title">Унааны күнүмдүк текшерүү</string>
+    <string name="start_shift_cancel">Жокко чыгаруу</string>
+    <string name="start_shift_rest_title">Эс алууңуз али бүтө элек</string>
+    <string name="start_shift_rest_body">Тахограф боюнча күнүмдүк эс алууңуз саат %1$s бүтөт (%2$s калды).</string>
+    <string name="start_shift_rest_note">Азыр баштасаңыз, смена эс алуу бүтө электе башталганын кеңсе көрөт.</string>
+    <string name="start_shift_rest_confirm">БААРЫ БИР БАШТОО</string>
+    <string name="start_shift_rest_wait">Күтүү</string>
+    <string name="start_shift_scan_title">Унаанын белгисин скандаңыз</string>
+    <string name="start_shift_scan_body">Тягачка барып, телефондун арт жагын унаадагы DynamicONE белгисине тийгизиңиз.</string>
+    <string name="start_shift_tag_help">Белги окулбай жатабы? Кеңсеге кайрылыңыз.</string>
+    <string name="start_shift_use_planned">Белги окулбайт: %1$s колдонуу</string>
+    <string name="start_shift_tag_unknown">Бул белги эч бир унаага катталган эмес. Тягачыңыздын белгисин скандаңыз же кеңсеге кайрылыңыз.</string>
+    <string name="start_shift_nfc_disabled">NFC өчүк. Унаанын белгисин скандоо үчүн NFC күйгүзүңүз.</string>
+    <string name="start_shift_nfc_not_supported">Бул телефондо NFC жок, ошондуктан унаанын белгисин скандоо мүмкүн эмес.</string>
+    <string name="start_shift_tag_read">Белги окулду</string>
+    <string name="start_shift_vehicle_verified">Унаа таанылды.</string>
+    <string name="start_shift_vehicle_unverified">Байланыш жок: смена жөнөтүлгөндө унаа текшерилет.</string>
+    <string name="start_shift_vehicle_manual">Белги скандалган жок: унааны кеңсе текшерет.</string>
+    <string name="start_shift_trailer">Прицеп: %1$s</string>
+    <string name="start_shift_other_vehicle">Бул сизге пландалган унаа эмес (%1$s). Логистиңиз муну көрөт.</string>
+    <string name="start_shift_begin_check">ТЕКШЕРҮҮНҮ БАШТОО</string>
+    <string name="start_shift_rescan">Башка белгини скандоо</string>
+    <string name="check_progress">%2$d пункттун %1$d-пункту</string>
+    <string name="check_ok">OK</string>
+    <string name="check_defect">КӨЙГӨЙ</string>
+    <string name="check_not_applicable">ТИЕШЕЛҮҮ ЭМЕС</string>
+    <string name="check_answer_ok">OK</string>
+    <string name="check_answer_defect">Көйгөй</string>
+    <string name="check_answer_not_applicable">Тиешелүү эмес</string>
+    <string name="check_defect_photo_required">Көйгөйдү сүрөткө тартыңыз</string>
+    <string name="check_defect_photo_optional">Көйгөйдүн сүрөтү (милдеттүү эмес)</string>
+    <string name="check_take_photo">Сүрөткө тартуу</string>
+    <string name="check_photo_remove">Сүрөттү өчүрүү</string>
+    <string name="check_note_optional">Кыска эскертме (милдеттүү эмес)</string>
+    <string name="check_defect_done">УЛАНТУУ</string>
+    <string name="check_no_defect_after_all">Көйгөй жок экен</string>
+    <string name="check_photo_required">Адегенде көйгөйдү сүрөткө тартыңыз.</string>
+    <string name="check_photo_failed">Сүрөт сакталган жок. Кайра тартыңыз.</string>
+    <string name="check_camera_unavailable">Бул телефондо камера колдонмосу табылган жок.</string>
+    <string name="check_camera_permission">Сүрөткө тартуу үчүн камерага уруксат керек.</string>
+    <plurals name="check_summary_items">
+        <item quantity="one">%d пункт текшерилди</item>
+        <item quantity="other">%d пункт текшерилди</item>
+    </plurals>
+    <string name="check_summary_no_defects">Көйгөй жок</string>
+    <plurals name="check_summary_defects">
+        <item quantity="one">%d көйгөй билдирилди</item>
+        <item quantity="other">%d көйгөй билдирилди</item>
+    </plurals>
+    <plurals name="check_summary_not_applicable">
+        <item quantity="one">%d пункт тиешелүү эмес</item>
+        <item quantity="other">%d пункт тиешелүү эмес</item>
+    </plurals>
+    <plurals name="check_photo_count">
+        <item quantity="one">%d сүрөт</item>
+        <item quantity="other">%d сүрөт</item>
+    </plurals>
+    <string name="check_edit">Өзгөртүү</string>
+    <string name="check_summary_defects_note">Көйгөйлөр сменага тоскоол болбойт: кеңсе аларды сүрөттөр менен алат жана унаа боюнча чечим кабыл алат.</string>
+    <string name="start_shift_summary_rest">Эс алуу бүтө электе башталды</string>
+    <string name="start_shift_submit">ТЕКШЕРҮҮНҮ ЖӨНӨТҮП, СМЕНАНЫ БАШТОО</string>
+    <string name="start_shift_start_over">КАЙРА БАШТОО</string>
+    <string name="start_shift_recorded">Смена башталды</string>
+    <string name="start_shift_saved">Бул телефондо сакталды</string>
+    <string name="start_shift_saved_body">Интернет келгенде смена жана текшерүү өзү жөнөтүлөт.</string>
+    <plurals name="start_shift_defects_reported">
+        <item quantity="one">%d көйгөй кеңсеге билдирилди.</item>
+        <item quantity="other">%d көйгөй кеңсеге билдирилди.</item>
+    </plurals>
+    <string name="start_shift_done">OK</string>
+
+    <!-- Shift screen (daily shift) -->
+    <string name="shift_end_during_trip">Рейс жүрүп жатат. Күнүмдүк эс алуу үчүн сменаны бүтүрүп, рейсти кийинки сменада уланта аласыз.</string>
+    <string name="shift_ended_by">Ким бүтүргөн</string>
+    <string name="shift_ended_by_tachograph">Тахограф: күнүмдүк эс алуу башталды</string>
+    <string name="shift_vehicle_identified">Унаа</string>
+    <string name="shift_vehicle_manual">Белги скандалган жок – кеңсе текшерет</string>
+    <string name="shift_vehicle_check">Күнүмдүк текшерүү</string>
+    <string name="shift_rest_note">Эс алуу</string>
+    <string name="shift_started_before_rest_end">Эс алуу бүтө электе башталды</string>
+    <string name="shift_command_start">Сменанын башталышы %1$s</string>
+    <string name="shift_command_end">Сменанын аягы %1$s</string>
+    <string name="shift_command_waiting">Бул телефондо күтүүдө; өзү жөнөтүлөт.</string>
+    <plurals name="shift_photos_waiting">
+        <item quantity="one">%d сүрөт жөнөтүүнү күтүүдө</item>
+        <item quantity="other">%d сүрөт жөнөтүүнү күтүүдө</item>
+    </plurals>
+    <plurals name="shift_photos_failed">
+        <item quantity="one">%d сүрөттү сервер кабыл алган жок</item>
+        <item quantity="other">%d сүрөттү сервер кабыл алган жок</item>
+    </plurals>
+    <string name="shift_hold_access">Жөнөтүлгөн жок: бул аккаунт үчүн айдоочу уруксаты күйгүзүлгөн эмес. Ал бул телефондо сакталат жана кеңсе күйгүзөөр замат жөнөтүлөт.</string>
+    <string name="shift_failure_tag_unknown">Катталган жок: скандалган белги эч бир унаага катталган эмес.</string>
+    <string name="shift_failure_check_invalid">Катталган жок: текшерүү тизмеси өзгөрдү. Кайра баштаңыз.</string>
+    <string name="shift_failure_time">Катталган жок: телефондун убактысы туура эмес же жазуу өтө эски.</string>
+    <string name="shift_failure_already_active">Катталган жок: башка смена жүрүп жатат.</string>
+    <string name="shift_failure_not_active">Катталган жок: смена мурун эле бүтүрүлгөн.</string>
+    <string name="shift_failure_rejected">Катталган жок: сервер четке какты.</string>
+
+    <!-- Trip -->
+    <string name="trip_shift_start_first">Улантуудан мурун унаанын жанында сменаны баштаңыз.</string>
+</resources>

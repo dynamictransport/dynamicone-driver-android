@@ -60,6 +60,7 @@ import com.dynamictransport.dynamicone.core.design.component.StatusTone
 import com.dynamictransport.dynamicone.core.design.layout.isWideScreen
 import com.dynamictransport.dynamicone.core.design.theme.Dimens
 import com.dynamictransport.dynamicone.core.design.theme.DriverTheme
+import com.dynamictransport.dynamicone.feature.common.AppLanguage
 import com.dynamictransport.dynamicone.feature.common.LanguagePickerDialog
 import com.dynamictransport.dynamicone.feature.common.PRIMARY_ACTION_TAG
 
@@ -74,6 +75,7 @@ fun LoginRoute(onOpenDeviceManagement: (() -> Unit)? = null, viewModel: LoginVie
         onLogin = viewModel::onLogin,
         onTwoFactorCodeChanged = viewModel::onTwoFactorCodeChanged,
         onOpenDeviceManagement = onOpenDeviceManagement,
+        onSelectLanguage = viewModel::onLanguageSelected,
     )
 }
 
@@ -87,6 +89,7 @@ fun LoginScreen(
     onTwoFactorCodeChanged: (String) -> Unit = {},
     /** Device management (docs/29): a company phone is enrolled before anyone signs in. Null hides the link. */
     onOpenDeviceManagement: (() -> Unit)? = null,
+    onSelectLanguage: (AppLanguage) -> Unit = {},
 ) {
     var showLanguagePicker by rememberSaveable { mutableStateOf(false) }
     var showSupport by rememberSaveable { mutableStateOf(false) }
@@ -159,7 +162,7 @@ fun LoginScreen(
     }
 
     if (showLanguagePicker) {
-        LanguagePickerDialog(onDismiss = { showLanguagePicker = false })
+        LanguagePickerDialog(onSelect = onSelectLanguage, onDismiss = { showLanguagePicker = false })
     }
     if (showSupport) {
         AlertDialog(

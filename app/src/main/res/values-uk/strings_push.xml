@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_messages">Повідомлення</string>
+    <string name="notification_new_message">Нове повідомлення</string>
+    <string name="notifications_blocked">Сповіщення вимкнено. Увімкніть їх, щоб дізнаватися про нові повідомлення.</string>
+    <string name="notifications_enable">Увімкнути</string>
+    <string name="push_message_title_trip">Рейс %1$s: нове повідомлення</string>
+    <string name="push_message_title_general">Нове повідомлення з офісу</string>
+    <string name="push_message_body">Натисніть, щоб відкрити.</string>
+</resources>

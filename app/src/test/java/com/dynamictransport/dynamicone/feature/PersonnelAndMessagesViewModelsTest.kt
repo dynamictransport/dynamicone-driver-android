@@ -52,8 +52,7 @@ class PayrollViewModelTest {
     private val september = YearMonth.of(2026, 9)
     private val august = YearMonth.of(2026, 8)
 
-    private fun published(month: YearMonth, languageCode: String? = null) =
-        MonthlyPayroll.Published(month, TEST_NOW, emptyList(), null, languageCode)
+    private fun published(month: YearMonth) = MonthlyPayroll.Published(month, TEST_NOW, emptyList(), null)
 
     private fun viewModel(demo: Boolean = false) = PayrollViewModel(payroll, MutableClock(), FakeAppInfo(isDemoMode = demo))
 
@@ -131,19 +130,19 @@ class PayrollViewModelTest {
 
     @Test
     fun `published, then closed, then published again for the same month`() = runTest {
-        payroll.server = { published(it, "uk") }
+        payroll.server = { published(it) }
         val viewModel = openedViewModel()
-        assertEquals(published(september, "uk"), viewModel.uiState.value.payroll)
+        assertEquals(published(september), viewModel.uiState.value.payroll)
 
-        payroll.server = { MonthlyPayroll.Unpublished(it, "uk") }
+        payroll.server = { MonthlyPayroll.Unpublished(it) }
         viewModel.refresh()
         advanceUntilIdle()
-        assertEquals(MonthlyPayroll.Unpublished(september, "uk"), viewModel.uiState.value.payroll)
+        assertEquals(MonthlyPayroll.Unpublished(september), viewModel.uiState.value.payroll)
 
-        payroll.server = { published(it, "uk") }
+        payroll.server = { published(it) }
         viewModel.onResume()
         advanceUntilIdle()
-        assertEquals(published(september, "uk"), viewModel.uiState.value.payroll)
+        assertEquals(published(september), viewModel.uiState.value.payroll)
         assertEquals(listOf(september, september, september), payroll.refreshed)
     }
 
@@ -184,23 +183,6 @@ class PayrollViewModelTest {
         assertFalse(viewModel.uiState.value.refreshing)
         // The September request was cancelled before it answered.
         assertNull(payroll.payrolls.value[september])
-    }
-
-    @Test
-    fun `the server language is kept while the next month loads and an older server sends none`() = runTest {
-        payroll.server = { published(it, "uk") }
-        val viewModel = openedViewModel()
-        assertEquals("uk", viewModel.uiState.value.languageCode)
-
-        payroll.inFlight = CompletableDeferred()
-        viewModel.onPreviousMonth()
-        assertNull(viewModel.uiState.value.payroll)
-        assertEquals("uk", viewModel.uiState.value.languageCode)
-
-        payroll.server = { published(it, null) }
-        payroll.inFlight?.complete(Unit)
-        advanceUntilIdle()
-        assertNull(viewModel.uiState.value.languageCode)
     }
 
     @Test

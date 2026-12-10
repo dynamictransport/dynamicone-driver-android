@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="exec_blocked_documents">
+        <item quantity="one">Спочатку завантажте %d обов’язковий документ</item>
+        <item quantity="few">Спочатку завантажте %d обов’язкові документи</item>
+        <item quantity="many">Спочатку завантажте %d обов’язкових документів</item>
+        <item quantity="other">Спочатку завантажте %d обов’язкового документа</item>
+    </plurals>
+    <string name="exec_blocked_generic">Спочатку завантажте обов’язкові документи.</string>
+    <string name="exec_upload_documents">ЗАВАНТАЖИТИ ДОКУМЕНТИ</string>
+    <string name="required_documents_title">Потрібно до наступного етапу</string>
+    <string name="required_documents_upload">Завантажити</string>
+    <string name="error_documents_required">Спочатку завантажте обов’язкові документи. Етап не записано.</string>
+    <string name="coordinate_latitude">Широта</string>
+    <string name="coordinate_longitude">Довгота</string>
+    <string name="coordinates_copy">Копіювати координати</string>
+    <string name="coordinates_copied">Координати скопійовано.</string>
+</resources>

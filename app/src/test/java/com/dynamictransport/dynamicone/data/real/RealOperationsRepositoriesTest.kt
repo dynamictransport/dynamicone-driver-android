@@ -631,20 +631,6 @@ class RealOperationsRepositoriesTest {
     }
 
     @Test
-    fun `the payroll language comes from the answer, an older server sends none`() = runBlocking {
-        var languageCode: String? = "uk"
-        h.routes.on("GET", "/me/payroll") { jsonResponse(DriverApiJson.payrollPublished(month = 11, languageCode = languageCode)) }
-        val month = YearMonth.of(2026, 11)
-
-        assertEquals(RefreshResult.SUCCESS, h.payroll.refresh(month))
-        assertEquals("uk", h.payroll.observePayroll(month).first()?.languageCode)
-
-        languageCode = null
-        assertEquals(RefreshResult.SUCCESS, h.payroll.refresh(month))
-        assertNull(h.payroll.observePayroll(month).first()?.languageCode)
-    }
-
-    @Test
     fun `a month closed by finance or not confirmed after a failure is no longer kept`() = runBlocking {
         var next: () -> MockResponse = { jsonResponse(DriverApiJson.payrollPublished(month = 11, languageCode = "tr")) }
         h.routes.on("GET", "/me/payroll") { next() }
@@ -654,7 +640,7 @@ class RealOperationsRepositoriesTest {
 
         next = { jsonResponse("""{"payroll":null,"publishedAtUtc":null,"state":"Unpublished","languageCode":"tr"}""") }
         assertEquals(RefreshResult.SUCCESS, h.payroll.refresh(month))
-        assertEquals(MonthlyPayroll.Unpublished(month, "tr"), h.payroll.observePayroll(month).first())
+        assertEquals(MonthlyPayroll.Unpublished(month), h.payroll.observePayroll(month).first())
 
         next = { jsonResponse(DriverApiJson.payrollPublished(month = 11, languageCode = "tr")) }
         assertEquals(RefreshResult.SUCCESS, h.payroll.refresh(month))

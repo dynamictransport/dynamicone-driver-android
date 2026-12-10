@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Device management and remote screen sessions (docs/29): the company phone is managed from DynamicONE. -->
+<resources>
+    <string name="mdm_title">Түзмөктү башкаруу</string>
+    <string name="mdm_intro">Бул телефон компанияныкы. Кеңсе анын абалын көрө алат, кулпулай алат жана ага билдирүү жөнөтө алат. Экранды кеңсе сиз макул болгондон кийин гана көрөт.</string>
+    <string name="mdm_status_title">Бул телефон</string>
+    <string name="mdm_status_enrolled">Кеңсеге туташкан</string>
+    <string name="mdm_status_enrolled_yes">Ооба, бул телефонду кеңсе башкарат.</string>
+    <string name="mdm_status_enrolled_no">Азырынча жок. Төмөндө кеңседен алган кодду жазыңыз.</string>
+    <string name="mdm_status_owner">Толук башкаруу</string>
+    <string name="mdm_status_owner_yes">Күйүк. Кеңсе телефонду кулпулап, баштапкы абалга келтире алат.</string>
+    <string name="mdm_status_owner_no">Өчүк. Муну кеңсе телефондо жөндөйт.</string>
+    <string name="mdm_status_accessibility">Тийүү менен алыстан жардам</string>
+    <string name="mdm_status_on">Күйүк</string>
+    <string name="mdm_status_off">Өчүк</string>
+    <string name="mdm_status_location">Жайгашкан жер</string>
+    <string name="mdm_status_location_shared">Кеңсе бул телефондун кайда экенин көрөт.</string>
+    <string name="mdm_last_check_in">Кеңсе менен акыркы байланыш: %1$s</string>
+    <string name="mdm_last_check_in_never">Кеңсе менен азырынча байланыш болгон жок.</string>
+    <string name="mdm_enrol_title">Бул телефонду туташтыруу</string>
+    <string name="mdm_enrol_hint">Кеңсе сизге 8 белгиден турган код берет.</string>
+    <string name="mdm_enrol_code">Кеңседен алган код</string>
+    <string name="mdm_enrol_submit">ТУТАШТЫРУУ</string>
+    <string name="mdm_check_in_now">Кеңсе менен азыр байланышуу</string>
+    <string name="mdm_accessibility_title">Кеңсеге тийүү менен жардам берүүгө уруксат берүү</string>
+    <string name="mdm_accessibility_hint">Бул күйүк болсо, сиз макул болгон сеанс учурунда кеңсе телефондо сиз үчүн басып, жаза алат. Башка убакта ал эч нерсе кылбайт.</string>
+    <string name="mdm_accessibility_open">Күйгүзүү</string>
+    <string name="mdm_error_code">Бул код жараксыз. Текшериңиз же кеңседен жаңы код сураңыз.</string>
+    <string name="mdm_error_offline">Байланыш жок. Телефон интернетке туташканда кайталаңыз.</string>
+    <string name="mdm_error_failed">Болгон жок. Бир аздан кийин кайталаңыз.</string>
+    <string name="mdm_channel_ring">Бул телефонду табуу</string>
+    <string name="mdm_channel_ring_description">Кеңсе телефонду издегенде ойготкуч үнү менен шыңгырайт.</string>
+    <string name="mdm_channel_message">Бул телефон үчүн билдирүүлөр</string>
+    <string name="mdm_channel_sync">Кеңсе менен байланыш</string>
+    <string name="mdm_ring_title">Кеңсе бул телефонду издеп жатат</string>
+    <string name="mdm_ring_body">Үндү токтотуу үчүн басыңыз.</string>
+    <string name="mdm_ring_stop">ТОКТОТУУ</string>
+    <string name="mdm_message_default_title">Кеңседен билдирүү</string>
+    <string name="mdm_sync_notification">Кеңсе менен байланышууда…</string>
+    <string name="mdm_admin_description">Кеңсеге бул компаниянын телефонун кулпулоого жана баштапкы абалга келтирүүгө мүмкүндүк берет.</string>
+    <string name="remote_session_channel_request">Экранды көрсөтүү өтүнүчтөрү</string>
+    <string name="remote_session_channel_session">Экранды көрсөтүү</string>
+    <string name="remote_session_channel_session_description">Кеңсе экраныңызды көрүп турганда көрүнүп турат.</string>
+    <string name="remote_session_request_title_named">%1$s экраныңызды көргүсү келет</string>
+    <string name="remote_session_request_title_office">Кеңсе экраныңызды көргүсү келет</string>
+    <string name="remote_session_request_notification">Жооп берүү үчүн басыңыз.</string>
+    <string name="remote_session_request_body">Макул болсоңуз, сиз токтотмоюнча кеңсе бул экрандагы бардык нерсени көрөт. Билдирмеден каалаган убакта токтото аласыз.</string>
+    <string name="remote_session_accept">МАКУЛМУН</string>
+    <string name="remote_session_decline">Баш тартуу</string>
+    <string name="remote_session_active_title">Кеңсе экраныңызды көрүп жатат</string>
+    <string name="remote_session_active_body">Бүтүрүү үчүн «Токтотуу» баскычын басыңыз.</string>
+    <string name="remote_session_stop">ТОКТОТУУ</string>
+    <string name="remote_control_service_label">DynamicONE алыстан жардам</string>
+    <string name="remote_control_service_description">Кеңсеге сизге жардам берип жатканда бул компаниянын телефонунда басууга, сүрүүгө жана жазууга мүмкүндүк берет. Ал сиз макул болгон экранды көрсөтүү сеансында гана иштейт жана башка убакта эч нерсе окубайт.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Доказы для крокаў рэйса і каардынаты пунктаў (docs/18). -->
+<resources>
+    <plurals name="exec_blocked_documents">
+        <item quantity="one">Спачатку загрузіце %d абавязковы дакумент</item>
+        <item quantity="few">Спачатку загрузіце %d абавязковыя дакументы</item>
+        <item quantity="many">Спачатку загрузіце %d абавязковых дакументаў</item>
+        <item quantity="other">Спачатку загрузіце %d абавязковага дакумента</item>
+    </plurals>
+    <string name="exec_blocked_generic">Спачатку загрузіце абавязковыя дакументы.</string>
+    <string name="exec_upload_documents">ЗАГРУЗІЦЬ ДАКУМЕНТЫ</string>
+    <string name="required_documents_title">Патрэбна перад наступным крокам</string>
+    <string name="required_documents_upload">Загрузіць</string>
+    <string name="error_documents_required">Спачатку загрузіце абавязковыя дакументы. Крок не запісаны.</string>
+    <string name="coordinate_latitude">Шырата</string>
+    <string name="coordinate_longitude">Даўгата</string>
+    <string name="coordinates_copy">Скапіраваць каардынаты</string>
+    <string name="coordinates_copied">Каардынаты скапіраваны.</string>
+</resources>

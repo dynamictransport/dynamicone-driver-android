@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.dynamictransport.dynamicone.R
+import com.dynamictransport.dynamicone.app.AppLanguageChooser
 import com.dynamictransport.dynamicone.core.design.component.DriverTopBar
 import com.dynamictransport.dynamicone.core.design.component.SecondaryActionButton
 import com.dynamictransport.dynamicone.core.design.component.SectionCard
@@ -128,6 +129,7 @@ class ProfileViewModel @Inject constructor(
     networkMonitor: NetworkMonitor,
     appInfo: AppInfo,
     private val demoControls: DemoBackendControls,
+    private val appLanguage: AppLanguageChooser,
 ) : ViewModel() {
 
     private val showLogoutConfirmation = MutableStateFlow(false)
@@ -206,6 +208,10 @@ class ProfileViewModel @Inject constructor(
     /** Back on the profile: the vehicle assignment (and name or modules) may have changed on the server. */
     fun onResume() = refreshProfile()
 
+    fun onLanguageSelected(language: AppLanguage) {
+        viewModelScope.launch { appLanguage.choose(language) }
+    }
+
     fun onRetryAssignedVehicle() = refreshProfile()
 
     private fun refreshProfile() {
@@ -264,6 +270,7 @@ fun ProfileRoute(
         onSimulateOfflineChanged = viewModel::onSimulateOfflineChanged,
         onResetDemoData = viewModel::onResetDemoData,
         onRetryAssignedVehicle = viewModel::onRetryAssignedVehicle,
+        onSelectLanguage = viewModel::onLanguageSelected,
     )
 }
 
@@ -286,6 +293,7 @@ fun ProfileScreen(
     onOpenRestAlarm: () -> Unit = {},
     onOpenDeviceManagement: () -> Unit = {},
     onRetryAssignedVehicle: () -> Unit = {},
+    onSelectLanguage: (AppLanguage) -> Unit = {},
 ) {
     var language by remember { mutableStateOf(AppLanguage.current()) }
 
@@ -437,7 +445,7 @@ fun ProfileScreen(
                     selected = language,
                     onSelect = {
                         language = it
-                        AppLanguage.apply(it)
+                        onSelectLanguage(it)
                     },
                 )
             }

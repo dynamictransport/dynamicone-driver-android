@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Модулі праграмы -->
+    <string name="nav_attendance">Улік часу</string>
+    <string name="nav_attendance_records">Мае запісы</string>
+    <string name="profile_more">Яшчэ</string>
+
+    <!-- Улік працоўнага часу ў офісе (NFC) -->
+    <string name="attendance_title">Улік часу</string>
+    <string name="attendance_action_start">ПАЧАЦЬ ПРАЦУ</string>
+    <string name="attendance_action_end">ЗАВЯРШЫЦЬ ПРАЦУ</string>
+    <string name="attendance_cancel_scan">СПЫНІЦЬ СКАНАВАННЕ</string>
+    <string name="attendance_open_nfc_settings">УКЛЮЧЫЦЬ NFC</string>
+    <string name="attendance_state_in">Вы на працы</string>
+    <string name="attendance_state_out">Вы не на працы</string>
+    <string name="attendance_since">Прыход %1$s · %2$s</string>
+    <string name="attendance_scan_in_title">Адсканіруйце метку прыходу</string>
+    <string name="attendance_scan_out_title">Адсканіруйце метку сыходу</string>
+    <string name="attendance_scan_in_body">Прыкладзіце заднюю частку тэлефона да меткі ПРЫХОДУ ў офісе.</string>
+    <string name="attendance_scan_out_body">Прыкладзіце заднюю частку тэлефона да меткі СЫХОДУ ў офісе.</string>
+    <string name="attendance_outcome_recorded_in">Прыход запісаны: %1$s</string>
+    <string name="attendance_outcome_recorded_out">Сыход запісаны: %1$s</string>
+    <string name="attendance_outcome_saved">Сервер недаступны. Запіс захаваны на гэтым тэлефоне і будзе адпраўлены аўтаматычна.</string>
+    <string name="attendance_hold_access">Не адпраўлена: для гэтага ўліковага запісу не ўключаны ўлік часу. Запіс застаецца на гэтым тэлефоне і адправіцца, як толькі офіс яго ўключыць.</string>
+    <string name="attendance_access_removed">Для гэтага ўліковага запісу ўлік часу больш не ўключаны. Звяжыцеся з офісам.</string>
+    <string name="attendance_outcome_unreadable">Не ўдалося прачытаць метку. Прыкладзіце тэлефон да меткі зноў.</string>
+    <string name="attendance_nfc_disabled">NFC выключаны. Уключыце NFC, каб запісваць працоўны час.</string>
+    <string name="attendance_nfc_not_supported">У гэтым тэлефоне няма NFC. Для запісу працоўнага часу патрэбны тэлефон з NFC.</string>
+    <plurals name="attendance_waiting">
+        <item quantity="one">%d запіс часу чакае на гэтым тэлефоне і будзе адпраўлены, калі з’явіцца злучэнне.</item>
+        <item quantity="few">%d запісы часу чакаюць на гэтым тэлефоне і будуць адпраўлены, калі з’явіцца злучэнне.</item>
+        <item quantity="many">%d запісаў часу чакаюць на гэтым тэлефоне і будуць адпраўлены, калі з’явіцца злучэнне.</item>
+        <item quantity="other">%d запісу часу чакае на гэтым тэлефоне і будзе адпраўлена, калі з’явіцца злучэнне.</item>
+    </plurals>
+    <string name="attendance_failed_title">Не запісана: %1$s · %2$s</string>
+    <string name="attendance_resend">Адправіць зноў</string>
+    <string name="attendance_remove">Выдаліць</string>
+    <string name="attendance_today">Сёння</string>
+    <string name="attendance_today_empty">Сёння запісаў яшчэ няма.</string>
+    <string name="attendance_punch_line">%1$s %2$s</string>
+    <string name="attendance_direction_in">Прыход</string>
+    <string name="attendance_direction_out">Сыход</string>
+    <string name="attendance_all_records">Усе мае запісы часу</string>
+    <string name="attendance_failure_tag_unknown">Гэта метка не зарэгістравана для ўліку часу. Звяжыцеся з офісам.</string>
+    <string name="attendance_failure_wrong_tag_in">Гэта не метка прыходу. Адсканіруйце метку ПРЫХОДУ, каб пачаць працу.</string>
+    <string name="attendance_failure_wrong_tag_out">Гэта не метка сыходу. Адсканіруйце метку СЫХОДУ, каб завяршыць працу.</string>
+    <string name="attendance_failure_time">Сервер не прыняў час гэтага запісу. Звяжыцеся з офісам.</string>
+    <string name="attendance_failure_access">Для гэтага ўліковага запісу не ўключаны ўлік часу. Звяжыцеся з офісам.</string>
+    <string name="attendance_failure_rejected">Сервер не прыняў гэты запіс.</string>
+
+    <string name="attendance_records_title">Мае запісы часу</string>
+    <string name="attendance_records_empty">У гэтым месяцы запісаў часу няма.</string>
+    <string name="attendance_worked">Адпрацаваны час</string>
+    <string name="attendance_day_complete">Поўны</string>
+    <string name="attendance_day_open">У працэсе</string>
+    <string name="attendance_day_incomplete">Не хапае запісу</string>
+    <string name="attendance_day_review">На праверцы</string>
+    <string name="attendance_day_unknown">Невядома</string>
+</resources>

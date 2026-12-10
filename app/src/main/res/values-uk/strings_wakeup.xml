@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_wake_up">Виклики з офісу</string>
+    <string name="wake_up_channel_description">Дзвонить сигналом будильника, коли офіс вас викликає.</string>
+    <string name="wake_up_title_named">%1$s викликає вас</string>
+    <string name="wake_up_title_office">Офіс викликає вас</string>
+    <string name="wake_up_reason_call_office">Зателефонуйте в офіс.</string>
+    <string name="wake_up_reason_departure_time">Час виїжджати.</string>
+    <string name="wake_up_reason_loading_time_changed">Час завантаження змінився.</string>
+    <string name="wake_up_reason_trip_changed">Ваш рейс змінився.</string>
+    <string name="wake_up_reason_other">Ви потрібні офісу просто зараз.</string>
+    <string name="wake_up_trip">Рейс %1$s</string>
+    <string name="wake_up_acknowledge">Я НЕ СПЛЮ</string>
+    <string name="wake_up_office">Офіс</string>
+    <string name="wake_up_home_ringing">%1$s викликає вас</string>
+    <string name="wake_up_home_acknowledged_pending">%1$s викликав(-ла) · %2$s · відповідь очікує відправлення</string>
+    <string name="wake_up_home_acknowledged">%1$s викликав(-ла) · %2$s · відповідь надано</string>
+    <string name="wake_up_home_no_answer">%1$s викликав(-ла) · %2$s · без відповіді</string>
+    <string name="wake_up_home_stopped">%1$s викликав(-ла) · %2$s · відповідь надано на іншому пристрої</string>
+    <string name="wake_up_permission_notifications">Виклики будуть беззвучні: сповіщення вимкнено.</string>
+    <string name="wake_up_permission_full_screen">Виклик не може відкритися поверх екрана блокування.</string>
+    <string name="wake_up_permission_battery">Виклик може надійти із запізненням: оптимізація батареї обмежує застосунок.</string>
+    <string name="wake_up_permission_dnd">Виклик не буде чутно, поки режим «Не турбувати» налаштовано на повну тишу.</string>
+    <string name="wake_up_permission_open">ДОЗВОЛИТИ</string>
+</resources>

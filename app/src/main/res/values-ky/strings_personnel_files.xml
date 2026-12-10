@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Own personnel file and assigned vehicle files (Mobile API me/documents, me/assigned-vehicle/documents). -->
+    <string name="nav_my_documents">Файлдарым</string>
+    <string name="my_documents_title">Документтерим</string>
+    <string name="vehicle_documents_title">Унаанын документтери</string>
+    <string name="my_documents_required">Милдеттүү документтер</string>
+    <string name="my_documents_history">Документтердин тарыхы</string>
+    <string name="my_documents_no_upload">Документтерди кеңсе кошот. Жетишпеген же жаңы документ боюнча кеңсеге кайрылыңыз.</string>
+    <string name="documents_summary_valid">Жарактуу</string>
+    <string name="documents_summary_expiring">Мөөнөтү бүтүп баратат</string>
+    <string name="documents_summary_expired">Мөөнөтү бүткөн</string>
+    <string name="documents_summary_missing">Жок же толук эмес</string>
+    <string name="requirement_status_missing">Жок</string>
+    <string name="requirement_status_incomplete">Толук эмес</string>
+    <string name="requirement_status_expired">Мөөнөтү бүткөн</string>
+    <string name="requirement_status_expiring">Мөөнөтү бүтүп баратат</string>
+    <string name="requirement_status_valid">Жарактуу</string>
+    <string name="requirement_status_unknown">Абалы белгисиз</string>
+    <string name="document_expires_on">Жарактуулук мөөнөтү: %1$s</string>
+    <string name="document_expired_on">Мөөнөтү бүттү: %1$s</string>
+    <string name="document_uploaded_on">Жүктөлдү: %1$s</string>
+    <string name="document_current">Учурдагы</string>
+    <string name="document_open">Ачуу</string>
+    <string name="document_no_file">Файл жок</string>
+    <string name="personnel_type_other">Документ</string>
+    <string name="my_documents_history_empty">Жеке делоңузда азырынча документтер жок.</string>
+    <string name="my_documents_requirements_empty">Милдеттүү документтер көрсөтүлгөн эмес.</string>
+    <string name="personnel_type_passport">Паспорт</string>
+    <string name="personnel_type_residence_permit">Жашоого уруксат</string>
+    <string name="personnel_type_visa">Виза</string>
+    <string name="personnel_type_work_permit">Иштөөгө уруксат</string>
+    <string name="personnel_type_employment_contract">Эмгек келишими</string>
+    <string name="personnel_type_a1">A1 күбөлүгү</string>
+    <string name="personnel_type_code95">Код 95</string>
+    <string name="personnel_type_driving_licence">Айдоочулук күбөлүк</string>
+    <string name="personnel_type_red_document">Кызыл документ</string>
+    <string name="personnel_type_tachograph_card">Тахограф картасы</string>
+    <string name="personnel_type_adr">ADR күбөлүгү</string>
+    <string name="personnel_type_occupational_safety">Эмгекти коргоо күбөлүгү</string>
+    <string name="personnel_type_psychotechnical">Психотехникалык корутунду</string>
+    <string name="personnel_type_medical">Медициналык маалымкат</string>
+    <string name="personnel_type_ehic">Европалык ден соолук камсыздандыруу картасы</string>
+    <string name="vehicle_type_insurance">Камсыздандыруу</string>
+    <string name="vehicle_type_transport_license">Ташуу лицензиясы</string>
+    <string name="vehicle_type_registration">Каттоо күбөлүгү</string>
+    <string name="vehicle_document_available">Бар</string>
+    <string name="vehicle_documents_other">Башка файлдар</string>
+    <string name="vehicle_documents_none_title">Сизге унаа бекитилген эмес</string>
+    <string name="vehicle_documents_none_body">Кеңсе сизге унаа бекиткенде, анын документтери бул жерде чыгат.</string>
+    <string name="document_viewer_loading">Документ ачылууда…</string>
+    <string name="document_viewer_not_found">Файл табылган жок же ага мындан ары кире албайсыз.</string>
+    <string name="document_viewer_storage_unavailable">Документти азыр окуу мүмкүн эмес. Бир аздан кийин кайталаңыз.</string>
+    <string name="document_viewer_unreadable">Бул файлды телефондо көрсөтүү мүмкүн эмес.</string>
+    <string name="document_viewer_image">Документтин сүрөтү</string>
+</resources>

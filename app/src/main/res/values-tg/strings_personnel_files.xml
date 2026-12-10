@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Own personnel file and assigned vehicle files (Mobile API me/documents, me/assigned-vehicle/documents). -->
+    <string name="nav_my_documents">Файлҳои ман</string>
+    <string name="my_documents_title">Ҳуҷҷатҳои ман</string>
+    <string name="vehicle_documents_title">Ҳуҷҷатҳои мошин</string>
+    <string name="my_documents_required">Ҳуҷҷатҳои ҳатмӣ</string>
+    <string name="my_documents_history">Таърихи ҳуҷҷатҳо</string>
+    <string name="my_documents_no_upload">Ҳуҷҷатҳоро офис илова мекунад. Барои ҳуҷҷати намерасида ё нав бо офис тамос гиред.</string>
+    <string name="documents_summary_valid">Эътибор дорад</string>
+    <string name="documents_summary_expiring">Мӯҳлат ба охир мерасад</string>
+    <string name="documents_summary_expired">Мӯҳлат гузаштааст</string>
+    <string name="documents_summary_missing">Нест ё нопурра</string>
+    <string name="requirement_status_missing">Нест</string>
+    <string name="requirement_status_incomplete">Нопурра</string>
+    <string name="requirement_status_expired">Мӯҳлат гузаштааст</string>
+    <string name="requirement_status_expiring">Мӯҳлат ба охир мерасад</string>
+    <string name="requirement_status_valid">Эътибор дорад</string>
+    <string name="requirement_status_unknown">Ҳолат номаълум</string>
+    <string name="document_expires_on">Эътибор то %1$s</string>
+    <string name="document_expired_on">Мӯҳлат гузашт %1$s</string>
+    <string name="document_uploaded_on">Бор шуд %1$s</string>
+    <string name="document_current">Ҷорӣ</string>
+    <string name="document_open">Кушодан</string>
+    <string name="document_no_file">Файл нест</string>
+    <string name="personnel_type_other">Ҳуҷҷат</string>
+    <string name="my_documents_history_empty">Дар парвандаи шахсии шумо ҳанӯз ҳуҷҷат нест.</string>
+    <string name="my_documents_requirements_empty">Ҳуҷҷати ҳатмӣ нишон дода нашудааст.</string>
+    <string name="personnel_type_passport">Шиноснома</string>
+    <string name="personnel_type_residence_permit">Иҷозати истиқомат</string>
+    <string name="personnel_type_visa">Раводид</string>
+    <string name="personnel_type_work_permit">Иҷозати кор</string>
+    <string name="personnel_type_employment_contract">Шартномаи меҳнатӣ</string>
+    <string name="personnel_type_a1">Шаҳодатномаи A1</string>
+    <string name="personnel_type_code95">Код 95</string>
+    <string name="personnel_type_driving_licence">Шаҳодатномаи ронандагӣ</string>
+    <string name="personnel_type_red_document">Ҳуҷҷати сурх</string>
+    <string name="personnel_type_tachograph_card">Корти тахограф</string>
+    <string name="personnel_type_adr">Шаҳодатномаи ADR</string>
+    <string name="personnel_type_occupational_safety">Шаҳодатномаи бехатарии меҳнат</string>
+    <string name="personnel_type_psychotechnical">Шаҳодатномаи психотехникӣ</string>
+    <string name="personnel_type_medical">Маълумотномаи тиббӣ</string>
+    <string name="personnel_type_ehic">Корти аврупоии суғуртаи тиббӣ</string>
+    <string name="vehicle_type_insurance">Суғурта</string>
+    <string name="vehicle_type_transport_license">Литсензияи нақлиётӣ</string>
+    <string name="vehicle_type_registration">Шаҳодатномаи бақайдгирӣ</string>
+    <string name="vehicle_document_available">Дастрас</string>
+    <string name="vehicle_documents_other">Файлҳои дигар</string>
+    <string name="vehicle_documents_none_title">Ба шумо мошин таъин нашудааст</string>
+    <string name="vehicle_documents_none_body">Вақте ки офис ба шумо мошин таъин мекунад, ҳуҷҷатҳои он дар ин ҷо пайдо мешаванд.</string>
+    <string name="document_viewer_loading">Ҳуҷҷат кушода мешавад…</string>
+    <string name="document_viewer_not_found">Файл ёфт нашуд ё шумо дигар ба он дастрасӣ надоред.</string>
+    <string name="document_viewer_storage_unavailable">Ҳуҷҷатро ҳоло хондан мумкин нест. Каме баъд боз кӯшиш кунед.</string>
+    <string name="document_viewer_unreadable">Ин файлро дар телефон нишон додан мумкин нест.</string>
+    <string name="document_viewer_image">Тасвири ҳуҷҷат</string>
+</resources>
