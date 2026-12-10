@@ -1,10 +1,11 @@
 # 30 — Uygulamanın varsayılan dili: vatandaşlık dili (backend sözleşme önerisi)
 
-Durum: **backend `main`'de var (10.12.2026, PR #1080, dea8c3bc9)**: Mobile ve Driver API `me` yanıtında nullable
+Durum: **backend canlıda (10.12.2026, PR #1080, dea8c3bc9)**: Mobile ve Driver API `me` yanıtında nullable
 `languageCode`, `PayrollDocumentLanguage.ResolveOrNull(...)` ile; personel kaydı yoksa veya dil belirlenemezse `null`.
-Aynı tarihte bu commit ile çalışan üretim sürümü (Production release 48587559369) başarısız oldu; canlıda olduğu
-doğrulanmadı. Uygulama tarafı hazır (0.5.2): alan gelmezse uygulama bugünkü gibi davranır (kişinin seçtiği dil, seçim
-yoksa telefonun dili). Codex görevi §5'tedir.
+dea8c3bc9 için çalışan Production release 48587559369 "Blocked" kaldı; PR #1080'i içeren dba71bbd0 ise Production
+release 48605402416 ile 10.12.2026 17:32 UTC'de yayınlandı. Gerçek hesapla canlı yanıt ayrıca denenmedi. Uygulama
+tarafı hazır (0.5.2): alan gelmezse uygulama bugünkü gibi davranır (kişinin seçtiği dil, seçim yoksa telefonun dili).
+Codex görevi §5'tedir.
 
 Kullanıcı isteği (10.12.2026): Uygulamanın varsayılan dili personelin vatandaşlık dili olsun; kişi istediği dile
 kendisi çevirebilsin. Bordro ayrı bir dilde gösterilmez, uygulamanın o anki dilinde görünür.
