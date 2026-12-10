@@ -542,7 +542,8 @@ dilidir; sunucu personelin vatandaşlığından seçer. Bu tarihte backend `main
   giriş ve öne dönüş (`ON_RESUME`), ay değişimi ve yenileme sunucuya sorar; başka bir aydan geri dönülen ay yeniden
   onaylanana kadar gizlidir; kontrol başarısızsa (ağ hatası dahil) önceki bordro "son bilinen veri" olarak
   gösterilmez, hata + yeniden dene gösterilir ve depo o ayı bellekten siler. Geç gelen eski bir yanıt iptal
-  edilir. Hesap değişiminde `RealSessionData` depoyu temizler. Aynı ekranda öne dönüşte, kontrol sürerken zaten
+  edilir. Hesap değişiminde `RealSessionData` depoyu temizler ve oturum sayacını artırır: önceki hesabın geç
+  dönen yanıtı yeni hesabın ayına yazılmaz (`SESSION_EXPIRED`). Aynı ekranda öne dönüşte, kontrol sürerken zaten
   görünen bordro kalır; kontrol başarısızsa kalkar.
 - **D7 — Yeni kalem türleri:** Backend enum'undaki `OtherDeduction` ve `PayrollCashSettlement` etiketlendi; bilinmeyen
   türler sunucunun verdiği adla gösterilir. Satırlardaki `displayName` (finans ödeme adı) eskisi gibi gösterilmez.

@@ -30,16 +30,20 @@ class RealPayrollRepository @Inject constructor(
     private val tracker: ApiActivityTracker,
 ) : PayrollRepository {
 
-    private val months = MutableStateFlow<Map<YearMonth, MonthlyPayroll>>(emptyMap())
+    /** [session] grows at every [clear]: an answer to a request of an earlier account is never stored. */
+    private data class State(val session: Long = 0, val months: Map<YearMonth, MonthlyPayroll> = emptyMap())
 
-    override fun observePayroll(month: YearMonth): Flow<MonthlyPayroll?> = months.map { it[month] }.distinctUntilChanged()
+    private val state = MutableStateFlow(State())
+
+    override fun observePayroll(month: YearMonth): Flow<MonthlyPayroll?> = state.map { it.months[month] }.distinctUntilChanged()
 
     override suspend fun refresh(month: YearMonth): RefreshResult {
         if (month.year !in MIN_YEAR..MAX_YEAR) return RefreshResult.FAILED
+        val session = state.value.session
         return try {
             val response = tracker.call { api.payroll(month.year, month.monthValue) }
             val payroll = DriverApiMapping.payroll(month, response)
-            months.update { it + (month to payroll) }
+            if (!updateIfSameSession(session) { it + (month to payroll) }) return RefreshResult.SESSION_EXPIRED
             tracker.markReadSucceeded()
             RefreshResult.SUCCESS
         } catch (e: CancellationException) {
@@ -47,13 +51,22 @@ class RealPayrollRepository @Inject constructor(
         } catch (e: RemoteException) {
             // Finance may have closed the month since it was read: a snapshot the server did not confirm just now
             // is dropped, never served again as "last known" data.
-            months.update { it - month }
+            updateIfSameSession(session) { it - month }
             e.toRefreshResult()
         }
     }
 
+    private fun updateIfSameSession(session: Long, change: (Map<YearMonth, MonthlyPayroll>) -> Map<YearMonth, MonthlyPayroll>): Boolean {
+        var applied = false
+        state.update { current ->
+            applied = current.session == session
+            if (applied) current.copy(months = change(current.months)) else current
+        }
+        return applied
+    }
+
     fun clear() {
-        months.value = emptyMap()
+        state.update { State(session = it.session + 1) }
     }
 
     companion object {
