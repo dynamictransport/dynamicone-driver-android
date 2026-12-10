@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.dynamictransport.dynamicone.core.push.HrDocumentNotifier
+import com.dynamictransport.dynamicone.core.push.LeavePlanNotifier
 import com.dynamictransport.dynamicone.core.push.MessageNotifier
 import com.dynamictransport.dynamicone.core.push.RoadSnapshotNotifier
 import dagger.hilt.android.HiltAndroidApp
@@ -27,6 +28,9 @@ class DynamicOneApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var roadSnapshotNotifier: RoadSnapshotNotifier
 
+    @Inject
+    lateinit var leavePlanNotifier: LeavePlanNotifier
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
@@ -38,6 +42,7 @@ class DynamicOneApplication : Application(), Configuration.Provider {
         messageNotifier.ensureChannel()
         hrDocumentNotifier.ensureChannel()
         roadSnapshotNotifier.ensureChannel()
+        leavePlanNotifier.ensureChannel()
         appStartup.start()
     }
 }

@@ -166,6 +166,24 @@ interface MobileApi {
     @Streaming
     @GET("me/cash-payments/{paymentId}/receipt")
     suspend fun myCashPaymentReceipt(@Path("paymentId") paymentId: String): ResponseBody
+
+    // --- Leave planning (docs/29_LEAVE_PLANNING.md): the employee's requested leave ranges; module `leavePlans` ---
+
+    /** The open planning period (or null) and the account's requests, newest year first. */
+    @GET("me/leave-plans")
+    suspend fun leavePlans(): LeavePlanListDto
+
+    /** 201 for a new request, 200 with the same request when the same `commandId` is sent again. */
+    @POST("me/leave-plans")
+    suspend fun submitLeavePlan(@Body body: LeavePlanRequestDto): LeavePlanDto
+
+    /** New dates or reason for a request the approver sent back (`ChangesRequested`). */
+    @POST("me/leave-plans/{requestId}/resubmit")
+    suspend fun resubmitLeavePlan(@Path("requestId") requestId: String, @Body body: LeavePlanRequestDto): LeavePlanDto
+
+    /** Withdraws a request that waits for a decision or was sent back. */
+    @POST("me/leave-plans/{requestId}/withdraw")
+    suspend fun withdrawLeavePlan(@Path("requestId") requestId: String, @Body body: LeavePlanCommandDto): LeavePlanDto
 }
 
 @Serializable

@@ -5,7 +5,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,6 +22,7 @@ import androidx.compose.material.icons.filled.AssignmentInd
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Draw
+import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalShipping
@@ -69,6 +72,7 @@ import androidx.navigation.toRoute
 import com.dynamictransport.dynamicone.R
 import com.dynamictransport.dynamicone.app.AppViewModel
 import com.dynamictransport.dynamicone.core.design.layout.isWideScreen
+import com.dynamictransport.dynamicone.core.design.theme.Dimens
 import com.dynamictransport.dynamicone.domain.model.AppModule
 import com.dynamictransport.dynamicone.domain.model.CashPaymentScope
 import com.dynamictransport.dynamicone.domain.model.SessionState
@@ -78,6 +82,10 @@ import com.dynamictransport.dynamicone.feature.auth.ChangePasswordRoute
 import com.dynamictransport.dynamicone.feature.auth.LoginRoute
 import com.dynamictransport.dynamicone.feature.cashpayments.CashPaymentDetailRoute
 import com.dynamictransport.dynamicone.feature.cashpayments.CashPaymentsRoute
+import com.dynamictransport.dynamicone.feature.leaveplans.LeavePlanEditMode
+import com.dynamictransport.dynamicone.feature.leaveplans.LeavePlanEditorRoute
+import com.dynamictransport.dynamicone.feature.leaveplans.LeavePlanHomeBanner
+import com.dynamictransport.dynamicone.feature.leaveplans.LeavePlansRoute
 import com.dynamictransport.dynamicone.feature.documents.DocumentsRoute
 import com.dynamictransport.dynamicone.feature.documents.scan.DocumentScanRoute
 import com.dynamictransport.dynamicone.feature.documents.scan.SCAN_RESULT_KEY
@@ -178,6 +186,14 @@ data object CashDisbursementsDestination
 @Serializable
 data object MyCashPaymentsDestination
 
+/** The account's leave requests (docs/29). */
+@Serializable
+data object LeavePlansDestination
+
+/** Enters one leave range; [mode] is a [LeavePlanEditMode] name, [requestId] the request answered or changed. */
+@Serializable
+data class LeavePlanEditorDestination(val mode: String, val requestId: String? = null)
+
 /**
  * One cash payment: the approved form, the recipient's signature and the receipt. Argument names match
  * CASH_SCOPE_ARG ("scope", a [CashPaymentScope] wire name) and CASH_PAYMENT_ID_ARG ("paymentId").
@@ -243,6 +259,7 @@ private val AppSection.destination: Any
         AppSection.VEHICLE_DOCUMENTS -> VehicleDocumentsDestination
         AppSection.CASH_DISBURSEMENTS -> CashDisbursementsDestination
         AppSection.MY_CASH_PAYMENTS -> MyCashPaymentsDestination
+        AppSection.LEAVE_PLANS -> LeavePlansDestination
         AppSection.PROFILE -> ProfileDestination
     }
 
@@ -260,6 +277,7 @@ private val AppSection.label: Int
         AppSection.VEHICLE_DOCUMENTS -> R.string.vehicle_documents_title
         AppSection.CASH_DISBURSEMENTS -> R.string.nav_cash_disbursements
         AppSection.MY_CASH_PAYMENTS -> R.string.nav_my_cash_payments
+        AppSection.LEAVE_PLANS -> R.string.nav_leave_plans
         AppSection.PROFILE -> R.string.nav_profile
     }
 
@@ -271,6 +289,7 @@ private val AppSection.linkLabel: Int
         AppSection.MY_DOCUMENTS -> R.string.my_documents_title
         AppSection.CASH_DISBURSEMENTS -> R.string.cash_disbursements_title
         AppSection.MY_CASH_PAYMENTS -> R.string.my_cash_payments_title
+        AppSection.LEAVE_PLANS -> R.string.leave_plans_title
         else -> label
     }
 
@@ -287,6 +306,7 @@ private val AppSection.icon: ImageVector
         AppSection.VEHICLE_DOCUMENTS -> Icons.Filled.Topic
         AppSection.CASH_DISBURSEMENTS -> Icons.Filled.Payments
         AppSection.MY_CASH_PAYMENTS -> Icons.Filled.AccountBalanceWallet
+        AppSection.LEAVE_PLANS -> Icons.Filled.EditCalendar
         AppSection.PROFILE -> Icons.Filled.Person
     }
 
@@ -319,10 +339,11 @@ private fun MainNavigation(modules: Set<AppModule>) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentSection = backStackEntry?.destination.section()?.takeIf { it in layout.bottomBar }
     val hrDocuments = AppModule.HR_DOCUMENTS in modules
+    val leavePlans = AppModule.LEAVE_PLANS in modules
     val unreadMessages = if (driver) rememberUnreadMessages() else 0
     val documentsToSign = if (hrDocuments && AppSection.HR_DOCUMENTS in layout.bottomBar) rememberDocumentsToSign() else 0
 
-    if (driver || hrDocuments) NotificationEffects(navController, driver = driver, hrDocuments = hrDocuments)
+    if (driver || hrDocuments || leavePlans) NotificationEffects(navController, driver = driver, hrDocuments = hrDocuments, leavePlans = leavePlans)
 
     // Phones: the bar at the bottom. Wide screens (a tablet in the truck): a rail on the left, which leaves the
     // short landscape height to the screens; its items sit at mid height, where the hand reaches a mounted tablet.
@@ -395,8 +416,18 @@ private fun MainNavigation(modules: Set<AppModule>) {
                 val openDocumentsToSign: (String?) -> Unit = { documentId ->
                     if (documentId != null) navController.navigate(HrDocumentDetailDestination(documentId)) else openSection(AppSection.HR_DOCUMENTS)
                 }
+                // The leave planning card (docs/29) shares the slot: both only show when something waits for the employee.
                 val documentsToSignBanner: (@Composable () -> Unit)? =
-                    if (hrDocuments) ({ PendingSignaturesBanner(onOpen = openDocumentsToSign) }) else null
+                    if (hrDocuments || leavePlans) {
+                        {
+                            Column(verticalArrangement = Arrangement.spacedBy(Dimens.CardGap)) {
+                                if (hrDocuments) PendingSignaturesBanner(onOpen = openDocumentsToSign)
+                                if (leavePlans) LeavePlanHomeBanner(onOpen = { openSection(AppSection.LEAVE_PLANS) })
+                            }
+                        }
+                    } else {
+                        null
+                    }
 
                 composable<HomeDestination> {
                     HomeRoute(
@@ -479,6 +510,23 @@ private fun MainNavigation(modules: Set<AppModule>) {
                     val scope = CashPaymentScope.fromWire(entry.toRoute<CashPaymentDetailDestination>().scope) ?: CashPaymentScope.OWN
                     val source = if (scope == CashPaymentScope.DISBURSEMENTS) ViewedFileSource.CASH_RECEIPT else ViewedFileSource.MY_CASH_RECEIPT
                     CashPaymentDetailRoute(onBack = { navController.popBackStack() }, onOpenReceipt = openFile(source))
+                }
+                // Leave planning (docs/29): the own requests and the two-step editor (dates, then reason).
+                composable<LeavePlansDestination> {
+                    LeavePlansRoute(
+                        onBack = backUnlessInBar(AppSection.LEAVE_PLANS),
+                        onEdit = { mode, requestId ->
+                            navController.navigate(LeavePlanEditorDestination(mode.name, requestId)) { launchSingleTop = true }
+                        },
+                    )
+                }
+                composable<LeavePlanEditorDestination> { entry ->
+                    val route = entry.toRoute<LeavePlanEditorDestination>()
+                    LeavePlanEditorRoute(
+                        mode = LeavePlanEditMode.entries.firstOrNull { it.name == route.mode } ?: LeavePlanEditMode.NEW,
+                        requestId = route.requestId,
+                        onClose = { navController.popBackStack() },
+                    )
                 }
                 composable<DocumentViewerDestination> { entry ->
                     DocumentViewerRoute(title = entry.toRoute<DocumentViewerDestination>().title, onBack = { navController.popBackStack() })
@@ -590,12 +638,21 @@ private fun NotificationEffects(
     navController: NavHostController,
     driver: Boolean,
     hrDocuments: Boolean,
+    leavePlans: Boolean = false,
     routingViewModel: NotificationRoutingViewModel = hiltViewModel(),
 ) {
     val openRequest by routingViewModel.openRequest.collectAsStateWithLifecycle()
     val startShiftRequest by routingViewModel.startShiftRequest.collectAsStateWithLifecycle()
     val documentRequest by routingViewModel.documentRequest.collectAsStateWithLifecycle()
     val tripRequest by routingViewModel.tripRequest.collectAsStateWithLifecycle()
+    val leavePlanRequest by routingViewModel.leavePlanRequest.collectAsStateWithLifecycle()
+
+    // A tapped leave planning notification opens the leave requests (docs/29).
+    LaunchedEffect(leavePlanRequest, leavePlans) {
+        if (!leavePlanRequest) return@LaunchedEffect
+        if (leavePlans) navController.navigate(LeavePlansDestination) { launchSingleTop = true }
+        routingViewModel.onLeavePlanRequestHandled()
+    }
 
     // A tapped TAR warning opens its trip (docs/26 §6).
     LaunchedEffect(tripRequest, driver) {
@@ -686,6 +743,7 @@ private fun NavDestination?.section(): AppSection? {
         hierarchy.any { it.hasRoute<VehicleDocumentsDestination>() } -> AppSection.VEHICLE_DOCUMENTS
         hierarchy.any { it.hasRoute<CashDisbursementsDestination>() } -> AppSection.CASH_DISBURSEMENTS
         hierarchy.any { it.hasRoute<MyCashPaymentsDestination>() } -> AppSection.MY_CASH_PAYMENTS
+        hierarchy.any { it.hasRoute<LeavePlansDestination>() } -> AppSection.LEAVE_PLANS
         hierarchy.any { it.hasRoute<ProfileDestination>() } -> AppSection.PROFILE
         else -> null
     }

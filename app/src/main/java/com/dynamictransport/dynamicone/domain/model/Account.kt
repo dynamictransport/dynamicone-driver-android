@@ -18,6 +18,9 @@ enum class AppModule(val wireName: String) {
 
     /** The account's own cash approvals and signed receipts (docs/28). */
     CASH_PAYMENTS("cashPayments"),
+
+    /** The account's own leave requests for the year and the approver's answers (docs/29). */
+    LEAVE_PLANS("leavePlans"),
     ;
 
     companion object {

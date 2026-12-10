@@ -5,6 +5,7 @@ import com.dynamictransport.dynamicone.core.common.ApplicationScope
 import com.dynamictransport.dynamicone.core.push.PushSession
 import com.dynamictransport.dynamicone.core.sync.AttendanceSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.CashPaymentSyncScheduler
+import com.dynamictransport.dynamicone.core.sync.LeavePlanSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.DriverDayWorkScheduler
 import com.dynamictransport.dynamicone.core.sync.HrDocumentSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.ShiftSyncScheduler
@@ -50,6 +51,7 @@ class AppStartup @Inject constructor(
     private val restAlarm: Provider<RestAlarmController>,
     private val hrDocumentSyncScheduler: HrDocumentSyncScheduler,
     private val cashPaymentSyncScheduler: CashPaymentSyncScheduler,
+    private val leavePlanSyncScheduler: LeavePlanSyncScheduler,
     private val snapshotSyncScheduler: SnapshotSyncScheduler,
     private val wakeUpSyncScheduler: WakeUpSyncScheduler,
     private val wakeUpCalls: Provider<WakeUpCallController>,
@@ -125,6 +127,7 @@ class AppStartup @Inject constructor(
                     if (AppModule.OFFICE_ATTENDANCE in session.modules) attendanceSyncScheduler.requestSend()
                     if (AppModule.HR_DOCUMENTS in session.modules) hrDocumentSyncScheduler.requestSend()
                     if (session.modules.any { it in CASH_MODULES }) cashPaymentSyncScheduler.requestSend()
+                    if (AppModule.LEAVE_PLANS in session.modules) leavePlanSyncScheduler.requestSend()
                     if (AppModule.DRIVER in session.modules) {
                         // Road snapshot photos taken before a restart or without network go out first (docs/24),
                         // as do answers to wake-up calls (docs/25).
@@ -149,6 +152,7 @@ class AppStartup @Inject constructor(
                 if (AppModule.OFFICE_ATTENDANCE in session.modules) attendanceSyncScheduler.requestSend()
                 if (AppModule.HR_DOCUMENTS in session.modules) hrDocumentSyncScheduler.requestSend()
                 if (session.modules.any { it in CASH_MODULES }) cashPaymentSyncScheduler.requestSend()
+                if (AppModule.LEAVE_PLANS in session.modules) leavePlanSyncScheduler.requestSend()
                 if (AppModule.DRIVER in session.modules) {
                     snapshotSyncScheduler.requestSend()
                     wakeUpSyncScheduler.requestSend()
@@ -160,7 +164,7 @@ class AppStartup @Inject constructor(
 
     private companion object {
         /** Modules whose server sends push notifications (docs/13, docs/17 §6). */
-        val PUSH_MODULES = setOf(AppModule.DRIVER, AppModule.HR_DOCUMENTS)
+        val PUSH_MODULES = setOf(AppModule.DRIVER, AppModule.HR_DOCUMENTS, AppModule.LEAVE_PLANS)
 
         /** Modules with cash hand-over signatures that may wait on the phone (docs/28). */
         val CASH_MODULES = setOf(AppModule.CASH_DISBURSEMENTS, AppModule.CASH_PAYMENTS)

@@ -15,6 +15,7 @@ import androidx.work.WorkerParameters
 import com.dynamictransport.dynamicone.domain.model.RefreshResult
 import com.dynamictransport.dynamicone.domain.repository.AttendanceRepository
 import com.dynamictransport.dynamicone.domain.repository.CashPaymentRepository
+import com.dynamictransport.dynamicone.domain.repository.LeavePlanRepository
 import com.dynamictransport.dynamicone.domain.repository.DailyShiftRepository
 import com.dynamictransport.dynamicone.domain.repository.HrDocumentRepository
 import com.dynamictransport.dynamicone.domain.repository.RoadSnapshotRepository
@@ -375,4 +376,42 @@ class WakeUpSyncWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = if (wakeUpCallRepository.sendPending()) Result.success() else Result.retry()
+}
+
+/** Sends leave plan commands stored on the phone once the server can be reached (docs/29). */
+interface LeavePlanSyncScheduler {
+    /** [delaySeconds]: the server's `Retry-After` when it asked to be left alone for a while (429). */
+    fun requestSend(delaySeconds: Long = 0)
+}
+
+@Singleton
+class WorkManagerLeavePlanSyncScheduler @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+) : LeavePlanSyncScheduler {
+
+    override fun requestSend(delaySeconds: Long) {
+        val request = OneTimeWorkRequestBuilder<LeavePlanSyncWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, LEAVE_BACKOFF_SECONDS, TimeUnit.SECONDS)
+            .setInitialDelay(delaySeconds.coerceIn(0, MAX_RETRY_AFTER_SECONDS), TimeUnit.SECONDS)
+            .build()
+        // Every command carries its own command id and the server is idempotent: restarting a running send is safe.
+        WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
+    }
+
+    companion object {
+        const val UNIQUE_WORK_NAME = "leave-plan-sync"
+        private const val LEAVE_BACKOFF_SECONDS = 30L
+        private const val MAX_RETRY_AFTER_SECONDS = 15 * 60L
+    }
+}
+
+@HiltWorker
+class LeavePlanSyncWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val leavePlanRepository: LeavePlanRepository,
+) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result = if (leavePlanRepository.sendPending()) Result.success() else Result.retry()
 }

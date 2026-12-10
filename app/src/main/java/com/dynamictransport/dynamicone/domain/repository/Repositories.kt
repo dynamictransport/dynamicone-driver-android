@@ -11,6 +11,10 @@ import com.dynamictransport.dynamicone.domain.model.CashPaymentList
 import com.dynamictransport.dynamicone.domain.model.CashPaymentLookup
 import com.dynamictransport.dynamicone.domain.model.CashPaymentScope
 import com.dynamictransport.dynamicone.domain.model.CashPaymentState
+import com.dynamictransport.dynamicone.domain.model.LeavePlanDraft
+import com.dynamictransport.dynamicone.domain.model.LeavePlanOverview
+import com.dynamictransport.dynamicone.domain.model.LeavePlanSendResult
+import com.dynamictransport.dynamicone.domain.model.LocalLeavePlanCommand
 import com.dynamictransport.dynamicone.domain.model.CashSignResult
 import com.dynamictransport.dynamicone.domain.model.LocalCashSignature
 import com.dynamictransport.dynamicone.domain.model.CheckTemplate
@@ -579,5 +583,34 @@ interface WakeUpCallRepository {
     suspend fun expire(callId: String)
 
     /** Sends answers and ring-out reports waiting on the device. False when something must be tried again later. */
+    suspend fun sendPending(): Boolean
+}
+
+/**
+ * Leave planning (docs/29_LEAVE_PLANNING.md): the employee sends leave ranges with a reason, the approver decides each
+ * on the web. The last list is kept on the phone for offline use; every command is stored with its own command id
+ * before it is sent, and is shown as waiting until the server confirmed it (CLAUDE.md §4).
+ */
+interface LeavePlanRepository {
+    /** The last list read from the server (also after a restart); null until read once. */
+    fun observeOverview(): Flow<LeavePlanOverview?>
+
+    /** Commands waiting on the phone or refused for good. */
+    fun observeLocalCommands(): Flow<List<LocalLeavePlanCommand>>
+
+    suspend fun refresh(): RefreshResult
+
+    /** A new range, or a change of an approved one when [LeavePlanDraft.replacesRequestId] is set. */
+    suspend fun submit(draft: LeavePlanDraft): LeavePlanSendResult
+
+    /** New dates or reason for a request the approver sent back. */
+    suspend fun resubmit(requestId: String, draft: LeavePlanDraft): LeavePlanSendResult
+
+    suspend fun withdraw(requestId: String): LeavePlanSendResult
+
+    /** The employee saw why a command was refused: it leaves the phone. */
+    suspend fun dismissFailed(commandId: String)
+
+    /** Sends every waiting command with its own command id. False: some must be tried again later. */
     suspend fun sendPending(): Boolean
 }

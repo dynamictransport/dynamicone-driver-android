@@ -164,6 +164,9 @@ class DriverMessagingService : FirebaseMessagingService() {
     @Inject
     lateinit var wakeUpSignals: WakeUpCallSignalHandler
 
+    @Inject
+    lateinit var leavePlanSignals: LeavePlanSignalHandler
+
     override fun onMessageReceived(message: RemoteMessage) {
         if (appInfo.isDemoMode) return
         when (message.data[EXTRA_TYPE]) {
@@ -183,6 +186,10 @@ class DriverMessagingService : FirebaseMessagingService() {
             // A personnel document to sign was sent, is due, overdue or withdrawn (docs/17 §6).
             TYPE_HR_DOCUMENT -> runBlocking {
                 withTimeoutOrNull(SIGNAL_TIMEOUT_MILLIS) { hrDocumentSignals.onSignal(message.data[EXTRA_DOCUMENT_ID], message.data[EXTRA_REASON]) }
+            }
+            // A leave request was decided, or HR reminds the employee to enter the year's dates (docs/29 §5).
+            TYPE_LEAVE_PLAN -> runBlocking {
+                withTimeoutOrNull(SIGNAL_TIMEOUT_MILLIS) { leavePlanSignals.onSignal(message.data[EXTRA_REQUEST_ID], message.data[EXTRA_LEAVE_EVENT]) }
             }
             // The tachograph rest changed (docs/16 §11): read it and set the wake-up alarm again.
             TYPE_DRIVER_TIMES -> if (appInfo.isDriverShiftEnabled) {

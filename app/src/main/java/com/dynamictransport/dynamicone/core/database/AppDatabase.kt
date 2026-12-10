@@ -29,8 +29,10 @@ import java.time.Instant
         WakeUpCallEntity::class,
         TarWarningEntity::class,
         CashSignatureEntity::class,
+        LeavePlanCommandEntity::class,
+        LeavePlanCacheEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AppDatabase.Version1To2::class),
@@ -48,6 +50,8 @@ import java.time.Instant
         AutoMigration(from = 7, to = 8),
         // v9: cash hand-over signatures waiting on the phone (docs/28).
         AutoMigration(from = 8, to = 9),
+        // v10: leave plan commands waiting on the phone and the last list of requests (docs/29).
+        AutoMigration(from = 9, to = 10),
     ],
 )
 @TypeConverters(DatabaseConverters::class)
@@ -68,6 +72,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun wakeUpCallDao(): WakeUpCallDao
     abstract fun tarWarningDao(): TarWarningDao
     abstract fun cashPaymentDao(): CashPaymentDao
+    abstract fun leavePlanDao(): LeavePlanDao
 
     /**
      * v2: Driver API command store added; the demo earnings cache is dropped (pay data is no longer cached

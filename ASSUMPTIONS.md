@@ -438,3 +438,37 @@ Uygulama tarafı yalnızca JVM/Robolectric/MockWebServer testleriyle doğruland�
   401 token yenileme, 409/404/403/429, makbuz Bearer), Room DAO, ViewModel, Robolectric ekranlar (dikey + yatay),
   `AppShell`. Fiziksel cihaz kabul senaryoları (1–7) teslim raporunda listelenir; gerçek personel adına test
   imzası atılmadı.
+
+## İzin planlama (10.12.2026)
+
+Sözleşme: `docs/29_LEAVE_PLANNING.md`. Backend dalı `feature/leave-planning` (DynamicONE).
+
+- **L1 — Modül ve menü:** Ekran yalnızca `me.modules` içinde `leavePlans` gelince vardır (`AppSection.LEAVE_PLANS`,
+  sıra 11). Kapsam kuralı (yönetici/dış personel hariç, yönetici rolü her zaman dahil) sunucudadır; uygulama
+  rol kararı vermez. Şoförde ve ofis hesabında alt çubuktaki günlük alanları itmez, profil menüsünden açılır.
+- **L2 — Yalnızca tarih + sebep:** Çalışan izin türü seçmez, bakiye/kota görmez. Sebep 6 hazır seçenektir
+  (`holiday`, `familyVisit`, `celebration`, `health`, `officialMatter`, `other`); yalnızca *Diğer* 2–200 karakter
+  kısa metin ister. Seçili sebep tik işaretiyle de gösterilir (yalnız renk değil).
+- **L3 — Kurallar telefonda da kontrol edilir:** İlk gün bugünden (Europe/Warsaw) önce olamaz, en çok 2 yıl ileri,
+  bir aralık en çok 90 gün, çalışanın başka bekleyen/düzeltme istenen/onaylı talebiyle çakışamaz (onaylı bir izni
+  değiştirirken o iznin kendi günleri hariç). Son karar sunucudadır (`409 leave_plan_overlap`).
+- **L4 — Offline-first:** Gönder / tekrar gönder / geri çek önce Room'a (`leave_plan_commands`, v10) yazılır, sonra
+  gönderilir; her işlem bir `commandId` taşır, bağlantı yoksa *Gönderilmeyi bekliyor* görünür ve WorkManager
+  (`leave-plan-sync`) aynı kimlikle tekrar dener. Aynı talep için bekleyen ikinci geri çekme/tekrar gönderme yeni
+  komut yazmaz (çift dokunma). Kalıcı ret (`409`, `400`, `403`, `404 leave_plan_not_found`) *Gönderilemedi* olur ve
+  liste yeniden okunur; sözleşme kodu olmayan `404` (sunucu henüz güncel değil) komutu bekletir.
+- **L5 — Liste önbelleği:** Son okunan liste kullanıcıya bağlı JSON olarak Room'da tutulur (`leave_plan_cache`);
+  çıkışta silinir, başka hesapla girişte yalnızca o hesabınki kalır. Oturum süresi dolunca bekleyen komutlar kalır.
+- **L6 — Düzeltme isteği:** Önerilen tarih varsa *Önerilen tarihi kabul et* ekranın tek birincil aksiyonudur ve
+  tek dokunuşla aynı sebeple tekrar gönderir; *Başka tarih seç* ikincildir. Bu durumda alttaki *İzin tarihi ekle*
+  ikincil görünür. `Superseded` talepler listede gösterilmez (sunucu da göndermez).
+- **L7 — Ana sayfa kartı:** Düzeltme istenen talep varsa uyarı kartı, yoksa planlama dönemi açık ve hiç talep
+  yoksa bilgi kartı gösterilir (şoför ana sayfası ve ofis mesai ekranı, İK imza kartıyla aynı yuva).
+- **L8 — Push:** `type = leave.plan`, `event` = `Approved` / `ChangesRequested` / `Rejected` / `Reminder`, kanal
+  `leave_plans`. Push yalnızca "değişti" sinyalidir: liste okunur, sonra bildirim gösterilir. Kilit ekranında tarih,
+  sebep veya not yoktur. Dokununca *İzin taleplerim* açılır. `push_leave_plan_*` dizeleri kaynak küçültmede korunur.
+- **L9 — Gizlilik:** DTO `toString`'leri sebep metnini ve onaylayıcı notunu yazmaz; loglara kişisel veri yazılmaz.
+- **L10 — Doğrulama:** JVM testleri: MockWebServer repository (gönder, çevrimdışı tekrar, çakışma, çift dokunma,
+  tekrar gönderme, eski sunucu 404, çıkış/hesap değişimi), ViewModel (geçmiş tarih, 90 gün, çakışma, sebep zorunlu,
+  çift dokunma, önerilen tarihi kabul, onaylı izni değiştirme), ana sayfa kartı, `AppShell`, Room v10 migration.
+  Robolectric ile ekranlar görsel olarak kontrol edildi. Gerçek sunucuda uçtan uca deneme backend yayına çıkınca.

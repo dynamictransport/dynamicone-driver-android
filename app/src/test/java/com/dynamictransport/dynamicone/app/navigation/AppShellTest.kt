@@ -95,6 +95,20 @@ class AppShellTest {
     }
 
     @Test
+    fun `leave planning comes only from its module and never pushes a daily area out of the bar`() {
+        assertEquals(setOf(AppModule.LEAVE_PLANS), AppModule.fromWire(listOf("leavePlans")))
+
+        val driver = AppShell.layout(setOf(AppModule.DRIVER, AppModule.HR_DOCUMENTS, AppModule.LEAVE_PLANS))
+        assertEquals(listOf(HOME, TRIPS, DOCUMENTS, MESSAGES, PROFILE), driver.bottomBar)
+        assertTrue(AppSection.LEAVE_PLANS in driver.overflow)
+        val office = AppShell.layout(setOf(AppModule.OFFICE_ATTENDANCE, AppModule.HR_DOCUMENTS, AppModule.LEAVE_PLANS))
+        assertTrue(AppSection.LEAVE_PLANS in office.bottomBar + office.overflow)
+        assertTrue(ATTENDANCE in office.bottomBar)
+        val plain = AppShell.layout(setOf(AppModule.OFFICE_ATTENDANCE))
+        assertFalse(AppSection.LEAVE_PLANS in plain.bottomBar + plain.overflow)
+    }
+
+    @Test
     fun `module keys of newer app versions are ignored`() {
         assertEquals(setOf(AppModule.OFFICE_ATTENDANCE), AppModule.fromWire(listOf("officeAttendance", "warehouse", "Driver")))
         assertTrue(AppModule.fromWire(null).isEmpty())

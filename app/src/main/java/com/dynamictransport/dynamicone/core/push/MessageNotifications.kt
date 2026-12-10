@@ -160,6 +160,11 @@ class NotificationNavigation @Inject constructor() {
     /** A tapped TAR warning asks to open this trip (docs/26 §6). */
     val tripRequest: StateFlow<String?> = tripRequests.asStateFlow()
 
+    private val leavePlans = MutableStateFlow(false)
+
+    /** A tapped leave planning notification asks to open the leave requests (docs/29). */
+    val leavePlanRequest: StateFlow<Boolean> = leavePlans.asStateFlow()
+
     /** The notification permission is asked at most once per app process. */
     @Volatile
     var permissionAsked: Boolean = false
@@ -172,6 +177,7 @@ class NotificationNavigation @Inject constructor() {
             TYPE_HR_DOCUMENT -> tapped.getStringExtra(EXTRA_DOCUMENT_ID)?.takeIf { it.isNotBlank() }?.let { documents.value = it }
             TYPE_TRIP_SNAPSHOT -> tapped.getStringExtra(EXTRA_REQUEST_ID)?.takeIf { it.isNotBlank() }?.let { snapshots.value = it }
             TYPE_TAR_WARNING -> tapped.getStringExtra(EXTRA_TRIP_ID)?.takeIf { it.isNotBlank() }?.let { tripRequests.value = it }
+            TYPE_LEAVE_PLAN -> leavePlans.value = true
             TYPE_START_SHIFT -> {
                 startShift.value = true
                 return true
@@ -190,6 +196,10 @@ class NotificationNavigation @Inject constructor() {
 
     fun consumeTrip() {
         tripRequests.value = null
+    }
+
+    fun consumeLeavePlan() {
+        leavePlans.value = false
     }
 
     fun consumeStartShift() {

@@ -37,6 +37,11 @@ class NotificationRoutingViewModel @Inject constructor(
 
     fun onTripRequestHandled() = navigation.consumeTrip()
 
+    /** A leave planning notification asked to open the leave requests (docs/29). */
+    val leavePlanRequest: StateFlow<Boolean> = navigation.leavePlanRequest
+
+    fun onLeavePlanRequestHandled() = navigation.consumeLeavePlan()
+
     /** Android 13+, push set up for the real backend, not allowed yet, and not asked before in this process. */
     fun shouldAskForNotificationPermission(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

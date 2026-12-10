@@ -30,6 +30,9 @@ enum class AppSection(val modules: Set<AppModule>, val priority: Int) {
     /** The account's own cash payments and signed receipts (docs/28). */
     MY_CASH_PAYMENTS(setOf(AppModule.CASH_PAYMENTS), 10),
 
+    /** The own leave requests (docs/29): from the profile and the home card. */
+    LEAVE_PLANS(setOf(AppModule.LEAVE_PLANS), 11),
+
     /** Every account; always the last item of the bar. */
     PROFILE(emptySet(), Int.MAX_VALUE),
 }

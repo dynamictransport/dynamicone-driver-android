@@ -25,6 +25,7 @@ class RealSessionData @Inject constructor(
     private val hrDocuments: HrDocumentSessionData = HrDocumentSessionData.None,
     private val tarWarnings: TarWarningController? = null,
     private val cashPayments: CashPaymentSessionData = CashPaymentSessionData.None,
+    private val leavePlans: LeavePlanSessionData = LeavePlanSessionData.None,
 ) {
     /** Server data held in memory plus temporary viewing files. */
     suspend fun clearServerData() {
@@ -54,6 +55,7 @@ class RealSessionData @Inject constructor(
     suspend fun clearStoredCommands() {
         commands.clear()
         cashPayments.clearStoredSignatures()
+        leavePlans.clearStored()
     }
 
     /**
@@ -67,6 +69,7 @@ class RealSessionData @Inject constructor(
         driverDay.keepOnly(driverId)
         hrDocuments.keepOnly(profile.id)
         cashPayments.keepOnly(profile.id)
+        leavePlans.keepOnly(profile.id)
     }
 }
 

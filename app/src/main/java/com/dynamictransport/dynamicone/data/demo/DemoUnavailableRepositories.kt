@@ -10,6 +10,10 @@ import com.dynamictransport.dynamicone.domain.model.CashPaymentList
 import com.dynamictransport.dynamicone.domain.model.CashPaymentLookup
 import com.dynamictransport.dynamicone.domain.model.CashPaymentScope
 import com.dynamictransport.dynamicone.domain.model.CashPaymentState
+import com.dynamictransport.dynamicone.domain.model.LeavePlanDraft
+import com.dynamictransport.dynamicone.domain.model.LeavePlanOverview
+import com.dynamictransport.dynamicone.domain.model.LeavePlanSendResult
+import com.dynamictransport.dynamicone.domain.model.LocalLeavePlanCommand
 import com.dynamictransport.dynamicone.domain.model.CashSignResult
 import com.dynamictransport.dynamicone.domain.model.LocalCashSignature
 import com.dynamictransport.dynamicone.domain.model.CheckTemplate
@@ -51,6 +55,7 @@ import com.dynamictransport.dynamicone.domain.model.WakeUpDecision
 import com.dynamictransport.dynamicone.domain.model.WakeUpOutcome
 import com.dynamictransport.dynamicone.domain.repository.AttendanceRepository
 import com.dynamictransport.dynamicone.domain.repository.CashPaymentRepository
+import com.dynamictransport.dynamicone.domain.repository.LeavePlanRepository
 import com.dynamictransport.dynamicone.domain.repository.DailyShiftRepository
 import com.dynamictransport.dynamicone.domain.repository.DriverTimesRepository
 import com.dynamictransport.dynamicone.domain.repository.HrDocumentRepository
@@ -227,5 +232,17 @@ object UnavailableWakeUpCallRepository : WakeUpCallRepository {
     override suspend fun reportRinging(callId: String) = Unit
     override suspend fun acknowledge(callId: String) = Unit
     override suspend fun expire(callId: String) = Unit
+    override suspend fun sendPending(): Boolean = true
+}
+
+/** Leave plans come only from the Mobile API (docs/29); the demo invents none. */
+object UnavailableLeavePlanRepository : LeavePlanRepository {
+    override fun observeOverview(): Flow<LeavePlanOverview?> = flowOf(null)
+    override fun observeLocalCommands(): Flow<List<LocalLeavePlanCommand>> = flowOf(emptyList())
+    override suspend fun refresh(): RefreshResult = RefreshResult.NOT_SUPPORTED
+    override suspend fun submit(draft: LeavePlanDraft): LeavePlanSendResult = LeavePlanSendResult.NotLoggedIn
+    override suspend fun resubmit(requestId: String, draft: LeavePlanDraft): LeavePlanSendResult = LeavePlanSendResult.NotLoggedIn
+    override suspend fun withdraw(requestId: String): LeavePlanSendResult = LeavePlanSendResult.NotLoggedIn
+    override suspend fun dismissFailed(commandId: String) = Unit
     override suspend fun sendPending(): Boolean = true
 }

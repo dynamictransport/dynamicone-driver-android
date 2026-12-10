@@ -37,6 +37,7 @@ import com.dynamictransport.dynamicone.core.database.DriverCacheDao
 import com.dynamictransport.dynamicone.core.database.DriverProfileDao
 import com.dynamictransport.dynamicone.core.database.HrDocumentDao
 import com.dynamictransport.dynamicone.core.database.CashPaymentDao
+import com.dynamictransport.dynamicone.core.database.LeavePlanDao
 import com.dynamictransport.dynamicone.core.database.PendingActionDao
 import com.dynamictransport.dynamicone.core.database.PendingCommandDao
 import com.dynamictransport.dynamicone.core.database.ShiftCommandDao
@@ -64,6 +65,8 @@ import com.dynamictransport.dynamicone.core.nfc.NfcStatusProvider
 import com.dynamictransport.dynamicone.core.pdf.AndroidPdfDocumentOpener
 import com.dynamictransport.dynamicone.core.pdf.PdfDocumentOpener
 import com.dynamictransport.dynamicone.core.push.AndroidHrDocumentNotifier
+import com.dynamictransport.dynamicone.core.push.AndroidLeavePlanNotifier
+import com.dynamictransport.dynamicone.core.push.LeavePlanNotifier
 import com.dynamictransport.dynamicone.core.push.AndroidMessageNotifier
 import com.dynamictransport.dynamicone.core.push.AndroidRoadSnapshotNotifier
 import com.dynamictransport.dynamicone.core.push.AndroidWakeUpCallNotifier
@@ -86,6 +89,7 @@ import com.dynamictransport.dynamicone.core.sync.DriverDaySync
 import com.dynamictransport.dynamicone.core.sync.DriverDayWorkScheduler
 import com.dynamictransport.dynamicone.core.sync.HrDocumentSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.CashPaymentSyncScheduler
+import com.dynamictransport.dynamicone.core.sync.LeavePlanSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.NoOpDriverDaySync
 import com.dynamictransport.dynamicone.core.sync.ShiftSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.SnapshotSyncScheduler
@@ -95,6 +99,7 @@ import com.dynamictransport.dynamicone.core.sync.WorkManagerAttendanceSyncSchedu
 import com.dynamictransport.dynamicone.core.sync.WorkManagerDriverDayWorkScheduler
 import com.dynamictransport.dynamicone.core.sync.WorkManagerHrDocumentSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.WorkManagerCashPaymentSyncScheduler
+import com.dynamictransport.dynamicone.core.sync.WorkManagerLeavePlanSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.WorkManagerShiftSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.WorkManagerSnapshotSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.WorkManagerSyncScheduler
@@ -112,6 +117,7 @@ import com.dynamictransport.dynamicone.data.demo.UnavailableDemoBackendControls
 import com.dynamictransport.dynamicone.data.demo.UnavailableDriverTimesRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableHrDocumentRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableCashPaymentRepository
+import com.dynamictransport.dynamicone.data.demo.UnavailableLeavePlanRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableMessageRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableMyDocumentRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailablePayrollRepository
@@ -142,6 +148,7 @@ import com.dynamictransport.dynamicone.data.real.DriverDaySessionData
 import com.dynamictransport.dynamicone.data.real.FreeSpace
 import com.dynamictransport.dynamicone.data.real.HrDocumentSessionData
 import com.dynamictransport.dynamicone.data.real.CashPaymentSessionData
+import com.dynamictransport.dynamicone.data.real.LeavePlanSessionData
 import com.dynamictransport.dynamicone.data.real.MobileAccountRemote
 import com.dynamictransport.dynamicone.data.real.NoOpSyncRunner
 import com.dynamictransport.dynamicone.data.real.RealAttendanceRepository
@@ -149,6 +156,7 @@ import com.dynamictransport.dynamicone.data.real.RealAuthRepository
 import com.dynamictransport.dynamicone.data.real.RealDocumentRepository
 import com.dynamictransport.dynamicone.data.real.RealHrDocumentRepository
 import com.dynamictransport.dynamicone.data.real.RealCashPaymentRepository
+import com.dynamictransport.dynamicone.data.real.RealLeavePlanRepository
 import com.dynamictransport.dynamicone.data.real.RealIncidentRepository
 import com.dynamictransport.dynamicone.data.real.RealMessageRepository
 import com.dynamictransport.dynamicone.data.real.RealMyDocumentRepository
@@ -186,6 +194,7 @@ import com.dynamictransport.dynamicone.domain.repository.DocumentScanner
 import com.dynamictransport.dynamicone.domain.repository.DriverTimesRepository
 import com.dynamictransport.dynamicone.domain.repository.HrDocumentRepository
 import com.dynamictransport.dynamicone.domain.repository.CashPaymentRepository
+import com.dynamictransport.dynamicone.domain.repository.LeavePlanRepository
 import com.dynamictransport.dynamicone.domain.repository.IncidentRepository
 import com.dynamictransport.dynamicone.domain.repository.MessageRepository
 import com.dynamictransport.dynamicone.domain.repository.MyDocumentRepository
@@ -321,6 +330,9 @@ object DatabaseModule {
 
     @Provides
     fun provideCashPaymentDao(database: AppDatabase): CashPaymentDao = database.cashPaymentDao()
+
+    @Provides
+    fun provideLeavePlanDao(database: AppDatabase): LeavePlanDao = database.leavePlanDao()
 
     @Provides
     fun provideSnapshotRequestDao(database: AppDatabase): SnapshotRequestDao = database.snapshotRequestDao()
@@ -567,6 +579,15 @@ object RepositoryModule {
     fun provideCashPaymentSessionData(real: Provider<RealCashPaymentRepository>): CashPaymentSessionData =
         if (isDemoMode()) CashPaymentSessionData.None else real.get()
 
+    /** Leave plans come from the Mobile API only (docs/29); the screen appears with the `leavePlans` module. */
+    @Provides
+    fun provideLeavePlanRepository(real: Provider<RealLeavePlanRepository>): LeavePlanRepository =
+        if (isDemoMode()) UnavailableLeavePlanRepository else real.get()
+
+    @Provides
+    fun provideLeavePlanSessionData(real: Provider<RealLeavePlanRepository>): LeavePlanSessionData =
+        if (isDemoMode()) LeavePlanSessionData.None else real.get()
+
     /** Personnel and vehicle files come from the Mobile API only; the demo invents none. */
     @Provides
     fun provideMyDocumentRepository(real: Provider<RealMyDocumentRepository>): MyDocumentRepository =
@@ -681,10 +702,16 @@ abstract class BindingsModule {
     abstract fun bindCashPaymentSyncScheduler(impl: WorkManagerCashPaymentSyncScheduler): CashPaymentSyncScheduler
 
     @Binds
+    abstract fun bindLeavePlanSyncScheduler(impl: WorkManagerLeavePlanSyncScheduler): LeavePlanSyncScheduler
+
+    @Binds
     abstract fun bindFreeSpace(impl: AndroidFreeSpace): FreeSpace
 
     @Binds
     abstract fun bindHrDocumentNotifier(impl: AndroidHrDocumentNotifier): HrDocumentNotifier
+
+    @Binds
+    abstract fun bindLeavePlanNotifier(impl: AndroidLeavePlanNotifier): LeavePlanNotifier
 
     @Binds
     abstract fun bindPdfDocumentOpener(impl: AndroidPdfDocumentOpener): PdfDocumentOpener
