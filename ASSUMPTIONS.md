@@ -515,3 +515,36 @@ uzaktan oturum yalnızca şoför telefonda kabul edince başlar, cihaz kimse gir
   `RemoteStreamSessionTest`, `RemoteSessionControllerTest`, `DeviceManagementViewModelTest`,
   `DeviceManagementScreensTest`. MediaProjection, WebSocket ve erişilebilirlik servisinin Android tarafı arayüzlerin
   arkasında incedir ve yalnızca gerçek cihazda doğrulanabilir.
+
+## Bordronun vatandaşlık dilinde gösterilmesi (10.12.2026)
+
+`GET me/payroll` yanıtındaki `languageCode` (BCP 47, `state`/`payroll`/`publishedAtUtc` ile aynı seviye) bordronun
+dilidir; sunucu personelin vatandaşlığından seçer. Bu tarihte backend `main` dalı alanı henüz göndermiyor
+(`DriverPayrollResponse(Payroll, PublishedAtUtc, State)`); uygulama alan geldiğinde kullanır.
+
+- **D1 — Kaynak sunucu:** Dil yalnızca `languageCode`'dan gelir; ülke, isim, cihaz konumu kullanılmaz. Etiket
+  kanonik biçime çevrilir (`" TR "` → `tr`, `uz_latn_uz` → `uz-Latn-UZ`); boş/`und` yok sayılır.
+- **D2 — Eksik alan:** Eski sunucu alanı göndermezse bordro bugünkü gibi uygulamanın dilinde gösterilir.
+- **D3 — Ekranın kapsamı:** Bordro belgesi (ay adı, yayın tarihi, sayılar, başlıklar, kalem türleri, açıklamalar,
+  "erişime açık değil" bildirimi) sunucunun dilinde; ekranın kendi kontrolleri (başlık, geri, yenile, ay okları,
+  hata/yeniden dene) diğer ekranlar gibi uygulamanın dilinde kalır. Ay yüklenirken ay adı bu ekrandaki son sunucu
+  dilini korur (dil gidip gelmesin).
+- **D4 — Çeviri kapsamı:** Tam uygulama dilleri `en`, `pl`, `tr`, `ru`; yalnızca bordro için `be`, `uk`, `uz`
+  (Latin), `ky`, `tg`, `az` (Latin). Bunlar `values-b+xx+Qaaa` klasöründe durur: özel kullanım yazı etiketi `Qaaa`
+  Android'in bu klasörleri telefonun dil listesiyle eşleştirmesini engeller (AndroidX `tg` getirmediği için düz
+  bir `values-tg`, [Tacikçe, Rusça] telefonda diğer ekranları Rusçadan İngilizceye çevirirdi). Bu 6 dilin
+  çevirileri taslaktır, ana dili konuşan biri gözden geçirmelidir. Başka bir dil gelirse bordro baştan sona
+  İngilizce gösterilir (metin ve biçimler tek dilde kalsın; finans PDF'i de İngilizce). `uz-Cyrl` gelirse de
+  Latin çeviri gösterilir.
+- **D5 — Ekran okuyucu:** Bordro metinleri dil etiketli (`SpanStyle.localeList` → `LocaleSpan`) çizilir; TalkBack
+  sunucunun dilinde okur.
+- **D6 — Kapatılan ay:** Tutarlar yalnızca bu ekrandan yapılan son sunucu kontrolü başarılıysa görünür. Ekrana
+  giriş ve öne dönüş (`ON_RESUME`), ay değişimi ve yenileme sunucuya sorar; başka bir aydan geri dönülen ay yeniden
+  onaylanana kadar gizlidir; kontrol başarısızsa (ağ hatası dahil) önceki bordro "son bilinen veri" olarak
+  gösterilmez, hata + yeniden dene gösterilir ve depo o ayı bellekten siler. Geç gelen eski bir yanıt iptal
+  edilir. Hesap değişiminde `RealSessionData` depoyu temizler. Aynı ekranda öne dönüşte, kontrol sürerken zaten
+  görünen bordro kalır; kontrol başarısızsa kalkar.
+- **D7 — Yeni kalem türleri:** Backend enum'undaki `OtherDeduction` ve `PayrollCashSettlement` etiketlendi; bilinmeyen
+  türler sunucunun verdiği adla gösterilir. Satırlardaki `displayName` (finans ödeme adı) eskisi gibi gösterilmez.
+- **D8 — Metin:** `payroll_unpublished` artık "yayınlanmadı" değil "erişime açık değil" der (finans kapatmış da
+  olabilir).

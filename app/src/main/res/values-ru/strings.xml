@@ -406,7 +406,7 @@
     <string name="payroll_title">Мои выплаты</string>
     <string name="payroll_previous_month">Предыдущий месяц</string>
     <string name="payroll_next_month">Следующий месяц</string>
-    <string name="payroll_unpublished">Данные о выплатах за этот месяц ещё не опубликованы.</string>
+    <string name="payroll_unpublished">Данные о выплатах за этот месяц недоступны.</string>
     <string name="payroll_published_at">Опубликовано: %1$s</string>
     <string name="payroll_no_currency">В опубликованной записи нет строк выплат.</string>
     <string name="payroll_currency">Суммы в %1$s</string>
@@ -441,6 +441,8 @@
     <string name="payroll_type_adr_monthly_bonus">Ежемесячная премия ADR</string>
     <string name="payroll_type_combi_chassis_monthly_bonus">Ежемесячная премия за комби-шасси</string>
     <string name="payroll_type_purchase_request_deduction">Удержание по заявке на покупку</string>
+    <string name="payroll_type_other_deduction">Прочее удержание</string>
+    <string name="payroll_type_payroll_cash_settlement">Зарплата, выплаченная наличными</string>
     <string name="signed_documents_title">Подписанные документы</string>
     <string name="signed_type_compensation">Документ об оплате</string>
     <string name="signed_type_leave">Документ об отпуске</string>

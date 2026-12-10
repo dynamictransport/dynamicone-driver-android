@@ -180,6 +180,8 @@ data class DriverPayrollResponseDto(
     val payroll: DriverPayrollSnapshotDto? = null,
     val publishedAtUtc: String? = null,
     val state: String? = null,
+    /** BCP 47 tag of the payroll's language, chosen by the server; older servers do not send it. */
+    val languageCode: String? = null,
 )
 
 @Serializable

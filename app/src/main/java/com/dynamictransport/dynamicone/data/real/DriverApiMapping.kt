@@ -63,6 +63,7 @@ import com.dynamictransport.dynamicone.domain.model.TripWorkflow
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.YearMonth
+import java.util.Locale
 
 /**
  * Maps Driver API projections to the app's domain. Trip steps come from the server: the execution plan for
@@ -465,7 +466,7 @@ internal object DriverApiMapping {
 
     /** An inconsistent answer is an invalid response, never an empty or zero payroll. */
     fun payroll(month: YearMonth, dto: DriverPayrollResponseDto): MonthlyPayroll = when (dto.state) {
-        DriverPayrollStateNames.UNPUBLISHED -> MonthlyPayroll.Unpublished(month)
+        DriverPayrollStateNames.UNPUBLISHED -> MonthlyPayroll.Unpublished(month, languageTag(dto.languageCode))
         DriverPayrollStateNames.PUBLISHED -> {
             val snapshot = dto.payroll ?: throw RemoteException.InvalidResponse()
             val snapshotMonth = if (snapshot.year != null && snapshot.month != null) {
@@ -485,9 +486,17 @@ internal object DriverApiMapping {
                 publishedAt = dto.publishedAtUtc?.toInstantOrNull(),
                 currencies = snapshot.currencies.orEmpty().map(::payrollCurrency),
                 finalized = finalized,
+                languageCode = languageTag(dto.languageCode),
             )
         }
         else -> throw RemoteException.InvalidResponse()
+    }
+
+    /** The server's BCP 47 tag in canonical form; null when absent or not a language tag. */
+    fun languageTag(value: String?): String? {
+        val trimmed = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val locale = Locale.forLanguageTag(trimmed.replace('_', '-'))
+        return locale.takeIf { it.language.isNotEmpty() }?.toLanguageTag()
     }
 
     private fun payrollCurrency(dto: DriverPayrollCurrencyDto) = PayrollCurrency(

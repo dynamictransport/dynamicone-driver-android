@@ -406,7 +406,7 @@
     <string name="payroll_title">Moje wynagrodzenie</string>
     <string name="payroll_previous_month">Poprzedni miesiąc</string>
     <string name="payroll_next_month">Następny miesiąc</string>
-    <string name="payroll_unpublished">Informacje o wynagrodzeniu za ten miesiąc nie zostały jeszcze opublikowane.</string>
+    <string name="payroll_unpublished">Informacje o wynagrodzeniu za ten miesiąc nie są dostępne.</string>
     <string name="payroll_published_at">Opublikowano: %1$s</string>
     <string name="payroll_no_currency">Opublikowany zapis nie zawiera pozycji wynagrodzenia.</string>
     <string name="payroll_currency">Kwoty w %1$s</string>
@@ -441,6 +441,8 @@
     <string name="payroll_type_adr_monthly_bonus">Miesięczna premia ADR</string>
     <string name="payroll_type_combi_chassis_monthly_bonus">Miesięczna premia za podwozie kombi</string>
     <string name="payroll_type_purchase_request_deduction">Potrącenie za zamówienie zakupu</string>
+    <string name="payroll_type_other_deduction">Inne potrącenie</string>
+    <string name="payroll_type_payroll_cash_settlement">Wynagrodzenie wypłacone gotówką</string>
     <string name="signed_documents_title">Podpisane dokumenty</string>
     <string name="signed_type_compensation">Dokument płacowy</string>
     <string name="signed_type_leave">Dokument urlopowy</string>

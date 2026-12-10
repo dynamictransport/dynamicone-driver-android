@@ -400,7 +400,7 @@
     <string name="payroll_title">Ücretlerim</string>
     <string name="payroll_previous_month">Önceki ay</string>
     <string name="payroll_next_month">Sonraki ay</string>
-    <string name="payroll_unpublished">Bu ayın ücret bilgisi henüz yayınlanmadı.</string>
+    <string name="payroll_unpublished">Bu ayın ücret bilgisi erişime açık değil.</string>
     <string name="payroll_published_at">Yayın tarihi: %1$s</string>
     <string name="payroll_no_currency">Yayınlanan kayıtta ücret satırı yok.</string>
     <string name="payroll_currency">%1$s tutarları</string>
@@ -435,6 +435,8 @@
     <string name="payroll_type_adr_monthly_bonus">ADR aylık primi</string>
     <string name="payroll_type_combi_chassis_monthly_bonus">Kombi şasi aylık primi</string>
     <string name="payroll_type_purchase_request_deduction">Satın alma talebi kesintisi</string>
+    <string name="payroll_type_other_deduction">Diğer kesinti</string>
+    <string name="payroll_type_payroll_cash_settlement">Nakit ödenen ücret</string>
     <string name="signed_documents_title">İmzalı evraklar</string>
     <string name="signed_type_compensation">Ücret / ödeme belgesi</string>
     <string name="signed_type_leave">İzin belgesi</string>

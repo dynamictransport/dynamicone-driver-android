@@ -148,6 +148,14 @@ android {
         }
     }
 
+    // The payroll is shown in the language the server chose, whatever the phone's language: an App Bundle must keep
+    // every language in the base APK instead of splitting them by the phone's languages.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     lint {
         abortOnError = true
         checkReleaseBuilds = false

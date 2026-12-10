@@ -12,8 +12,17 @@ import java.time.YearMonth
 sealed interface MonthlyPayroll {
     val month: YearMonth
 
-    /** HR has not published this month: nothing is shown, not even zero amounts. */
-    data class Unpublished(override val month: YearMonth) : MonthlyPayroll
+    /**
+     * Normalized BCP 47 tag of the language the server chose for this payroll (from the employee's citizenship);
+     * null when an older server did not send one. The app never derives it from anything else.
+     */
+    val languageCode: String?
+
+    /**
+     * Finance has not opened this month to the driver, or has closed it again: nothing is shown, not even zero
+     * amounts, and an earlier snapshot of the month must not stay visible.
+     */
+    data class Unpublished(override val month: YearMonth, override val languageCode: String? = null) : MonthlyPayroll
 
     /** The latest immutable snapshot HR published for the month. */
     data class Published(
@@ -21,6 +30,7 @@ sealed interface MonthlyPayroll {
         val publishedAt: Instant?,
         val currencies: List<PayrollCurrency>,
         val finalized: FinalizedMonthlyPay?,
+        override val languageCode: String? = null,
     ) : MonthlyPayroll
 }
 

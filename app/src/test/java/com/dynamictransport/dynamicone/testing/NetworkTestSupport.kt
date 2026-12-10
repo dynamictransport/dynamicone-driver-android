@@ -291,13 +291,13 @@ object DriverApiJson {
     const val PAYROLL_UNPUBLISHED = """{"payroll":null,"publishedAtUtc":null,"state":"Unpublished"}"""
 
     /** Two currencies, decimals that are not exact in binary floating point, and separate finalized amounts. */
-    fun payrollPublished(year: Int = 2026, month: Int = 9) = """{
+    fun payrollPublished(year: Int = 2026, month: Int = 9, languageCode: String? = null) = """{
         "payroll":{"year":$year,"month":$month,"state":"CompensationLedger","currencies":[
           {"currencyCode":"PLN","baseGross":5000.10,"additions":[{"type":"Bonus","amount":0.20,"effectiveFrom":"2026-09-01"},{"type":"FutureAllowance","amount":12.345,"effectiveFrom":"2026-09-15"}],
            "deductions":[{"type":"TrafficFine","amount":300.00,"effectiveFrom":"2026-09-10"}],"grossEarnings":5000.30,"totalDeductions":300.00,"balanceBeforeStatutoryDeductions":4700.30},
           {"currencyCode":"EUR","baseGross":0,"additions":[{"type":"AdrMonthlyBonus","amount":150.00,"effectiveFrom":"2026-09-01"}],"deductions":[],"grossEarnings":150.00,"totalDeductions":0,"balanceBeforeStatutoryDeductions":150.00}],
          "finalizedBaseGross":5000.10,"finalizedOvertimeGross":null,"finalizedOvertimeHours":7.5,"finalizedCurrency":"PLN"},
-        "publishedAtUtc":"2026-10-02T09:30:00Z","state":"Published"}"""
+        "publishedAtUtc":"2026-10-02T09:30:00Z","state":"Published"${languageCode?.let { ",\"languageCode\":\"$it\"" }.orEmpty()}}"""
 
     fun signedDocument(id: String, type: String, signedAtUtc: String) = """{"id":"$id","type":"$type","signedAtUtc":"$signedAtUtc"}"""
 }

@@ -413,7 +413,7 @@
     <string name="payroll_title">My pay</string>
     <string name="payroll_previous_month">Previous month</string>
     <string name="payroll_next_month">Next month</string>
-    <string name="payroll_unpublished">Pay information for this month has not been published yet.</string>
+    <string name="payroll_unpublished">Pay information for this month is not available.</string>
     <string name="payroll_published_at">Published: %1$s</string>
     <string name="payroll_no_currency">This published snapshot contains no pay lines.</string>
     <string name="payroll_currency">Amounts in %1$s</string>
@@ -448,6 +448,8 @@
     <string name="payroll_type_adr_monthly_bonus">ADR monthly bonus</string>
     <string name="payroll_type_combi_chassis_monthly_bonus">Combi chassis monthly bonus</string>
     <string name="payroll_type_purchase_request_deduction">Purchase request deduction</string>
+    <string name="payroll_type_other_deduction">Other deduction</string>
+    <string name="payroll_type_payroll_cash_settlement">Pay settled in cash</string>
     <string name="signed_documents_title">Signed documents</string>
     <string name="signed_type_compensation">Pay / payment document</string>
     <string name="signed_type_leave">Leave document</string>

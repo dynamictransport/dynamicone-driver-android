@@ -20,7 +20,10 @@ import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Published monthly payroll snapshots of the signed-in driver. Kept in memory only, cleared at session end. */
+/**
+ * Monthly payroll answers of the signed-in driver, as last confirmed by the server. Kept in memory only, cleared at
+ * session end; a failed read removes the month.
+ */
 @Singleton
 class RealPayrollRepository @Inject constructor(
     private val api: DriverApi,
@@ -42,6 +45,9 @@ class RealPayrollRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: RemoteException) {
+            // Finance may have closed the month since it was read: a snapshot the server did not confirm just now
+            // is dropped, never served again as "last known" data.
+            months.update { it - month }
             e.toRefreshResult()
         }
     }

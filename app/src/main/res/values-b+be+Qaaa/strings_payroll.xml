@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Belarusian payroll only (feature/payroll/PayrollLanguage.kt). The private-use script Qaaa keeps
+     Android from matching this folder to the phone language: the rest of the app keeps its language.
+     Draft translation, to be reviewed by a native speaker. -->
+<resources>
+    <string name="payroll_unpublished">Звесткі пра выплаты за гэты месяц недаступныя.</string>
+    <string name="payroll_published_at">Апублікавана: %1$s</string>
+    <string name="payroll_no_currency">Апублікаваны запіс не змяшчае радкоў выплат.</string>
+    <string name="payroll_currency">Сумы ў %1$s</string>
+    <string name="payroll_base_gross">Базавая аплата брута</string>
+    <string name="payroll_additions">Даплаты</string>
+    <string name="payroll_deductions">Утрыманні</string>
+    <string name="payroll_none">Няма</string>
+    <string name="payroll_gross_earnings">Налічэнні брута</string>
+    <string name="payroll_total_deductions">Усяго ўтрыманняў</string>
+    <string name="payroll_balance">Рэшта да абавязковых утрыманняў</string>
+    <string name="payroll_earnings">Налічэнні</string>
+    <string name="payroll_balance_note">Гэта не заробак «на рукі» і не сума, пералічаная на ваш банкаўскі рахунак.</string>
+    <string name="payroll_effective_from">З %1$s</string>
+    <string name="payroll_finalized_title">Зацверджаныя сумы за месяц (асобны запіс)</string>
+    <string name="payroll_finalized_base">База брута</string>
+    <string name="payroll_finalized_overtime">Звышурочныя брута</string>
+    <string name="payroll_finalized_hours">Звышурочныя гадзіны</string>
+    <string name="payroll_disclaimer">Запіс апублікаваны аддзелам кадраў. Наступныя змены з’явяцца толькі пасля новай публікацыі.</string>
+    <string name="payroll_type_salary">Аклад</string>
+    <string name="payroll_type_additional_payment">Даплата</string>
+    <string name="payroll_type_bonus">Прэмія</string>
+    <string name="payroll_type_exam_bonus">Прэмія за экзамен</string>
+    <string name="payroll_type_traffic_fine">Штраф за парушэнне ПДР</string>
+    <string name="payroll_type_overtime">Звышурочная праца</string>
+    <string name="payroll_type_damage_cost">Кампенсацыя шкоды</string>
+    <string name="payroll_type_legal_document_fee">Збор за афіцыйныя дакументы</string>
+    <string name="payroll_type_port_card_fee">Збор за партовую картку</string>
+    <string name="payroll_type_visa_travel_expense">Віза / выдаткі на камандзіроўку</string>
+    <string name="payroll_type_salary_advance">Аванс</string>
+    <string name="payroll_type_loyalty_bonus">Прэмія за лаяльнасць</string>
+    <string name="payroll_type_cash_payment">Выплата наяўнымі</string>
+    <string name="payroll_type_adr_monthly_bonus">Штомесячная прэмія ADR</string>
+    <string name="payroll_type_combi_chassis_monthly_bonus">Штомесячная прэмія за комбі-шасі</string>
+    <string name="payroll_type_purchase_request_deduction">Утрыманне па заяўцы на закупку</string>
+    <string name="payroll_type_other_deduction">Іншае ўтрыманне</string>
+    <string name="payroll_type_payroll_cash_settlement">Заробак, выплачаны наяўнымі</string>
+</resources>

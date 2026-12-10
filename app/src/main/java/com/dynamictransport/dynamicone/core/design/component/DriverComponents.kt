@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dynamictransport.dynamicone.core.design.theme.Dimens
@@ -148,6 +149,17 @@ fun StatusBanner(
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+) = StatusBanner(AnnotatedString(message), icon, tone, modifier, actionLabel, onAction)
+
+/** [message] may carry a language span, e.g. a document shown in another language than the app (screen reader). */
+@Composable
+fun StatusBanner(
+    message: AnnotatedString,
+    icon: ImageVector,
+    tone: StatusTone,
+    modifier: Modifier = Modifier,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
 ) {
     val colors = toneContainer(tone)
     Row(
@@ -197,6 +209,16 @@ fun InfoRow(
 fun EmptyState(
     icon: ImageVector,
     title: String,
+    body: String?,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit = {},
+) = EmptyState(icon, AnnotatedString(title), body, modifier, content)
+
+/** [title] may carry a language span, e.g. a document shown in another language than the app (screen reader). */
+@Composable
+fun EmptyState(
+    icon: ImageVector,
+    title: AnnotatedString,
     body: String?,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit = {},

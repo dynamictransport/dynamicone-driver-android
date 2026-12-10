@@ -6,6 +6,7 @@ import com.dynamictransport.dynamicone.core.network.DriverExecutionResponseDto
 import com.dynamictransport.dynamicone.core.network.DriverLocationDto
 import com.dynamictransport.dynamicone.core.network.DriverMessageDto
 import com.dynamictransport.dynamicone.core.network.DriverPayrollResponseDto
+import com.dynamictransport.dynamicone.core.network.DriverPayrollSnapshotDto
 import com.dynamictransport.dynamicone.core.network.DriverProfileResponseDto
 import com.dynamictransport.dynamicone.core.network.DriverStatusNames
 import com.dynamictransport.dynamicone.core.network.DriverStatusResponseDto
@@ -194,6 +195,31 @@ class DriverApiMappingTest {
         val slot = DriverApiMapping.slot(DriverDocumentSlotDto(slot = "Cmr:trip:all", type = "Cmr", required = null, state = "Missing"))!!
         assertNull(slot.required)
         assertEquals("Cmr:trip:all", slot.key)
+    }
+
+    @Test
+    fun `the payroll language is the server's BCP 47 tag in canonical form, never derived`() {
+        val month = YearMonth.of(2026, 11)
+        fun published(languageCode: String?) = DriverApiMapping.payroll(
+            month,
+            DriverPayrollResponseDto(
+                payroll = DriverPayrollSnapshotDto(year = 2026, month = 11, currencies = emptyList()),
+                state = "Published",
+                languageCode = languageCode,
+            ),
+        ).languageCode
+
+        assertEquals("uk", published("uk"))
+        assertEquals("tr", published(" TR "))
+        assertEquals("uz-Latn-UZ", published("uz_latn_uz"))
+        assertEquals("ka", published("ka"))
+        assertNull(published(null))
+        assertNull(published(""))
+        assertNull(published("und"))
+        assertEquals(
+            "be",
+            DriverApiMapping.payroll(month, DriverPayrollResponseDto(state = "Unpublished", languageCode = "be")).languageCode,
+        )
     }
 
     @Test

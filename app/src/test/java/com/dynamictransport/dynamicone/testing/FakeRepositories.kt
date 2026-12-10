@@ -364,10 +364,16 @@ class FakePayrollRepository : PayrollRepository {
     /** What the "server" returns for a month when a refresh succeeds. */
     var server: (YearMonth) -> MonthlyPayroll = { MonthlyPayroll.Unpublished(it) }
 
+    /** When set, a refresh waits for it: the request is still on its way. */
+    var inFlight: CompletableDeferred<Unit>? = null
+
     override fun observePayroll(month: YearMonth): Flow<MonthlyPayroll?> = payrolls.map { it[month] }
 
+    // Unlike the real repository, a failed read keeps the cached month here: the screen itself must keep an
+    // unconfirmed snapshot hidden.
     override suspend fun refresh(month: YearMonth): RefreshResult {
         refreshed += month
+        inFlight?.await()
         if (refreshResult == RefreshResult.SUCCESS) payrolls.update { it + (month to server(month)) }
         return refreshResult
     }
