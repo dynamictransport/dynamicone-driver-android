@@ -60,6 +60,7 @@ import com.dynamictransport.dynamicone.domain.model.LeavePlanReason
 import com.dynamictransport.dynamicone.domain.model.LeavePlanRules
 import com.dynamictransport.dynamicone.domain.model.LeavePlanSendResult
 import com.dynamictransport.dynamicone.domain.repository.LeavePlanRepository
+import com.dynamictransport.dynamicone.feature.common.ActionBar
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -257,28 +258,26 @@ fun LeavePlanEditorScreen(
             )
         },
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Column(Modifier.readableWidth().padding(horizontal = Dimens.ScreenPadding, vertical = 12.dp)) {
-                    SelectionSummary(state)
-                    Spacer(Modifier.height(10.dp))
-                    if (state.step == LeavePlanEditorStep.DATES) {
-                        PrimaryActionButton(
-                            text = stringResource(R.string.leave_continue),
-                            onClick = onContinue,
-                            enabled = state.canContinue,
-                            icon = Icons.AutoMirrored.Filled.ArrowForward,
-                            modifier = Modifier.testTag("leave_continue"),
-                        )
-                    } else {
-                        PrimaryActionButton(
-                            text = stringResource(R.string.leave_send),
-                            onClick = onSend,
-                            enabled = state.canSend,
-                            loading = state.sending,
-                            icon = Icons.AutoMirrored.Filled.Send,
-                            modifier = Modifier.testTag("leave_send"),
-                        )
-                    }
+            // The shared action bar keeps the buttons above the system navigation bar.
+            ActionBar {
+                SelectionSummary(state)
+                if (state.step == LeavePlanEditorStep.DATES) {
+                    PrimaryActionButton(
+                        text = stringResource(R.string.leave_continue),
+                        onClick = onContinue,
+                        enabled = state.canContinue,
+                        icon = Icons.AutoMirrored.Filled.ArrowForward,
+                        modifier = Modifier.testTag("leave_continue"),
+                    )
+                } else {
+                    PrimaryActionButton(
+                        text = stringResource(R.string.leave_send),
+                        onClick = onSend,
+                        enabled = state.canSend,
+                        loading = state.sending,
+                        icon = Icons.AutoMirrored.Filled.Send,
+                        modifier = Modifier.testTag("leave_send"),
+                    )
                 }
             }
         },

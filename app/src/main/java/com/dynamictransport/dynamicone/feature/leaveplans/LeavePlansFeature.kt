@@ -57,6 +57,7 @@ import androidx.lifecycle.viewModelScope
 import com.dynamictransport.dynamicone.R
 import com.dynamictransport.dynamicone.core.design.component.DriverTopBar
 import com.dynamictransport.dynamicone.core.design.component.EmptyState
+import com.dynamictransport.dynamicone.feature.common.ActionBar
 import com.dynamictransport.dynamicone.core.design.component.PrimaryActionButton
 import com.dynamictransport.dynamicone.core.design.component.SecondaryActionButton
 import com.dynamictransport.dynamicone.core.design.component.SectionCard
@@ -277,14 +278,13 @@ fun LeavePlansScreen(
         },
         bottomBar = {
             if (canAdd) {
-                Surface(tonalElevation = 3.dp) {
-                    Column(Modifier.readableWidth().padding(horizontal = Dimens.ScreenPadding, vertical = 12.dp)) {
-                        // One dominant action: while an answer to a change request waits, adding is secondary.
-                        if (state.hasChangesRequested) {
-                            SecondaryActionButton(stringResource(R.string.leave_add), onAdd, icon = Icons.Filled.Add, modifier = Modifier.testTag("leave_add"))
-                        } else {
-                            PrimaryActionButton(stringResource(R.string.leave_add), onAdd, icon = Icons.Filled.Add, modifier = Modifier.testTag("leave_add"))
-                        }
+                // The shared action bar keeps the button above the system navigation bar.
+                ActionBar {
+                    // One dominant action: while an answer to a change request waits, adding is secondary.
+                    if (state.hasChangesRequested) {
+                        SecondaryActionButton(stringResource(R.string.leave_add), onAdd, icon = Icons.Filled.Add, modifier = Modifier.testTag("leave_add"))
+                    } else {
+                        PrimaryActionButton(stringResource(R.string.leave_add), onAdd, icon = Icons.Filled.Add, modifier = Modifier.testTag("leave_add"))
                     }
                 }
             }
