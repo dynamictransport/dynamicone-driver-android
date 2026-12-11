@@ -37,7 +37,7 @@ class NotificationRoutingViewModel @Inject constructor(
 
     fun onTripRequestHandled() = navigation.consumeTrip()
 
-    /** A leave planning notification asked to open the leave requests (docs/29). */
+    /** A leave planning notification asked to open the leave requests (docs/31). */
     val leavePlanRequest: StateFlow<Boolean> = navigation.leavePlanRequest
 
     fun onLeavePlanRequestHandled() = navigation.consumeLeavePlan()

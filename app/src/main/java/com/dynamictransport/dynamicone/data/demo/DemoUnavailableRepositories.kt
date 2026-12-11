@@ -235,7 +235,7 @@ object UnavailableWakeUpCallRepository : WakeUpCallRepository {
     override suspend fun sendPending(): Boolean = true
 }
 
-/** Leave plans come only from the Mobile API (docs/29); the demo invents none. */
+/** Leave plans come only from the Mobile API (docs/31); the demo invents none. */
 object UnavailableLeavePlanRepository : LeavePlanRepository {
     override fun observeOverview(): Flow<LeavePlanOverview?> = flowOf(null)
     override fun observeLocalCommands(): Flow<List<LocalLeavePlanCommand>> = flowOf(emptyList())

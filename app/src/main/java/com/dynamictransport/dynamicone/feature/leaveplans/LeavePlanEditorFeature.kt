@@ -102,7 +102,7 @@ data class LeavePlanEditorUiState(
 
 /**
  * Enters one leave range: the dates first (one screen, a range calendar), then the reason from presets, "Other" with a
- * short text (CLAUDE.md §7). No leave type and no quota are shown (docs/29 §2).
+ * short text (CLAUDE.md §7). No leave type and no quota are shown (docs/31 §2).
  */
 @HiltViewModel(assistedFactory = LeavePlanEditorViewModel.Factory::class)
 class LeavePlanEditorViewModel @AssistedInject constructor(

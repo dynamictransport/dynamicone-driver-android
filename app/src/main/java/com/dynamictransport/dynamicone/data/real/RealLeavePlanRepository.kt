@@ -41,7 +41,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Leave planning against the Mobile API (docs/29_LEAVE_PLANNING.md). The last list is cached per account so the screen
+ * Leave planning against the Mobile API (docs/31_LEAVE_PLANNING.md). The last list is cached per account so the screen
  * works offline. A command is written to the phone with a new command id before it is sent; when the server cannot be
  * reached it goes again automatically with the same id (the server is idempotent: 201 the first time, 200 for the same
  * command again). Only the server's answer changes a request's state on screen.
@@ -237,7 +237,7 @@ class RealLeavePlanRepository @Inject constructor(
 }
 
 /**
- * The account's leave plans on the phone (docs/29). Waiting commands survive an expired session (the same account sends
+ * The account's leave plans on the phone (docs/31). Waiting commands survive an expired session (the same account sends
  * them after signing in again) but not an explicit sign-out or another account signing in.
  */
 interface LeavePlanSessionData {

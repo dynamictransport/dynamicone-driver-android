@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_wake_up">Uyg‘otish qo‘ng‘iroqlari</string>
+    <string name="wake_up_channel_description">Ofis sizni chaqirganda budilnik ovozi bilan jiringlaydi.</string>
+    <string name="wake_up_title_named">%1$s sizni chaqirmoqda</string>
+    <string name="wake_up_title_office">Ofis sizni chaqirmoqda</string>
+    <string name="wake_up_reason_call_office">Ofisga qo‘ng‘iroq qiling.</string>
+    <string name="wake_up_reason_departure_time">Jo‘nash vaqti keldi.</string>
+    <string name="wake_up_reason_loading_time_changed">Yuklash vaqti o‘zgardi.</string>
+    <string name="wake_up_reason_trip_changed">Reysingiz o‘zgardi.</string>
+    <string name="wake_up_reason_other">Ofisga hozir kerak bo‘ldingiz.</string>
+    <string name="wake_up_trip">Reys %1$s</string>
+    <string name="wake_up_acknowledge">UYG‘ONDIM</string>
+    <string name="wake_up_office">Ofis</string>
+    <string name="wake_up_home_ringing">%1$s sizni chaqirmoqda</string>
+    <string name="wake_up_home_acknowledged_pending">%1$s chaqirdi · %2$s · javob yuborilishi kutilmoqda</string>
+    <string name="wake_up_home_acknowledged">%1$s chaqirdi · %2$s · javob berildi</string>
+    <string name="wake_up_home_no_answer">%1$s chaqirdi · %2$s · javob berilmadi</string>
+    <string name="wake_up_home_stopped">%1$s chaqirdi · %2$s · boshqa qurilmada javob berildi</string>
+    <string name="wake_up_permission_notifications">Uyg‘otish qo‘ng‘iroqlari ovozsiz: bildirishnomalar o‘chiq.</string>
+    <string name="wake_up_permission_full_screen">Uyg‘otish qo‘ng‘iroqlari qulflangan ekran ustida ochila olmaydi.</string>
+    <string name="wake_up_permission_battery">Uyg‘otish qo‘ng‘iroqlari kechikishi mumkin: batareya tejash ilovani cheklaydi.</string>
+    <string name="wake_up_permission_dnd">“Bezovta qilinmasin” to‘liq sukunatga qo‘yilganda uyg‘otish qo‘ng‘iroqlari ovozsiz bo‘ladi.</string>
+    <string name="wake_up_permission_open">RUXSAT BERISH</string>
+</resources>

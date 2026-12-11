@@ -197,6 +197,16 @@ class DriverApiMappingTest {
     }
 
     @Test
+    fun `a server language tag is read in canonical form, never derived`() {
+        assertEquals("uk", DriverApiMapping.languageTag("uk"))
+        assertEquals("tr", DriverApiMapping.languageTag(" TR "))
+        assertEquals("uz-Latn-UZ", DriverApiMapping.languageTag("uz_latn_uz"))
+        assertNull(DriverApiMapping.languageTag(null))
+        assertNull(DriverApiMapping.languageTag(""))
+        assertNull(DriverApiMapping.languageTag("und"))
+    }
+
+    @Test
     fun `payroll states other than published or unpublished are invalid`() {
         val month = YearMonth.of(2026, 9)
         assertTrue(runCatching { DriverApiMapping.payroll(month, DriverPayrollResponseDto(state = "Draft")) }.exceptionOrNull() is RemoteException.InvalidResponse)

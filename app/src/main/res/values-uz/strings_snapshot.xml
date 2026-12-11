@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_snapshots">Yo‘l surati so‘rovlari</string>
+    <string name="snapshot_notification_title">Yo‘l surati so‘raldi</string>
+    <string name="snapshot_notification_body">%1$s yo‘l suratini so‘ramoqda. Suratga olish uchun ilovani oching.</string>
+    <string name="snapshot_notification_body_office">Ofis yo‘l suratini so‘ramoqda. Suratga olish uchun ilovani oching.</string>
+    <string name="snapshot_notification_take">Suratga olish</string>
+    <string name="snapshot_notification_dismiss">Hozir emas</string>
+    <string name="snapshot_office">Ofis</string>
+    <string name="snapshot_banner_taken">%1$s yo‘l suratini oldi</string>
+    <string name="snapshot_banner_taken_office">Ofis yo‘l suratini oldi</string>
+    <string name="snapshot_banner_failed">Yo‘l surati olinmadi: %1$s</string>
+    <string name="snapshot_home_waiting">%1$s yo‘l suratini so‘radi</string>
+    <string name="snapshot_home_pending_upload">%1$s uchun yo‘l surati · %2$s · yuborish kutilmoqda</string>
+    <string name="snapshot_home_uploaded">Yo‘l surati yuborildi: %1$s · %2$s</string>
+    <string name="snapshot_home_failed">Yo‘l surati olinmadi: %1$s</string>
+    <string name="snapshot_reason_camera">kamera mavjud emas</string>
+    <string name="snapshot_reason_permission">kameraga ruxsat yo‘q</string>
+    <string name="snapshot_reason_expired">so‘rov muddati o‘tdi</string>
+    <string name="snapshot_reason_dismissed">rad etildi</string>
+</resources>

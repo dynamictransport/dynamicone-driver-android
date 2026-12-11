@@ -4,4 +4,10 @@
     <locale android:name="pl" />
     <locale android:name="tr" />
     <locale android:name="ru" />
+    <locale android:name="uk" />
+    <locale android:name="be" />
+    <locale android:name="uz" />
+    <locale android:name="ky" />
+    <locale android:name="tg" />
+    <locale android:name="az" />
 </locale-config>

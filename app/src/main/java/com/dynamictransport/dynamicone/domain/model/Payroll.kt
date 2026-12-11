@@ -12,7 +12,10 @@ import java.time.YearMonth
 sealed interface MonthlyPayroll {
     val month: YearMonth
 
-    /** HR has not published this month: nothing is shown, not even zero amounts. */
+    /**
+     * Finance has not opened this month to the driver, or has closed it again: nothing is shown, not even zero
+     * amounts, and an earlier snapshot of the month must not stay visible.
+     */
     data class Unpublished(override val month: YearMonth) : MonthlyPayroll
 
     /** The latest immutable snapshot HR published for the month. */

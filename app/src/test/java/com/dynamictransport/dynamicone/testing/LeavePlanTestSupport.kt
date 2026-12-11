@@ -65,7 +65,7 @@ class RecordingLeavePlanSyncScheduler : LeavePlanSyncScheduler {
     }
 }
 
-/** docs/29 §3 response bodies. Identifiers and dates are invented samples, not production data. */
+/** docs/31 §3 response bodies. Identifiers and dates are invented samples, not production data. */
 object LeavePlanJson {
     private fun q(value: String?) = value?.let { "\"$it\"" } ?: "null"
 

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Бягучы аўтамабіль вадзіцеля (галоўная і профіль) -->
+    <string name="assigned_vehicle_label">Прызначаны аўтамабіль</string>
+    <string name="assigned_vehicle_none">Аўтамабіль не прызначаны</string>
+    <string name="assigned_vehicle_loading">Загрузка аўтамабіля…</string>
+    <string name="assigned_vehicle_unavailable">Не ўдалося загрузіць аўтамабіль</string>
+
+    <!-- Апошняе вядомае месцазнаходжанне аўтамабіля (docs/19) -->
+    <string name="vehicle_position_label">Месцазнаходжанне аўтамабіля</string>
+    <string name="vehicle_position_loading">Загрузка месцазнаходжання…</string>
+    <string name="vehicle_position_unavailable">Не ўдалося загрузіць месцазнаходжанне</string>
+    <string name="vehicle_position_no_data">Месцазнаходжанне яшчэ не перададзена</string>
+    <string name="vehicle_position_not_linked">Не падключаны да маніторынгу аўтапарка</string>
+    <string name="vehicle_position_just_now">толькі што</string>
+    <string name="vehicle_position_ago">%1$s таму</string>
+    <string name="vehicle_position_minutes">%1$d хв</string>
+    <string name="vehicle_position_show_on_map">Паказаць на карце</string>
+</resources>

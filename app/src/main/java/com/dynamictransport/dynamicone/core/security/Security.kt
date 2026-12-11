@@ -302,6 +302,7 @@ class SessionPreferences @Inject constructor(
             it.remove(MODULES)
             it.remove(DISPLAY_NAME)
             it.remove(JOB_TITLE)
+            it.remove(LANGUAGE_CODE)
             it.removeAssignedVehicle()
             it[SESSION_EXPIRED] = expired
         }
@@ -313,6 +314,49 @@ class SessionPreferences @Inject constructor(
     /** Job title from `me` (docs/22), kept with the name for offline starts. */
     suspend fun jobTitle(): String? = dataStore.data.first()[JOB_TITLE]
 
+    /** `me.languageCode` (docs/30), kept so the app opens in the same default language offline. */
+    suspend fun languageCode(): String? = dataStore.data.first()[LANGUAGE_CODE]
+
+    /**
+     * The language the person picked for [userId] on this device: a language tag, "" for the phone language, null when
+     * they never picked one (then the server's default applies). Kept per account across sign-outs (shared phones).
+     */
+    suspend fun languageChoice(userId: String): String? = dataStore.data.first()[languageChoiceKey(userId)]
+
+    suspend fun setLanguageChoice(userId: String, tag: String) {
+        dataStore.edit { it[languageChoiceKey(userId)] = tag }
+    }
+
+    /** A pick made on the sign-in screen: it becomes the choice of the account that signs in next. */
+    suspend fun setPendingLanguageChoice(tag: String) {
+        dataStore.edit { it[PENDING_LANGUAGE_CHOICE] = tag }
+    }
+
+    suspend fun takePendingLanguageChoice(): String? {
+        var pending: String? = null
+        dataStore.edit {
+            pending = it[PENDING_LANGUAGE_CHOICE]
+            it.remove(PENDING_LANGUAGE_CHOICE)
+        }
+        return pending
+    }
+
+    /** The language this app last set ("" = phone language); null before it set one. Tells a system-settings change apart. */
+    suspend fun appliedLanguage(): String? = dataStore.data.first()[APPLIED_LANGUAGE]
+
+    suspend fun setAppliedLanguage(tag: String) {
+        dataStore.edit { it[APPLIED_LANGUAGE] = tag }
+    }
+
+    /** True once a language picked before per-account choices existed has been kept as a choice. */
+    suspend fun languageChoicesMigrated(): Boolean = dataStore.data.first()[LANGUAGE_CHOICES_MIGRATED] ?: false
+
+    suspend fun setLanguageChoicesMigrated() {
+        dataStore.edit { it[LANGUAGE_CHOICES_MIGRATED] = true }
+    }
+
+    private fun languageChoiceKey(userId: String) = stringPreferencesKey("language_choice:$userId")
+
     /** `me.assignedVehicle` of the signed-in account; null until `me` has answered for it. */
     val assignedVehicleChanges: Flow<AssignedVehicleState?> = dataStore.data.map { it.assignedVehicle() }.distinctUntilChanged()
 
@@ -323,6 +367,7 @@ class SessionPreferences @Inject constructor(
         this[MODULES] = profile.modules.mapTo(LinkedHashSet()) { module -> module.wireName }
         if (profile.displayName.isBlank()) remove(DISPLAY_NAME) else this[DISPLAY_NAME] = profile.displayName
         if (profile.jobTitle == null) remove(JOB_TITLE) else this[JOB_TITLE] = profile.jobTitle
+        if (profile.languageCode == null) remove(LANGUAGE_CODE) else this[LANGUAGE_CODE] = profile.languageCode
         removeAssignedVehicle()
         val vehicle = profile.assignedVehicle
         this[VEHICLE_ASSIGNED] = vehicle != null
@@ -364,6 +409,10 @@ class SessionPreferences @Inject constructor(
         val MODULES = stringSetPreferencesKey("modules")
         val DISPLAY_NAME = stringPreferencesKey("display_name")
         val JOB_TITLE = stringPreferencesKey("job_title")
+        val LANGUAGE_CODE = stringPreferencesKey("language_code")
+        val PENDING_LANGUAGE_CHOICE = stringPreferencesKey("pending_language_choice")
+        val LANGUAGE_CHOICES_MIGRATED = booleanPreferencesKey("language_choices_migrated")
+        val APPLIED_LANGUAGE = stringPreferencesKey("applied_language")
         val LAST_DRIVER_ID = stringPreferencesKey("last_driver_id")
         val LAST_USERNAME = stringPreferencesKey("last_username")
         val INSTALLATION_ID = stringPreferencesKey("installation_id")

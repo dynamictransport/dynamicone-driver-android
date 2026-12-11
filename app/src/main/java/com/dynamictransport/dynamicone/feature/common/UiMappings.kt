@@ -299,6 +299,8 @@ private val PAYROLL_TYPE_LABELS = mapOf(
     "AdrMonthlyBonus" to R.string.payroll_type_adr_monthly_bonus,
     "CombiChassisMonthlyBonus" to R.string.payroll_type_combi_chassis_monthly_bonus,
     "PurchaseRequestDeduction" to R.string.payroll_type_purchase_request_deduction,
+    "OtherDeduction" to R.string.payroll_type_other_deduction,
+    "PayrollCashSettlement" to R.string.payroll_type_payroll_cash_settlement,
 )
 
 /** Scanner guidance; the same text explains why a finished photo was not accepted. */

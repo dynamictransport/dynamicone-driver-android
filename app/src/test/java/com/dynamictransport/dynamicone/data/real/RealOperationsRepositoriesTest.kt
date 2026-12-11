@@ -23,6 +23,11 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -623,6 +628,57 @@ class RealOperationsRepositoriesTest {
         assertEquals(BigDecimal("7.5"), payroll.finalized?.overtimeHours)
         assertNull(payroll.finalized?.overtimeGross)
         assertEquals("PLN", payroll.finalized?.currency)
+    }
+
+    @Test
+    fun `a month closed by finance or not confirmed after a failure is no longer kept`() = runBlocking {
+        var next: () -> MockResponse = { jsonResponse(DriverApiJson.payrollPublished(month = 11, languageCode = "tr")) }
+        h.routes.on("GET", "/me/payroll") { next() }
+        val month = YearMonth.of(2026, 11)
+        assertEquals(RefreshResult.SUCCESS, h.payroll.refresh(month))
+        assertTrue(h.payroll.observePayroll(month).first() is MonthlyPayroll.Published)
+
+        next = { jsonResponse("""{"payroll":null,"publishedAtUtc":null,"state":"Unpublished","languageCode":"tr"}""") }
+        assertEquals(RefreshResult.SUCCESS, h.payroll.refresh(month))
+        assertEquals(MonthlyPayroll.Unpublished(month), h.payroll.observePayroll(month).first())
+
+        next = { jsonResponse(DriverApiJson.payrollPublished(month = 11, languageCode = "tr")) }
+        assertEquals(RefreshResult.SUCCESS, h.payroll.refresh(month))
+        next = { problemResponse(404, "not_found") }
+        assertTrue(h.payroll.refresh(month) != RefreshResult.SUCCESS)
+        assertNull(h.payroll.observePayroll(month).first())
+
+        next = { jsonResponse(DriverApiJson.payrollPublished(month = 11)) }
+        assertEquals(RefreshResult.SUCCESS, h.payroll.refresh(month))
+        h.payroll.clear()
+        assertNull(h.payroll.observePayroll(month).first())
+    }
+
+    @Test
+    fun `a late answer for the previous account never reaches the next one`() = runBlocking {
+        val month = YearMonth.of(2026, 11)
+        val firstRequest = AtomicBoolean(true)
+        val arrived = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        h.routes.on("GET", "/me/payroll") {
+            if (firstRequest.getAndSet(false)) {
+                arrived.countDown()
+                release.await(10, TimeUnit.SECONDS)
+                jsonResponse(DriverApiJson.payrollPublished(month = 11, languageCode = "uk"))
+            } else {
+                jsonResponse(DriverApiJson.PAYROLL_UNPUBLISHED)
+            }
+        }
+
+        val previousAccount = async(Dispatchers.IO) { h.payroll.refresh(month) }
+        assertTrue(arrived.await(10, TimeUnit.SECONDS))
+        // Sign-out clears the session data; the next driver opens the same month.
+        h.payroll.clear()
+        assertEquals(RefreshResult.SUCCESS, h.payroll.refresh(month))
+        release.countDown()
+
+        assertEquals(RefreshResult.SESSION_EXPIRED, previousAccount.await())
+        assertEquals(MonthlyPayroll.Unpublished(month), h.payroll.observePayroll(month).first())
     }
 
     @Test

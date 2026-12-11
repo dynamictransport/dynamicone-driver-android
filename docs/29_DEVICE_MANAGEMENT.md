@@ -1,0 +1,415 @@
+# 29 — Device management (MDM) and remote screen sessions
+
+Status: contract agreed 2026-11-11. Backend task: `device-management` in the DynamicONE repo.
+
+## 1. Purpose
+
+Company phones and tablets are managed from DynamicONE instead of Intune. The app is the
+**device owner** of the phone. The office can see each device's state, send commands
+(lock, ring, message, reboot, factory reset) and apply a small set of restrictions. With the
+driver's approval the office can watch the screen and, when the accessibility service is on,
+operate it remotely.
+
+Decisions taken by the owner:
+
+- The app is the device owner. Intune is removed from these devices.
+- A remote session starts only after the driver accepts it on the phone. A permanent
+  notification is visible for the whole session and the driver can stop it at any time.
+- A device is managed even when nobody is signed in, so the device has its own credential.
+  It never uses the driver's access token for MDM calls.
+
+## 2. Device credential
+
+All MDM calls go to `{API_BASE_URL}mdm/…` (`/api/driver/v1/mdm/…`) over HTTPS.
+
+Enrolment returns `deviceId` and `deviceSecret`. Every later call sends
+
+```
+Authorization: Device {deviceId as 32 hex digits}.{deviceSecret}
+```
+
+The secret is stored with `KeystoreCryptoBox` like the session tokens. It survives sign-out.
+A `401` with code `device_not_enrolled` means the device was retired on the server: delete
+the credential, stop the check-in worker and clear the applied restrictions.
+
+Errors are `application/problem+json` with a `code` extension, like the rest of the Driver API.
+
+## 3. Endpoints
+
+### 3.1 `POST mdm/enroll` (no credential)
+
+```json
+{
+  "enrollmentCode": "K7Q2-M9XD",
+  "installationId": "uuid (SessionPreferences.installationId())",
+  "manufacturer": "HAMMER",
+  "model": "Iron 5",
+  "serialNumber": "optional, device owner only",
+  "osVersion": "14",
+  "sdkInt": 34,
+  "appVersion": "0.3.0",
+  "appVersionCode": 4,
+  "isDeviceOwner": true
+}
+```
+
+`200`:
+
+```json
+{ "deviceId": "uuid", "deviceSecret": "43 url-safe characters", "checkInSeconds": 900 }
+```
+
+`404 enrollment_code_invalid` for an unknown, used or expired code. `400 validation_failed`
+for a malformed body. The code is 8 characters from `23456789ABCDEFGHJKLMNPQRSTUVWXYZ`; the
+dash and letter case are ignored by the server.
+
+Enrolling an `installationId` that is already enrolled replaces its secret (re-enrolment
+after a reinstall).
+
+### 3.2 `POST mdm/check-in`
+
+Sent on enrolment, every `checkInSeconds` (WorkManager periodic, minimum 15 minutes), on app
+start, on a `device.command` push, and after finishing a command.
+
+```json
+{
+  "appVersion": "0.3.0",
+  "appVersionCode": 4,
+  "osVersion": "14",
+  "sdkInt": 34,
+  "securityPatch": "2026-08-05",
+  "isDeviceOwner": true,
+  "accessibilityEnabled": false,
+  "batteryPercent": 81,
+  "isCharging": false,
+  "networkType": "wifi | cellular | none",
+  "storageFreeMb": 41200,
+  "storageTotalMb": 118000,
+  "pushToken": "FCM token or null",
+  "locale": "tr-TR",
+  "policyVersionApplied": 3
+}
+```
+
+`200`:
+
+```json
+{
+  "checkInSeconds": 900,
+  "policy": {
+    "version": 3,
+    "blockFactoryReset": true,
+    "blockUnknownSources": true,
+    "blockUsbFileTransfer": false,
+    "blockSafeBoot": true,
+    "blockAddUser": true
+  },
+  "commands": [
+    { "id": "uuid", "type": "ring", "payload": { }, "expiresAt": "2026-11-11T12:00:00Z" }
+  ]
+}
+```
+
+A command is returned until its result is posted or it expires. Execute each `id` once
+(keep the handled ids locally).
+
+### 3.3 `POST mdm/commands/{id}/result`
+
+```json
+{ "status": "succeeded | failed | unsupported", "detail": "optional, max 500 characters" }
+```
+
+`204`. `404 command_not_found` when the command is not this device's. Posting twice is harmless.
+
+### 3.4 Command types
+
+| type | payload | device action | needs device owner |
+|---|---|---|---|
+| `sync` | — | nothing; the check-in itself is the answer | no |
+| `ring` | `{ "seconds": 60 }` | play the alarm sound at full volume until dismissed or the time is up | no |
+| `message` | `{ "title": "…", "body": "…" }` | high-priority notification with the text | no |
+| `lock` | — | `DevicePolicyManager.lockNow()` | admin or owner |
+| `reboot` | — | `DevicePolicyManager.reboot()` | yes |
+| `wipe` | — | `DevicePolicyManager.wipeData(0)`; post `succeeded` first | yes |
+| `remoteSession.request` | `{ "sessionId": "uuid", "requestedBy": "Erkan Barlaz", "expiresAt": "…" }` | full-screen consent prompt, see §4 | no |
+| `remoteSession.end` | `{ "sessionId": "uuid" }` | stop the stream if it is this session | no |
+
+Answer `unsupported` for an unknown type or when the device-owner requirement is not met.
+
+### 3.5 Policy
+
+Applied only when the app is device owner, through `addUserRestriction` /
+`clearUserRestriction`:
+
+| field | restriction |
+|---|---|
+| `blockFactoryReset` | `DISALLOW_FACTORY_RESET` |
+| `blockUnknownSources` | `DISALLOW_INSTALL_UNKNOWN_SOURCES` |
+| `blockUsbFileTransfer` | `DISALLOW_USB_FILE_TRANSFER` |
+| `blockSafeBoot` | `DISALLOW_SAFE_BOOT` |
+| `blockAddUser` | `DISALLOW_ADD_USER` |
+
+The app also calls `setUninstallBlocked(admin, packageName, true)` on itself while enrolled.
+Store the applied `version` and report it as `policyVersionApplied`.
+
+### 3.6 Push
+
+Data-only, high priority: `{ "type": "device.command" }`. The app answers with a check-in
+(an `app.update` is handed to the worker's check-in, §5.1).
+Nothing else is in the push.
+
+## 4. Remote session
+
+1. The office asks for a session. The device receives `remoteSession.request`.
+2. The app shows a full-screen prompt (same mechanism as the wake-up call): who is asking,
+   **Accept** / **Decline**. It expires at `expiresAt` (90 seconds).
+3. Decline or timeout → `POST mdm/remote-sessions/{sessionId}/decline` (`204`), then post the
+   command result `succeeded`.
+4. Accept → the system MediaProjection dialog → a foreground service of type
+   `mediaProjection` with a permanent notification "Ofis ekranınızı görüyor" and a **Stop**
+   action → the WebSocket below.
+
+### 4.1 `GET mdm/remote-sessions/{sessionId}/stream` (WebSocket, device credential header)
+
+Device → server:
+
+- text `{"t":"hello","w":720,"h":1600,"control":true}` first. `w`/`h` are the pixel size of
+  the frames. `control` is true when the accessibility service is enabled.
+- binary: one complete JPEG per message. Start at about 5 frames per second, longest side
+  960 px, quality 50. Skip a frame when the previous send has not finished.
+- text `{"t":"rotate","w":1600,"h":720}` when the size changes.
+- text `{"t":"bye","reason":"driver_stopped | projection_lost | error"}` before closing.
+
+Server → device (text), coordinates are fractions 0..1 of the frame:
+
+- `{"t":"tap","x":0.5,"y":0.31}`
+- `{"t":"long","x":0.5,"y":0.31}`
+- `{"t":"swipe","x1":0.5,"y1":0.8,"x2":0.5,"y2":0.2,"ms":300}`
+- `{"t":"key","k":"back | home | recents | notifications"}`
+- `{"t":"key","k":"backspace | enter"}` — the office's keyboard (since 0.4.0): backspace removes the
+  selection or the character before the cursor of the focused field; enter is the keyboard's action
+  key (`ACTION_IME_ENTER`, API 30+) or a new line in a multi-line field
+- `{"t":"text","v":"typed text"}` — set on the focused editable node (replaces its content)
+- `{"t":"type","v":"a"}` — since 0.4.0: inserted at the cursor of the focused editable node. A
+  password field shows only dots, so the service remembers what it typed there itself; content
+  somebody typed on the phone is replaced
+- `{"t":"quality","fps":5,"maxSide":960,"q":50}`
+- `{"t":"end"}` — the office closed the session
+
+Input messages are ignored when the accessibility service is off. The socket closes with
+`4401` for a bad credential and `4404` when the session is not this device's or is over.
+
+### 4.2 Accessibility service
+
+Gestures use `AccessibilityService.dispatchGesture`, keys use `performGlobalAction`. The
+service is off by default. It is turned on once per device: by hand in Settings, or by the
+app itself when it holds `WRITE_SECURE_SETTINGS` (granted over adb on the test device:
+`adb shell pm grant com.dynamictransport.dynamicone android.permission.WRITE_SECURE_SETTINGS`).
+The service does nothing outside an accepted session.
+
+Since 0.4.0 the service declares `android:isAccessibilityTool="true"`. Android 14+ drops touches
+injected by a service that is not an accessibility tool on views an app marks as sensitive
+(`accessibilityDataSensitive`): Google Play's Install / Continue buttons did not react to the
+office's taps (seen on the test phone, 3 December 2026). The app is not distributed through Play,
+so the declaration needs no store approval.
+
+## 5. App update from DynamicONE (agreed 2026-12-03)
+
+Intune no longer distributes the app to managed phones, so the office uploads each APK to
+DynamicONE and the phone installs it by itself. Only the app's own package is ever installed.
+
+### 5.1 Command `app.update` (needs device owner)
+
+Payload:
+
+```json
+{
+  "releaseId": "uuid",
+  "versionCode": 5,
+  "versionName": "0.4.0",
+  "sizeBytes": 5254962,
+  "sha256": "64 hex digits, upper or lower case"
+}
+```
+
+The command lives for 24 hours. Device action, in this order:
+
+1. Not device owner → `unsupported` / `not_device_owner`.
+2. Missing or malformed payload → `failed` / `invalid_payload`.
+3. Installed `versionCode` >= payload `versionCode` → `succeeded` / `already_installed`.
+4. Free space below `sizeBytes` × 2 + 50 MB → `failed` / `no_space`.
+5. Download (§5.2) into the app's cache directory. Any network or HTTP error → `failed` /
+   `download_failed`. Delete the file on every exit path.
+6. The file's length and SHA-256 must equal the payload → otherwise `failed` / `checksum_mismatch`.
+7. `PackageInstaller` session: `MODE_FULL_INSTALL`, `setAppPackageName(own package)`,
+   `setRequireUserAction(USER_ACTION_NOT_REQUIRED)` on API 31+, write the file, `commit` with a
+   `PendingIntent` to an unexported receiver.
+8. The result is **deferred**: a successful install replaces the process before anything can be
+   posted.
+   - Installer answers a failure → `failed` / `install_failed:{reason}` where reason is one of
+     `aborted`, `blocked`, `conflict` (signature differs from the installed app), `incompatible`,
+     `invalid`, `storage`, `failure`. `STATUS_PENDING_USER_ACTION` counts as `blocked` (the
+     session is abandoned; a managed phone never shows an install prompt).
+   - No answer within 5 minutes and the process is still alive → `failed` / `install_failed:timeout`.
+   - After the update Android sends `MY_PACKAGE_REPLACED`; the app requests a check-in. The
+     command comes back because it has no result yet. For an `app.update` command found in the
+     ledger without a result and not waiting in this process: installed `versionCode` >= payload
+     `versionCode` → `succeeded` / `installed`, otherwise `failed` / `interrupted`.
+
+Only one `app.update` runs at a time; a second one arriving meanwhile answers `failed` / `busy`.
+
+The download takes minutes on a slow network, so it never runs inside the check-in a push
+started (§3.6, about 15 seconds): that check-in leaves an `app.update` it has not started
+untouched and asks for the worker's check-in, which runs it. When the system stops a check-in
+during steps 4–7, the command is forgotten and starts again with the next check-in; it is not
+reported as `interrupted`. (Until 0.4.1 a published release failed with `interrupted` on every
+phone the push reached, and only the server's retry six hours later installed it.)
+
+### 5.2 `GET mdm/app-releases/{releaseId}/download` (device credential)
+
+`200` with `Content-Type: application/vnd.android.package-archive` and `Content-Length`; the body
+is the APK. `404 app_release_not_found` when the release does not exist or was removed. `401
+device_not_enrolled` as everywhere. The download is streamed to disk, never held in memory.
+
+### 5.3 What the office sees
+
+The check-in already reports `appVersion` / `appVersionCode`, so the office knows when the
+update arrived. A debug build can only be replaced by a debug build signed with the same key,
+a release build by a release build: a mismatch ends in `install_failed:conflict`.
+
+## 6. Mobile data, wallpaper and location (agreed 2026-12-03, app 0.4.0)
+
+Everything here needs device owner; a phone that is not device owner ignores the fields and
+reports nothing for them. All of it is evaluated at **every** check-in, not only when
+`policy.version` changes.
+
+### 6.1 New policy fields (check-in response, `policy`)
+
+```json
+{
+  "blockDataRoaming": false,
+  "blockWallpaperChange": true,
+  "restrictMobileData": false,
+  "mobileDataLimitMb": 5000,
+  "dataPeriodStart": "2026-12-01T00:00:00+01:00",
+  "dataAllowedPackages": ["com.whatsapp", "com.whatsapp.w4b", "com.google.android.apps.maps"],
+  "trackLocation": true,
+  "wallpaper": { "id": "uuid", "sha256": "64 hex digits", "sizeBytes": 412345 }
+}
+```
+
+Every field may be missing (an older server): missing booleans are false, the rest null/empty.
+
+| field | device action |
+|---|---|
+| `blockDataRoaming` | `DISALLOW_DATA_ROAMING` |
+| `blockWallpaperChange` | `DISALLOW_SET_WALLPAPER` (set after the company wallpaper is applied) |
+| `restrictMobileData`, `mobileDataLimitMb` | see §6.2 |
+| `trackLocation` | see §6.4 |
+| `wallpaper` | see §6.3; `null` = leave the wallpaper alone |
+
+### 6.2 Mobile data
+
+Usage = received + sent bytes on mobile networks since `dataPeriodStart` (the first day of the
+month, office time), from `NetworkStatsManager.querySummaryForDevice(TYPE_MOBILE, null, start, now)`
+(a device owner needs no extra permission). Reported in megabytes (1 MB = 1 048 576 bytes).
+
+Mobile data is **restricted** when `restrictMobileData` is true, or `mobileDataLimitMb` is not
+null and usage >= the limit. Restricted means
+`DevicePolicyManager.setMeteredDataDisabledPackages(admin, packages)` with every installed package
+that has a launcher activity, except the app itself and `dataAllowedPackages`. Not restricted
+means the same call with an empty list. Wi-Fi is never touched. The call is made only when the
+wanted state or the package list changed. Between check-ins the app does not watch the counter;
+the check-in interval (15 minutes) is the precision of the quota.
+
+### 6.3 Wallpaper
+
+When `wallpaper.id` differs from the id the phone applied last: download
+`GET mdm/wallpapers/{id}` (device credential; `200` JPEG or PNG with `Content-Length`,
+`404 wallpaper_not_found`), check length and SHA-256, then
+`WallpaperManager.setBitmap(bitmap, null, true, FLAG_SYSTEM or FLAG_LOCK)` and remember the id.
+The bitmap is decoded no larger than twice the screen's longest side. A failure is retried at
+the next check-in; nothing is reported except `wallpaperIdApplied`.
+
+### 6.4 Location
+
+When `trackLocation` is true the app grants itself `ACCESS_FINE_LOCATION`,
+`ACCESS_COARSE_LOCATION` and `ACCESS_BACKGROUND_LOCATION` with `setPermissionGrantState`, turns
+location on with `setLocationEnabled(admin, true)` (API 30+), and sends the best position it can
+get with every check-in: `LocationManager.getCurrentLocation` (API 30+, up to 10 seconds), else
+the newest `getLastKnownLocation` of the enabled providers. No Play Services dependency. When
+`trackLocation` is false no position is read or sent. Only the last position is kept by the
+server; there is no track.
+
+Command `locate` (payload none, needs device owner): a fresh fix (up to 20 seconds), then a
+check-in that carries it, then the result: `succeeded`; `failed` / `no_fix`; `unsupported` /
+`location_off` when `trackLocation` is false; `unsupported` / `not_device_owner`.
+
+### 6.5 New check-in request fields
+
+```json
+{
+  "mobileDataPeriodMb": 1234,
+  "mobileDataPeriodStart": "2026-12-01T00:00:00+01:00",
+  "mobileDataRestricted": false,
+  "wallpaperIdApplied": "uuid or null",
+  "location": { "lat": 54.5189, "lon": 18.5305, "accuracyM": 12.5, "at": "2026-12-03T14:05:00Z" }
+}
+```
+
+`mobileDataPeriodStart` echoes the `dataPeriodStart` the figure was measured from (the last
+policy the phone holds); both are null until a policy with `dataPeriodStart` arrived. `location`
+is null when tracking is off or no position is known.
+
+## 7. Not in this phase
+
+QR provisioning of a factory-reset phone, a location track, kiosk mode, password reset. The test phone is made device owner with
+`adb shell dpm set-device-owner com.dynamictransport.dynamicone/.core.mdm.DeviceOwnerReceiver`.
+
+## 8. App control (agreed 2026-12-08, app 0.5.0)
+
+The office decides which apps a driver sees. Apps are only **hidden**
+(`DevicePolicyManager.setApplicationHidden`), never uninstalled: data stays and an app comes back at
+once. Device owner only; a phone that is not device owner sends no `appsHash` and hides nothing.
+
+### 8.1 Check-in
+
+Request: `"appsHash": "32 hex digits"`, the fingerprint of the app list of §8.2 without icons
+(SHA-256 of the sorted `package|label|system|hidden|protected` lines, first 32 hex digits).
+
+Response: `"reportApps": true` when the server does not hold a list with that fingerprint, and in
+`policy`:
+
+```json
+{ "appControl": { "visiblePackages": ["com.dynamictransport.dynamicone", "de.dkv.app"] } }
+```
+
+`appControl` null or missing = app control is off: every app the phone hid is shown again.
+Evaluated at every check-in, like §6.
+
+### 8.2 `POST mdm/apps` (device credential)
+
+Sent when the check-in answered `reportApps`, and after a check-in that hid or showed an app.
+
+```json
+{
+  "hash": "the appsHash of the same list",
+  "apps": [
+    { "packageName": "com.google.android.youtube", "label": "YouTube", "system": true,
+      "hidden": false, "protected": false, "icon": "base64 PNG, 64×64, or null" }
+  ]
+}
+```
+
+`204`. `400 validation_failed` for more than 400 apps, a malformed package name or a repeated one.
+The apps are those with a launcher activity (`MATCH_UNINSTALLED_PACKAGES`, so hidden ones are
+listed too, but only with `FLAG_INSTALLED`), plus the apps this app hid. Labels are cut at 120
+characters. A failed send is not retried by itself: the next check-in asks again.
+
+### 8.3 Applying
+
+Hidden = every listed app − `visiblePackages` − protected apps. **Protected** (never hidden): the
+app itself, every home screen app (`CATEGORY_HOME`), the default dialer and `com.android.systemui`.
+Only apps whose hidden state differs are touched. The packages hidden now are stored on the phone
+(they outlive the enrolment) so they can be shown again. On retirement (`401 device_not_enrolled`)
+every hidden app is shown again. A newly installed app is hidden at the next check-in.

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shell (modules) -->
+    <string name="nav_attendance">Иш убактысы</string>
+    <string name="nav_attendance_records">Жазууларым</string>
+    <string name="profile_more">Дагы</string>
+
+    <!-- Office attendance (NFC) -->
+    <string name="attendance_title">Иш убактысы</string>
+    <string name="attendance_action_start">ИШТИ БАШТОО</string>
+    <string name="attendance_action_end">ИШТИ БҮТҮРҮҮ</string>
+    <string name="attendance_cancel_scan">СКАНДООНУ ТОКТОТУУ</string>
+    <string name="attendance_open_nfc_settings">NFC КҮЙГҮЗҮҮ</string>
+    <string name="attendance_state_in">Сиз жумуштасыз</string>
+    <string name="attendance_state_out">Сиз жумушта эмессиз</string>
+    <string name="attendance_since">Келгениңиз: %1$s · %2$s</string>
+    <string name="attendance_scan_in_title">Келүү белгисин скандаңыз</string>
+    <string name="attendance_scan_out_title">Кетүү белгисин скандаңыз</string>
+    <string name="attendance_scan_in_body">Телефондун арт жагын кеңседеги КЕЛҮҮ белгисине тийгизиңиз.</string>
+    <string name="attendance_scan_out_body">Телефондун арт жагын кеңседеги КЕТҮҮ белгисине тийгизиңиз.</string>
+    <string name="attendance_outcome_recorded_in">Келүү катталды: %1$s</string>
+    <string name="attendance_outcome_recorded_out">Кетүү катталды: %1$s</string>
+    <string name="attendance_outcome_saved">Серверге туташуу мүмкүн эмес. Жазуу бул телефондо сакталды жана өзү жөнөтүлөт.</string>
+    <string name="attendance_hold_access">Жөнөтүлгөн жок: бул аккаунт үчүн иш убактысын каттоо күйгүзүлгөн эмес. Жазуу бул телефондо сакталат жана кеңсе күйгүзөөр замат жөнөтүлөт.</string>
+    <string name="attendance_access_removed">Бул аккаунт үчүн иш убактысын каттоо мындан ары өчүрүлгөн. Кеңсеге кайрылыңыз.</string>
+    <string name="attendance_outcome_unreadable">Белги окулган жок. Телефонду белгиге кайра тийгизиңиз.</string>
+    <string name="attendance_nfc_disabled">NFC өчүк. Иш убактыңызды каттоо үчүн NFC күйгүзүңүз.</string>
+    <string name="attendance_nfc_not_supported">Бул телефондо NFC жок. Иш убактысын каттоо үчүн NFC бар телефон керек.</string>
+    <plurals name="attendance_waiting">
+        <item quantity="one">%d жазуу бул телефондо күтүүдө жана байланыш келгенде жөнөтүлөт.</item>
+        <item quantity="other">%d жазуу бул телефондо күтүүдө жана байланыш келгенде жөнөтүлөт.</item>
+    </plurals>
+    <string name="attendance_failed_title">Катталган жок: %1$s · %2$s</string>
+    <string name="attendance_resend">Кайра жөнөтүү</string>
+    <string name="attendance_remove">Өчүрүү</string>
+    <string name="attendance_today">Бүгүн</string>
+    <string name="attendance_today_empty">Бүгүн азырынча жазуу жок.</string>
+    <string name="attendance_punch_line">%1$s %2$s</string>
+    <string name="attendance_direction_in">Келүү</string>
+    <string name="attendance_direction_out">Кетүү</string>
+    <string name="attendance_all_records">Иш убактысынын бардык жазуулары</string>
+    <string name="attendance_failure_tag_unknown">Бул белги иш убактысы үчүн катталган эмес. Кеңсеге кайрылыңыз.</string>
+    <string name="attendance_failure_wrong_tag_in">Бул келүү белгиси эмес. Ишти баштоо үчүн КЕЛҮҮ белгисин скандаңыз.</string>
+    <string name="attendance_failure_wrong_tag_out">Бул кетүү белгиси эмес. Ишти бүтүрүү үчүн КЕТҮҮ белгисин скандаңыз.</string>
+    <string name="attendance_failure_time">Сервер бул жазуунун убактысын кабыл алган жок. Кеңсеге кайрылыңыз.</string>
+    <string name="attendance_failure_access">Бул аккаунт үчүн иш убактысын каттоо күйгүзүлгөн эмес. Кеңсеге кайрылыңыз.</string>
+    <string name="attendance_failure_rejected">Сервер бул жазууну кабыл алган жок.</string>
+
+    <string name="attendance_records_title">Иш убактымдын жазуулары</string>
+    <string name="attendance_records_empty">Бул айда жазуулар жок.</string>
+    <string name="attendance_worked">Иштелген убакыт</string>
+    <string name="attendance_day_complete">Толук</string>
+    <string name="attendance_day_open">Жүрүүдө</string>
+    <string name="attendance_day_incomplete">Жазуу жетишпейт</string>
+    <string name="attendance_day_review">Текшерилүүдө</string>
+    <string name="attendance_day_unknown">Белгисиз</string>
+</resources>

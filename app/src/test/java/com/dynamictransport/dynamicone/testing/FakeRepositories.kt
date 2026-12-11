@@ -64,6 +64,14 @@ import java.util.Locale
 
 // Test doubles of the domain repositories. Test-only: never part of the app.
 
+class FakeAppLanguageChooser : com.dynamictransport.dynamicone.app.AppLanguageChooser {
+    val chosen = mutableListOf<com.dynamictransport.dynamicone.feature.common.AppLanguage>()
+
+    override suspend fun choose(language: com.dynamictransport.dynamicone.feature.common.AppLanguage) {
+        chosen += language
+    }
+}
+
 class FakeAuthRepository : AuthRepository {
     override val sessionState = MutableStateFlow<SessionState>(SessionState.LoggedIn("drv-1"))
     override val sessionExpired = MutableStateFlow(false)
@@ -309,6 +317,8 @@ class FakeAppInfo(
     override val isDemoMode: Boolean = false,
     override val versionName: String = "0.1.0-test",
     override val isDriverShiftEnabled: Boolean = false,
+    override val isDeviceManagementEnabled: Boolean = false,
+    override val isPushConfigured: Boolean = false,
 ) : AppInfo
 
 class FakeIncidentRepository : IncidentRepository {
@@ -362,10 +372,16 @@ class FakePayrollRepository : PayrollRepository {
     /** What the "server" returns for a month when a refresh succeeds. */
     var server: (YearMonth) -> MonthlyPayroll = { MonthlyPayroll.Unpublished(it) }
 
+    /** When set, a refresh waits for it: the request is still on its way. */
+    var inFlight: CompletableDeferred<Unit>? = null
+
     override fun observePayroll(month: YearMonth): Flow<MonthlyPayroll?> = payrolls.map { it[month] }
 
+    // Unlike the real repository, a failed read keeps the cached month here: the screen itself must keep an
+    // unconfirmed snapshot hidden.
     override suspend fun refresh(month: YearMonth): RefreshResult {
         refreshed += month
+        inFlight?.await()
         if (refreshResult == RefreshResult.SUCCESS) payrolls.update { it + (month to server(month)) }
         return refreshResult
     }

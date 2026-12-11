@@ -3,7 +3,7 @@ package com.dynamictransport.dynamicone.domain.model
 import java.time.Instant
 import java.time.LocalDate
 
-/** Why the employee wants the leave (docs/29 §3.2). Only dates and a reason are asked: no leave type, no quota. */
+/** Why the employee wants the leave (docs/31 §3.2). Only dates and a reason are asked: no leave type, no quota. */
 enum class LeavePlanReason(val wireName: String) {
     HOLIDAY("holiday"),
     FAMILY_VISIT("familyVisit"),
@@ -20,7 +20,7 @@ enum class LeavePlanReason(val wireName: String) {
     }
 }
 
-/** docs/29 §4. [UNKNOWN] is a state this app version does not know: shown neutrally, never acted on. */
+/** docs/31 §4. [UNKNOWN] is a state this app version does not know: shown neutrally, never acted on. */
 enum class LeavePlanState(val wireName: String) {
     PENDING("Pending"),
     CHANGES_REQUESTED("ChangesRequested"),
@@ -136,7 +136,7 @@ sealed interface LeavePlanSendResult {
     data object NotLoggedIn : LeavePlanSendResult
 }
 
-/** Rules the app checks before anything is stored, mirroring docs/29 §3.3; the server stays the judge. */
+/** Rules the app checks before anything is stored, mirroring docs/31 §3.3; the server stays the judge. */
 object LeavePlanRules {
     const val MAX_CALENDAR_DAYS = 90
     const val MIN_REASON_TEXT = 2

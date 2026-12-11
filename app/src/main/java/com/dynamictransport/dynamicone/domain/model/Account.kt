@@ -19,7 +19,7 @@ enum class AppModule(val wireName: String) {
     /** The account's own cash approvals and signed receipts (docs/28). */
     CASH_PAYMENTS("cashPayments"),
 
-    /** The account's own leave requests for the year and the approver's answers (docs/29). */
+    /** The account's own leave requests for the year and the approver's answers (docs/31). */
     LEAVE_PLANS("leavePlans"),
     ;
 
@@ -49,6 +49,11 @@ data class UserProfile(
     val photoSha256: String? = null,
     /** `me.jobTitle` (docs/22): HR job title shown under the name; null when there is none. */
     val jobTitle: String? = null,
+    /**
+     * `me.languageCode` (docs/30): the app's default language chosen by the server from the employee's citizenship;
+     * null when there is none or the server is older. The app never derives it from anything else.
+     */
+    val languageCode: String? = null,
 )
 
 /**

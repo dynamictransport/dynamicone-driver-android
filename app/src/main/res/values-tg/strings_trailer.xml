@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trailer confirmation after accepting a trip (docs/20_DRIVER_TRAILER_CONFIRMATION.md) -->
+    <string name="trailer_title">Прицеп</string>
+    <string name="trailer_question">Кадом прицеп ба тягачи шумо васл аст?</string>
+    <string name="trailer_change_hint">Барои иваз кардан прицепи дигарро интихоб кунед.</string>
+    <string name="trailer_planned">Нақшавӣ</string>
+    <string name="trailer_search">Ҷустуҷӯи рақами давлатӣ</string>
+    <string name="trailer_search_clear">Пок кардани ҷустуҷӯ</string>
+    <string name="trailer_no_match">Ягон прицеп ба ҷустуҷӯи шумо мувофиқ нест.</string>
+    <string name="trailer_confirm">ТАСДИҚИ ПРИЦЕП</string>
+    <string name="trailer_confirmed_banner">Тасдиқ шуд: %1$s</string>
+    <string name="trailer_confirmed_banner_at">Тасдиқ шуд: %1$s · %2$s</string>
+    <string name="trailer_confirmed_label">Прицеп (тасдиқшуда)</string>
+    <string name="trailer_confirmed_message">Прицеп тасдиқ шуд.</string>
+    <string name="trailer_locked">Рейс оғоз шуд: прицепро дар ин ҷо иваз кардан мумкин нест.</string>
+    <string name="trailer_none_title">Дар рӯйхат прицепи фаъол нест</string>
+    <string name="trailer_none_body">Ба офис занг занед. Барнома прицеп илова карда наметавонад.</string>
+    <!-- Trip screen while the trip cannot start yet -->
+    <string name="trailer_required_hint">Пеш аз оғоз прицепи тягачи худро тасдиқ кунед.</string>
+    <string name="trailer_select_action">ИНТИХОБИ ПРИЦЕП</string>
+</resources>

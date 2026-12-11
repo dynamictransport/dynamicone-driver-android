@@ -1,4 +1,4 @@
-# 29 — İzin planlama: çalışan izin talebi, onay, plan ↔ gerçekleşen
+# 31 — İzin planlama: çalışan izin talebi, onay, plan ↔ gerçekleşen
 
 Durum: **taslak, 10.12.2026.** Backend ve Android aynı görevde geliştiriliyor (backend dalı `feature/leave-planning`,
 Android dalı `feature/leave-planning`, `feature/combined` tabanlı). Tasarım: `mockups/leave-planning.html`.

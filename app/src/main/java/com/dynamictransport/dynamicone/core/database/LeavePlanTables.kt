@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
 /**
- * A leave plan command written before it is sent (docs/29, CLAUDE.md §4). The command id is the idempotency key: a lost
+ * A leave plan command written before it is sent (docs/31, CLAUDE.md §4). The command id is the idempotency key: a lost
  * answer or a second tap never creates a second request. A command the server confirmed is deleted.
  */
 @Entity(

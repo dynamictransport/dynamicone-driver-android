@@ -406,7 +406,7 @@ class PayrollScreenTest {
         setScreen(PayrollUiState(month = month, canGoBack = true, canGoForward = false, payroll = MonthlyPayroll.Unpublished(month)))
 
         composeRule.onNodeWithTag("payroll_unpublished").assertExists()
-        composeRule.onNodeWithText("Pay information for this month has not been published yet.").assertExists()
+        composeRule.onNodeWithText("Pay information for this month is not available.").assertExists()
         composeRule.onNodeWithTag("payroll_currency_PLN").assertDoesNotExist()
         composeRule.onNodeWithTag("payroll_next").assertIsNotEnabled()
     }

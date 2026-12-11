@@ -162,7 +162,7 @@ class NotificationNavigation @Inject constructor() {
 
     private val leavePlans = MutableStateFlow(false)
 
-    /** A tapped leave planning notification asks to open the leave requests (docs/29). */
+    /** A tapped leave planning notification asks to open the leave requests (docs/31). */
     val leavePlanRequest: StateFlow<Boolean> = leavePlans.asStateFlow()
 
     /** The notification permission is asked at most once per app process. */

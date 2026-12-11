@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cash paid to personnel against the recipient's finger signature (docs/28_EMPLOYEE_CASH_PAYMENTS.md) -->
+    <string name="nav_cash_disbursements">Пардохтҳо</string>
+    <string name="nav_my_cash_payments">Нақди ман</string>
+    <string name="cash_disbursements_title">Пули нақд ба кормандон</string>
+    <string name="my_cash_payments_title">Пардохтҳои нақдии ман</string>
+    <string name="cash_detail_title">Пардохти нақдӣ</string>
+    <string name="cash_filter_approved">Барои супоридан</string>
+    <string name="cash_filter_received">Супорида шуд</string>
+    <string name="cash_filter_cancelled">Бекор шуд</string>
+    <string name="cash_none_approved">Пардохти нақдие, ки бояд супорида шавад, нест.</string>
+    <string name="cash_none_received">Ҳанӯз ягон пардохти нақдӣ супорида нашудааст.</string>
+    <string name="cash_none_cancelled">Пардохти нақдии бекоршуда нест.</string>
+    <string name="cash_access_removed">Ин ҳисоб дигар бо пардохтҳои нақдӣ кор карда наметавонад. Лутфан бо шуъбаи молия тамос гиред.</string>
+    <string name="cash_registration_number">№ %1$s</string>
+    <string name="cash_kind_advance">Пешпардохт</string>
+    <string name="cash_kind_salary">Маош</string>
+    <string name="cash_kind_overtime">Кори иловагӣ</string>
+    <string name="cash_planned_for">Нақшавӣ барои %1$s</string>
+    <string name="cash_received_at">Супорида шуд: %1$s</string>
+    <string name="cash_approved_at">Тасдиқ шуд: %1$s</string>
+    <string name="cash_cancelled">Шуъбаи молия ин пардохтро бекор кард. Чизе барои супоридан нест.</string>
+    <string name="cash_state_waiting">Дар телефон имзо шуд. Интизори тасдиқи супоридан аз ҷониби сервер.</string>
+    <string name="cash_missing">Ин пардохт дигар барои шумо дастрас нест.</string>
+    <string name="cash_form_title">Формаи тасдиқшуда</string>
+    <string name="cash_declaration_title">Изҳороти супоридан</string>
+    <string name="cash_declaration_accept">Изҳороти болоро тасдиқ мекунам</string>
+    <string name="cash_signature_title">Гиранда бо ангушт имзо мекунад</string>
+    <string name="cash_signature_hint">Шахси гирандаи пул дар чорчӯба имзо мекунад.</string>
+    <string name="cash_signature_pad">Ҷои имзо</string>
+    <string name="cash_signature_clear">Пок кардан</string>
+    <string name="cash_sign_action">ПУЛРО ГИРИФТАМ</string>
+    <string name="cash_resend_action">АЗ НАВ ФИРИСТОДАН</string>
+    <string name="cash_sign_needs">Барои идома изҳоротро қайд кунед ва имзо гузоред.</string>
+    <string name="cash_sign_not_ready">Ин пардохтро ҳоло имзо кардан мумкин нест. Навсозӣ кунед ва боз кӯшиш кунед.</string>
+    <string name="cash_waiting_hint">То тасдиқи сервер анҷом наёфтааст. Ҳамон дархост аз нав фиристода мешавад.</string>
+    <string name="cash_signed_success">Супоридан қайд шуд. Квитансияи имзошуда кушода мешавад.</string>
+    <string name="cash_saved_offline">Дар телефон нигоҳ дошта шуд. Сервер ҳанӯз супориданро тасдиқ накардааст; ҳамон дархост худкор аз нав фиристода мешавад.</string>
+    <string name="cash_already_received">Ин пардохт аллакай супорида шудааст.</string>
+    <string name="cash_failure_form_changed">Шуъбаи молия формаро иваз кард. Формаи навро хонед ва аз нав имзо кунед.</string>
+    <string name="cash_failure_signature">Имзо қабул нашуд. Аз нав имзо кунед.</string>
+    <string name="cash_failure_employee_inactive">Гиранда корманди фаъол нест. Лутфан бо шуъбаи молия тамос гиред.</string>
+    <string name="cash_failure_conflict">Пардохт дар ин миён тағйир ёфт. Ҳолати ҷориро санҷед ва аз нав имзо кунед.</string>
+    <string name="cash_failure_rejected">Сервер имзоро қабул накард. Аз нав имзо кунед ё бо шуъбаи молия тамос гиред.</string>
+    <string name="cash_open_receipt">КУШОДАНИ КВИТАНСИЯИ ИМЗОШУДА</string>
+    <string name="cash_receipt_pending">Квитансияи имзошуда ҳанӯз дастрас нест.</string>
+    <string name="cash_receipt_missing">Квитансияи имзошуда ёфт нашуд.</string>
+</resources>

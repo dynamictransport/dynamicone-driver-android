@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trip step evidence and stop coordinates (docs/18). -->
+<resources>
+    <plurals name="exec_blocked_documents">
+        <item quantity="one">Адегенде %d милдеттүү документти жүктөңүз</item>
+        <item quantity="other">Адегенде %d милдеттүү документти жүктөңүз</item>
+    </plurals>
+    <string name="exec_blocked_generic">Адегенде милдеттүү документтерди жүктөңүз.</string>
+    <string name="exec_upload_documents">ДОКУМЕНТТЕРДИ ЖҮКТӨӨ</string>
+    <string name="required_documents_title">Кийинки кадамга чейин керек</string>
+    <string name="required_documents_upload">Жүктөө</string>
+    <string name="error_documents_required">Адегенде милдеттүү документтерди жүктөңүз. Кадам катталган жок.</string>
+    <string name="coordinate_latitude">Кеңдик</string>
+    <string name="coordinate_longitude">Узундук</string>
+    <string name="coordinates_copy">Координаттарды көчүрүү</string>
+    <string name="coordinates_copied">Координаттар көчүрүлдү.</string>
+</resources>

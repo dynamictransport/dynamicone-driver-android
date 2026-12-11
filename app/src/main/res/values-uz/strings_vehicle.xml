@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assigned_vehicle_label">Biriktirilgan mashina</string>
+    <string name="assigned_vehicle_none">Mashina biriktirilmagan</string>
+    <string name="assigned_vehicle_loading">Mashina yuklanmoqda…</string>
+    <string name="assigned_vehicle_unavailable">Mashinani yuklab bo‘lmadi</string>
+    <string name="vehicle_position_label">Mashina joylashuvi</string>
+    <string name="vehicle_position_loading">Joylashuv yuklanmoqda…</string>
+    <string name="vehicle_position_unavailable">Joylashuvni yuklab bo‘lmadi</string>
+    <string name="vehicle_position_no_data">Hali joylashuv kelmagan</string>
+    <string name="vehicle_position_not_linked">Transport kuzatuviga ulanmagan</string>
+    <string name="vehicle_position_just_now">hozirgina</string>
+    <string name="vehicle_position_ago">%1$s oldin</string>
+    <string name="vehicle_position_minutes">%1$d daq</string>
+    <string name="vehicle_position_show_on_map">Xaritada ko‘rsatish</string>
+</resources>

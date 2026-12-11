@@ -27,7 +27,7 @@ import com.dynamictransport.dynamicone.feature.common.currentLocale
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Plans are dated in Poland's calendar, like the server (docs/29 §3.3). */
+/** Plans are dated in Poland's calendar, like the server (docs/31 §3.3). */
 val LEAVE_PLAN_ZONE: ZoneId = ZoneId.of("Europe/Warsaw")
 
 @StringRes

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assigned_vehicle_label">Təyin olunmuş maşın</string>
+    <string name="assigned_vehicle_none">Maşın təyin olunmayıb</string>
+    <string name="assigned_vehicle_loading">Maşın yüklənir…</string>
+    <string name="assigned_vehicle_unavailable">Maşın məlumatını yükləmək olmadı</string>
+    <string name="vehicle_position_label">Maşının yeri</string>
+    <string name="vehicle_position_loading">Yer yüklənir…</string>
+    <string name="vehicle_position_unavailable">Yeri yükləmək olmadı</string>
+    <string name="vehicle_position_no_data">Hələ yer məlumatı yoxdur</string>
+    <string name="vehicle_position_not_linked">Park izləmə sisteminə qoşulmayıb</string>
+    <string name="vehicle_position_just_now">indicə</string>
+    <string name="vehicle_position_ago">%1$s əvvəl</string>
+    <string name="vehicle_position_minutes">%1$d dəq</string>
+    <string name="vehicle_position_show_on_map">Xəritədə göstər</string>
+</resources>

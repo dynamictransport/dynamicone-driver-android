@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device management and remote screen sessions (docs/29): the company phone is managed from DynamicONE. -->
+    <string name="mdm_title">Идоракунии дастгоҳ</string>
+    <string name="mdm_intro">Ин телефон ба ширкат тааллуқ дорад. Офис ҳолати онро мебинад, онро қулф карда метавонад ва ба он паём мефиристад. Офис экранро танҳо пас аз розигии шумо мебинад.</string>
+    <string name="mdm_status_title">Ин телефон</string>
+    <string name="mdm_status_enrolled">Ба офис пайваст аст</string>
+    <string name="mdm_status_enrolled_yes">Ҳа, офис ин телефонро идора мекунад.</string>
+    <string name="mdm_status_enrolled_no">Ҳанӯз не. Рамзи аз офис гирифтаро дар поён ворид кунед.</string>
+    <string name="mdm_status_owner">Идоракунии пурра</string>
+    <string name="mdm_status_owner_yes">Фаъол. Офис телефонро қулф ва аз нав танзим карда метавонад.</string>
+    <string name="mdm_status_owner_no">Хомӯш. Инро офис дар телефон танзим мекунад.</string>
+    <string name="mdm_status_accessibility">Кӯмаки фосилавӣ бо ламс</string>
+    <string name="mdm_status_on">Фаъол</string>
+    <string name="mdm_status_off">Хомӯш</string>
+    <string name="mdm_status_location">Ҷойгиршавӣ</string>
+    <string name="mdm_status_location_shared">Офис мебинад, ки ин телефон дар куҷост.</string>
+    <string name="mdm_last_check_in">Алоқаи охирин бо офис: %1$s</string>
+    <string name="mdm_last_check_in_never">Ҳанӯз бо офис алоқа набуд.</string>
+    <string name="mdm_enrol_title">Пайваст кардани ин телефон</string>
+    <string name="mdm_enrol_hint">Офис ба шумо рамзи 8-аломата медиҳад.</string>
+    <string name="mdm_enrol_code">Рамз аз офис</string>
+    <string name="mdm_enrol_submit">ПАЙВАСТ КАРДАН</string>
+    <string name="mdm_check_in_now">Ҳозир бо офис пайваст шудан</string>
+    <string name="mdm_accessibility_title">Ба офис иҷозат диҳед, ки бо ламс кӯмак кунад</string>
+    <string name="mdm_accessibility_hint">Вақте ки ин фаъол аст, офис дар давоми сеансе, ки шумо қабул кардед, метавонад ба ҷои шумо дар телефон ламс кунад ва нависад. Дар дигар вақт ҳеҷ кор намекунад.</string>
+    <string name="mdm_accessibility_open">Фаъол кардан</string>
+    <string name="mdm_error_code">Ин рамз дуруст нест. Онро санҷед ё аз офис рамзи нав пурсед.</string>
+    <string name="mdm_error_offline">Алоқа нест. Вақте ки телефон онлайн аст, боз кӯшиш кунед.</string>
+    <string name="mdm_error_failed">Нашуд. Каме баъд боз кӯшиш кунед.</string>
+    <string name="mdm_channel_ring">Ёфтани ин телефон</string>
+    <string name="mdm_channel_ring_description">Вақте ки офис телефонро ҷустуҷӯ мекунад, бо садои зангӯла занг мезанад.</string>
+    <string name="mdm_channel_message">Паёмҳо барои ин телефон</string>
+    <string name="mdm_channel_sync">Алоқа бо офис</string>
+    <string name="mdm_ring_title">Офис ин телефонро ҷустуҷӯ мекунад</string>
+    <string name="mdm_ring_body">Барои қатъи садо ламс кунед.</string>
+    <string name="mdm_ring_stop">ҚАТЪ</string>
+    <string name="mdm_message_default_title">Паём аз офис</string>
+    <string name="mdm_sync_notification">Пайвастшавӣ бо офис…</string>
+    <string name="mdm_admin_description">Ба офис имкон медиҳад, ки ин телефони ширкатро қулф ва аз нав танзим кунад.</string>
+    <string name="remote_session_channel_request">Дархостҳои намоиши экран</string>
+    <string name="remote_session_channel_session">Намоиши экран</string>
+    <string name="remote_session_channel_session_description">То даме ки офис экрани шуморо мебинад, намоён мемонад.</string>
+    <string name="remote_session_request_title_named">%1$s мехоҳад экрани шуморо бинад</string>
+    <string name="remote_session_request_title_office">Офис мехоҳад экрани шуморо бинад</string>
+    <string name="remote_session_request_notification">Барои ҷавоб ламс кунед.</string>
+    <string name="remote_session_request_body">Агар қабул кунед, офис ҳама чизи ин экранро то қатъ кардани шумо мебинад. Шумо метавонед ҳар вақт аз огоҳинома қатъ кунед.</string>
+    <string name="remote_session_accept">ҚАБУЛ КАРДАН</string>
+    <string name="remote_session_decline">Рад кардан</string>
+    <string name="remote_session_active_title">Офис экрани шуморо мебинад</string>
+    <string name="remote_session_active_body">Барои анҷом «Қатъ»-ро ламс кунед.</string>
+    <string name="remote_session_stop">ҚАТЪ</string>
+    <string name="remote_control_service_label">Кӯмаки фосилавии DynamicONE</string>
+    <string name="remote_control_service_description">Ба офис имкон медиҳад, ки ҳангоми кӯмак ба шумо дар ин телефони ширкат ламс кунад, ҳаракат диҳад ва нависад. Танҳо дар давоми сеанси намоиши экран, ки шумо қабул кардед, кор мекунад ва дар дигар вақт ҳеҷ чизро намехонад.</string>
+</resources>

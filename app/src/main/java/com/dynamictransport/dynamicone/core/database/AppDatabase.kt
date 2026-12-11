@@ -50,7 +50,7 @@ import java.time.Instant
         AutoMigration(from = 7, to = 8),
         // v9: cash hand-over signatures waiting on the phone (docs/28).
         AutoMigration(from = 8, to = 9),
-        // v10: leave plan commands waiting on the phone and the last list of requests (docs/29).
+        // v10: leave plan commands waiting on the phone and the last list of requests (docs/31).
         AutoMigration(from = 9, to = 10),
     ],
 )

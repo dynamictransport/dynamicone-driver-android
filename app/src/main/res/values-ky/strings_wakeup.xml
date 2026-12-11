@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wake-up calls (docs/25): the planner rings the driver's tablet and phone from the cockpit. -->
+<resources>
+    <string name="notification_channel_wake_up">Ойготуу чалуулары</string>
+    <string name="wake_up_channel_description">Кеңсе чалганда ойготкуч үнү менен шыңгырайт.</string>
+    <string name="wake_up_title_named">%1$s сизге чалып жатат</string>
+    <string name="wake_up_title_office">Кеңсе сизге чалып жатат</string>
+    <string name="wake_up_reason_call_office">Кеңсеге чалыңыз.</string>
+    <string name="wake_up_reason_departure_time">Жөнөй турган убак болду.</string>
+    <string name="wake_up_reason_loading_time_changed">Жүктөө убактысы өзгөрдү.</string>
+    <string name="wake_up_reason_trip_changed">Рейсиңиз өзгөрдү.</string>
+    <string name="wake_up_reason_other">Кеңсеге азыр керексиз.</string>
+    <string name="wake_up_trip">Рейс %1$s</string>
+    <string name="wake_up_acknowledge">ОЙГОНДУМ</string>
+    <string name="wake_up_office">Кеңсе</string>
+    <string name="wake_up_home_ringing">%1$s сизге чалып жатат</string>
+    <string name="wake_up_home_acknowledged_pending">%1$s чалды · %2$s · жооп жөнөтүүнү күтүүдө</string>
+    <string name="wake_up_home_acknowledged">%1$s чалды · %2$s · жооп берилди</string>
+    <string name="wake_up_home_no_answer">%1$s чалды · %2$s · жооп берилген жок</string>
+    <string name="wake_up_home_stopped">%1$s чалды · %2$s · башка түзмөктөн жооп берилди</string>
+    <string name="wake_up_permission_notifications">Ойготуу чалуулары үнсүз калат: билдирмелер өчүк.</string>
+    <string name="wake_up_permission_full_screen">Ойготуу чалуулары кулпуланган экрандын үстүнө ачыла албайт.</string>
+    <string name="wake_up_permission_battery">Ойготуу чалуулары кечигиши мүмкүн: батареяны үнөмдөө колдонмону чектейт.</string>
+    <string name="wake_up_permission_dnd">«Тынчымды алба» толук үнсүз режимде турганда ойготуу чалуулары үнсүз калат.</string>
+    <string name="wake_up_permission_open">УРУКСАТ БЕРҮҮ</string>
+</resources>

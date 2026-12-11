@@ -17,7 +17,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The approver decided a leave request, or HR reminds the employee to enter the year's dates (docs/29 §5). */
+/** The approver decided a leave request, or HR reminds the employee to enter the year's dates (docs/31 §5). */
 const val TYPE_LEAVE_PLAN = "leave.plan"
 const val EXTRA_LEAVE_EVENT = "event"
 
@@ -100,7 +100,7 @@ class AndroidLeavePlanNotifier @Inject constructor(
     }
 
     companion object {
-        /** Also the `channel_id` of the backend's push (docs/29 §5). */
+        /** Also the `channel_id` of the backend's push (docs/31 §5). */
         const val CHANNEL_ID = "leave_plans"
     }
 }

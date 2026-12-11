@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Terminal appointment reference (TAR) on port terminal stops (docs/26_TERMINAL_APPOINTMENT_TAR.md) -->
+    <string name="tar_phase_upcoming">TAR азырынча башталган жок</string>
+    <string name="tar_phase_active">TAR убактысы ачык</string>
+    <string name="tar_phase_ending_soon">TAR жакында бүтөт</string>
+    <string name="tar_phase_expired">TAR мөөнөтү бүттү</string>
+    <string name="tar_phase_past">Өткөн TAR</string>
+    <string name="tar_until_start">TAR башталганга чейин</string>
+    <string name="tar_until_end">TAR бүткөнгө чейин</string>
+    <string name="tar_terminal_time">Терминалдын убактысы · %1$s</string>
+    <string name="tar_copy">TAR кодун көчүрүү</string>
+    <string name="tar_copied">TAR коду көчүрүлдү</string>
+    <string name="trip_stale_offline">Байланыш жок · акыркы жаңылоо %1$s</string>
+    <string name="trip_stale_failed">Жаңылоо мүмкүн болгон жок · акыркы жаңылоо %1$s</string>
+    <string name="trip_stale_no_details">Жаңылоо мүмкүн болгон жок · рейстин маалыматы али жүктөлгөн жок</string>
+    <string name="tar_channel">TAR эскертүүлөрү</string>
+    <string name="tar_channel_description">Терминалга жазылуу убактысы бүтөөрдөн 60, 30, 15 жана 5 мүнөт мурун үн чыгарат.</string>
+    <string name="tar_warning_title">TAR %1$s · %2$d мүн калды</string>
+    <string name="tar_warning_body">%1$s · убакыт %2$s бүтөт (%3$s)</string>
+</resources>

@@ -35,7 +35,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.time.LocalDate
 
-/** Leave requests against the docs/29 contract with the production HTTP stack and a MockWebServer. */
+/** Leave requests against the docs/31 contract with the production HTTP stack and a MockWebServer. */
 class RealLeavePlanRepositoryTest {
 
     @get:Rule

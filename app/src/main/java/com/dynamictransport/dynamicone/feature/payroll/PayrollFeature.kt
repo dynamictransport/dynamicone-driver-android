@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.SyncProblem
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.dynamictransport.dynamicone.R
@@ -64,6 +64,7 @@ import com.dynamictransport.dynamicone.feature.common.messageRes
 import com.dynamictransport.dynamicone.feature.common.payrollTypeLabelRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -84,12 +85,13 @@ data class PayrollUiState(
     val month: YearMonth,
     val canGoBack: Boolean,
     val canGoForward: Boolean,
-    /** Null until the month was read. */
+    /**
+     * The month as the server answered the latest check from this screen; null while that check runs for a month not
+     * yet confirmed here, and after a failed check (finance may have closed the month in the meantime).
+     */
     val payroll: MonthlyPayroll? = null,
     val refreshing: Boolean = false,
     @param:StringRes val loadError: Int? = null,
-    /** The last read failed; the previously read snapshot is shown. */
-    val stale: Boolean = false,
     /** The connected source has no payroll (demo). */
     val unavailable: Boolean = false,
     val isDemoMode: Boolean = false,
@@ -106,21 +108,23 @@ class PayrollViewModel @Inject constructor(
     private val latestMonth: YearMonth = YearMonth.from(clock.instant().atZone(ZoneId.systemDefault()))
     private val month = MutableStateFlow(latestMonth)
     private val refreshing = MutableStateFlow(false)
+
+    /** Outcome of the latest server check per month on this screen. Only a successful one lets amounts show. */
     private val results = MutableStateFlow<Map<YearMonth, RefreshResult>>(emptyMap())
+    private var refreshJob: Job? = null
+    private var refreshToken = 0
 
     private val payroll = month.flatMapLatest { selected -> payrollRepository.observePayroll(selected).map { selected to it } }
 
     val uiState: StateFlow<PayrollUiState> = combine(payroll, refreshing, results) { (selected, data), busy, all ->
         val result = all[selected]
-        val failed = result?.takeIf { it != RefreshResult.SUCCESS && it != RefreshResult.NOT_SUPPORTED }
         PayrollUiState(
             month = selected,
             canGoBack = selected > EARLIEST_MONTH,
             canGoForward = selected < latestMonth,
-            payroll = data,
+            payroll = data.takeIf { result == RefreshResult.SUCCESS },
             refreshing = busy,
-            loadError = failed?.takeIf { data == null }?.messageRes(),
-            stale = failed != null && data != null,
+            loadError = result?.takeIf { it != RefreshResult.SUCCESS && it != RefreshResult.NOT_SUPPORTED }?.messageRes(),
             unavailable = result == RefreshResult.NOT_SUPPORTED,
             isDemoMode = appInfo.isDemoMode,
         )
@@ -130,29 +134,39 @@ class PayrollViewModel @Inject constructor(
         PayrollUiState(month = latestMonth, canGoBack = true, canGoForward = false, isDemoMode = appInfo.isDemoMode),
     )
 
-    init {
-        refresh()
-    }
+    /** Entering the screen and coming back to the foreground both ask the server again. */
+    fun onResume() = refresh()
 
     fun onPreviousMonth() {
         if (month.value <= EARLIEST_MONTH) return
-        month.value = month.value.minusMonths(1)
-        refresh()
+        showMonth(month.value.minusMonths(1))
     }
 
     fun onNextMonth() {
         if (month.value >= latestMonth) return
-        month.value = month.value.plusMonths(1)
+        showMonth(month.value.plusMonths(1))
+    }
+
+    /** A month read earlier stays hidden until the server confirms it again. */
+    private fun showMonth(selected: YearMonth) {
+        results.update { it - selected }
+        month.value = selected
         refresh()
     }
 
     fun refresh() {
         val selected = month.value
-        viewModelScope.launch {
+        val token = ++refreshToken
+        // Only the latest check counts: an older answer arriving late could show a month finance closed since.
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             refreshing.value = true
-            val result = payrollRepository.refresh(selected)
-            results.update { it + (selected to result) }
-            refreshing.value = false
+            try {
+                val result = payrollRepository.refresh(selected)
+                results.update { it + (selected to result) }
+            } finally {
+                if (token == refreshToken) refreshing.value = false
+            }
         }
     }
 
@@ -165,6 +179,10 @@ class PayrollViewModel @Inject constructor(
 @Composable
 fun PayrollRoute(onBack: () -> Unit, viewModel: PayrollViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onResume()
+        onPauseOrDispose { }
+    }
     PayrollScreen(
         state = state,
         onBack = onBack,
@@ -213,16 +231,6 @@ fun PayrollScreen(
                 .padding(horizontal = Dimens.ScreenPadding, vertical = 12.dp),
         ) {
             MonthSelector(state, locale, onPreviousMonth, onNextMonth)
-            if (state.stale) {
-                StatusBanner(
-                    message = stringResource(R.string.data_stale),
-                    icon = Icons.Filled.SyncProblem,
-                    tone = StatusTone.Warning,
-                    actionLabel = if (state.refreshing) null else stringResource(R.string.common_retry),
-                    onAction = onRefresh,
-                    modifier = Modifier.testTag("payroll_stale"),
-                )
-            }
             val payroll = state.payroll
             val loadError = state.loadError
             when {
@@ -399,6 +407,7 @@ private fun LinesSection(title: String?, lines: List<PayrollLine>, kind: AmountK
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 4.dp)) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
+                        // An unknown type is shown as the server named it: the app does not invent a translation.
                         text = payrollTypeLabelRes(line.type)?.let { stringResource(it) } ?: line.type.ifBlank { stringResource(R.string.value_unknown) },
                         style = MaterialTheme.typography.bodyLarge,
                     )

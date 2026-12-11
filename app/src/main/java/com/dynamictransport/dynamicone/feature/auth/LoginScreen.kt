@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.PhonelinkSetup
 import androidx.compose.material.icons.filled.LockClock
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material.icons.filled.Visibility
@@ -59,11 +60,12 @@ import com.dynamictransport.dynamicone.core.design.component.StatusTone
 import com.dynamictransport.dynamicone.core.design.layout.isWideScreen
 import com.dynamictransport.dynamicone.core.design.theme.Dimens
 import com.dynamictransport.dynamicone.core.design.theme.DriverTheme
+import com.dynamictransport.dynamicone.feature.common.AppLanguage
 import com.dynamictransport.dynamicone.feature.common.LanguagePickerDialog
 import com.dynamictransport.dynamicone.feature.common.PRIMARY_ACTION_TAG
 
 @Composable
-fun LoginRoute(viewModel: LoginViewModel = hiltViewModel()) {
+fun LoginRoute(onOpenDeviceManagement: (() -> Unit)? = null, viewModel: LoginViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LoginScreen(
         state = state,
@@ -72,6 +74,8 @@ fun LoginRoute(viewModel: LoginViewModel = hiltViewModel()) {
         onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
         onLogin = viewModel::onLogin,
         onTwoFactorCodeChanged = viewModel::onTwoFactorCodeChanged,
+        onOpenDeviceManagement = onOpenDeviceManagement,
+        onSelectLanguage = viewModel::onLanguageSelected,
     )
 }
 
@@ -83,6 +87,9 @@ fun LoginScreen(
     onTogglePasswordVisibility: () -> Unit,
     onLogin: () -> Unit,
     onTwoFactorCodeChanged: (String) -> Unit = {},
+    /** Device management (docs/29): a company phone is enrolled before anyone signs in. Null hides the link. */
+    onOpenDeviceManagement: (() -> Unit)? = null,
+    onSelectLanguage: (AppLanguage) -> Unit = {},
 ) {
     var showLanguagePicker by rememberSaveable { mutableStateOf(false) }
     var showSupport by rememberSaveable { mutableStateOf(false) }
@@ -124,6 +131,7 @@ fun LoginScreen(
                         onTwoFactorCodeChanged = onTwoFactorCodeChanged,
                         onShowLanguagePicker = { showLanguagePicker = true },
                         onShowSupport = { showSupport = true },
+                        onOpenDeviceManagement = onOpenDeviceManagement,
                     )
                 }
             }
@@ -147,13 +155,14 @@ fun LoginScreen(
                     onTwoFactorCodeChanged = onTwoFactorCodeChanged,
                     onShowLanguagePicker = { showLanguagePicker = true },
                     onShowSupport = { showSupport = true },
+                    onOpenDeviceManagement = onOpenDeviceManagement,
                 )
             }
         }
     }
 
     if (showLanguagePicker) {
-        LanguagePickerDialog(onDismiss = { showLanguagePicker = false })
+        LanguagePickerDialog(onSelect = onSelectLanguage, onDismiss = { showLanguagePicker = false })
     }
     if (showSupport) {
         AlertDialog(
@@ -199,6 +208,7 @@ private fun LoginForm(
     onTwoFactorCodeChanged: (String) -> Unit,
     onShowLanguagePicker: () -> Unit,
     onShowSupport: () -> Unit,
+    onOpenDeviceManagement: (() -> Unit)?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("login_form")) {
         if (state.sessionExpired) {
@@ -301,6 +311,18 @@ private fun LoginForm(
                 Icon(Icons.Filled.SupportAgent, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.login_support), maxLines = 1)
+            }
+            if (onOpenDeviceManagement != null) {
+                TextButton(
+                    onClick = onOpenDeviceManagement,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("login_device_management"),
+                ) {
+                    Icon(Icons.Filled.PhonelinkSetup, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.mdm_title), maxLines = 1)
+                }
             }
         }
     }

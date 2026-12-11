@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Leave planning: the employee's requested leave ranges and the approver's answers (docs/29_LEAVE_PLANNING.md) -->
+    <!-- Leave planning: the employee's requested leave ranges and the approver's answers (docs/31_LEAVE_PLANNING.md) -->
     <string name="nav_leave_plans">Leave</string>
     <string name="leave_plans_title">My leave requests</string>
     <string name="notification_channel_leave_plans">Leave requests</string>

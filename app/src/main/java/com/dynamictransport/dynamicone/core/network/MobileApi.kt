@@ -167,7 +167,7 @@ interface MobileApi {
     @GET("me/cash-payments/{paymentId}/receipt")
     suspend fun myCashPaymentReceipt(@Path("paymentId") paymentId: String): ResponseBody
 
-    // --- Leave planning (docs/29_LEAVE_PLANNING.md): the employee's requested leave ranges; module `leavePlans` ---
+    // --- Leave planning (docs/31_LEAVE_PLANNING.md): the employee's requested leave ranges; module `leavePlans` ---
 
     /** The open planning period (or null) and the account's requests, newest year first. */
     @GET("me/leave-plans")
@@ -200,6 +200,8 @@ data class MobileProfileResponseDto(
     val photoSha256: String? = null,
     /** HR job title (docs/22); null when the account has none. */
     val jobTitle: String? = null,
+    /** BCP 47 default app language from the employee's citizenship (docs/30); older servers do not send it. */
+    val languageCode: String? = null,
 )
 
 @Serializable

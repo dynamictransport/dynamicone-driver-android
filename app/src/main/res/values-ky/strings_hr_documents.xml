@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Personnel documents to sign (docs/17_HR_DOCUMENT_SIGNING.md) -->
+    <string name="nav_hr_documents">Документтер</string>
+    <string name="hr_documents_title">Кадрдык документтерим</string>
+    <string name="hr_pending_header">Колуңузду күтүүдө</string>
+    <string name="hr_signed_header">Кол коюлган</string>
+    <string name="hr_none_pending">Кол коюла турган документтер жок.</string>
+    <string name="hr_none_signed">Колдонмодо азырынча эч бир документке кол койгон жоксуз.</string>
+    <string name="hr_access_removed">Аккаунтуңуз мындан ары колдонмодо документтерге кол коё албайт. Кеңсеге кайрылыңыз.</string>
+
+    <string name="hr_due_later">Кол коюу мөөнөтү: %1$s</string>
+    <string name="hr_due_today">Акыркы күн бүгүн, %1$s</string>
+    <string name="hr_due_tomorrow">Акыркы күн эртең, %1$s</string>
+    <string name="hr_overdue">Мөөнөтү өттү (%1$s)</string>
+    <string name="hr_no_deadline">Мөөнөтү жок</string>
+    <string name="hr_state_waiting">Телефондо кол коюлду, жөнөтүүнү күтүүдө</string>
+    <string name="hr_state_waiting_access">Телефондо кол коюлду. Сервер бул аккаунттан документтерди азырынча кабыл албайт; ал кийинчерээк жөнөтүлөт.</string>
+    <string name="hr_state_failed">Кабыл алынган жок: кайра кол коюңуз</string>
+    <string name="hr_withdrawn">Кеңсе бул документти кайтарып алды. Ага кол коюунун кереги жок.</string>
+    <string name="hr_missing">Бул документ мындан ары жеткиликсиз.</string>
+
+    <string name="hr_signed_at">Кол коюлду: %1$s</string>
+    <string name="hr_signed_language">Кол коюлган версия: %1$s</string>
+    <string name="hr_version">Версия %1$s</string>
+    <string name="hr_sent_at">Жөнөтүлдү: %1$s</string>
+    <string name="hr_reference_language">Тилдик версиялар айырмаланса, негизги версия: %1$s.</string>
+    <string name="hr_language_label">Документтин тили</string>
+    <string name="hr_language_multi">Бардык тилдер</string>
+
+    <string name="hr_scroll_to_sign">Кол коюу үчүн документти аягына чейин окуңуз</string>
+    <string name="hr_page_of">%2$d беттин %1$d-бети</string>
+    <string name="hr_page_zoom">Чоңойтуу үчүн бетти басыңыз</string>
+    <string name="hr_zoom_close">Жабуу</string>
+    <string name="hr_content_loading">Документ жүктөлүүдө…</string>
+    <string name="hr_content_offline">Документти жүктөп алуу мүмкүн болгон жок. Интернетти текшериңиз.</string>
+    <string name="hr_content_integrity">Жүктөлгөн файл бузук. Кайталаңыз.</string>
+    <string name="hr_content_open_failed">Документти бул телефондо көрсөтүү мүмкүн эмес. Кеңсеге кайрылыңыз.</string>
+
+    <string name="hr_declaration_title">Билдирүү</string>
+    <string name="hr_declaration_accept">Документти окуп, түшүндүм</string>
+    <string name="hr_signature_title">Манжаңыз менен кол коюңуз</string>
+    <string name="hr_signature_hint">Колуңузду кутуга тартыңыз.</string>
+    <string name="hr_signature_pad">Кол коюу кутусу</string>
+    <string name="hr_signature_clear">Тазалоо</string>
+    <string name="hr_sign_action">КОЛ КОЮП, ЖӨНӨТҮҮ</string>
+    <string name="hr_sign_needs">Улантуу үчүн кутучаны белгилеп, кол коюңуз.</string>
+
+    <string name="hr_signed_success">Колуңуз катталды.</string>
+    <string name="hr_saved_offline">Телефондо сакталды. Интернет болгондо өзү жөнөтүлөт.</string>
+    <string name="hr_already_signed">Бул документке мурун эле кол коюлган.</string>
+    <string name="hr_failure_changed">Кеңсе документти өзгөрттү. Жаңы версиясын окуп, кайра кол коюңуз.</string>
+    <string name="hr_failure_signature">Кол кабыл алынган жок. Кайра кол коюңуз.</string>
+    <string name="hr_failure_language">Бул тилдик версия мындан ары жеткиликсиз. Башка тил тандаңыз.</string>
+    <string name="hr_failure_rejected">Сервер колду кабыл алган жок. Кайра кол коюңуз же кеңсеге кайрылыңыз.</string>
+
+    <string name="hr_open_receipt">КОЛ КОЮЛГАН PDF АЧУУ</string>
+    <string name="hr_receipt_pending">Кол коюлган PDF даярдалууда. Бир нече мүнөттөн кийин кайталаңыз.</string>
+
+    <plurals name="hr_banner_pending">
+        <item quantity="one">%1$d документ колуңузду күтүүдө</item>
+        <item quantity="other">%1$d документ колуңузду күтүүдө</item>
+    </plurals>
+    <string name="hr_banner_open">Ачуу</string>
+    <plurals name="hr_badge">
+        <item quantity="one">Кол коюла турган %1$d документ</item>
+        <item quantity="other">Кол коюла турган %1$d документ</item>
+    </plurals>
+
+    <!-- Notifications; the push_hr_document_* keys are also looked up by the backend's system notification. -->
+    <string name="notification_channel_hr_documents">Кол коюла турган документтер</string>
+    <string name="push_hr_document_title">Кол коюла турган жаңы документ</string>
+    <string name="push_hr_document_body">Окуп, кол коюу үчүн басыңыз.</string>
+    <string name="push_hr_document_reminder_title">Эскертүү: кол коюла турган документ</string>
+    <string name="push_hr_document_reminder_body">Кол коюу мөөнөтү жакындап калды.</string>
+    <string name="push_hr_document_overdue_title">Кол коюу мөөнөтү өттү</string>
+    <string name="push_hr_document_overdue_body">Документти окуп, кол коюңуз.</string>
+</resources>

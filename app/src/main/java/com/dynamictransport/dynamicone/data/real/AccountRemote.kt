@@ -74,6 +74,7 @@ object AccountMapping {
             assignedVehicle = assignedVehicle(dto.assignedVehicle),
             photoSha256 = photoSha256(dto.photoSha256),
             jobTitle = dto.jobTitle?.trim()?.takeIf { it.isNotEmpty() },
+            languageCode = DriverApiMapping.languageTag(dto.languageCode),
         )
     }
 
@@ -93,6 +94,7 @@ object AccountMapping {
             modules = setOf(AppModule.DRIVER),
             driverId = driverId,
             assignedVehicle = assignedVehicle(dto.assignedVehicle),
+            languageCode = DriverApiMapping.languageTag(dto.languageCode),
         )
     }
 

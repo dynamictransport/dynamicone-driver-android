@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tar_phase_upcoming">TAR hali boshlanmagan</string>
+    <string name="tar_phase_active">TAR oynasi ochiq</string>
+    <string name="tar_phase_ending_soon">TAR tez orada tugaydi</string>
+    <string name="tar_phase_expired">TAR muddati o‘tdi</string>
+    <string name="tar_phase_past">O‘tgan TAR</string>
+    <string name="tar_until_start">TAR boshlanishigacha</string>
+    <string name="tar_until_end">TAR tugashigacha</string>
+    <string name="tar_terminal_time">Terminal vaqti · %1$s</string>
+    <string name="tar_copy">TAR kodini nusxalash</string>
+    <string name="tar_copied">TAR kodi nusxalandi</string>
+    <string name="trip_stale_offline">Aloqa yo‘q · oxirgi yangilanish %1$s</string>
+    <string name="trip_stale_failed">Yangilab bo‘lmadi · oxirgi yangilanish %1$s</string>
+    <string name="trip_stale_no_details">Yangilab bo‘lmadi · reys tafsilotlari hali yuklanmagan</string>
+    <string name="tar_channel">TAR ogohlantirishlari</string>
+    <string name="tar_channel_description">Terminalga kelish oynasi tugashidan 60, 30, 15 va 5 daqiqa oldin ovoz beradi.</string>
+    <string name="tar_warning_title">TAR %1$s · %2$d daqiqa qoldi</string>
+    <string name="tar_warning_body">%1$s · oyna %2$s da tugaydi (%3$s)</string>
+</resources>

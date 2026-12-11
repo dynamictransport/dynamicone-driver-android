@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Экспартная пагрузка: нумар і фота пломбы для кожнага кантэйнера (docs/27). -->
+<resources>
+    <string name="exec_confirm_loading">ПАГРУЗКА ЗАВЕРШАНА</string>
+    <string name="exec_record_seal">ЗАХАВАЦЬ НУМАР ПЛОМБЫ</string>
+    <string name="receipt_confirm_loading">Пагрузка пацверджана</string>
+    <string name="receipt_record_seal">Нумар пломбы запісаны</string>
+    <string name="seal_loading_hint">Пацвердзіце, калі пагрузка фактычна завершана. Гэты пункт закрывае лагіст.</string>
+    <string name="seal_loading_confirmed">Пагрузка пацверджана. Захавайце нумар пломбы і фота пломбы для кожнага кантэйнера.</string>
+    <string name="seal_hint">Захавайце нумар пломбы і фота пломбы для кожнага кантэйнера. Гэты пункт закрывае лагіст.</string>
+    <string name="seal_waiting_planner">Даныя пломбы захаваны. Чакаем пацвярджэння лагіста.</string>
+    <string name="seal_planner_closes">Гэты пункт закрывае лагіст.</string>
+    <string name="seal_card_title">Пломба · Кантэйнер %1$s</string>
+    <string name="seal_number_label">Нумар пломбы</string>
+    <string name="seal_number_recorded">Захавана: %1$s</string>
+    <string name="seal_number_missing">Няма нумара пломбы</string>
+    <string name="seal_save">ЗАХАВАЦЬ НУМАР ПЛОМБЫ</string>
+    <string name="seal_saved">Нумар пломбы захаваны.</string>
+    <string name="seal_photo_label">Фота пломбы</string>
+    <string name="seal_photo_missing">Няма фота</string>
+    <string name="seal_photo_not_required">Фота не патрабуецца</string>
+    <string name="seal_photo_pending">Загружана, чакае праверкі</string>
+    <string name="seal_photo_approved">Зацверджана</string>
+    <string name="seal_photo_rejected">Адхілена — загрузіце зноў</string>
+    <string name="seal_photo_unknown">Статус невядомы</string>
+    <string name="seal_photo_no_slot">У гэтым плане няма месца для фота</string>
+    <string name="seal_photo_take">СФАТАГРАФАВАЦЬ ПЛОМБУ</string>
+    <string name="seal_photo_retake">ЗАГРУЗІЦЬ ФОТА ЗНОЎ</string>
+    <string name="seal_photo_replace">Замяніць фота</string>
+    <string name="seal_complete">Даныя пломбы поўныя</string>
+    <string name="error_seal_number_invalid">Увядзіце нумар пломбы ад 1 да 100 сімвалаў без пераносу радка.</string>
+    <string name="error_seal_number_required">Нумара пломбы гэтага кантэйнера яшчэ няма на серверы. Крок не запісаны.</string>
+    <string name="error_loading_confirmation_required">Спачатку пацвердзіце пагрузку. Крок не запісаны.</string>
+</resources>

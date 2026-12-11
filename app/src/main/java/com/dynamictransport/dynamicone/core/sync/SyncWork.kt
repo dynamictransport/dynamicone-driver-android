@@ -378,7 +378,7 @@ class WakeUpSyncWorker @AssistedInject constructor(
     override suspend fun doWork(): Result = if (wakeUpCallRepository.sendPending()) Result.success() else Result.retry()
 }
 
-/** Sends leave plan commands stored on the phone once the server can be reached (docs/29). */
+/** Sends leave plan commands stored on the phone once the server can be reached (docs/31). */
 interface LeavePlanSyncScheduler {
     /** [delaySeconds]: the server's `Retry-After` when it asked to be left alone for a while (429). */
     fun requestSend(delaySeconds: Long = 0)

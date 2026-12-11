@@ -2,7 +2,7 @@ package com.dynamictransport.dynamicone.core.network
 
 import kotlinx.serialization.Serializable
 
-/** Leave planning wire model (docs/29_LEAVE_PLANNING.md §3). Fields are read tolerantly: unknown values are skipped. */
+/** Leave planning wire model (docs/31_LEAVE_PLANNING.md §3). Fields are read tolerantly: unknown values are skipped. */
 @Serializable
 data class LeavePlanDto(
     val id: String? = null,

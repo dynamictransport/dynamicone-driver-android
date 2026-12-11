@@ -517,6 +517,9 @@ interface AppInfo {
 
     /** Driver daily shift with tachograph rest, wake-up alarm and vehicle check (`app.driverShift`, docs/16). */
     val isDriverShiftEnabled: Boolean get() = false
+
+    /** Device management and remote screen sessions (`app.deviceManagement`, docs/29); never in the demo. */
+    val isDeviceManagementEnabled: Boolean get() = false
 }
 
 /** Controls for the in-app fake backend. `isAvailable` is false against a real backend. */
@@ -587,7 +590,7 @@ interface WakeUpCallRepository {
 }
 
 /**
- * Leave planning (docs/29_LEAVE_PLANNING.md): the employee sends leave ranges with a reason, the approver decides each
+ * Leave planning (docs/31_LEAVE_PLANNING.md): the employee sends leave ranges with a reason, the approver decides each
  * on the web. The last list is kept on the phone for offline use; every command is stored with its own command id
  * before it is sent, and is shown as waiting until the server confirmed it (CLAUDE.md §4).
  */

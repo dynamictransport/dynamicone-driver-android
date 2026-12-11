@@ -117,7 +117,7 @@ data class LeavePlansUiState(
 )
 
 /**
- * The employee's leave requests (docs/29): the open planning period, every range with its own decision, and the
+ * The employee's leave requests (docs/31): the open planning period, every range with its own decision, and the
  * commands still waiting on the phone. Superseded requests are hidden: the approved change shows in their place.
  */
 @HiltViewModel

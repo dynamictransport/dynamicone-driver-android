@@ -63,6 +63,7 @@ import com.dynamictransport.dynamicone.domain.model.TripWorkflow
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.YearMonth
+import java.util.Locale
 
 /**
  * Maps Driver API projections to the app's domain. Trip steps come from the server: the execution plan for
@@ -488,6 +489,13 @@ internal object DriverApiMapping {
             )
         }
         else -> throw RemoteException.InvalidResponse()
+    }
+
+    /** The server's BCP 47 tag in canonical form; null when absent or not a language tag. */
+    fun languageTag(value: String?): String? {
+        val trimmed = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val locale = Locale.forLanguageTag(trimmed.replace('_', '-'))
+        return locale.takeIf { it.language.isNotEmpty() }?.toLanguageTag()
     }
 
     private fun payrollCurrency(dto: DriverPayrollCurrencyDto) = PayrollCurrency(
