@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trailer_title">Tirkama</string>
+    <string name="trailer_question">Mashinangizda qaysi tirkama bor?</string>
+    <string name="trailer_change_hint">O‘zgartirish uchun boshqa tirkamani tanlang.</string>
+    <string name="trailer_planned">Rejadagi</string>
+    <string name="trailer_search">Davlat raqami bo‘yicha qidirish</string>
+    <string name="trailer_search_clear">Qidiruvni tozalash</string>
+    <string name="trailer_no_match">Qidiruvga mos tirkama yo‘q.</string>
+    <string name="trailer_confirm">TIRKAMANI TASDIQLASH</string>
+    <string name="trailer_confirmed_banner">Tasdiqlangan: %1$s</string>
+    <string name="trailer_confirmed_banner_at">Tasdiqlangan: %1$s · %2$s</string>
+    <string name="trailer_confirmed_label">Tirkama (tasdiqlangan)</string>
+    <string name="trailer_confirmed_message">Tirkama tasdiqlandi.</string>
+    <string name="trailer_locked">Reys boshlangan: tirkamani bu yerda o‘zgartirib bo‘lmaydi.</string>
+    <string name="trailer_none_title">Ro‘yxatda faol tirkama yo‘q</string>
+    <string name="trailer_none_body">Ofisga qo‘ng‘iroq qiling. Ilova tirkama qo‘sha olmaydi.</string>
+    <string name="trailer_required_hint">Boshlashdan oldin mashinangizdagi tirkamani tasdiqlang.</string>
+    <string name="trailer_select_action">TIRKAMANI TANLASH</string>
+</resources>

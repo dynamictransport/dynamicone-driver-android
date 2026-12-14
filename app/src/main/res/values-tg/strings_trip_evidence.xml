@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trip step evidence and stop coordinates (docs/18). -->
+<resources>
+    <plurals name="exec_blocked_documents">
+        <item quantity="one">Аввал %d ҳуҷҷати ҳатмиро фиристед</item>
+        <item quantity="other">Аввал %d ҳуҷҷати ҳатмиро фиристед</item>
+    </plurals>
+    <string name="exec_blocked_generic">Аввал ҳуҷҷатҳои ҳатмиро фиристед.</string>
+    <string name="exec_upload_documents">ФИРИСТОДАНИ ҲУҶҶАТҲО</string>
+    <string name="required_documents_title">Пеш аз қадами навбатӣ лозим аст</string>
+    <string name="required_documents_upload">Фиристодан</string>
+    <string name="error_documents_required">Аввал ҳуҷҷатҳои ҳатмиро фиристед. Қадам қайд нашуд.</string>
+    <string name="coordinate_latitude">Арзи ҷуғрофӣ</string>
+    <string name="coordinate_longitude">Тӯли ҷуғрофӣ</string>
+    <string name="coordinates_copy">Нусха бардоштани координатаҳо</string>
+    <string name="coordinates_copied">Координатаҳо нусха бардошта шуданд.</string>
+</resources>

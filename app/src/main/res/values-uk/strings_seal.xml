@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exec_confirm_loading">ЗАВАНТАЖЕННЯ ЗАВЕРШЕНО</string>
+    <string name="exec_record_seal">ЗБЕРЕГТИ НОМЕР ПЛОМБИ</string>
+    <string name="receipt_confirm_loading">Завантаження підтверджено</string>
+    <string name="receipt_record_seal">Номер пломби збережено</string>
+    <string name="seal_loading_hint">Підтвердьте, коли завантаження фактично завершено. Цю точку закриває логіст.</string>
+    <string name="seal_loading_confirmed">Завантаження підтверджено. Збережіть номер пломби й фото пломби кожного контейнера.</string>
+    <string name="seal_hint">Збережіть номер пломби й фото пломби кожного контейнера. Цю точку закриває логіст.</string>
+    <string name="seal_waiting_planner">Дані пломби збережено. Очікується підтвердження логіста.</string>
+    <string name="seal_planner_closes">Цю точку закриває логіст.</string>
+    <string name="seal_card_title">Пломба · Контейнер %1$s</string>
+    <string name="seal_number_label">Номер пломби</string>
+    <string name="seal_number_recorded">Збережено: %1$s</string>
+    <string name="seal_number_missing">Немає номера пломби</string>
+    <string name="seal_save">ЗБЕРЕГТИ НОМЕР ПЛОМБИ</string>
+    <string name="seal_saved">Номер пломби збережено.</string>
+    <string name="seal_photo_label">Фото пломби</string>
+    <string name="seal_photo_missing">Немає фото</string>
+    <string name="seal_photo_not_required">Фото не потрібне</string>
+    <string name="seal_photo_pending">Завантажено, очікує перевірки</string>
+    <string name="seal_photo_approved">Схвалено</string>
+    <string name="seal_photo_rejected">Відхилено — завантажте знову</string>
+    <string name="seal_photo_unknown">Статус невідомий</string>
+    <string name="seal_photo_no_slot">У цьому плані немає поля для фото</string>
+    <string name="seal_photo_take">ЗРОБИТИ ФОТО ПЛОМБИ</string>
+    <string name="seal_photo_retake">ЗАВАНТАЖИТИ ФОТО ЗНОВУ</string>
+    <string name="seal_photo_replace">Замінити фото</string>
+    <string name="seal_complete">Дані пломби заповнено</string>
+    <string name="error_seal_number_invalid">Введіть номер пломби від 1 до 100 символів без розривів рядка.</string>
+    <string name="error_seal_number_required">На сервері досі немає номера пломби цього контейнера. Етап не записано.</string>
+    <string name="error_loading_confirmation_required">Спочатку підтвердьте завантаження. Етап не записано.</string>
+</resources>

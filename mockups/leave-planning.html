@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>İzin planlama — tasarım taslağı</title>
+<meta name="claude:search" content="Design mockup for a leave planning feature: phone screens where employees enter leave date ranges with a reason, and a web calendar where an approver approves, asks for correction or rejects each range. Also shows how approved plans relate to actual leave records. Static Gantt-style calendar and modal dialog mock-ups.">
+<style>
+:root{
+  /* DynamicONE web (DESIGN.md) */
+  --w-blue:#1768e5;--w-blue-soft:#e8f0fd;--w-ground:#f3f6fb;--w-surface:#fff;--w-muted:#edf2f8;
+  --w-ink:#101828;--w-dim:#667085;--w-line:rgba(16,24,40,.1);--w-green:#087c55;--w-amber:#a86100;--w-red:#b42318;
+  /* App (Theme.kt) */
+  --a-action:#157b4f;--a-brand:#102b46;--a-danger:#aa2f35;--a-muted:#56636e;--a-line:#dde4e9;--a-bg:#f4f6f8;
+  --a-pos:#e6f4ed;--a-onpos:#0f5c3a;--a-warn:#fff3d8;--a-onwarn:#6e4600;--a-info:#e3f0f8;--a-oninfo:#0d4f73;
+  --a-dng:#fce8e9;--a-ondng:#8a1f25;--a-neu:#edf1f4;--a-onneu:#4a5560;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Public Sans","Segoe UI",Roboto,Arial,sans-serif;background:#e9edf3;color:var(--w-ink)}
+.doc{max-width:1500px;margin:0 auto;padding:28px 28px 80px}
+.doc>header h1{margin:0;font-size:28px;letter-spacing:-.02em}
+.doc>header p{margin:6px 0 0;color:var(--w-dim);max-width:900px;line-height:1.5}
+.sec{margin-top:40px}
+.sec>h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--w-blue);margin:0 0 4px}
+.sec>h3{font-size:22px;margin:0 0 6px;letter-spacing:-.02em}
+.sec>p.lead{margin:0 0 18px;color:var(--w-dim);max-width:980px;line-height:1.5}
+.note{font-size:13px;color:var(--w-dim);line-height:1.45}
+
+/* ---------- concept ---------- */
+.flow{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:stretch;gap:0}
+.fbox{background:#fff;border:1px solid var(--w-line);border-radius:16px;padding:18px}
+.fbox .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:6px;margin-bottom:8px}
+.fbox h4{margin:0 0 8px;font-size:17px}
+.fbox ul{margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#344054}
+.arrow{display:grid;place-items:center;font-size:26px;color:var(--w-dim)}
+.rules{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rule{background:#fff;border:1px solid var(--w-line);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5}
+.rule b{display:block;margin-bottom:4px}
+
+/* ---------- phones ---------- */
+.phones{display:grid;grid-template-columns:repeat(3,360px);gap:34px 40px;justify-content:start}
+.pcap{font-size:13px;font-weight:700;margin:0 0 8px}
+.pcap span{display:block;font-weight:400;color:var(--w-dim);margin-top:2px}
+.phone{width:360px;height:740px;border-radius:30px;background:#101820;padding:8px;box-shadow:0 14px 40px rgba(16,24,40,.18)}
+.scr{position:relative;width:100%;height:100%;border-radius:23px;overflow:hidden;background:var(--a-bg);font-family:Roboto,"Segoe UI",Arial,sans-serif;color:#14202b;display:flex;flex-direction:column}
+.sbar{height:24px;flex:0 0 auto;padding:5px 16px 0;font-size:11px;display:flex;justify-content:space-between;background:#fff;color:#333}
+.tbar{flex:0 0 auto;height:56px;background:#fff;border-bottom:1px solid var(--a-line);display:flex;align-items:center;gap:12px;padding:0 12px}
+.tbar .back{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;font-size:22px;color:var(--a-brand)}
+.tbar b{font-size:19px;font-weight:600;color:var(--a-brand)}
+.body{flex:1;overflow:hidden;padding:14px}
+.foot{flex:0 0 auto;background:#fff;border-top:1px solid var(--a-line);padding:12px 14px 14px}
+.bnav{flex:0 0 auto;height:64px;background:#fff;border-top:1px solid var(--a-line);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:11px;color:var(--a-muted);font-weight:600;padding-top:8px}
+.bnav i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
+.bnav .on{color:var(--a-brand)}
+.bnav .on i{background:#dbe7f2;border-radius:14px;width:56px;margin:0 auto 2px;padding:2px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:14px;font-size:16px;font-weight:700;border:0}
+.btn.pri{background:var(--a-action);color:#fff}
+.btn.sec{background:#fff;color:var(--a-brand);border:1.5px solid #b9c6d1;margin-top:10px}
+.btn.big{min-height:64px;font-size:17px}
+.acard{background:#fff;border:1px solid var(--a-line);border-radius:16px;padding:14px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px}
+.c-wait{background:var(--a-warn);color:var(--a-onwarn)}
+.c-fix{background:var(--a-info);color:var(--a-oninfo)}
+.c-ok{background:var(--a-pos);color:var(--a-onpos)}
+.c-no{background:var(--a-dng);color:var(--a-ondng)}
+.c-q{background:var(--a-neu);color:var(--a-onneu)}
+.range{font-size:19px;font-weight:700;margin:8px 0 2px}
+.sub{font-size:13px;color:var(--a-muted)}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--a-muted);margin:4px 0 8px}
+.period{background:var(--a-brand);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.period .t{font-size:12px;opacity:.8;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.period .h{font-size:19px;font-weight:700;margin:6px 0 4px}
+.period .s{font-size:13px;opacity:.85}
+.period .btn{margin-top:14px;background:#fff;color:var(--a-brand)}
+.mini{display:flex;gap:10px;align-items:center}
+.mini .ic{width:40px;height:40px;border-radius:12px;background:var(--a-neu);display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+/* range picker */
+.selsum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.selsum div{background:#fff;border:1px solid var(--a-line);border-radius:12px;padding:8px 10px}
+.selsum div.act{border:2px solid var(--a-brand)}
+.selsum small{display:block;font-size:11px;color:var(--a-muted);font-weight:600}
+.selsum b{font-size:16px}
+.cal{background:#fff;border:1px solid var(--a-line);border-radius:16px;padding:10px 8px}
+.calh{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 8px;font-weight:700}
+.calh span{width:40px;height:40px;display:grid;place-items:center;border-radius:20px;color:var(--a-brand);font-size:20px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center}
+.calg .dn{font-size:11px;color:var(--a-muted);font-weight:700;padding-bottom:4px}
+.calg .d{height:42px;display:grid;place-items:center;font-size:15px}
+.calg .in{background:#dbe7f2;color:var(--a-brand);font-weight:600}
+.calg .s0{background:var(--a-brand);color:#fff;border-radius:21px 0 0 21px;font-weight:700}
+.calg .s1{background:var(--a-brand);color:#fff;border-radius:0 21px 21px 0;font-weight:700}
+.calg .we{color:#8a96a0}
+/* reasons */
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;background:#fff;border:1px solid var(--a-line);border-radius:14px;padding:0 14px;margin-bottom:8px;font-size:16px}
+.opt .rb{width:22px;height:22px;border-radius:11px;border:2px solid #8796a3;flex:0 0 auto}
+.opt.sel{border:2px solid var(--a-brand);background:#f3f8fc;font-weight:600}
+.opt.sel .rb{border:7px solid var(--a-brand)}
+.opt .em{font-size:20px;width:24px;text-align:center}
+.sumbar{background:#fff;border:1px solid var(--a-line);border-radius:14px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.sumbar b{font-size:16px}
+.req{font-size:11px;color:var(--a-muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:2px 0 8px}
+.req em{color:var(--a-danger);font-style:normal}
+/* correction */
+.msg{background:var(--a-info);color:var(--a-oninfo);border-radius:14px;padding:12px 14px;margin:10px 0}
+.msg .who{font-size:12px;font-weight:700;margin-bottom:4px}
+.msg p{margin:0;font-size:15px;line-height:1.4;color:#0b3c58}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmp div{border-radius:12px;padding:10px;border:1px solid var(--a-line);background:#fff}
+.cmp div.sug{border:2px solid var(--a-action);background:#f3faf6}
+.cmp small{display:block;font-size:11px;font-weight:700;color:var(--a-muted);text-transform:uppercase;letter-spacing:.05em}
+.cmp b{display:block;font-size:15px;margin-top:4px}
+.cmp s{color:#8a96a0}
+.okhero{text-align:center;padding:10px 0 4px}
+.okhero .ring{width:72px;height:72px;border-radius:36px;background:var(--a-pos);color:var(--a-action);display:grid;place-items:center;font-size:38px;margin:4px auto 8px}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:10px 0;border-bottom:1px solid var(--a-line)}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--a-muted)}
+
+/* ---------- web ---------- */
+.web{background:var(--w-ground);border-radius:18px;border:1px solid #d5dce6;overflow:hidden;box-shadow:0 14px 40px rgba(16,24,40,.12)}
+.wtop{height:58px;background:#fff;border-bottom:1px solid var(--w-line);display:flex;align-items:center;gap:16px;padding:0 20px}
+.wtop .logo{font-weight:800;font-size:20px;font-family:Manrope,"Segoe UI",sans-serif}
+.wtop .logo span{color:var(--w-blue)}
+.wtop .srch{flex:0 0 260px;height:36px;border:1px solid var(--w-line);border-radius:10px;color:var(--w-dim);font-size:13px;display:flex;align-items:center;padding:0 12px}
+.wtop .me{margin-left:auto;font-size:13px;font-weight:700;text-align:right}
+.wtop .me small{display:block;font-weight:400;color:var(--w-dim);font-size:11px}
+.wmain{padding:20px 22px 24px}
+.phead{display:flex;align-items:flex-start;gap:14px}
+.phead h1{margin:0;font-size:24px;letter-spacing:-.03em}
+.phead p{margin:3px 0 0;color:var(--w-dim);font-size:13px}
+.phead .r{margin-left:auto;display:flex;gap:10px}
+.wbtn{height:40px;border-radius:10px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;border:1px solid var(--w-line);background:#fff;color:var(--w-ink)}
+.wbtn.pri{background:var(--w-blue);color:#fff;border:0}
+.wbtn.ok{background:var(--w-green);color:#fff;border:0}
+.wbtn.danger{color:var(--w-red);border-color:#f1c4bf;background:#fff}
+.wbtn.ghost{background:var(--w-muted)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.kpi{background:#fff;border:1px solid var(--w-line);border-radius:14px;padding:12px 14px}
+.kpi small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--w-dim);text-transform:uppercase}
+.kpi b{font-size:26px;letter-spacing:-.03em}
+.kpi .d{font-size:12px;color:var(--w-dim)}
+.kpi.hl{border:1.5px solid #f2c97a;background:#fffaf0}
+.panel{background:#fff;border:1px solid var(--w-line);border-radius:16px;margin-top:14px;overflow:hidden}
+.ptabs{display:flex;gap:4px;border-bottom:1px solid var(--w-line);padding:0 14px;align-items:center}
+.ptabs a{padding:14px 12px;font-size:14px;font-weight:700;color:#475467;border-bottom:2px solid transparent;display:flex;gap:8px;align-items:center}
+.ptabs a.on{color:var(--w-blue);border-color:var(--w-blue)}
+.ptabs .cnt{font-size:11px;background:var(--w-muted);border-radius:6px;padding:2px 6px;color:#475467}
+.ptabs .cnt.am{background:#fdecc8;color:#7a4500}
+.ptabs .spacer{flex:1}
+.tool{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--w-line);flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--w-line);border-radius:10px;overflow:hidden}
+.seg span{padding:8px 12px;font-size:13px;font-weight:700;color:#475467}
+.seg span.on{background:var(--w-blue-soft);color:var(--w-blue)}
+.mon{font-size:18px;font-weight:800;margin:0 6px;min-width:120px;text-align:center}
+.legend{display:flex;gap:14px;font-size:12px;color:#475467;margin-left:auto}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+/* gantt */
+.gantt{--cols:31;font-size:12px}
+.grow{display:grid;grid-template-columns:250px repeat(var(--cols),1fr);border-bottom:1px solid var(--w-line);position:relative}
+.grow>.nm{grid-row:1;grid-column:1;padding:8px 12px;display:flex;align-items:center;gap:10px;border-right:1px solid var(--w-line);min-height:52px}
+.grow>.nm .av{width:30px;height:30px;border-radius:15px;background:#d0d8e4;display:grid;place-items:center;font-weight:800;font-size:11px;color:#344054;flex:0 0 auto}
+.grow>.nm b{display:block;font-size:13px}
+.grow>.nm small{color:var(--w-dim);font-size:11px}
+.grow>.dc{grid-row:1;border-right:1px solid #eef1f5}
+.grow>.dc.we{background:#f4f6fa}
+.grow.hd>.dc{text-align:center;padding:6px 0;font-weight:800}
+.grow.hd>.dc small{display:block;font-size:9px;color:var(--w-dim);letter-spacing:.04em}
+.grow.cnt>.dc{display:grid;place-items:center;padding:6px 0}
+.grow.cnt>.dc span{min-width:22px;height:20px;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:11px}
+.h0{color:#c0c7d2}.h1{background:#eaf2fe;color:#1d4f9c}.h2{background:#cfe0fc;color:#15418a}.h3{background:#fde7b5;color:#7a4500}.h4{background:#f9c56b;color:#5a3200}
+.bar{grid-row:1;align-self:center;height:30px;margin:0 2px;border-radius:8px;font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:6px;padding:0 8px;white-space:nowrap;overflow:hidden;cursor:pointer;z-index:1}
+.b-wait{background:repeating-linear-gradient(135deg,#fff1d1 0 8px,#ffe6ae 8px 16px);border:1.5px solid #e0a43a;color:#6b3d00}
+.b-ok{background:#d9f2e6;border:1.5px solid #3aa77a;color:#05583c}
+.b-fix{background:#fff;border:1.5px dashed #1768e5;color:#1550b0}
+.b-sel{box-shadow:0 0 0 3px rgba(23,104,229,.35)}
+.b-plan{background:transparent;border:2px dashed #3aa77a;color:#05583c;height:38px}
+.b-act{background:#e4e9f2;border:1px solid #c2cad8;color:#2b3a52;height:22px}
+.g2 .grow{grid-template-columns:170px repeat(var(--cols),1fr)}.g2 .grow.hd>.dc{font-size:10px}
+.grow .adm{font-size:10px;font-weight:800;color:var(--w-blue);background:var(--w-blue-soft);border-radius:5px;padding:1px 5px;margin-left:4px}
+/* modal */
+.stagebg{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(#cfd6e1,#c5cdd9);padding:34px;display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.modal{background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(16,24,40,.28);padding:22px 24px;font-size:14px}
+.modal .ey{font-size:11px;letter-spacing:.12em;font-weight:800;color:var(--w-blue);text-transform:uppercase}
+.modal .who{display:flex;gap:12px;align-items:center;margin:10px 0 14px}
+.modal .who .av{width:46px;height:46px;border-radius:23px;background:#d0d8e4;display:grid;place-items:center;font-weight:800}
+.modal .who b{font-size:18px;display:block}
+.modal .who small{color:var(--w-dim)}
+.modal .x{float:right;width:34px;height:34px;border:1px solid var(--w-line);border-radius:10px;display:grid;place-items:center;color:var(--w-dim)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mf{background:var(--w-ground);border-radius:12px;padding:10px 12px}
+.mf small{display:block;font-size:11px;color:var(--w-dim);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.mf b{font-size:15px}
+.mf.wide{grid-column:1/-1}
+.conf{margin-top:12px;border:1px solid #f2d39a;background:#fffaf0;border-radius:12px;padding:10px 12px}
+.conf b{color:#7a4500}
+.conf .ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.conf .ppl span{font-size:12px;background:#fff;border:1px solid #f0dcb4;border-radius:8px;padding:3px 8px}
+.hist{margin-top:12px;border-top:1px solid var(--w-line);padding-top:10px;font-size:13px;color:#475467}
+.hist div{display:flex;gap:10px;padding:3px 0}
+.hist time{color:var(--w-dim);min-width:92px}
+.mact{display:flex;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--w-line)}
+.mact .wbtn{height:44px}
+.mact .grow1{flex:1;justify-content:center}
+.fld{margin-top:12px}
+.fld label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}
+.fld label em{color:var(--w-red);font-style:normal}
+.inp{border:1px solid #d0d5dd;border-radius:10px;padding:10px 12px;min-height:42px;font-size:14px;display:flex;align-items:center;justify-content:space-between}
+.inp.ta{min-height:72px;align-items:flex-start;line-height:1.4}
+.pres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pres span{font-size:12px;border:1px solid var(--w-line);border-radius:999px;padding:4px 10px;background:#fff}
+.pres span.on{background:var(--w-blue-soft);border-color:#9dbdf4;color:#1550b0;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* list / plan-vs-actual */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--w-dim);padding:10px 12px;border-bottom:1px solid var(--w-line);background:#fafbfd}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--w-line);vertical-align:middle}
+.st{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px}
+.st.ok{background:#dcf3e8;color:#05583c}.st.am{background:#fdecc8;color:#7a4500}.st.bl{background:#e3edfd;color:#1550b0}.st.gr{background:#eef1f5;color:#475467}.st.rd{background:#fde4e1;color:#8f1d13}
+.pa{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+.planbox{border:1.5px solid #9fd8bf;background:#f1faf5;border-radius:12px;padding:12px 14px;margin-top:14px}
+.planbox .t{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--w-green);text-transform:uppercase}
+.planbox .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+.planbox b{font-size:15px}
+.planbox small{display:block;color:var(--w-dim);font-size:12px}
+.warnbox{background:#fbf0dc;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px;color:#6b3d00}
+.callout{background:#fff;border-left:4px solid var(--w-blue);border-radius:10px;padding:14px 16px;margin-top:16px;font-size:14px;line-height:1.55}
+</style>
+</head>
+<body>
+<div class="doc">
+<header>
+  <h1>İzin planlama — tasarım taslağı</h1>
+  <p>Çalışan uygulamadan yıllık izin tarihlerini ve sebebini girer. Adem Uzun DynamicONE'daki <b>İzin planlama</b> takviminde her tarih aralığı için ayrı karar verir. Bugünkü <b>İzin yönetimi</b> sayfası ve izin kayıtları değişmeden kalır. Ekrandaki kişiler örnektir.</p>
+</header>
+
+<!-- ================= 0. KAVRAM ================= -->
+<section class="sec" id="kavram">
+  <h2>0 · Kavram</h2>
+  <h3>Plan ile gerçekleşen izin birbirinden bağımsız, ama bağlantılı</h3>
+  <p class="lead">Takıldığın nokta (şoför onaylanan tarihte değil başka tarihte gitti, dönüşü uzadı) bu ayrımla çözülüyor. Onaylanan plan bir <b>niyet</b>tir, maaşı ve bakiyeyi etkilemez. Bordroyu ve bakiyeyi etkileyen tek şey bugün olduğu gibi İK'nın girdiği <b>izin kaydı</b>dır.</p>
+  <div class="flow">
+    <div class="fbox">
+      <span class="tag" style="background:#e3f0f8;color:#0d4f73">Uygulama · yeni</span>
+      <h4>1. İzin talebi</h4>
+      <ul>
+        <li>Çalışan tarih aralıklarını ve sebebini girer (izin türü yok)</li>
+        <li>Birden çok aralık girebilir, her birine ayrı karar verilir</li>
+        <li>İnternet yoksa telefonda bekler, sonra gönderilir</li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="fbox">
+      <span class="tag" style="background:#e8f0fd;color:#1768e5">DynamicONE · yeni sayfa</span>
+      <h4>2. Onaylı izin planı</h4>
+      <ul>
+        <li>Adem Uzun takvimde tıklar: Onayla · Düzeltme iste · Reddet</li>
+        <li>Düzeltme isterse not ve önerdiği tarihi yazar; çalışan tek dokunuşla kabul eder</li>
+        <li>Bakiyeyi ve bordroyu <b>etkilemez</b></li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="fbox">
+      <span class="tag" style="background:#eef1f5;color:#475467">DynamicONE · bugünkü yapı</span>
+      <h4>3. Gerçekleşen izin (izin kaydı)</h4>
+      <ul>
+        <li>İK bugünkü "Yeni izin" penceresinden girer; tür, dönüş tarihi, ücretsiz izin aynen kalır</li>
+        <li>Pencere onaylı planı gösterir: <b>"Bu tarihleri kullan"</b> ile tek tıkla doldurulur</li>
+        <li>Kayıt plana bağlanır; fark varsa (erken, geç, uzadı) otomatik görünür</li>
+      </ul>
+    </div>
+  </div>
+  <div class="rules">
+    <div class="rule"><b>Şoför başka tarihte gitti</b>İK gerçek tarihleri girer. Plan "Farklı gerçekleşti" olur ve fark gösterilir. Ayrıca onay gerekmez.</div>
+    <div class="rule"><b>Dönüşü uzadı</b>Bugünkü gibi izin kaydının bitiş tarihi uzatılır. Planda "+5 gün" olarak görünür. Kimse yeni talep girmek zorunda kalmaz.</div>
+    <div class="rule"><b>Hiç gitmedi</b>Planın başlangıç tarihi geçtiği hâlde izin kaydı yoksa sayfada "Gerçekleşmedi mi?" olarak işaretlenir. İK "Gitmedi" diyerek kapatır.</div>
+  </div>
+</section>
+
+<!-- ================= 1. UYGULAMA ================= -->
+<section class="sec" id="app">
+  <h2>1 · Uygulama (şoför ve ofis personeli)</h2>
+  <h3>İzin türü yok, kota yok: sadece tarih ve sebep</h3>
+  <p class="lead">Menü 6 seçenekle sınırlı olduğu için yeni bir ana sekme açmıyoruz. Giriş noktaları: planlama dönemi açıkken ve karar geldiğinde ana sayfada kart, her zaman Profil → <b>İzinlerim</b>, ve karar bildirimi. Durumlar her yerde simge ve yazıyla gösterilir.</p>
+  <div class="phones">
+
+    <!-- P1 home -->
+    <div>
+      <p class="pcap">1 · Ana sayfa: planlama dönemi açık<span>Dönem bitene kadar ya da çalışan tarihlerini girene kadar görünür</span></p>
+      <div class="phone"><div class="scr">
+        <div class="sbar"><span>09:41</span><span>▮▮▮ 82%</span></div>
+        <div class="tbar"><b>DynamicONE</b><span style="margin-left:auto" class="chip c-ok">● Çevrimiçi</span></div>
+        <div class="body">
+          <div style="font-size:22px;font-weight:700;margin:2px 0 2px">Merhaba, Mehmet</div>
+          <div class="sub" style="margin-bottom:12px">DYNA-214 · WGM 4417K</div>
+          <div class="period">
+            <div class="t">2027 izin planı</div>
+            <div class="h">İzin tarihlerinizi girin</div>
+            <div class="s">Son gün 31 Ocak 2027. Birden fazla tarih girebilirsiniz.</div>
+            <div class="btn">İzin tarihlerimi gir</div>
+          </div>
+          <div class="acard">
+            <div class="mini"><div class="ic">🚚</div><div><b style="font-size:15px">Sıradaki sefer</b><div class="sub">Warszawa → Poznań · 11:30</div></div></div>
+          </div>
+          <div class="acard">
+            <div class="mini"><div class="ic">📄</div><div><b style="font-size:15px">Belgelerim</b><div class="sub">İmza bekleyen belge yok</div></div></div>
+          </div>
+        </div>
+        <div class="bnav"><div class="on"><i>⌂</i>Ana sayfa</div><div><i>⇄</i>Seferler</div><div><i>✉</i>Mesajlar</div><div><i>☰</i>Profil</div></div>
+      </div></div>
+    </div>
+
+    <!-- P2 list -->
+    <div>
+      <p class="pcap">2 · İzinlerim<span>Her aralık ayrı kart; ekranda tek ana düğme var</span></p>
+      <div class="phone"><div class="scr">
+        <div class="sbar"><span>09:41</span><span>▮▮▮ 82%</span></div>
+        <div class="tbar"><span class="back">←</span><b>İzinlerim</b></div>
+        <div class="body" style="padding-top:10px">
+          <div class="eyebrow">2027 · son gün 31 Ocak</div>
+          <div class="acard" style="border:2px solid #9ccbea">
+            <span class="chip c-fix">✎ Düzeltme istendi</span>
+            <div class="range">01 Ağu – 15 Eyl 2027</div>
+            <div class="sub">46 gün · Aile ziyareti</div>
+            <div class="sub" style="margin-top:6px;color:#0d4f73;font-weight:600">Önerilen tarih: 16 Ağu – 30 Eyl ›</div>
+          </div>
+          <div class="acard">
+            <span class="chip c-ok">✓ Onaylandı</span>
+            <div class="range">01 Mar – 20 Mar 2027</div>
+            <div class="sub">20 gün · Tatil / dinlenme</div>
+          </div>
+          <div class="acard">
+            <span class="chip c-wait">⏳ Onay bekliyor</span>
+            <div class="range">22 Ara – 02 Oca 2028</div>
+            <div class="sub">12 gün · Aile ziyareti</div>
+          </div>
+          <div class="acard">
+            <span class="chip c-q">☁ Gönderilmeyi bekliyor</span>
+            <div class="range">10 May – 12 May 2027</div>
+            <div class="sub">3 gün · Resmi işlem · internet gelince gönderilecek</div>
+          </div>
+        </div>
+        <div class="foot"><div class="btn pri big">＋ Yeni izin tarihi</div></div>
+      </div></div>
+    </div>
+
+    <!-- P3 range -->
+    <div>
+      <p class="pcap">3 · Tarih seçimi (adım 1/2)<span>Başlangıca, sonra bitişe dokunulur; gün sayısı otomatik hesaplanır</span></p>
+      <div class="phone"><div class="scr">
+        <div class="sbar"><span>09:41</span><span>▮▮▮ 82%</span></div>
+        <div class="tbar"><span class="back">✕</span><b>Yeni izin tarihi</b><span style="margin-left:auto" class="sub">1/2</span></div>
+        <div class="body">
+          <div class="selsum">
+            <div><small>Başlangıç</small><b>01 Mar 2027</b></div>
+            <div class="act"><small>Bitiş</small><b>20 Mar 2027</b></div>
+          </div>
+          <div class="cal">
+            <div class="calh"><span>‹</span>Mart 2027<span>›</span></div>
+            <div class="calg" id="calg"></div>
+          </div>
+          <div class="sub" style="margin-top:12px;text-align:center;font-size:15px;color:#14202b"><b>20 gün</b> izin</div>
+        </div>
+        <div class="foot"><div class="btn pri big">Devam</div></div>
+      </div></div>
+    </div>
+
+    <!-- P4 reason -->
+    <div>
+      <p class="pcap">4 · Sebep (adım 2/2): zorunlu<span>Hazır seçenekler; yalnızca "Diğer" seçilirse kısa yazı istenir</span></p>
+      <div class="phone"><div class="scr">
+        <div class="sbar"><span>09:41</span><span>▮▮▮ 82%</span></div>
+        <div class="tbar"><span class="back">←</span><b>İzin sebebi</b><span style="margin-left:auto" class="sub">2/2</span></div>
+        <div class="body">
+          <div class="sumbar"><div><b>01 Mar – 20 Mar 2027</b><div class="sub">20 gün</div></div><span style="color:#102b46;font-weight:700;font-size:13px">Değiştir</span></div>
+          <div class="req">Sebep <em>*</em></div>
+          <div class="opt sel"><span class="rb"></span><span class="em">🏖</span>Tatil / dinlenme</div>
+          <div class="opt"><span class="rb"></span><span class="em">👨‍👩‍👧</span>Aile ziyareti</div>
+          <div class="opt"><span class="rb"></span><span class="em">💍</span>Düğün / özel gün</div>
+          <div class="opt"><span class="rb"></span><span class="em">🩺</span>Sağlık / tedavi</div>
+          <div class="opt"><span class="rb"></span><span class="em">🏛</span>Resmi işlem</div>
+          <div class="opt"><span class="rb"></span><span class="em">…</span>Diğer</div>
+        </div>
+        <div class="foot"><div class="btn pri big">Talebi gönder</div></div>
+      </div></div>
+    </div>
+
+    <!-- P5 correction -->
+    <div>
+      <p class="pcap">5 · Düzeltme istendi<span>Önerilen tarihi tek dokunuşla kabul etme; ya da başka tarih seçme</span></p>
+      <div class="phone"><div class="scr">
+        <div class="sbar"><span>09:41</span><span>▮▮▮ 82%</span></div>
+        <div class="tbar"><span class="back">←</span><b>İzin talebi</b></div>
+        <div class="body">
+          <span class="chip c-fix">✎ Düzeltme istendi</span>
+          <div class="range">01 Ağu – 15 Eyl 2027</div>
+          <div class="sub">46 gün · Aile ziyareti</div>
+          <div class="msg"><div class="who">Adem Uzun · 18 Ara 2026</div><p>Ağustos başında 7 şoför izinde. 16 Ağustos'tan sonrası uygun.</p></div>
+          <div class="cmp">
+            <div><small>Sizin tarihiniz</small><b><s>01 Ağu – 15 Eyl</s></b></div>
+            <div class="sug"><small>Önerilen</small><b>16 Ağu – 30 Eyl</b></div>
+          </div>
+        </div>
+        <div class="foot">
+          <div class="btn pri big">✓ Önerilen tarihi kabul et</div>
+          <div class="btn sec">Başka tarih seç</div>
+          <div class="btn sec" style="border-color:#e4b9bc;color:#8a1f25">Talebi geri çek</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- P6 approved -->
+    <div>
+      <p class="pcap">6 · Onaylandı<span>Değişiklik isteği onaylanana kadar mevcut onay geçerli kalır</span></p>
+      <div class="phone"><div class="scr">
+        <div class="sbar"><span>09:41</span><span>▮▮▮ 82%</span></div>
+        <div class="tbar"><span class="back">←</span><b>İzin talebi</b></div>
+        <div class="body">
+          <div class="okhero"><div class="ring">✓</div><span class="chip c-ok">✓ Onaylandı</span>
+            <div class="range" style="font-size:22px">01 Mar – 20 Mar 2027</div><div class="sub">20 gün</div></div>
+          <div class="acard" style="margin-top:12px">
+            <div class="kv"><span>Sebep</span><b>Tatil / dinlenme</b></div>
+            <div class="kv"><span>Onaylayan</span><b>Adem Uzun</b></div>
+            <div class="kv"><span>Onay tarihi</span><b>17 Ara 2026</b></div>
+          </div>
+          <div class="sub" style="line-height:1.45">Tarihleriniz değişirse değişiklik isteyin. Yeni tarih onaylanana kadar bu onay geçerlidir.</div>
+        </div>
+        <div class="foot"><div class="btn sec" style="margin-top:0">Değişiklik iste</div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. WEB PLANLAMA ================= -->
+<section class="sec" id="web">
+  <h2>2 · DynamicONE: yeni sayfa "İzin planlama"</h2>
+  <h3>Talepler takvimde, karar tek tıkla</h3>
+  <p class="lead">İş gücü menüsünde, İzin yönetimi'nin yanında ayrı bir sayfa. Satırlar kişiler, çubuklar talepler. Üstteki satır o gün kaç kişinin izinde olacağını gösterir: onaylı izinler ve bekleyen talepler birlikte sayılır, sayı arttıkça renk koyulaşır. Bir çubuğa tıklayınca karar penceresi açılır (bölüm 3).</p>
+  <div class="web">
+    <div class="wtop"><div class="logo">Dynamic<span>ONE</span></div><div class="srch">⌕ Çalışma alanlarında ara</div><div class="me">Adem Uzun<small>İzin planı onaylayıcı</small></div></div>
+    <div class="wmain">
+      <div class="phead">
+        <div style="width:36px;height:36px;border:1px solid var(--w-line);border-radius:10px;display:grid;place-items:center;background:#fff">←</div>
+        <div><h1>İzin planlama</h1><p>Çalışanların uygulamadan gönderdiği izin taleplerini takvimde görün ve karar verin.</p></div>
+        <div class="r"><span class="wbtn">‹ &nbsp;2027&nbsp; ›</span><span class="wbtn">⚙ Planlama dönemi: açık · son gün 31.01.2027</span></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi hl"><small>Karar bekleyen</small><b>14</b><div class="d">aralık · 9 kişi</div></div>
+        <div class="kpi"><small>Düzeltme istendi</small><b>3</b><div class="d">çalışanın yanıtı bekleniyor</div></div>
+        <div class="kpi"><small>Onaylı</small><b>52</b><div class="d">aralık · 31 kişi</div></div>
+        <div class="kpi"><small>Henüz girmeyen</small><b>37</b><div class="d">kişi · hatırlatma gönder ›</div></div>
+        <div class="kpi"><small>Kapsam</small><b>83</b><div class="d">şoför + ofis personeli</div></div>
+      </div>
+      <div class="panel">
+        <div class="ptabs">
+          <a class="on">▦ Takvim</a>
+          <a>☰ Talepler <span class="cnt am">14</span></a>
+          <a>👤 Girmeyenler <span class="cnt">37</span></a>
+          <a>⇆ Plan / gerçekleşen</a>
+          <span class="spacer"></span>
+          <span class="wbtn" style="height:34px;font-size:13px">⌕ Personel ara</span>
+        </div>
+        <div class="tool">
+          <span class="wbtn" style="height:36px">‹</span><span class="mon">Mart 2027</span><span class="wbtn" style="height:36px">›</span>
+          <span class="seg"><span class="on">Ay</span><span>Yıl</span></span>
+          <span class="seg"><span class="on">Tümü</span><span>Şoför</span><span>Ofis</span></span>
+          <span class="seg"><span class="on">Bekleyenler + onaylılar</span><span>Sadece bekleyenler</span></span>
+          <div class="legend">
+            <span><i class="b-wait" style="border:1.5px solid #e0a43a"></i>Karar bekliyor</span>
+            <span><i style="background:#fff;border:1.5px dashed #1768e5"></i>Düzeltme istendi</span>
+            <span><i style="background:#d9f2e6;border:1.5px solid #3aa77a"></i>Onaylı</span>
+          </div>
+        </div>
+        <div class="gantt" id="gantt"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. POPUP ================= -->
+<section class="sec" id="popup">
+  <h2>3 · Karar penceresi</h2>
+  <h3>Çubuğa tıklayınca açılır: Onayla · Düzeltme iste · Reddet</h3>
+  <p class="lead">Kotayı ve çakışmaları sadece onaylayan görür; çalışan görmez. Onay tek tıklıktır. Düzeltme ve red için not zorunludur; not hazır seçeneklerden seçilebilir ya da yazılabilir. Sağdaki pencere "Düzeltme iste" seçilince açılan hâli.</p>
+  <div class="stagebg">
+    <div class="modal">
+      <span class="x">✕</span>
+      <div class="ey">İzin talebi · karar bekliyor</div>
+      <div class="who"><div class="av">MY</div><div><b>Mehmet Yılmaz</b><small>Şoför · 100046 · DYNA-214</small></div></div>
+      <div class="mgrid">
+        <div class="mf"><small>Tarih</small><b>01.03 – 20.03.2027</b></div>
+        <div class="mf"><small>Süre</small><b>20 gün</b> <span class="note">· 15 iş günü</span></div>
+        <div class="mf"><small>Sebep</small><b>Tatil / dinlenme</b></div>
+        <div class="mf"><small>Yıllık izin bakiyesi 2027</small><b>26 gün</b> <span class="note">· onaylılar sonrası 26</span></div>
+      </div>
+      <div class="conf"><b>⚠ En yoğun günler 10–12 Mart: bu taleple 4 kişi izinde/planlı</b>
+        <div class="ppl"><span>Ali Demir · onaylı</span><span>Hasan Çelik · bekliyor</span><span>Erkan Barlaz · bekliyor</span></div>
+      </div>
+      <div class="hist">
+        <div><time>14.12 09:12</time>Talep gönderildi (uygulama)</div>
+        <div><time>—</time>Mehmet'in diğer talepleri: 01.08–15.09 düzeltme istendi · 22.12–02.01 bekliyor</div>
+      </div>
+      <div class="mact">
+        <span class="wbtn ok grow1">✓ Onayla</span>
+        <span class="wbtn grow1">✎ Düzeltme iste</span>
+        <span class="wbtn danger">✕ Reddet</span>
+      </div>
+    </div>
+
+    <div class="modal">
+      <span class="x">✕</span>
+      <div class="ey">Düzeltme iste</div>
+      <div class="who"><div class="av">MY</div><div><b>Mehmet Yılmaz</b><small>Talep: 01.08 – 15.09.2027 · Aile ziyareti</small></div></div>
+      <div class="fld"><label>Çalışana not <em>*</em></label>
+        <div class="inp ta">Ağustos başında 7 şoför izinde. 16 Ağustos'tan sonrası uygun.</div>
+        <div class="pres"><span class="on">Bu tarihlerde çok kişi izinde</span><span>Daha kısa süre girin</span><span>Sefer planı nedeniyle uygun değil</span><span>Başka tarih önerin</span></div>
+      </div>
+      <div class="fld"><label>Önerilen tarih (isteğe bağlı)</label>
+        <div class="two"><div class="inp">16.08.2027 <span>▦</span></div><div class="inp">30.09.2027 <span>▦</span></div></div>
+        <div class="note" style="margin-top:6px">Önerilen tarihte o günlerin en yoğununda 3 kişi izinde/planlı.</div>
+      </div>
+      <div class="warnbox">Çalışana bildirim gider. Önerilen tarihi tek dokunuşla kabul edebilir ya da başka tarih seçebilir. Kabul ettiğinde talep tekrar onayınıza düşer.</div>
+      <div class="mact">
+        <span class="wbtn">Vazgeç</span>
+        <span class="wbtn pri grow1">Düzeltme isteğini gönder</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. PLAN vs GERÇEKLEŞEN ================= -->
+<section class="sec" id="pa">
+  <h2>4 · Plan ↔ gerçekleşen (bugünkü yapıya dokunmadan)</h2>
+  <h3>İK izni yine kendisi girer; plan sadece yardımcı olur ve farkı gösterir</h3>
+  <p class="lead">Bugünkü İzin yönetimi sayfasında değişen tek şeyler: "Yeni izin" penceresine eklenen onaylı plan kutusu, ve takvimde açılıp kapanan "Planları göster" katmanı. Sağdaki "Plan / gerçekleşen" sekmesi İzin planlama sayfasının bir parçası.</p>
+  <div class="pa">
+    <div>
+      <div class="web">
+        <div class="wmain" style="padding:16px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <b style="font-size:16px">İzin yönetimi · Takvim · Mart 2027</b>
+            <span style="margin-left:auto;font-size:13px;display:flex;align-items:center;gap:6px"><span style="width:16px;height:16px;border-radius:4px;background:var(--w-blue);color:#fff;display:grid;place-items:center;font-size:11px">✓</span>Planları göster</span>
+          </div>
+          <div class="panel" style="margin-top:0"><div class="gantt g2" id="gantt2"></div></div>
+          <div class="note" style="margin-top:8px">Kesik yeşil çerçeve = onaylı plan · gri dolu çubuk = gerçekleşen izin kaydı (bugünkü kayıt, türü ve bordro etkisi aynen).</div>
+        </div>
+      </div>
+      <div class="panel">
+        <table class="tbl">
+          <tr><th>Çalışan</th><th>Onaylı plan</th><th>Gerçekleşen izin</th><th>Durum</th></tr>
+          <tr><td><b>Mehmet Yılmaz</b></td><td>01.03 – 20.03</td><td>03.03 – 25.03 · Yıllık</td><td><span class="st am">⚠ Farklı gerçekleşti · 2 gün geç, 5 gün uzun</span></td></tr>
+          <tr><td><b>Ali Demir</b></td><td>08.03 – 14.03</td><td>08.03 – 14.03 · Yıllık</td><td><span class="st ok">✓ Plana uygun</span></td></tr>
+          <tr><td><b>Andrii Kovalenko</b></td><td>01.03 – 07.03</td><td>—</td><td><span class="st rd">? Gerçekleşmedi mi?</span> <span class="wbtn" style="height:28px;font-size:12px;margin-left:6px">Gitmedi</span> <span class="wbtn" style="height:28px;font-size:12px">İzni gir</span></td></tr>
+          <tr><td><b>Piotr Nowak</b></td><td>—</td><td>10.03 – 12.03 · Ücretsiz</td><td><span class="st gr">Plansız izin</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal" style="box-shadow:0 14px 40px rgba(16,24,40,.16);border:1px solid var(--w-line)">
+      <span class="x">✕</span>
+      <div class="ey">İzin kaydı</div>
+      <div style="font-size:22px;font-weight:800;margin:4px 0 2px">Yeni izin</div>
+      <div class="note">İzin kaydedildiği anda geçerli olur.</div>
+      <div class="fld"><label>Çalışan</label><div class="inp"><b>Mehmet Yılmaz</b><span>▾</span></div></div>
+      <div class="planbox">
+        <div class="t">✓ Onaylı izin planı</div>
+        <div class="row"><div><b>01.03 – 20.03.2027</b><small>Tatil / dinlenme · onaylayan Adem Uzun</small></div><span class="wbtn pri" style="height:36px;font-size:13px">Bu tarihleri kullan</span></div>
+      </div>
+      <div class="fld"><label>İzin türü</label><div class="inp">Yıllık izin<span>▾</span></div></div>
+      <div class="two fld">
+        <div><label>Başlangıç tarihi</label><div class="inp">03.03.2027<span>▦</span></div></div>
+        <div><label>Bitiş tarihi</label><div class="inp">25.03.2027<span>▦</span></div></div>
+      </div>
+      <div class="warnbox">⚠ Onaylı plandan farklı: 2 gün geç başlıyor, 5 gün uzun. Kayıt yine de girilir; fark Plan / gerçekleşen sekmesinde görünür.</div>
+      <div class="fld"><label>Gerekçe / not</label><div class="inp ta" style="color:#98a2b3">Dönüş uçuşu ertelendi</div></div>
+      <div class="mact"><span class="wbtn">Vazgeç</span><span class="wbtn pri grow1">İzni kaydet</span></div>
+    </div>
+  </div>
+
+  <div class="callout"><b>Kapsam:</b> Şoförler ve ofis personeli talep girebilir. <b>Yönetim</b> departmanı ve <b>dış personel</b> göremez. Admin hesapları (Erkan Barlaz) her zaman görür ve talepleri takvimde <span class="adm" style="font-size:11px;font-weight:800;color:var(--w-blue);background:var(--w-blue-soft);border-radius:5px;padding:1px 5px">ADMIN</span> etiketiyle görünür; uçtan uca deneyebilirsin. Onaylayıcı koda yazılmaz: DynamicONE'da "İzin planı onaylama" yetkisi Adem Uzun'a verilir.</div>
+</section>
+</div>
+
+<script>
+// app range calendar: March 2027 starts Monday
+(function(){
+  const g=document.getElementById('calg');
+  ['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].forEach(d=>g.insertAdjacentHTML('beforeend',`<div class="dn">${d}</div>`));
+  for(let d=1;d<=31;d++){
+    const dow=(d-1)%7; let c='d';
+    if(d===1)c+=' s0'; else if(d===20)c+=' s1'; else if(d<20)c+=' in'; else if(dow>=5)c+=' we';
+    g.insertAdjacentHTML('beforeend',`<div class="${c}">${d}</div>`);
+  }
+})();
+
+const DOW=['PZT','SAL','ÇAR','PER','CUM','CMT','PAZ'];
+function gantt(el,rows,opts){
+  const days=31;
+  const we=d=>((d-1)%7)>=5;
+  const cells=(fn)=>{let s='';for(let d=1;d<=days;d++)s+=`<div class="dc${we(d)?' we':''}" style="grid-column:${d+1}">${fn?fn(d):''}</div>`;return s;};
+  let h=`<div class="grow hd"><div class="nm" style="font-size:11px;font-weight:800;letter-spacing:.07em;color:#667085">ÇALIŞAN</div>${cells(d=>opts.dow===false?`${d}`:`<small>${DOW[(d-1)%7]}</small>${d}`)}</div>`;
+  if(opts.count){
+    const cnt=Array(days+1).fill(0);
+    rows.forEach(r=>r.bars.forEach(b=>{if(b.k!=='fix')for(let d=b.s;d<=b.e;d++)cnt[d]++;}));
+    h+=`<div class="grow cnt" style="background:#fafbfd"><div class="nm" style="font-size:11px;font-weight:800;letter-spacing:.07em;color:#667085">İZİNDE / PLANLI</div>${cells(d=>{const n=cnt[d];const c=n===0?'h0':n<=1?'h1':n<=2?'h2':n<=3?'h3':'h4';return `<span class="${c}">${n}</span>`;})}</div>`;
+  }
+  rows.forEach(r=>{
+    let b='';
+    r.bars.forEach(x=>{b+=`<div class="bar b-${x.k}${x.sel?' b-sel':''}" style="grid-column:${x.s+1}/${x.e+2}${x.y?';align-self:'+x.y:''}">${x.t||''}</div>`;});
+    h+=`<div class="grow"><div class="nm"><div class="av">${r.i}</div><div><b>${r.n}${r.adm?'<span class="adm">ADMIN</span>':''}</b><small>${r.d}</small></div></div>${cells()}${b}</div>`;
+  });
+  el.innerHTML=h;
+}
+gantt(document.getElementById('gantt'),[
+  {i:'MY',n:'Mehmet Yılmaz',d:'Şoför · 100046',bars:[{s:1,e:20,k:'wait',t:'⏳ Tatil / dinlenme · 20 gün',sel:true}]},
+  {i:'AD',n:'Ali Demir',d:'Şoför · 100013',bars:[{s:8,e:14,k:'ok',t:'✓ Aile ziyareti'}]},
+  {i:'AK',n:'Andrii Kovalenko',d:'Şoför · 100092',bars:[{s:1,e:7,k:'ok',t:'✓ Aile ziyareti'},{s:29,e:31,k:'wait',t:'⏳ Resmi'}]},
+  {i:'PN',n:'Piotr Nowak',d:'Şoför · 100058',bars:[{s:15,e:28,k:'fix',t:'✎ Düzeltme istendi · Düğün / özel gün'}]},
+  {i:'HÇ',n:'Hasan Çelik',d:'Atölye · 100071',bars:[{s:10,e:12,k:'wait',t:'⏳ Sağlık'}]},
+  {i:'AY',n:'Ayşe Kaya',d:'Planlama · ofis',bars:[{s:22,e:26,k:'wait',t:'⏳ Tatil / dinlenme'}]},
+  {i:'EB',n:'Erkan Barlaz',adm:true,d:'Bilgi İşlem · test',bars:[{s:9,e:12,k:'wait',t:'⏳ Diğer: deneme'}]},
+  {i:'TW',n:'Tomasz Wiśniewski',d:'Şoför · 100037',bars:[{s:18,e:31,k:'ok',t:'✓ Tatil / dinlenme · 14 gün'}]},
+  {i:'BG',n:'Burak Güneş',d:'Şoför · 100014',bars:[]},
+],{count:true});
+gantt(document.getElementById('gantt2'),[
+  {i:'MY',n:'Mehmet Yılmaz',d:'Şoför',bars:[{s:1,e:20,k:'plan',t:'Plan'},{s:3,e:25,k:'act',t:'Yıllık izin · +5 gün'}]},
+  {i:'AD',n:'Ali Demir',d:'Şoför',bars:[{s:8,e:14,k:'plan',t:''},{s:8,e:14,k:'act',t:'Yıllık izin'}]},
+  {i:'AK',n:'Andrii Kovalenko',d:'Şoför',bars:[{s:1,e:7,k:'plan',t:'Plan · kayıt yok'}]},
+  {i:'PN',n:'Piotr Nowak',d:'Şoför',bars:[{s:10,e:12,k:'act',t:'Ücretsiz'}]},
+],{count:false,dow:false});
+</script>
+</body>
+</html>

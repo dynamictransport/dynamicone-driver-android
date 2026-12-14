@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Аддаленыя фота дарогі (docs/24): лагіст запытвае з планшэта ў аўтамабілі фота дарогі. -->
+<resources>
+    <string name="notification_channel_snapshots">Запыты фота дарогі</string>
+    <string name="snapshot_notification_title">Запытана фота дарогі</string>
+    <string name="snapshot_notification_body">%1$s просіць фота дарогі. Адкрыйце праграму, каб зрабіць яго.</string>
+    <string name="snapshot_notification_body_office">Офіс просіць фота дарогі. Адкрыйце праграму, каб зрабіць яго.</string>
+    <string name="snapshot_notification_take">Зрабіць фота</string>
+    <string name="snapshot_notification_dismiss">Не зараз</string>
+    <string name="snapshot_office">Офіс</string>
+    <string name="snapshot_banner_taken">%1$s зрабіў фота дарогі</string>
+    <string name="snapshot_banner_taken_office">Офіс зрабіў фота дарогі</string>
+    <string name="snapshot_banner_failed">Фота дарогі не зроблена: %1$s</string>
+    <string name="snapshot_home_waiting">%1$s запытаў фота дарогі</string>
+    <string name="snapshot_home_pending_upload">Фота дарогі для %1$s · %2$s · чакае адпраўкі</string>
+    <string name="snapshot_home_uploaded">Фота дарогі адпраўлена: %1$s · %2$s</string>
+    <string name="snapshot_home_failed">Фота дарогі не зроблена: %1$s</string>
+    <string name="snapshot_reason_camera">камера недаступная</string>
+    <string name="snapshot_reason_permission">няма дазволу на камеру</string>
+    <string name="snapshot_reason_expired">тэрмін запыту мінуў</string>
+    <string name="snapshot_reason_dismissed">адхілена</string>
+</resources>

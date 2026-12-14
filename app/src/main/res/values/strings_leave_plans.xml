@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Leave planning: the employee's requested leave ranges and the approver's answers (docs/31_LEAVE_PLANNING.md) -->
+    <string name="nav_leave_plans">Leave</string>
+    <string name="leave_plans_title">My leave requests</string>
+    <string name="notification_channel_leave_plans">Leave requests</string>
+    <string name="leave_add">Add leave dates</string>
+    <string name="leave_year_header">%1$d</string>
+    <string name="leave_period_title">%1$d leave planning is open</string>
+    <string name="leave_period_deadline">Enter your leave dates by %1$s.</string>
+    <string name="leave_empty_title">No leave requests yet</string>
+    <string name="leave_empty_body">Add the dates you would like to take leave. You can add several ranges.</string>
+    <string name="leave_access_removed">Leave planning is not available for this account.</string>
+    <string name="leave_state_pending">Waiting for approval</string>
+    <string name="leave_state_changes_requested">Change requested</string>
+    <string name="leave_state_approved">Approved</string>
+    <string name="leave_state_rejected">Not approved</string>
+    <string name="leave_state_withdrawn">Withdrawn</string>
+    <string name="leave_state_superseded">Replaced</string>
+    <string name="leave_state_unknown">Status unknown</string>
+    <string name="leave_local_waiting">Waiting to be sent</string>
+    <string name="leave_local_failed">Not sent</string>
+    <string name="leave_dismiss">OK</string>
+    <string name="leave_change_waiting">A change of these dates is waiting for approval.</string>
+    <string name="leave_is_change">Change of an approved leave</string>
+    <string name="leave_decided_by">Answer from %1$s</string>
+    <string name="leave_suggested_dates">Suggested: %1$s</string>
+    <string name="leave_accept_suggestion">Accept suggested dates</string>
+    <string name="leave_other_dates">Choose other dates</string>
+    <string name="leave_edit_dates">Change dates and send again</string>
+    <string name="leave_request_change">Request a change</string>
+    <string name="leave_withdraw">Withdraw request</string>
+    <string name="leave_withdraw_title">Withdraw this leave request?</string>
+    <string name="leave_sent">Sent for approval.</string>
+    <string name="leave_saved_offline">Saved. It is sent as soon as there is a connection.</string>
+    <string name="leave_editor_new_title">New leave dates</string>
+    <string name="leave_editor_resubmit_title">Correct the dates</string>
+    <string name="leave_editor_change_title">Change approved leave</string>
+    <string name="leave_pick_range_hint">Tap the first and the last day.</string>
+    <string name="leave_continue">Continue</string>
+    <string name="leave_send">Send for approval</string>
+    <string name="leave_reason_question">Why do you want this leave?</string>
+    <string name="leave_reason_required">Choose one reason.</string>
+    <string name="leave_reason_holiday">Holiday / rest</string>
+    <string name="leave_reason_family_visit">Family visit</string>
+    <string name="leave_reason_celebration">Wedding / special day</string>
+    <string name="leave_reason_health">Health / treatment</string>
+    <string name="leave_reason_official_matter">Official matter</string>
+    <string name="leave_reason_other">Other</string>
+    <string name="leave_reason_other_label">Reason (short)</string>
+    <string name="leave_error_past">The first day cannot be in the past.</string>
+    <string name="leave_error_too_far">Leave can be planned up to two years ahead.</string>
+    <string name="leave_error_too_long">One range can be at most 90 days. Add a second range for more.</string>
+    <string name="leave_error_reason_text">Write the reason in 2 to 200 characters.</string>
+    <string name="leave_error_overlap">You already have a request on some of these days.</string>
+    <string name="leave_error_state_conflict">This request changed meanwhile. The current state is shown.</string>
+    <string name="leave_error_not_found">This request no longer exists.</string>
+    <string name="leave_error_invalid">These dates cannot be sent. Check them and try again.</string>
+    <string name="leave_banner_enter">Enter your %1$d leave dates by %2$s.</string>
+    <string name="leave_banner_open">Open</string>
+    <plurals name="leave_banner_changes">
+        <item quantity="one">%1$d leave request needs a change.</item>
+        <item quantity="other">%1$d leave requests need a change.</item>
+    </plurals>
+    <plurals name="leave_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="push_leave_plan_approved_title">Leave approved</string>
+    <string name="push_leave_plan_approved_body">Your leave request was approved. Open the app to see the dates.</string>
+    <string name="push_leave_plan_changes_requested_title">Change your leave dates</string>
+    <string name="push_leave_plan_changes_requested_body">Your leave request was sent back for a change. Open the app to answer.</string>
+    <string name="push_leave_plan_rejected_title">Leave not approved</string>
+    <string name="push_leave_plan_rejected_body">Your leave request was not approved. Open the app to see why.</string>
+    <string name="push_leave_plan_reminder_title">Enter your leave dates</string>
+    <string name="push_leave_plan_reminder_body">Leave planning is open. Enter the dates you would like to take leave.</string>
+</resources>

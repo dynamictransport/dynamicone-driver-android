@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shell (modules) -->
+    <string name="nav_attendance">Ҳозиршавӣ</string>
+    <string name="nav_attendance_records">Сабтҳои ман</string>
+    <string name="profile_more">Боз</string>
+    <!-- Office attendance (NFC) -->
+    <string name="attendance_title">Ҳозиршавӣ</string>
+    <string name="attendance_action_start">ОҒОЗИ КОР</string>
+    <string name="attendance_action_end">АНҶОМИ КОР</string>
+    <string name="attendance_cancel_scan">ҚАТЪИ СКАН</string>
+    <string name="attendance_open_nfc_settings">NFC-РО ДАРГИРОНЕД</string>
+    <string name="attendance_state_in">Шумо дар кор ҳастед</string>
+    <string name="attendance_state_out">Шумо дар кор нестед</string>
+    <string name="attendance_since">Омадан %1$s · %2$s</string>
+    <string name="attendance_scan_in_title">Теги омаданро скан кунед</string>
+    <string name="attendance_scan_out_title">Теги рафтанро скан кунед</string>
+    <string name="attendance_scan_in_body">Пушти телефонро ба теги ОМАДАН дар офис наздик нигоҳ доред.</string>
+    <string name="attendance_scan_out_body">Пушти телефонро ба теги РАФТАН дар офис наздик нигоҳ доред.</string>
+    <string name="attendance_outcome_recorded_in">Омадан қайд шуд: %1$s</string>
+    <string name="attendance_outcome_recorded_out">Рафтан қайд шуд: %1$s</string>
+    <string name="attendance_outcome_saved">Сервер дастрас нест. Сабт дар ин телефон нигоҳ дошта шуд ва худкор фиристода мешавад.</string>
+    <string name="attendance_hold_access">Фиристода нашуд: қайди ҳозиршавӣ барои ин ҳисоб фаъол нест. Сабт дар ин телефон мемонад ва баробари фаъол кардани офис фиристода мешавад.</string>
+    <string name="attendance_access_removed">Қайди ҳозиршавӣ барои ин ҳисоб дигар фаъол нест. Бо офис тамос гиред.</string>
+    <string name="attendance_outcome_unreadable">Тег хонда нашуд. Телефонро боз ба тег наздик нигоҳ доред.</string>
+    <string name="attendance_nfc_disabled">NFC хомӯш аст. Барои қайди вақти корӣ NFC-ро даргиронед.</string>
+    <string name="attendance_nfc_not_supported">Ин телефон NFC надорад. Барои қайди вақти корӣ телефони дорои NFC лозим аст.</string>
+    <plurals name="attendance_waiting">
+        <item quantity="one">%d сабти ҳозиршавӣ дар ин телефон интизор аст ва ҳангоми пайдо шудани алоқа фиристода мешавад.</item>
+        <item quantity="other">%d сабти ҳозиршавӣ дар ин телефон интизоранд ва ҳангоми пайдо шудани алоқа фиристода мешаванд.</item>
+    </plurals>
+    <string name="attendance_failed_title">Қайд нашуд: %1$s · %2$s</string>
+    <string name="attendance_resend">Аз нав фиристодан</string>
+    <string name="attendance_remove">Нест кардан</string>
+    <string name="attendance_today">Имрӯз</string>
+    <string name="attendance_today_empty">Имрӯз ҳанӯз сабт нест.</string>
+    <string name="attendance_punch_line">%1$s %2$s</string>
+    <string name="attendance_direction_in">Омадан</string>
+    <string name="attendance_direction_out">Рафтан</string>
+    <string name="attendance_all_records">Ҳамаи сабтҳои ҳозиршавии ман</string>
+    <string name="attendance_failure_tag_unknown">Ин тег барои ҳозиршавӣ сабт нашудааст. Бо офис тамос гиред.</string>
+    <string name="attendance_failure_wrong_tag_in">Ин теги омадан нест. Барои оғози кор теги ОМАДАН-ро скан кунед.</string>
+    <string name="attendance_failure_wrong_tag_out">Ин теги рафтан нест. Барои анҷоми кор теги РАФТАН-ро скан кунед.</string>
+    <string name="attendance_failure_time">Сервер вақти ин сабтро қабул накард. Бо офис тамос гиред.</string>
+    <string name="attendance_failure_access">Қайди ҳозиршавӣ барои ин ҳисоб фаъол нест. Бо офис тамос гиред.</string>
+    <string name="attendance_failure_rejected">Сервер ин сабтро қабул накард.</string>
+    <string name="attendance_records_title">Сабтҳои ҳозиршавии ман</string>
+    <string name="attendance_records_empty">Дар ин моҳ сабти ҳозиршавӣ нест.</string>
+    <string name="attendance_worked">Вақти коркарда</string>
+    <string name="attendance_day_complete">Пурра</string>
+    <string name="attendance_day_open">Идома дорад</string>
+    <string name="attendance_day_incomplete">Сабт нест</string>
+    <string name="attendance_day_review">Дар баррасӣ</string>
+    <string name="attendance_day_unknown">Номаълум</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trailer_title">Qoşqu</string>
+    <string name="trailer_question">Dartıcınıza hansı qoşqu qoşulub?</string>
+    <string name="trailer_change_hint">Dəyişmək üçün başqa qoşqu seçin.</string>
+    <string name="trailer_planned">Planlaşdırılıb</string>
+    <string name="trailer_search">Nömrə nişanı ilə axtar</string>
+    <string name="trailer_search_clear">Axtarışı təmizlə</string>
+    <string name="trailer_no_match">Axtarışa uyğun qoşqu yoxdur.</string>
+    <string name="trailer_confirm">QOŞQUNU TƏSDİQLƏ</string>
+    <string name="trailer_confirmed_banner">Təsdiqlənib: %1$s</string>
+    <string name="trailer_confirmed_banner_at">Təsdiqlənib: %1$s · %2$s</string>
+    <string name="trailer_confirmed_label">Qoşqu (təsdiqlənib)</string>
+    <string name="trailer_confirmed_message">Qoşqu təsdiqləndi.</string>
+    <string name="trailer_locked">Reys başlayıb: qoşqunu burada dəyişmək olmaz.</string>
+    <string name="trailer_none_title">Siyahıda aktiv qoşqu yoxdur</string>
+    <string name="trailer_none_body">Ofisə zəng edin. Tətbiq qoşqu əlavə edə bilməz.</string>
+    <string name="trailer_required_hint">Başlamazdan əvvəl dartıcınıza qoşulmuş qoşqunu təsdiqləyin.</string>
+    <string name="trailer_select_action">QOŞQUNU SEÇ</string>
+</resources>

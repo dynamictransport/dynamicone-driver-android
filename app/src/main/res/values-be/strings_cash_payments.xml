@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Выдача наяўных персаналу пад подпіс пальцам (docs/28) -->
+    <string name="nav_cash_disbursements">Выдача</string>
+    <string name="nav_my_cash_payments">Наяўныя</string>
+    <string name="cash_disbursements_title">Выдача наяўных персаналу</string>
+    <string name="my_cash_payments_title">Мае выплаты наяўнымі</string>
+    <string name="cash_detail_title">Выплата наяўнымі</string>
+
+    <string name="cash_filter_approved">Да выдачы</string>
+    <string name="cash_filter_received">Выдадзена</string>
+    <string name="cash_filter_cancelled">Скасавана</string>
+    <string name="cash_none_approved">Няма выплат наяўнымі, якія чакаюць выдачы.</string>
+    <string name="cash_none_received">Выдадзеных выплат наяўнымі пакуль няма.</string>
+    <string name="cash_none_cancelled">Няма скасаваных выплат наяўнымі.</string>
+    <string name="cash_access_removed">Гэтаму ўліковаму запісу больш нельга працаваць з выплатамі наяўнымі. Звяжыцеся з бухгалтэрыяй.</string>
+
+    <string name="cash_registration_number">№ %1$s</string>
+    <string name="cash_kind_advance">Аванс</string>
+    <string name="cash_kind_salary">Заробак</string>
+    <string name="cash_kind_overtime">Звышурочныя</string>
+    <string name="cash_planned_for">Запланавана на %1$s</string>
+    <string name="cash_received_at">Выдадзена: %1$s</string>
+    <string name="cash_approved_at">Зацверджана: %1$s</string>
+    <string name="cash_cancelled">Бухгалтэрыя скасавала гэту выплату. Выдаваць нічога не трэба.</string>
+    <string name="cash_state_waiting">Падпісана на тэлефоне. Чакаем, пакуль сервер пацвердзіць выдачу.</string>
+    <string name="cash_missing">Гэта выплата вам больш недаступная.</string>
+
+    <string name="cash_form_title">Зацверджаная форма</string>
+    <string name="cash_declaration_title">Заява аб выдачы</string>
+    <string name="cash_declaration_accept">Я пацвярджаю заяву вышэй</string>
+    <string name="cash_signature_title">Атрымальнік падпісваецца пальцам</string>
+    <string name="cash_signature_hint">Чалавек, які атрымлівае грошы, падпісваецца ў полі.</string>
+    <string name="cash_signature_pad">Поле для подпісу</string>
+    <string name="cash_signature_clear">Ачысціць</string>
+    <string name="cash_sign_action">Я АТРЫМАЎ ГРОШЫ</string>
+    <string name="cash_resend_action">АДПРАВІЦЬ ЗНОЎ</string>
+    <string name="cash_sign_needs">Адзначце заяву і падпішыцеся, каб працягнуць.</string>
+    <string name="cash_sign_not_ready">Гэту выплату зараз нельга падпісаць. Абнавіце і паспрабуйце зноў.</string>
+    <string name="cash_waiting_hint">Не завершана, пакуль сервер не пацвердзіць. Той самы запыт адпраўляецца зноў.</string>
+
+    <string name="cash_signed_success">Выдача запісана. Адкрываецца падпісаная квітанцыя.</string>
+    <string name="cash_saved_offline">Захавана на тэлефоне. Сервер яшчэ не пацвердзіў выдачу; той самы запыт адправіцца зноў аўтаматычна.</string>
+    <string name="cash_already_received">Гэта выплата ўжо выдадзена.</string>
+    <string name="cash_failure_form_changed">Бухгалтэрыя змяніла форму. Прачытайце новую форму і падпішыцеся зноў.</string>
+    <string name="cash_failure_signature">Подпіс не прыняты. Падпішыцеся зноў.</string>
+    <string name="cash_failure_employee_inactive">Атрымальнік не з’яўляецца актыўным супрацоўнікам. Звяжыцеся з бухгалтэрыяй.</string>
+    <string name="cash_failure_conflict">Выплата тым часам змянілася. Праверце бягучы стан і падпішыцеся зноў.</string>
+    <string name="cash_failure_rejected">Сервер не прыняў подпіс. Падпішыцеся зноў або звяжыцеся з бухгалтэрыяй.</string>
+
+    <string name="cash_open_receipt">АДКРЫЦЬ ПАДПІСАНУЮ КВІТАНЦЫЮ</string>
+    <string name="cash_receipt_pending">Падпісаная квітанцыя яшчэ недаступная.</string>
+    <string name="cash_receipt_missing">Падпісаная квітанцыя не знойдзена.</string>
+</resources>

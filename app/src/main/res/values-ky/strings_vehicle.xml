@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The driver's current fleet vehicle from me.assignedVehicle (home and profile) -->
+    <string name="assigned_vehicle_label">Бекитилген унаа</string>
+    <string name="assigned_vehicle_none">Унаа бекитилген эмес</string>
+    <string name="assigned_vehicle_loading">Унаа жүктөлүүдө…</string>
+    <string name="assigned_vehicle_unavailable">Унааны жүктөө мүмкүн болгон жок</string>
+
+    <!-- Last reported position of the assigned vehicle (docs/19) -->
+    <string name="vehicle_position_label">Унаанын жайгашкан жери</string>
+    <string name="vehicle_position_loading">Жайгашкан жер жүктөлүүдө…</string>
+    <string name="vehicle_position_unavailable">Жайгашкан жерди жүктөө мүмкүн болгон жок</string>
+    <string name="vehicle_position_no_data">Жайгашкан жер азырынча билдирилген жок</string>
+    <string name="vehicle_position_not_linked">Паркты көзөмөлдөө системасына туташкан эмес</string>
+    <string name="vehicle_position_just_now">азыр эле</string>
+    <string name="vehicle_position_ago">%1$s мурун</string>
+    <string name="vehicle_position_minutes">%1$d мүн</string>
+    <string name="vehicle_position_show_on_map">Картадан көрсөтүү</string>
+</resources>

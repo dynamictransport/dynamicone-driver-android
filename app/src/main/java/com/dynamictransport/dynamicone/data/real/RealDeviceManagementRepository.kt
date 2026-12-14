@@ -1,0 +1,383 @@
+package com.dynamictransport.dynamicone.data.real
+
+import com.dynamictransport.dynamicone.core.common.AppLogger
+import com.dynamictransport.dynamicone.core.common.toInstantOrNull
+import com.dynamictransport.dynamicone.core.mdm.AppControlRule
+import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInScheduler
+import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInSender
+import com.dynamictransport.dynamicone.core.mdm.DeviceCommandExecutor
+import com.dynamictransport.dynamicone.core.mdm.DeviceCommandLedger
+import com.dynamictransport.dynamicone.core.mdm.DeviceCredentialStore
+import com.dynamictransport.dynamicone.core.mdm.DeviceManagementStateStore
+import com.dynamictransport.dynamicone.core.mdm.DevicePolicyApplier
+import com.dynamictransport.dynamicone.core.mdm.DeviceStatusCollector
+import com.dynamictransport.dynamicone.core.mdm.ManagedDeviceSettings
+import com.dynamictransport.dynamicone.core.network.MdmApi
+import com.dynamictransport.dynamicone.core.network.MdmAppsReportDto
+import com.dynamictransport.dynamicone.core.network.MdmReportedAppDto
+import com.dynamictransport.dynamicone.core.network.MdmCheckInRequestDto
+import com.dynamictransport.dynamicone.core.network.MdmCheckInResponseDto
+import com.dynamictransport.dynamicone.core.network.MdmCommandResultRequestDto
+import com.dynamictransport.dynamicone.core.network.MdmEnrollRequestDto
+import com.dynamictransport.dynamicone.core.network.MdmErrorCodes
+import com.dynamictransport.dynamicone.core.network.MdmLocationDto
+import com.dynamictransport.dynamicone.core.network.MdmWallpaperDto
+import com.dynamictransport.dynamicone.core.network.RemoteException
+import com.dynamictransport.dynamicone.core.network.apiCall
+import com.dynamictransport.dynamicone.core.network.requireSuccess
+import com.dynamictransport.dynamicone.core.security.SessionPreferences
+import com.dynamictransport.dynamicone.domain.model.CheckInResult
+import com.dynamictransport.dynamicone.domain.model.DeviceCheckIn
+import com.dynamictransport.dynamicone.domain.model.DeviceCommand
+import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
+import com.dynamictransport.dynamicone.domain.model.DeviceCredential
+import com.dynamictransport.dynamicone.domain.model.DeviceEnrollment
+import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
+import com.dynamictransport.dynamicone.domain.model.DeviceWallpaper
+import com.dynamictransport.dynamicone.domain.model.DevicePolicy
+import com.dynamictransport.dynamicone.domain.model.DeviceStatus
+import com.dynamictransport.dynamicone.domain.model.EnrollResult
+import com.dynamictransport.dynamicone.domain.model.EnrollmentCode
+import com.dynamictransport.dynamicone.domain.model.PhoneApp
+import com.dynamictransport.dynamicone.domain.repository.AppInfo
+import com.dynamictransport.dynamicone.domain.repository.DeviceManagementGateway
+import com.dynamictransport.dynamicone.domain.repository.DeviceManagementRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.ResponseBody
+import retrofit2.Response
+import java.io.File
+import java.time.Clock
+import java.time.Instant
+import java.util.Base64
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** The MDM endpoints over Retrofit (docs/29 §3). DTOs stop here. */
+@Singleton
+class ApiDeviceManagementGateway @Inject constructor(
+    private val api: MdmApi,
+) : DeviceManagementGateway {
+
+    override suspend fun enroll(enrollmentCode: String, installationId: String, status: DeviceStatus): DeviceEnrollment {
+        val response = apiCall {
+            api.enroll(
+                MdmEnrollRequestDto(
+                    enrollmentCode = enrollmentCode,
+                    installationId = installationId,
+                    manufacturer = status.manufacturer,
+                    model = status.model,
+                    serialNumber = status.serialNumber,
+                    osVersion = status.osVersion,
+                    sdkInt = status.sdkInt,
+                    appVersion = status.appVersion,
+                    appVersionCode = status.appVersionCode,
+                    isDeviceOwner = status.isDeviceOwner,
+                ),
+            )
+        }
+        val deviceId = response.deviceId?.takeIf { it.isNotBlank() } ?: throw RemoteException.InvalidResponse()
+        val deviceSecret = response.deviceSecret?.takeIf { it.isNotBlank() } ?: throw RemoteException.InvalidResponse()
+        return DeviceEnrollment(DeviceCredential(deviceId, deviceSecret), response.checkInSeconds)
+    }
+
+    override suspend fun checkIn(
+        status: DeviceStatus,
+        pushToken: String?,
+        policyVersionApplied: Int?,
+        managed: DeviceManagedReport,
+    ): DeviceCheckIn = apiCall {
+        api.checkIn(
+            MdmCheckInRequestDto(
+                appVersion = status.appVersion,
+                appVersionCode = status.appVersionCode,
+                osVersion = status.osVersion,
+                sdkInt = status.sdkInt,
+                securityPatch = status.securityPatch,
+                isDeviceOwner = status.isDeviceOwner,
+                accessibilityEnabled = status.accessibilityEnabled,
+                batteryPercent = status.batteryPercent,
+                isCharging = status.isCharging,
+                networkType = status.networkType,
+                storageFreeMb = status.storageFreeMb,
+                storageTotalMb = status.storageTotalMb,
+                pushToken = pushToken,
+                locale = status.locale,
+                policyVersionApplied = policyVersionApplied,
+                mobileDataPeriodMb = managed.mobileDataPeriodMb,
+                mobileDataPeriodStart = managed.mobileDataPeriodStart,
+                mobileDataRestricted = managed.mobileDataRestricted,
+                wallpaperIdApplied = managed.wallpaperIdApplied,
+                location = managed.location?.let { MdmLocationDto(it.lat, it.lon, it.accuracyM, it.at.toString()) },
+                appsHash = managed.appsHash,
+            ),
+        )
+    }.toDomain()
+
+    override suspend fun postCommandResult(commandId: String, result: DeviceCommandResult) {
+        apiCall { api.postCommandResult(commandId, MdmCommandResultRequestDto(result.status.wireName, result.detail)).requireSuccess() }
+    }
+
+    override suspend fun declineRemoteSession(sessionId: String) {
+        apiCall { api.declineRemoteSession(sessionId).requireSuccess() }
+    }
+
+    override suspend fun reportApps(hash: String, apps: List<PhoneApp>) {
+        val body = MdmAppsReportDto(
+            hash = hash,
+            apps = apps.map {
+                MdmReportedAppDto(it.packageName, it.label, it.system, it.hidden, it.protected, it.iconPng?.let(Base64.getEncoder()::encodeToString))
+            },
+        )
+        apiCall { api.reportApps(body).requireSuccess() }
+    }
+
+    override suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long) =
+        download(target, maxBytes) { api.downloadAppRelease(releaseId) }
+
+    override suspend fun downloadWallpaper(wallpaperId: String, target: File, maxBytes: Long) =
+        download(target, maxBytes) { api.downloadWallpaper(wallpaperId) }
+
+    /** The body goes to [target] as it arrives, never through memory; reading stops after [maxBytes]. */
+    private suspend fun download(target: File, maxBytes: Long, call: suspend () -> Response<ResponseBody>) {
+        apiCall {
+            withContext(Dispatchers.IO) {
+                val response = call()
+                response.requireSuccess()
+                val body = response.body() ?: throw RemoteException.InvalidResponse()
+                body.use {
+                    it.byteStream().use { input ->
+                        target.outputStream().use { output ->
+                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                            var written = 0L
+                            while (written < maxBytes) {
+                                ensureActive()
+                                val read = input.read(buffer, 0, minOf(buffer.size.toLong(), maxBytes - written).toInt())
+                                if (read < 0) break
+                                output.write(buffer, 0, read)
+                                written += read
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun MdmCheckInResponseDto.toDomain() = DeviceCheckIn(
+        checkInSeconds = checkInSeconds,
+        policy = policy?.let { dto ->
+            // A policy without a version cannot be reported back as applied: it is left alone.
+            dto.version?.let { version ->
+                DevicePolicy(
+                    version = version,
+                    blockFactoryReset = dto.blockFactoryReset,
+                    blockUnknownSources = dto.blockUnknownSources,
+                    blockUsbFileTransfer = dto.blockUsbFileTransfer,
+                    blockSafeBoot = dto.blockSafeBoot,
+                    blockAddUser = dto.blockAddUser,
+                    blockDataRoaming = dto.blockDataRoaming,
+                    blockWallpaperChange = dto.blockWallpaperChange,
+                    restrictMobileData = dto.restrictMobileData,
+                    mobileDataLimitMb = dto.mobileDataLimitMb?.takeIf { it >= 0 },
+                    dataPeriodStart = dto.dataPeriodStart?.takeIf { it.isNotBlank() },
+                    dataAllowedPackages = dto.dataAllowedPackages.orEmpty().map { it.trim() }.filter { it.isNotEmpty() },
+                    trackLocation = dto.trackLocation,
+                    wallpaper = dto.wallpaper?.toDomain(),
+                    visiblePackages = dto.appControl?.let { control ->
+                        control.visiblePackages.orEmpty().map { it.trim() }.filterTo(mutableSetOf()) { it.isNotEmpty() }
+                    },
+                )
+            }
+        },
+        commands = commands.orEmpty().mapNotNull { dto ->
+            val id = dto.id?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            DeviceCommand(id = id, type = dto.type.orEmpty(), payload = dto.payload.plainValues(), expiresAt = dto.expiresAt?.toInstantOrNull())
+        },
+        reportApps = reportApps,
+    )
+
+    /** A wallpaper the phone could not check (docs/29 §6.3) is no wallpaper: the one on the phone is left alone. */
+    private fun MdmWallpaperDto.toDomain(): DeviceWallpaper? {
+        val id = id?.trim()?.takeIf { WALLPAPER_ID.matches(it) } ?: return null
+        val sha256 = sha256?.trim()?.takeIf { SHA_256.matches(it) } ?: return null
+        val sizeBytes = sizeBytes?.takeIf { it > 0 } ?: return null
+        return DeviceWallpaper(id, sha256.lowercase(), sizeBytes)
+    }
+
+    /** The payloads of docs/29 §3.4 are flat: texts and numbers. Nested values are not part of the contract. */
+    private fun JsonObject?.plainValues(): Map<String, String> = this.orEmpty()
+        .filterValues { it is JsonPrimitive && it !is JsonNull }
+        .mapValues { (_, value) -> (value as JsonPrimitive).content }
+
+    private companion object {
+        /** The id becomes a part of the download path: nothing but a uuid is accepted. */
+        val WALLPAPER_ID = Regex("[0-9a-fA-F]{8}-?([0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12}")
+        val SHA_256 = Regex("[0-9a-fA-F]{64}")
+    }
+}
+
+/**
+ * Device management against the real backend (docs/29). One check-in runs at a time: push, worker and screen may all
+ * ask for one.
+ */
+@Singleton
+class RealDeviceManagementRepository @Inject constructor(
+    private val gateway: DeviceManagementGateway,
+    private val credentials: DeviceCredentialStore,
+    private val state: DeviceManagementStateStore,
+    private val ledger: DeviceCommandLedger,
+    private val sessionPreferences: SessionPreferences,
+    private val statusCollector: DeviceStatusCollector,
+    private val policyApplier: DevicePolicyApplier,
+    private val executor: DeviceCommandExecutor,
+    private val checkIns: DeviceCheckInSender,
+    private val managed: ManagedDeviceSettings,
+    private val scheduler: DeviceCheckInScheduler,
+    private val appInfo: AppInfo,
+    private val clock: Clock,
+    private val logger: AppLogger,
+) : DeviceManagementRepository {
+
+    private val checkInMutex = Mutex()
+
+    private val enabled: Boolean get() = appInfo.isDeviceManagementEnabled && !appInfo.isDemoMode
+
+    override val enrolled: Flow<Boolean> = if (enabled) credentials.enrolled else flowOf(false)
+
+    override val lastCheckInAt: Flow<Instant?> = if (enabled) state.lastCheckInAt else flowOf(null)
+
+    override val locationShared: Flow<Boolean> = if (enabled) state.locationShared else flowOf(false)
+
+    override suspend fun isEnrolled(): Boolean = enabled && credentials.read() != null
+
+    override suspend fun enroll(code: String): EnrollResult {
+        if (!enabled) return EnrollResult.FAILED
+        val enrollmentCode = EnrollmentCode.normalize(code) ?: return EnrollResult.INVALID_CODE
+        // A device owner reads its serial number for the office's device list.
+        policyApplier.grantOwnerPermissions()
+        val enrollment = try {
+            gateway.enroll(enrollmentCode, sessionPreferences.installationId(), statusCollector.collect())
+        } catch (_: RemoteException.NotFound) {
+            return EnrollResult.INVALID_CODE
+        } catch (_: RemoteException.Validation) {
+            return EnrollResult.INVALID_CODE
+        } catch (_: RemoteException.Offline) {
+            return EnrollResult.OFFLINE
+        } catch (_: RemoteException.ServerUnavailable) {
+            return EnrollResult.OFFLINE
+        } catch (e: RemoteException) {
+            logger.warn("device enrol", e)
+            return EnrollResult.FAILED
+        }
+        // Re-enrolment replaces the secret: what the old enrolment remembered no longer applies.
+        ledger.clear()
+        state.clearEnrolment()
+        credentials.write(enrollment.credential)
+        val seconds = interval(enrollment.checkInSeconds)
+        state.setCheckInSeconds(seconds)
+        scheduler.startPeriodic(seconds, replace = true)
+        logger.event("device_enrolled")
+        // The first check-in tells the office the phone is there; when it fails now, the worker sends it.
+        if (checkIn() != CheckInResult.DONE) scheduler.requestCheckIn()
+        return EnrollResult.ENROLLED
+    }
+
+    override suspend fun checkIn(quick: Boolean): CheckInResult {
+        if (!enabled) return CheckInResult.NOT_ENROLLED
+        return checkInMutex.withLock {
+            var result = CheckInResult.DONE
+            // A finished command is followed by one more check-in (docs/29 §3.2); the rounds are bounded.
+            for (round in 1..MAX_ROUNDS) {
+                val (outcome, finished) = checkInOnce(quick)
+                result = outcome
+                if (outcome != CheckInResult.DONE || finished == 0) break
+            }
+            result
+        }
+    }
+
+    private suspend fun checkInOnce(quick: Boolean): Pair<CheckInResult, Int> {
+        if (credentials.read() == null) return CheckInResult.NOT_ENROLLED to 0
+        policyApplier.onEnrolled()
+        val reply = try {
+            checkIns.send()
+        } catch (e: RemoteException.Unauthorized) {
+            if (e.problem?.code != MdmErrorCodes.DEVICE_NOT_ENROLLED) return CheckInResult.FAILED to 0
+            retire()
+            return CheckInResult.RETIRED to 0
+        } catch (_: RemoteException.Offline) {
+            return CheckInResult.OFFLINE to 0
+        } catch (_: RemoteException.ServerUnavailable) {
+            return CheckInResult.OFFLINE to 0
+        } catch (e: RemoteException) {
+            logger.warn("device check-in", e)
+            return CheckInResult.FAILED to 0
+        }
+        state.setLastCheckIn(clock.instant())
+        reply.checkInSeconds?.let { seconds ->
+            val wanted = interval(seconds)
+            if (wanted != state.checkInSeconds()) {
+                state.setCheckInSeconds(wanted)
+                scheduler.startPeriodic(wanted, replace = true)
+            }
+        }
+        val appsChanged = reply.policy?.let {
+            policyApplier.apply(it)
+            // docs/29 §6, §8: evaluated at every check-in, whatever the policy's version.
+            managed.apply(it)
+        } ?: false
+        // docs/29 §8.2: the office asked for the list, or apps were just hidden or shown.
+        if (reply.reportApps || appsChanged) reportApps()
+        return CheckInResult.DONE to executor.execute(reply.commands, quick)
+    }
+
+    /** A list that cannot be sent now is asked for again by the next check-in: its fingerprint stays unknown to the server. */
+    private suspend fun reportApps() {
+        val apps = managed.apps() ?: return
+        try {
+            gateway.reportApps(AppControlRule.hash(apps), apps)
+        } catch (e: RemoteException) {
+            logger.warn("device apps report", e)
+        }
+    }
+
+    /** docs/29 §2: the credential goes, the worker stops and the restrictions are lifted. */
+    private suspend fun retire() {
+        credentials.clear()
+        scheduler.stop()
+        policyApplier.clear()
+        managed.clear()
+        ledger.clear()
+        state.clearEnrolment()
+        logger.event("device_retired")
+    }
+
+    private fun interval(seconds: Long?): Long =
+        (seconds ?: DeviceManagementStateStore.MIN_CHECK_IN_SECONDS).coerceAtLeast(DeviceManagementStateStore.MIN_CHECK_IN_SECONDS)
+
+    private companion object {
+        const val MAX_ROUNDS = 3
+    }
+}
+
+/** Demo and `app.deviceManagement=false`: the phone is not managed. */
+object UnavailableDeviceManagementRepository : DeviceManagementRepository {
+    override val enrolled: Flow<Boolean> = flowOf(false)
+    override val lastCheckInAt: Flow<Instant?> = flowOf(null)
+    override val locationShared: Flow<Boolean> = flowOf(false)
+
+    override suspend fun isEnrolled(): Boolean = false
+
+    override suspend fun enroll(code: String): EnrollResult = EnrollResult.FAILED
+
+    override suspend fun checkIn(quick: Boolean): CheckInResult = CheckInResult.NOT_ENROLLED
+}

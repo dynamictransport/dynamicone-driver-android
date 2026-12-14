@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_messages">Mesajlar</string>
+    <string name="notification_new_message">Yeni mesaj</string>
+    <string name="notifications_blocked">Bildirişlər söndürülüb. Yeni mesajlardan xəbər tutmaq üçün onları aktivləşdirin.</string>
+    <string name="notifications_enable">Aktivləşdir</string>
+    <string name="push_message_title_trip">Reys %1$s: yeni mesaj</string>
+    <string name="push_message_title_general">Ofisdən yeni mesaj</string>
+    <string name="push_message_body">Açmaq üçün toxunun.</string>
+</resources>

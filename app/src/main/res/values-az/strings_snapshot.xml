@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_snapshots">Yol şəkli sorğuları</string>
+    <string name="snapshot_notification_title">Yol şəkli istənilir</string>
+    <string name="snapshot_notification_body">%1$s yolun şəklini istəyir. Çəkmək üçün tətbiqi açın.</string>
+    <string name="snapshot_notification_body_office">Ofis yolun şəklini istəyir. Çəkmək üçün tətbiqi açın.</string>
+    <string name="snapshot_notification_take">Şəkil çək</string>
+    <string name="snapshot_notification_dismiss">İndi yox</string>
+    <string name="snapshot_office">Ofis</string>
+    <string name="snapshot_banner_taken">%1$s yol şəkli çəkdi</string>
+    <string name="snapshot_banner_taken_office">Ofis yol şəkli çəkdi</string>
+    <string name="snapshot_banner_failed">Yol şəkli çəkilmədi: %1$s</string>
+    <string name="snapshot_home_waiting">%1$s yol şəkli istədi</string>
+    <string name="snapshot_home_pending_upload">Yol şəkli · %1$s · %2$s · göndərilməyi gözləyir</string>
+    <string name="snapshot_home_uploaded">Yol şəkli göndərildi · %1$s · %2$s</string>
+    <string name="snapshot_home_failed">Yol şəkli çəkilmədi: %1$s</string>
+    <string name="snapshot_reason_camera">kamera əlçatan deyil</string>
+    <string name="snapshot_reason_permission">kameraya icazə yoxdur</string>
+    <string name="snapshot_reason_expired">sorğunun müddəti bitib</string>
+    <string name="snapshot_reason_dismissed">imtina edildi</string>
+</resources>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cash paid to personnel against the recipient's finger signature (docs/28_EMPLOYEE_CASH_PAYMENTS.md) -->
+    <string name="nav_cash_disbursements">Берүү</string>
+    <string name="nav_my_cash_payments">Накталайым</string>
+    <string name="cash_disbursements_title">Кызматкерлерге накталай төлөм</string>
+    <string name="my_cash_payments_title">Накталай төлөмдөрүм</string>
+    <string name="cash_detail_title">Накталай төлөм</string>
+
+    <string name="cash_filter_approved">Берилиши керек</string>
+    <string name="cash_filter_received">Берилди</string>
+    <string name="cash_filter_cancelled">Жокко чыгарылды</string>
+    <string name="cash_none_approved">Берилүүнү күткөн накталай төлөмдөр жок.</string>
+    <string name="cash_none_received">Азырынча берилген накталай төлөмдөр жок.</string>
+    <string name="cash_none_cancelled">Жокко чыгарылган накталай төлөмдөр жок.</string>
+    <string name="cash_access_removed">Бул аккаунт мындан ары накталай төлөмдөр менен иштей албайт. Каржы бөлүмүнө кайрылыңыз.</string>
+
+    <string name="cash_registration_number">№ %1$s</string>
+    <string name="cash_kind_advance">Аванс</string>
+    <string name="cash_kind_salary">Айлык акы</string>
+    <string name="cash_kind_overtime">Ашыкча иш</string>
+    <string name="cash_planned_for">Пландалган күнү: %1$s</string>
+    <string name="cash_received_at">Берилди: %1$s</string>
+    <string name="cash_approved_at">Бекитилди: %1$s</string>
+    <string name="cash_cancelled">Каржы бөлүмү бул төлөмдү жокко чыгарды. Берүүчү эч нерсе жок.</string>
+    <string name="cash_state_waiting">Телефондо кол коюлду. Сервер берүүнү ырастаганын күтүүдө.</string>
+    <string name="cash_missing">Бул төлөм сизге мындан ары жеткиликсиз.</string>
+
+    <string name="cash_form_title">Бекитилген форма</string>
+    <string name="cash_declaration_title">Берүү тууралуу билдирүү</string>
+    <string name="cash_declaration_accept">Жогорудагы билдирүүнү ырастайм</string>
+    <string name="cash_signature_title">Алуучу манжасы менен кол коёт</string>
+    <string name="cash_signature_hint">Акчаны алган адам кутуга кол коёт.</string>
+    <string name="cash_signature_pad">Кол коюу кутусу</string>
+    <string name="cash_signature_clear">Тазалоо</string>
+    <string name="cash_sign_action">АКЧАНЫ АЛДЫМ</string>
+    <string name="cash_resend_action">КАЙРА ЖӨНӨТҮҮ</string>
+    <string name="cash_sign_needs">Улантуу үчүн билдирүүнү белгилеп, кол коюңуз.</string>
+    <string name="cash_sign_not_ready">Бул төлөмгө азыр кол коюу мүмкүн эмес. Жаңылап, кайталаңыз.</string>
+    <string name="cash_waiting_hint">Сервер ырастамайынча бүткөн жок. Ошол эле суроо кайра жөнөтүлөт.</string>
+
+    <string name="cash_signed_success">Берүү катталды. Кол коюлган дүмүрчөк ачылууда.</string>
+    <string name="cash_saved_offline">Телефондо сакталды. Сервер берүүнү азырынча ырастаган жок; ошол эле суроо өзү кайра жөнөтүлөт.</string>
+    <string name="cash_already_received">Бул төлөм мурун эле берилген.</string>
+    <string name="cash_failure_form_changed">Каржы бөлүмү форманы өзгөрттү. Жаңы форманы окуп, кайра кол коюңуз.</string>
+    <string name="cash_failure_signature">Кол кабыл алынган жок. Кайра кол коюңуз.</string>
+    <string name="cash_failure_employee_inactive">Алуучу активдүү кызматкер эмес. Каржы бөлүмүнө кайрылыңыз.</string>
+    <string name="cash_failure_conflict">Ушул арада төлөм өзгөрдү. Учурдагы абалын текшерип, кайра кол коюңуз.</string>
+    <string name="cash_failure_rejected">Сервер колду кабыл алган жок. Кайра кол коюңуз же каржы бөлүмүнө кайрылыңыз.</string>
+
+    <string name="cash_open_receipt">КОЛ КОЮЛГАН ДҮМҮРЧӨКТҮ АЧУУ</string>
+    <string name="cash_receipt_pending">Кол коюлган дүмүрчөк азырынча даяр эмес.</string>
+    <string name="cash_receipt_missing">Кол коюлган дүмүрчөк табылган жок.</string>
+</resources>

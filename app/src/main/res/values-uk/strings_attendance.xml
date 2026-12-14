@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_attendance">Робота</string>
+    <string name="nav_attendance_records">Мої записи</string>
+    <string name="profile_more">Ще</string>
+    <string name="attendance_title">Робочий час</string>
+    <string name="attendance_action_start">ПОЧАТИ РОБОТУ</string>
+    <string name="attendance_action_end">ЗАВЕРШИТИ РОБОТУ</string>
+    <string name="attendance_cancel_scan">ЗУПИНИТИ</string>
+    <string name="attendance_open_nfc_settings">УВІМКНУТИ NFC</string>
+    <string name="attendance_state_in">Ви на роботі</string>
+    <string name="attendance_state_out">Ви не на роботі</string>
+    <string name="attendance_since">Прихід %1$s · %2$s</string>
+    <string name="attendance_scan_in_title">Відскануйте мітку приходу</string>
+    <string name="attendance_scan_out_title">Відскануйте мітку виходу</string>
+    <string name="attendance_scan_in_body">Прикладіть задню сторону телефона до мітки ПРИХІД в офісі.</string>
+    <string name="attendance_scan_out_body">Прикладіть задню сторону телефона до мітки ВИХІД в офісі.</string>
+    <string name="attendance_outcome_recorded_in">Прихід записано: %1$s</string>
+    <string name="attendance_outcome_recorded_out">Вихід записано: %1$s</string>
+    <string name="attendance_outcome_saved">Немає зв’язку із сервером. Запис збережено в телефоні, його буде надіслано автоматично.</string>
+    <string name="attendance_hold_access">Не надіслано: облік робочого часу для цього облікового запису не ввімкнено. Запис зберігається в телефоні й буде надісланий, щойно офіс його ввімкне.</string>
+    <string name="attendance_access_removed">Облік робочого часу для цього облікового запису більше не ввімкнено. Зверніться до офісу.</string>
+    <string name="attendance_outcome_unreadable">Не вдалося зчитати мітку. Прикладіть телефон до мітки ще раз.</string>
+    <string name="attendance_nfc_disabled">NFC вимкнено. Увімкніть NFC, щоб відмічати робочий час.</string>
+    <string name="attendance_nfc_not_supported">У цьому телефоні немає NFC. Для обліку робочого часу потрібен телефон з NFC.</string>
+    <plurals name="attendance_waiting">
+        <item quantity="one">%d запис робочого часу чекає в телефоні й буде надісланий, коли з’явиться зв’язок.</item>
+        <item quantity="few">%d записи робочого часу чекають у телефоні й будуть надіслані, коли з’явиться зв’язок.</item>
+        <item quantity="many">%d записів робочого часу чекають у телефоні й будуть надіслані, коли з’явиться зв’язок.</item>
+        <item quantity="other">%d запису робочого часу чекають у телефоні й будуть надіслані, коли з’явиться зв’язок.</item>
+    </plurals>
+    <string name="attendance_failed_title">Не записано: %1$s · %2$s</string>
+    <string name="attendance_resend">Надіслати ще раз</string>
+    <string name="attendance_remove">Видалити</string>
+    <string name="attendance_today">Сьогодні</string>
+    <string name="attendance_today_empty">Сьогодні записів ще немає.</string>
+    <string name="attendance_punch_line">%1$s %2$s</string>
+    <string name="attendance_direction_in">Прихід</string>
+    <string name="attendance_direction_out">Вихід</string>
+    <string name="attendance_all_records">Усі мої записи робочого часу</string>
+    <string name="attendance_failure_tag_unknown">Ця мітка не зареєстрована для обліку робочого часу. Зверніться до офісу.</string>
+    <string name="attendance_failure_wrong_tag_in">Це не мітка приходу. Щоб почати роботу, відскануйте мітку ПРИХІД.</string>
+    <string name="attendance_failure_wrong_tag_out">Це не мітка виходу. Щоб завершити роботу, відскануйте мітку ВИХІД.</string>
+    <string name="attendance_failure_time">Сервер не прийняв час цього запису. Зверніться до офісу.</string>
+    <string name="attendance_failure_access">Облік робочого часу для цього облікового запису не ввімкнено. Зверніться до офісу.</string>
+    <string name="attendance_failure_rejected">Сервер не прийняв цей запис.</string>
+    <string name="attendance_records_title">Мої записи робочого часу</string>
+    <string name="attendance_records_empty">У цьому місяці немає записів робочого часу.</string>
+    <string name="attendance_worked">Відпрацьовано</string>
+    <string name="attendance_day_complete">Повний</string>
+    <string name="attendance_day_open">Триває</string>
+    <string name="attendance_day_incomplete">Немає запису</string>
+    <string name="attendance_day_review">На перевірці</string>
+    <string name="attendance_day_unknown">Невідомо</string>
+</resources>

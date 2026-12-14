@@ -1,0 +1,200 @@
+package com.dynamictransport.dynamicone.domain.model
+
+import java.time.Instant
+
+/**
+ * The managed device's own credential (docs/29 §2). It belongs to the phone, not to an account, and is never logged.
+ */
+class DeviceCredential(val deviceId: String, val deviceSecret: String) {
+
+    /** `Device {deviceId as 32 hex digits}.{deviceSecret}`. */
+    val authorization: String
+        get() = "Device ${deviceId.filter { it != '-' }.lowercase()}.$deviceSecret"
+
+    override fun toString(): String = "DeviceCredential(deviceId=$deviceId)"
+}
+
+/** What the phone reports about itself at enrolment and at every check-in (docs/29 §3.1, §3.2). */
+data class DeviceStatus(
+    val appVersion: String,
+    val appVersionCode: Int,
+    val osVersion: String,
+    val sdkInt: Int,
+    val securityPatch: String?,
+    val isDeviceOwner: Boolean,
+    val accessibilityEnabled: Boolean,
+    val batteryPercent: Int?,
+    val isCharging: Boolean,
+    /** `wifi`, `cellular` or `none`. */
+    val networkType: String,
+    val storageFreeMb: Long,
+    val storageTotalMb: Long,
+    val locale: String,
+    val manufacturer: String,
+    val model: String,
+    /** Readable by the device owner only. */
+    val serialNumber: String?,
+)
+
+/**
+ * What the office wants on this phone: the restrictions of docs/29 §3.5 and the fields of §6.1. An older server
+ * sends none of the §6 fields: they keep their defaults and nothing of §6 happens.
+ */
+data class DevicePolicy(
+    val version: Int,
+    val blockFactoryReset: Boolean,
+    val blockUnknownSources: Boolean,
+    val blockUsbFileTransfer: Boolean,
+    val blockSafeBoot: Boolean,
+    val blockAddUser: Boolean,
+    val blockDataRoaming: Boolean = false,
+    /** In force once the company wallpaper is on the phone (docs/29 §6.3). */
+    val blockWallpaperChange: Boolean = false,
+    val restrictMobileData: Boolean = false,
+    val mobileDataLimitMb: Long? = null,
+    /** ISO-8601 offset date-time, kept as the server wrote it: it is echoed back unchanged (docs/29 §6.5). */
+    val dataPeriodStart: String? = null,
+    val dataAllowedPackages: List<String> = emptyList(),
+    val trackLocation: Boolean = false,
+    /** Null: the wallpaper is left alone. */
+    val wallpaper: DeviceWallpaper? = null,
+    /**
+     * docs/29 §8. Null: app control is off and every app this app hid is shown again. Otherwise only these packages
+     * (and the protected ones) stay visible among the apps with a home-screen icon.
+     */
+    val visiblePackages: Set<String>? = null,
+)
+
+/** An app with a home-screen icon, as reported to the office (docs/29 §8.2). */
+class PhoneApp(
+    val packageName: String,
+    val label: String,
+    val system: Boolean,
+    val hidden: Boolean,
+    val protected: Boolean,
+    /** Small PNG, or null when the phone could not draw the icon. */
+    val iconPng: ByteArray?,
+)
+
+/** The company wallpaper (docs/29 §6.3). [sha256] is 64 hex digits, lower case. */
+data class DeviceWallpaper(val id: String, val sha256: String, val sizeBytes: Long)
+
+/** A position of the phone (docs/29 §6.4, §6.5). */
+data class DeviceLocation(val lat: Double, val lon: Double, val accuracyM: Double?, val at: Instant)
+
+/**
+ * The check-in fields of docs/29 §6.5. Everything is null on a phone that is not device owner: it reports nothing
+ * for them.
+ */
+data class DeviceManagedReport(
+    val mobileDataPeriodMb: Long? = null,
+    val mobileDataPeriodStart: String? = null,
+    val mobileDataRestricted: Boolean? = null,
+    val wallpaperIdApplied: String? = null,
+    val location: DeviceLocation? = null,
+    /** docs/29 §8.1: fingerprint of the app list; the server asks for the list when it does not know it. */
+    val appsHash: String? = null,
+) {
+    companion object {
+        val NONE = DeviceManagedReport()
+    }
+}
+
+/** A command of the office (docs/29 §3.4). [payload] holds the payload's plain values as text. */
+data class DeviceCommand(
+    val id: String,
+    val type: String,
+    val payload: Map<String, String> = emptyMap(),
+    val expiresAt: Instant? = null,
+)
+
+enum class DeviceCommandStatus(val wireName: String) {
+    SUCCEEDED("succeeded"),
+    FAILED("failed"),
+    UNSUPPORTED("unsupported"),
+    ;
+
+    companion object {
+        fun fromWire(value: String?): DeviceCommandStatus? = entries.firstOrNull { it.wireName == value }
+    }
+}
+
+data class DeviceCommandResult(val status: DeviceCommandStatus, val detail: String? = null) {
+    companion object {
+        const val MAX_DETAIL_LENGTH = 500
+
+        fun succeeded(detail: String? = null) = DeviceCommandResult(DeviceCommandStatus.SUCCEEDED, detail)
+
+        fun failed(detail: String? = null) = DeviceCommandResult(DeviceCommandStatus.FAILED, detail)
+
+        fun unsupported(detail: String? = null) = DeviceCommandResult(DeviceCommandStatus.UNSUPPORTED, detail)
+    }
+}
+
+/** Wire names of docs/29 (case-sensitive text). */
+object DeviceCommandTypes {
+    const val SYNC = "sync"
+    const val RING = "ring"
+    const val MESSAGE = "message"
+    const val LOCK = "lock"
+    const val REBOOT = "reboot"
+    const val WIPE = "wipe"
+    const val REMOTE_SESSION_REQUEST = "remoteSession.request"
+    const val REMOTE_SESSION_END = "remoteSession.end"
+
+    /** docs/29 §5.1. */
+    const val APP_UPDATE = "app.update"
+
+    /** docs/29 §6.4. */
+    const val LOCATE = "locate"
+}
+
+data class DeviceEnrollment(val credential: DeviceCredential, val checkInSeconds: Long?)
+
+data class DeviceCheckIn(
+    val checkInSeconds: Long?,
+    val policy: DevicePolicy?,
+    val commands: List<DeviceCommand>,
+    /** docs/29 §8.1: the server wants the app list (`mdm/apps`). */
+    val reportApps: Boolean = false,
+)
+
+enum class EnrollResult {
+    ENROLLED,
+
+    /** Unknown, used, expired or mistyped code. */
+    INVALID_CODE,
+    OFFLINE,
+    FAILED,
+}
+
+enum class CheckInResult {
+    DONE,
+    NOT_ENROLLED,
+
+    /** The server retired the device: the credential is gone and the restrictions are lifted. */
+    RETIRED,
+    OFFLINE,
+    FAILED,
+}
+
+/** The office asks to see this phone's screen (docs/29 §4); the driver answers on the phone. */
+data class RemoteSessionRequest(
+    val commandId: String,
+    val sessionId: String,
+    val requestedBy: String?,
+    val expiresAt: Instant,
+)
+
+/** The 8-character enrolment code (docs/29 §3.1): dash, spaces and letter case do not matter. */
+object EnrollmentCode {
+    const val LENGTH = 8
+    private const val ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
+
+    /** `K7Q2-M9XD`, or null when the text cannot be a code. */
+    fun normalize(input: String): String? {
+        val letters = input.uppercase().filter { it != '-' && !it.isWhitespace() }
+        if (letters.length != LENGTH || letters.any { it !in ALPHABET }) return null
+        return letters.substring(0, LENGTH / 2) + "-" + letters.substring(LENGTH / 2)
+    }
+}

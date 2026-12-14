@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Асабістая справа і дакументы прызначанага аўтамабіля -->
+    <string name="nav_my_documents">Мае файлы</string>
+    <string name="my_documents_title">Мае дакументы</string>
+    <string name="vehicle_documents_title">Дакументы аўтамабіля</string>
+    <string name="my_documents_required">Абавязковыя дакументы</string>
+    <string name="my_documents_history">Гісторыя дакументаў</string>
+    <string name="my_documents_no_upload">Дакументы дадае офіс. Калі дакумента не хапае або ёсць новы, звяжыцеся з офісам.</string>
+    <string name="documents_summary_valid">Сапраўдныя</string>
+    <string name="documents_summary_expiring">Хутка мінае тэрмін</string>
+    <string name="documents_summary_expired">Пратэрмінаваныя</string>
+    <string name="documents_summary_missing">Адсутнічаюць або няпоўныя</string>
+    <string name="requirement_status_missing">Адсутнічае</string>
+    <string name="requirement_status_incomplete">Няпоўны</string>
+    <string name="requirement_status_expired">Пратэрмінаваны</string>
+    <string name="requirement_status_expiring">Хутка мінае тэрмін</string>
+    <string name="requirement_status_valid">Сапраўдны</string>
+    <string name="requirement_status_unknown">Статус невядомы</string>
+    <string name="document_expires_on">Сапраўдны да %1$s</string>
+    <string name="document_expired_on">Тэрмін мінуў %1$s</string>
+    <string name="document_uploaded_on">Загружаны %1$s</string>
+    <string name="document_current">Бягучы</string>
+    <string name="document_open">Адкрыць</string>
+    <string name="document_no_file">Няма файла</string>
+    <string name="personnel_type_other">Дакумент</string>
+    <string name="my_documents_history_empty">У вашай асабістай справе пакуль няма дакументаў.</string>
+    <string name="my_documents_requirements_empty">Абавязковыя дакументы не ўказаны.</string>
+    <string name="personnel_type_passport">Пашпарт</string>
+    <string name="personnel_type_residence_permit">Від на жыхарства</string>
+    <string name="personnel_type_visa">Віза</string>
+    <string name="personnel_type_work_permit">Дазвол на працу</string>
+    <string name="personnel_type_employment_contract">Працоўны дагавор</string>
+    <string name="personnel_type_a1">Даведка A1</string>
+    <string name="personnel_type_code95">Код 95</string>
+    <string name="personnel_type_driving_licence">Пасведчанне кіроўцы</string>
+    <string name="personnel_type_red_document">Чырвоны дакумент</string>
+    <string name="personnel_type_tachograph_card">Картка тахографа</string>
+    <string name="personnel_type_adr">Пасведчанне ADR</string>
+    <string name="personnel_type_occupational_safety">Пасведчанне па ахове працы</string>
+    <string name="personnel_type_psychotechnical">Псіхатэхнічнае заключэнне</string>
+    <string name="personnel_type_medical">Медыцынская даведка</string>
+    <string name="personnel_type_ehic">Еўрапейская картка медыцынскага страхавання</string>
+    <string name="vehicle_type_insurance">Страхоўка</string>
+    <string name="vehicle_type_transport_license">Ліцэнзія на перавозкі</string>
+    <string name="vehicle_type_registration">Пасведчанне аб рэгістрацыі</string>
+    <string name="vehicle_document_available">Даступны</string>
+    <string name="vehicle_documents_other">Іншыя файлы</string>
+    <string name="vehicle_documents_none_title">Вам не прызначаны аўтамабіль</string>
+    <string name="vehicle_documents_none_body">Калі офіс прызначыць вам аўтамабіль, яго дакументы з’явяцца тут.</string>
+    <string name="document_viewer_loading">Адкрываем дакумент…</string>
+    <string name="document_viewer_not_found">Файл не знойдзены, або ў вас больш няма да яго доступу.</string>
+    <string name="document_viewer_storage_unavailable">Дакумент зараз нельга прачытаць. Паспрабуйце зноў праз хвіліну.</string>
+    <string name="document_viewer_unreadable">Гэты файл нельга паказаць на тэлефоне.</string>
+    <string name="document_viewer_image">Выява дакумента</string>
+</resources>

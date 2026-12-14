@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Personnel documents to sign (docs/17_HR_DOCUMENT_SIGNING.md) -->
+    <string name="nav_hr_documents">Ҳуҷҷатҳо</string>
+    <string name="hr_documents_title">Ҳуҷҷатҳои кадрии ман</string>
+    <string name="hr_pending_header">Интизори имзои шумо</string>
+    <string name="hr_signed_header">Имзошуда</string>
+    <string name="hr_none_pending">Ҳуҷҷат барои имзо нест.</string>
+    <string name="hr_none_signed">Шумо ҳанӯз дар барнома ягон ҳуҷҷат имзо накардаед.</string>
+    <string name="hr_access_removed">Ҳисоби шумо дигар дар барнома ҳуҷҷат имзо карда наметавонад. Лутфан бо офис тамос гиред.</string>
+    <string name="hr_due_later">То %1$s имзо кунед</string>
+    <string name="hr_due_today">Рӯзи охирин имрӯз, %1$s</string>
+    <string name="hr_due_tomorrow">Рӯзи охирин пагоҳ, %1$s</string>
+    <string name="hr_overdue">Мӯҳлат гузашт (%1$s)</string>
+    <string name="hr_no_deadline">Бе мӯҳлат</string>
+    <string name="hr_state_waiting">Дар телефон имзо шуд, интизори фиристодан</string>
+    <string name="hr_state_waiting_access">Дар телефон имзо шуд. Сервер ҳанӯз аз ин ҳисоб ҳуҷҷат қабул намекунад; баъдтар фиристода мешавад.</string>
+    <string name="hr_state_failed">Қабул нашуд: аз нав имзо кунед</string>
+    <string name="hr_withdrawn">Офис ин ҳуҷҷатро бозхонд кард. Имзо кардани он лозим нест.</string>
+    <string name="hr_missing">Ин ҳуҷҷат дигар дастрас нест.</string>
+    <string name="hr_signed_at">Имзо шуд: %1$s</string>
+    <string name="hr_signed_language">Версияи имзошуда: %1$s</string>
+    <string name="hr_version">Версия %1$s</string>
+    <string name="hr_sent_at">Фиристода шуд: %1$s</string>
+    <string name="hr_reference_language">Агар версияҳои забонӣ фарқ кунанд, версияи %1$s эътибор дорад.</string>
+    <string name="hr_language_label">Забони ҳуҷҷат</string>
+    <string name="hr_language_multi">Ҳамаи забонҳо</string>
+    <string name="hr_scroll_to_sign">Барои имзо ҳуҷҷатро то охир хонед</string>
+    <string name="hr_page_of">Саҳифаи %1$d аз %2$d</string>
+    <string name="hr_page_zoom">Барои калон кардан саҳифаро ламс кунед</string>
+    <string name="hr_zoom_close">Пӯшидан</string>
+    <string name="hr_content_loading">Ҳуҷҷат бор мешавад…</string>
+    <string name="hr_content_offline">Ҳуҷҷат зеркашӣ нашуд. Пайвасти интернетро санҷед.</string>
+    <string name="hr_content_integrity">Файли зеркашидашуда вайрон аст. Боз кӯшиш кунед.</string>
+    <string name="hr_content_open_failed">Ҳуҷҷатро дар ин телефон нишон додан мумкин нест. Лутфан бо офис тамос гиред.</string>
+    <string name="hr_declaration_title">Изҳорот</string>
+    <string name="hr_declaration_accept">Ман ҳуҷҷатро хондам ва фаҳмидам</string>
+    <string name="hr_signature_title">Бо ангушт имзо кунед</string>
+    <string name="hr_signature_hint">Имзои худро дар чорчӯба кашед.</string>
+    <string name="hr_signature_pad">Ҷои имзо</string>
+    <string name="hr_signature_clear">Пок кардан</string>
+    <string name="hr_sign_action">ИМЗО ВА ФИРИСТОДАН</string>
+    <string name="hr_sign_needs">Барои идома қуттиро қайд кунед ва имзо гузоред.</string>
+    <string name="hr_signed_success">Имзои шумо қайд шуд.</string>
+    <string name="hr_saved_offline">Дар телефон нигоҳ дошта шуд. Ҳангоми пайдо шудани интернет худкор фиристода мешавад.</string>
+    <string name="hr_already_signed">Ин ҳуҷҷат аллакай имзо шудааст.</string>
+    <string name="hr_failure_changed">Офис ҳуҷҷатро иваз кард. Версияи навро хонед ва аз нав имзо кунед.</string>
+    <string name="hr_failure_signature">Имзо қабул нашуд. Аз нав имзо кунед.</string>
+    <string name="hr_failure_language">Ин версияи забонӣ дигар дастрас нест. Забони дигарро интихоб кунед.</string>
+    <string name="hr_failure_rejected">Сервер имзоро қабул накард. Аз нав имзо кунед ё бо офис тамос гиред.</string>
+    <string name="hr_open_receipt">КУШОДАНИ PDF-И ИМЗОШУДА</string>
+    <string name="hr_receipt_pending">PDF-и имзошуда омода мешавад. Пас аз чанд дақиқа боз кӯшиш кунед.</string>
+    <plurals name="hr_banner_pending">
+        <item quantity="one">%1$d ҳуҷҷат интизори имзои шумост</item>
+        <item quantity="other">%1$d ҳуҷҷат интизори имзои шумоянд</item>
+    </plurals>
+    <string name="hr_banner_open">Кушодан</string>
+    <plurals name="hr_badge">
+        <item quantity="one">%1$d ҳуҷҷат барои имзо</item>
+        <item quantity="other">%1$d ҳуҷҷат барои имзо</item>
+    </plurals>
+    <!-- Notifications; the push_hr_document_* keys are also looked up by the backend's system notification. -->
+    <string name="notification_channel_hr_documents">Ҳуҷҷатҳо барои имзо</string>
+    <string name="push_hr_document_title">Ҳуҷҷати нав барои имзо</string>
+    <string name="push_hr_document_body">Барои хондан ва имзо кардан ламс кунед.</string>
+    <string name="push_hr_document_reminder_title">Ёдрасӣ: ҳуҷҷат барои имзо</string>
+    <string name="push_hr_document_reminder_body">Мӯҳлати имзо наздик мешавад.</string>
+    <string name="push_hr_document_overdue_title">Мӯҳлати имзо гузашт</string>
+    <string name="push_hr_document_overdue_body">Лутфан ҳуҷҷатро хонед ва имзо кунед.</string>
+</resources>

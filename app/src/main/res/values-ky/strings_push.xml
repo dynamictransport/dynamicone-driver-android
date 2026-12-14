@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="notification_channel_messages">Билдирүүлөр</string>
+    <string name="notification_new_message">Жаңы билдирүү</string>
+    <string name="notifications_blocked">Билдирмелер өчүк. Жаңы билдирүүлөрдү билүү үчүн аларды күйгүзүңүз.</string>
+    <string name="notifications_enable">Күйгүзүү</string>
+    <!-- Titles and text of notifications the system shows from a push (FCM title_loc_key / body_loc_key, docs/13). -->
+    <string name="push_message_title_trip" tools:ignore="UnusedResources">Рейс %1$s: жаңы билдирүү</string>
+    <string name="push_message_title_general" tools:ignore="UnusedResources">Кеңседен жаңы билдирүү</string>
+    <string name="push_message_body" tools:ignore="UnusedResources">Ачуу үчүн басыңыз.</string>
+</resources>

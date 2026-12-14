@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assigned_vehicle_label">Закріплений ТЗ</string>
+    <string name="assigned_vehicle_none">ТЗ не закріплено</string>
+    <string name="assigned_vehicle_loading">Завантаження ТЗ…</string>
+    <string name="assigned_vehicle_unavailable">Не вдалося завантажити ТЗ</string>
+    <string name="vehicle_position_label">Місцезнаходження ТЗ</string>
+    <string name="vehicle_position_loading">Завантаження місцезнаходження…</string>
+    <string name="vehicle_position_unavailable">Не вдалося завантажити місцезнаходження</string>
+    <string name="vehicle_position_no_data">Місцезнаходження ще не передано</string>
+    <string name="vehicle_position_not_linked">Не підключено до моніторингу автопарку</string>
+    <string name="vehicle_position_just_now">щойно</string>
+    <string name="vehicle_position_ago">%1$s тому</string>
+    <string name="vehicle_position_minutes">%1$d хв</string>
+    <string name="vehicle_position_show_on_map">Показати на карті</string>
+</resources>

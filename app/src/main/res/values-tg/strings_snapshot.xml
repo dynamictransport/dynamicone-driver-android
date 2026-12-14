@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Remote road snapshots (docs/24): the planner asks the vehicle tablet for a photo of the road. -->
+<resources>
+    <string name="notification_channel_snapshots">Дархостҳои акси роҳ</string>
+    <string name="snapshot_notification_title">Акси роҳ дархост шуд</string>
+    <string name="snapshot_notification_body">%1$s акси роҳро мепурсад. Барои гирифтани он барномаро кушоед.</string>
+    <string name="snapshot_notification_body_office">Офис акси роҳро мепурсад. Барои гирифтани он барномаро кушоед.</string>
+    <string name="snapshot_notification_take">Акс гирифтан</string>
+    <string name="snapshot_notification_dismiss">Ҳоло не</string>
+    <string name="snapshot_office">Офис</string>
+    <string name="snapshot_banner_taken">%1$s акси роҳ гирифт</string>
+    <string name="snapshot_banner_taken_office">Офис акси роҳ гирифт</string>
+    <string name="snapshot_banner_failed">Акси роҳ гирифта нашуд: %1$s</string>
+    <string name="snapshot_home_waiting">%1$s акси роҳ пурсид</string>
+    <string name="snapshot_home_pending_upload">Акси роҳ барои %1$s · %2$s · дар навбати фиристодан</string>
+    <string name="snapshot_home_uploaded">Акси роҳ ба %1$s фиристода шуд · %2$s</string>
+    <string name="snapshot_home_failed">Акси роҳ гирифта нашуд: %1$s</string>
+    <string name="snapshot_reason_camera">камера дастрас нест</string>
+    <string name="snapshot_reason_permission">иҷозати камера нест</string>
+    <string name="snapshot_reason_expired">мӯҳлати дархост гузашт</string>
+    <string name="snapshot_reason_dismissed">рад шуд</string>
+</resources>

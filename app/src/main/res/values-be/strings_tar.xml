@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Запіс на тэрмінал (TAR) на пунктах партовых тэрміналаў (docs/26) -->
+    <string name="tar_phase_upcoming">TAR яшчэ не пачаўся</string>
+    <string name="tar_phase_active">Акно TAR адкрыта</string>
+    <string name="tar_phase_ending_soon">TAR хутка скончыцца</string>
+    <string name="tar_phase_expired">TAR мінуў</string>
+    <string name="tar_phase_past">Мінулы TAR</string>
+    <string name="tar_until_start">Да пачатку TAR</string>
+    <string name="tar_until_end">Да канца TAR</string>
+    <string name="tar_terminal_time">Час тэрмінала · %1$s</string>
+    <string name="tar_copy">Скапіраваць код TAR</string>
+    <string name="tar_copied">Код TAR скапіраваны</string>
+    <string name="trip_stale_offline">Няма злучэння · апошняе абнаўленне %1$s</string>
+    <string name="trip_stale_failed">Не ўдалося абнавіць · апошняе абнаўленне %1$s</string>
+    <string name="trip_stale_no_details">Не ўдалося абнавіць · даныя рэйса яшчэ не загружаны</string>
+    <string name="tar_channel">Папярэджанні TAR</string>
+    <string name="tar_channel_description">Гучыць за 60, 30, 15 і 5 хвілін да канца акна запісу на тэрмінал.</string>
+    <string name="tar_warning_title">TAR %1$s · засталося %2$d хв</string>
+    <string name="tar_warning_body">%1$s · акно заканчваецца ў %2$s (%3$s)</string>
+</resources>

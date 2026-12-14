@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="exec_blocked_documents">
+        <item quantity="one">Avval %d ta majburiy hujjatni yuboring</item>
+        <item quantity="other">Avval %d ta majburiy hujjatni yuboring</item>
+    </plurals>
+    <string name="exec_blocked_generic">Avval majburiy hujjatlarni yuboring.</string>
+    <string name="exec_upload_documents">HUJJATLARNI YUBORISH</string>
+    <string name="required_documents_title">Keyingi qadamdan oldin kerak</string>
+    <string name="required_documents_upload">Yuborish</string>
+    <string name="error_documents_required">Avval majburiy hujjatlarni yuboring. Qadam qayd etilmadi.</string>
+    <string name="coordinate_latitude">Kenglik</string>
+    <string name="coordinate_longitude">Uzunlik</string>
+    <string name="coordinates_copy">Koordinatalarni nusxalash</string>
+    <string name="coordinates_copied">Koordinatalar nusxalandi.</string>
+</resources>

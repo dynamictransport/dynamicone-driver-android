@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trailer_title">Причіп</string>
+    <string name="trailer_question">Який причіп у вашого тягача?</string>
+    <string name="trailer_change_hint">Щоб змінити причіп, виберіть інший.</string>
+    <string name="trailer_planned">Запланований</string>
+    <string name="trailer_search">Пошук за номером</string>
+    <string name="trailer_search_clear">Очистити пошук</string>
+    <string name="trailer_no_match">За вашим запитом причепів не знайдено.</string>
+    <string name="trailer_confirm">ПІДТВЕРДИТИ ПРИЧІП</string>
+    <string name="trailer_confirmed_banner">Підтверджено: %1$s</string>
+    <string name="trailer_confirmed_banner_at">Підтверджено: %1$s · %2$s</string>
+    <string name="trailer_confirmed_label">Причіп (підтверджено)</string>
+    <string name="trailer_confirmed_message">Причіп підтверджено.</string>
+    <string name="trailer_locked">Рейс розпочато: тут причіп змінити не можна.</string>
+    <string name="trailer_none_title">У списку немає активних причепів</string>
+    <string name="trailer_none_body">Зателефонуйте в офіс. Застосунок не може додати причіп.</string>
+    <string name="trailer_required_hint">Перед початком підтвердьте причіп вашого тягача.</string>
+    <string name="trailer_select_action">ВИБРАТИ ПРИЧІП</string>
+</resources>

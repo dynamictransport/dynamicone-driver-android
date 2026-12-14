@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_messages">Xabarlar</string>
+    <string name="notification_new_message">Yangi xabar</string>
+    <string name="notifications_blocked">Bildirishnomalar o‘chiq. Yangi xabarlardan xabardor bo‘lish uchun ularni yoqing.</string>
+    <string name="notifications_enable">Yoqish</string>
+    <string name="push_message_title_trip">Reys %1$s: yangi xabar</string>
+    <string name="push_message_title_general">Ofisdan yangi xabar</string>
+    <string name="push_message_body">Ochish uchun bosing.</string>
+</resources>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Кадравыя дакументы на подпіс (docs/17) -->
+    <string name="nav_hr_documents">Дакументы</string>
+    <string name="hr_documents_title">Мае кадравыя дакументы</string>
+    <string name="hr_pending_header">Чакаюць вашага подпісу</string>
+    <string name="hr_signed_header">Падпісаныя</string>
+    <string name="hr_none_pending">Няма дакументаў на подпіс.</string>
+    <string name="hr_none_signed">Вы яшчэ не падпісалі ў праграме ніводнага дакумента.</string>
+    <string name="hr_access_removed">Ваш уліковы запіс больш не можа падпісваць дакументы ў праграме. Звяжыцеся з офісам.</string>
+
+    <string name="hr_due_later">Падпісаць да %1$s</string>
+    <string name="hr_due_today">Апошні дзень сёння, %1$s</string>
+    <string name="hr_due_tomorrow">Апошні дзень заўтра, %1$s</string>
+    <string name="hr_overdue">Тэрмін мінуў (%1$s)</string>
+    <string name="hr_no_deadline">Без тэрміну</string>
+    <string name="hr_state_waiting">Падпісана на тэлефоне, чакае адпраўкі</string>
+    <string name="hr_state_waiting_access">Падпісана на тэлефоне. Сервер пакуль не прымае дакументы ад гэтага ўліковага запісу; яны будуць адпраўлены пазней.</string>
+    <string name="hr_state_failed">Не прынята: падпішыцеся зноў</string>
+    <string name="hr_withdrawn">Офіс адклікаў гэты дакумент. Падпісваць яго не трэба.</string>
+    <string name="hr_missing">Гэты дакумент больш недаступны.</string>
+
+    <string name="hr_signed_at">Падпісана: %1$s</string>
+    <string name="hr_signed_language">Падпісаная версія: %1$s</string>
+    <string name="hr_version">Версія %1$s</string>
+    <string name="hr_sent_at">Адпраўлена: %1$s</string>
+    <string name="hr_reference_language">Калі моўныя версіі адрозніваюцца, дзейнічае версія на мове: %1$s.</string>
+    <string name="hr_language_label">Мова дакумента</string>
+    <string name="hr_language_multi">Усе мовы</string>
+
+    <string name="hr_scroll_to_sign">Прачытайце дакумент да канца, каб падпісаць яго</string>
+    <string name="hr_page_of">Старонка %1$d з %2$d</string>
+    <string name="hr_page_zoom">Націсніце на старонку, каб павялічыць яе</string>
+    <string name="hr_zoom_close">Закрыць</string>
+    <string name="hr_content_loading">Загрузка дакумента…</string>
+    <string name="hr_content_offline">Не ўдалося спампаваць дакумент. Праверце злучэнне з інтэрнэтам.</string>
+    <string name="hr_content_integrity">Спампаваны файл пашкоджаны. Паспрабуйце зноў.</string>
+    <string name="hr_content_open_failed">Дакумент нельга паказаць на гэтым тэлефоне. Звяжыцеся з офісам.</string>
+
+    <string name="hr_declaration_title">Заява</string>
+    <string name="hr_declaration_accept">Я прачытаў(-ла) і зразумеў(-ла) дакумент</string>
+    <string name="hr_signature_title">Падпішыцеся пальцам</string>
+    <string name="hr_signature_hint">Намалюйце свой подпіс у полі.</string>
+    <string name="hr_signature_pad">Поле для подпісу</string>
+    <string name="hr_signature_clear">Ачысціць</string>
+    <string name="hr_sign_action">ПАДПІСАЦЬ І АДПРАВІЦЬ</string>
+    <string name="hr_sign_needs">Пастаўце адзнаку і падпішыцеся, каб працягнуць.</string>
+
+    <string name="hr_signed_success">Ваш подпіс запісаны.</string>
+    <string name="hr_saved_offline">Захавана на тэлефоне. Будзе адпраўлена аўтаматычна, калі з’явіцца інтэрнэт.</string>
+    <string name="hr_already_signed">Гэты дакумент ужо падпісаны.</string>
+    <string name="hr_failure_changed">Офіс змяніў дакумент. Прачытайце новую версію і падпішыцеся зноў.</string>
+    <string name="hr_failure_signature">Подпіс не прыняты. Падпішыцеся зноў.</string>
+    <string name="hr_failure_language">Гэта моўная версія больш недаступная. Выберыце іншую мову.</string>
+    <string name="hr_failure_rejected">Сервер не прыняў подпіс. Падпішыцеся зноў або звяжыцеся з офісам.</string>
+
+    <string name="hr_open_receipt">АДКРЫЦЬ ПАДПІСАНЫ PDF</string>
+    <string name="hr_receipt_pending">Падпісаны PDF рыхтуецца. Паспрабуйце зноў праз некалькі хвілін.</string>
+
+    <plurals name="hr_banner_pending">
+        <item quantity="one">%1$d дакумент чакае вашага подпісу</item>
+        <item quantity="few">%1$d дакументы чакаюць вашага подпісу</item>
+        <item quantity="many">%1$d дакументаў чакаюць вашага подпісу</item>
+        <item quantity="other">%1$d дакумента чакае вашага подпісу</item>
+    </plurals>
+    <string name="hr_banner_open">Адкрыць</string>
+    <plurals name="hr_badge">
+        <item quantity="one">%1$d дакумент на подпіс</item>
+        <item quantity="few">%1$d дакументы на подпіс</item>
+        <item quantity="many">%1$d дакументаў на подпіс</item>
+        <item quantity="other">%1$d дакумента на подпіс</item>
+    </plurals>
+
+    <!-- Апавяшчэнні -->
+    <string name="notification_channel_hr_documents">Дакументы на подпіс</string>
+    <string name="push_hr_document_title">Новы дакумент на подпіс</string>
+    <string name="push_hr_document_body">Націсніце, каб прачытаць і падпісаць.</string>
+    <string name="push_hr_document_reminder_title">Напамін: дакумент на подпіс</string>
+    <string name="push_hr_document_reminder_body">Тэрмін подпісу набліжаецца.</string>
+    <string name="push_hr_document_overdue_title">Тэрмін подпісу мінуў</string>
+    <string name="push_hr_document_overdue_body">Прачытайце і падпішыце дакумент.</string>
+</resources>
