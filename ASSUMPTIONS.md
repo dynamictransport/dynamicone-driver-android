@@ -588,7 +588,8 @@ Kullanıcı isteği: şoförlerin telefondaki *Mesai başlat* özelliği kaldır
   ekranında ve bildiriminde *Mesaiyi başlat* yoktur; baskın aksiyon *Alarmı kapat* olur, bildirime dokunmak yalnızca
   uygulamayı açar.
 - **M3 — Ana ekran:** Mesai izlenmiyorken mesai satırı hiç gösterilmez ("Mesai takibi henüz bağlı değil" yazısı da yok).
-- **M4 — Cihaz ayrımı yok (varsayım):** Bayrak derleme düzeyindedir; telefon ve tablet aynı APK'yı kullandığı için
-  tablette de kapanır. Yalnızca tablette açık kalması istenirse tablet derlemesine `-Papp.shiftStart=true` verilir.
+- **M4 — Her cihazda kapalı (kullanıcı kararı 14.12.2026):** Mesai başlatma telefonda da tablette de yoktur; bayrak
+  derleme düzeyindedir ve hiçbir derlemeye `-Papp.shiftStart=true` verilmez. Tablet derlemeleri takograf kartı ve
+  dinlenme alarmı için `-Papp.driverShift=true` almaya devam eder.
 - **M5 — Bekleyen kayıtlar:** Güncellemeden önce telefonda bekleyen mesai başlat/bitir kayıtları silinmez, gönderilmeye
   devam eder. Sunucuda açık kalan bir mesai uygulamadan bitirilemez; backend'in bunu kendiliğinden kapatıp kapatmadığı doğrulanmadı.
