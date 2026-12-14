@@ -301,7 +301,7 @@ olmadan uygulama ~30 dakikada bir, uygulama açılınca ve bağlantı gelince ok
 - `app.driverShift=true` (ör. `-Papp.driverShift=true`): şoför modülünde takograf kartı, dinlenme alarmı, NFC + kontrol ile
   mesai başlatma ve mesai bitirme açılır. Sunucu `GET shift` için `404` (api_disabled değil) dönerse mesai "sunucuya bağlı
   değil" gösterilir. Demo modunda bu akış yoktur (sahte veri üretilmez).
-- `app.shiftStart=false` (varsayılan, kullanıcı kararı 14.12.2026): şoförler uygulamaya alışana kadar *MESAİ BAŞLAT*
+- `app.shiftStart=false` (varsayılan, kullanıcı kararı 14.12.2026; telefon ve tablet, her derleme): şoförler uygulamaya alışana kadar *MESAİ BAŞLAT*
   (NFC + günlük kontrol) ve mesai bitirme kapalıdır. `app.driverShift=true` ile takograf kartı ve dinlenme alarmı
   çalışmaya devam eder; mesai izlenmez, sefer işlemleri mesaiye bağlı değildir, ana ekranda mesai satırı ve alarmda
   *Mesaiyi başlat* yoktur. Telefonda daha önce bekleyen mesai başlat/bitir kayıtları yine gönderilir. Yeniden açmak için
