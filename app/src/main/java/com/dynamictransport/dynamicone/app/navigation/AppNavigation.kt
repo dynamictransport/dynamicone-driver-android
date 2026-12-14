@@ -700,7 +700,7 @@ private fun NotificationEffects(
     // The wake-up alarm opens the daily shift start.
     LaunchedEffect(startShiftRequest, driver) {
         if (!startShiftRequest) return@LaunchedEffect
-        if (driver) navController.navigate(StartShiftDestination) { launchSingleTop = true }
+        if (driver && routingViewModel.shiftStartEnabled) navController.navigate(StartShiftDestination) { launchSingleTop = true }
         routingViewModel.onStartShiftRequestHandled()
     }
 

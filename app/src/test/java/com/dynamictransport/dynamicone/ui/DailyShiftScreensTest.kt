@@ -347,6 +347,28 @@ class DailyShiftScreensTest {
     }
 
     @Test
+    fun wakeUpAlarmWithoutShiftStartOffersOnlyStopAndSnooze() {
+        composeRule.setContent {
+            DynamicOneTheme(darkTheme = false) {
+                RestAlarmScreen(
+                    restEnd = TEST_NOW,
+                    test = false,
+                    onStartShift = null,
+                    onSnooze = { calls += "snooze" },
+                    onStop = { calls += "stop" },
+                    now = TEST_NOW.plusSeconds(60),
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertDoesNotExist()
+        composeRule.onNodeWithText("START SHIFT", substring = true, ignoreCase = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("rest_alarm_stop").assertHeightIsAtLeast(64.dp).performClick()
+        composeRule.onNodeWithTag("rest_alarm_snooze").performClick()
+        assertEquals(listOf("stop", "snooze"), calls)
+    }
+
+    @Test
     fun dailyShiftCanEndDuringATripAndShowsARejectedStart() {
         composeRule.setContent {
             DynamicOneTheme(darkTheme = false) {

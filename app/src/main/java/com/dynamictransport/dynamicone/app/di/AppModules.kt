@@ -282,6 +282,9 @@ private fun isDemoMode(): Boolean = BackendModeResolver.current == BackendMode.D
 /** Driver API daily shift (docs/16): real backend and `app.driverShift=true` only; the demo keeps its simple shift. */
 private fun isDriverShift(): Boolean = BuildConfig.DRIVER_SHIFT_ENABLED && !isDemoMode()
 
+/** Starting the daily shift in the app (`app.shiftStart`); without it the shift is not tracked and gates no trip work. */
+private fun isShiftStart(): Boolean = BuildConfig.SHIFT_START_ENABLED && isDriverShift()
+
 /** Device management (docs/29): real backend and `app.deviceManagement=true` only. */
 private fun isDeviceManagement(): Boolean = BuildConfig.DEVICE_MANAGEMENT_ENABLED && !isDemoMode()
 
@@ -325,6 +328,7 @@ object AppModule {
         override val versionName: String = BuildConfig.VERSION_NAME
         override val isPushConfigured: Boolean = BuildConfig.PUSH_CONFIGURED
         override val isDriverShiftEnabled: Boolean = isDriverShift()
+        override val isShiftStartEnabled: Boolean = isShiftStart()
         override val isDeviceManagementEnabled: Boolean = isDeviceManagement()
     }
 }
@@ -569,7 +573,9 @@ object RepositoryModule {
         daily: Provider<ApiShiftRepository>,
     ): ShiftRepository = when {
         isDemoMode() -> demo.get()
-        isDriverShift() -> daily.get()
+        isShiftStart() -> daily.get()
+        // Shift start switched off: not tracked. Starts and ends already stored on the phone are still sent
+        // (DailyShiftRepository below stays the Driver API one).
         else -> real.get()
     }
 

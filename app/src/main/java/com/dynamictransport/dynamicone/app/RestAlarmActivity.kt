@@ -22,6 +22,7 @@ import com.dynamictransport.dynamicone.feature.restalarm.RestAlarmScreen
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
+import com.dynamictransport.dynamicone.domain.repository.AppInfo
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -31,6 +32,9 @@ class RestAlarmActivity : ComponentActivity() {
 
     @Inject
     lateinit var controller: RestAlarmController
+
+    @Inject
+    lateinit var appInfo: AppInfo
 
     private data class Shown(val rest: RestWindow, val test: Boolean)
 
@@ -48,7 +52,11 @@ class RestAlarmActivity : ComponentActivity() {
                     RestAlarmScreen(
                         restEnd = rest.end,
                         test = test,
-                        onStartShift = { answer { controller.stop(rest); startActivity(RestAlarmIntents.startShift(this)) } },
+                        onStartShift = if (appInfo.isShiftStartEnabled) {
+                            { answer { controller.stop(rest); startActivity(RestAlarmIntents.startShift(this)) } }
+                        } else {
+                            null
+                        },
                         onSnooze = { answer { controller.snooze(rest) } },
                         onStop = { answer { if (test) controller.stopTest() else controller.stop(rest) } },
                     )

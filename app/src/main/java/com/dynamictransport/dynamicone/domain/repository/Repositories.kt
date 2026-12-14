@@ -518,6 +518,12 @@ interface AppInfo {
     /** Driver daily shift with tachograph rest, wake-up alarm and vehicle check (`app.driverShift`, docs/16). */
     val isDriverShiftEnabled: Boolean get() = false
 
+    /**
+     * The driver starts the daily shift at the vehicle (tag + daily check) and trip work waits for it (`app.shiftStart`).
+     * False: the tachograph card and the rest alarm of [isDriverShiftEnabled] stay, the shift is not tracked.
+     */
+    val isShiftStartEnabled: Boolean get() = false
+
     /** Device management and remote screen sessions (`app.deviceManagement`, docs/29); never in the demo. */
     val isDeviceManagementEnabled: Boolean get() = false
 }

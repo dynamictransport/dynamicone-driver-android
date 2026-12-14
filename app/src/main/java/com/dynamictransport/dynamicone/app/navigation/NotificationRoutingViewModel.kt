@@ -23,6 +23,9 @@ class NotificationRoutingViewModel @Inject constructor(
     /** The wake-up alarm opened the app on the daily shift start. */
     val startShiftRequest: StateFlow<Boolean> = navigation.startShiftRequested
 
+    /** False: the shift start is switched off (`app.shiftStart`); the alarm then only opens the app. */
+    val shiftStartEnabled: Boolean get() = appInfo.isShiftStartEnabled
+
     /** A personnel document notification asked to open this document (docs/17). */
     val documentRequest: StateFlow<String?> = navigation.documentRequest
 

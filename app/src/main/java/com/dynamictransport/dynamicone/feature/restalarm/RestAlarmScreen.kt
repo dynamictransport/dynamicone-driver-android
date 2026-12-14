@@ -43,13 +43,14 @@ import java.time.Instant
 
 /**
  * Full screen over the lock screen when the rest ends: one dominant action (start the shift), snooze and stop.
- * A test alarm only offers stop.
+ * A test alarm only offers stop. Without [onStartShift] (shift start switched off, `app.shiftStart`) stopping is the
+ * dominant action.
  */
 @Composable
 fun RestAlarmScreen(
     restEnd: Instant,
     test: Boolean,
-    onStartShift: () -> Unit,
+    onStartShift: (() -> Unit)?,
     onSnooze: () -> Unit,
     onStop: () -> Unit,
     now: Instant = rememberCurrentInstant(),
@@ -107,13 +108,23 @@ fun RestAlarmScreen(
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.CardGap), modifier = Modifier.fillMaxWidth()) {
-                if (!test) {
+                if (!test && onStartShift != null) {
                     PrimaryActionButton(
                         text = stringResource(R.string.rest_alarm_start_shift),
                         onClick = onStartShift,
                         icon = Icons.Filled.PlayCircle,
                         modifier = Modifier.testTag(PRIMARY_ACTION_TAG),
                     )
+                }
+                if (!test && onStartShift == null) {
+                    PrimaryActionButton(
+                        text = stringResource(R.string.rest_alarm_stop),
+                        onClick = onStop,
+                        icon = Icons.Filled.AlarmOff,
+                        modifier = Modifier.testTag("rest_alarm_stop"),
+                    )
+                }
+                if (!test) {
                     SecondaryActionButton(
                         text = stringResource(R.string.rest_alarm_snooze),
                         onClick = onSnooze,
@@ -121,12 +132,14 @@ fun RestAlarmScreen(
                         modifier = Modifier.testTag("rest_alarm_snooze"),
                     )
                 }
-                SecondaryActionButton(
-                    text = stringResource(R.string.rest_alarm_stop),
-                    onClick = onStop,
-                    icon = Icons.Filled.AlarmOff,
-                    modifier = Modifier.testTag("rest_alarm_stop"),
-                )
+                if (test || onStartShift != null) {
+                    SecondaryActionButton(
+                        text = stringResource(R.string.rest_alarm_stop),
+                        onClick = onStop,
+                        icon = Icons.Filled.AlarmOff,
+                        modifier = Modifier.testTag("rest_alarm_stop"),
+                    )
+                }
             }
         }
     }

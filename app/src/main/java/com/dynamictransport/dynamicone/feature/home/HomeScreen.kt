@@ -352,20 +352,24 @@ private fun DriverHeader(
             onShowOnMap = { point -> onShowVehicleOnMap(point, mapLabel) },
             onRetry = onRetryVehiclePosition,
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .clickable(onClick = onOpenShift),
-        ) {
-            Text(
-                text = shiftLine(state.shift, now),
-                style = MaterialTheme.typography.bodyLarge,
-                color = DriverTheme.colors.muted,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            Spacer(Modifier.width(8.dp))
-            SyncStateBadge(state.shift.syncState)
+        // No shift line while the shift is not tracked (shift start switched off, `app.shiftStart`).
+        if (state.shift.isTracked) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clickable(onClick = onOpenShift)
+                    .testTag("home_shift_line"),
+            ) {
+                Text(
+                    text = shiftLine(state.shift, now),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = DriverTheme.colors.muted,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Spacer(Modifier.width(8.dp))
+                SyncStateBadge(state.shift.syncState)
+            }
         }
         Text(
             text = state.lastSyncAt?.let { stringResource(R.string.sync_last, DriverFormats.time(it)) }

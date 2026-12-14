@@ -317,6 +317,7 @@ class FakeAppInfo(
     override val isDemoMode: Boolean = false,
     override val versionName: String = "0.1.0-test",
     override val isDriverShiftEnabled: Boolean = false,
+    override val isShiftStartEnabled: Boolean = false,
     override val isDeviceManagementEnabled: Boolean = false,
     override val isPushConfigured: Boolean = false,
 ) : AppInfo

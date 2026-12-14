@@ -145,6 +145,19 @@ class HomeScreenTest {
     }
 
     @Test
+    fun shiftLineIsShownOnlyForATrackedShift() {
+        setHome(homeState(trip = null, primary = null))
+        composeRule.onNodeWithTag("home_shift_line").assertExists()
+    }
+
+    @Test
+    fun untrackedShiftShowsNoShiftLineOnHome() {
+        // Shift start switched off (app.shiftStart=false): nothing about the shift, not even "not connected".
+        setHome(homeState(trip = null, primary = null, shift = Shift.Unavailable))
+        composeRule.onNodeWithTag("home_shift_line").assertDoesNotExist()
+    }
+
+    @Test
     fun reportProblemTileIsActive() {
         setHome(homeState(null, PrimaryAction.EndShift))
 

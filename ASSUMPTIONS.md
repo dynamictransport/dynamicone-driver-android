@@ -577,3 +577,18 @@ kuralı). `me/payroll` yanıtındaki `languageCode` uygulamada kullanılmaz.
 - **D7 — Metin:** `payroll_unpublished` artık "yayınlanmadı" değil "erişime açık değil" der (finans kapatmış da
   olabilir).
 
+## Mesai başlatmanın geçici olarak kapatılması (14.12.2026)
+
+Kullanıcı isteği: şoförlerin telefondaki *Mesai başlat* özelliği kaldırılsın; şoförler uygulamaya alıştıktan sonra yeniden açılacak.
+
+- **M1 — Kapsam:** Kod silinmedi; yeni derleme bayrağı `app.shiftStart` (varsayılan `false`). Kapalıyken mesai "izlenmiyor"
+  sayılır (`Shift.Unavailable`): *MESAİ BAŞLAT* / mesai bitirme, NFC etiketi ve günlük araç kontrolü görünmez, sefer
+  işlemleri mesaiyi beklemez.
+- **M2 — Kalanlar (varsayım):** Takograf kartı ve dinlenme alarmı (`app.driverShift=true`) çalışmaya devam eder. Alarm
+  ekranında ve bildiriminde *Mesaiyi başlat* yoktur; baskın aksiyon *Alarmı kapat* olur, bildirime dokunmak yalnızca
+  uygulamayı açar.
+- **M3 — Ana ekran:** Mesai izlenmiyorken mesai satırı hiç gösterilmez ("Mesai takibi henüz bağlı değil" yazısı da yok).
+- **M4 — Cihaz ayrımı yok (varsayım):** Bayrak derleme düzeyindedir; telefon ve tablet aynı APK'yı kullandığı için
+  tablette de kapanır. Yalnızca tablette açık kalması istenirse tablet derlemesine `-Papp.shiftStart=true` verilir.
+- **M5 — Bekleyen kayıtlar:** Güncellemeden önce telefonda bekleyen mesai başlat/bitir kayıtları silinmez, gönderilmeye
+  devam eder. Sunucuda açık kalan bir mesai uygulamadan bitirilemez; backend'in bunu kendiliğinden kapatıp kapatmadığı doğrulanmadı.

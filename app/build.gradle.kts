@@ -45,6 +45,9 @@ val mobileApiEnabled = providers.gradleProperty("app.mobileApi").getOrElse("true
 // Driver daily shift (docs/16_DRIVER_SHIFT_REST_AND_VEHICLE_CHECK.md): tachograph rest, wake-up alarm, vehicle tag and
 // daily check. Until the backend serves the endpoints, `app.driverShift=false` keeps the shift "not connected".
 val driverShiftEnabled = providers.gradleProperty("app.driverShift").getOrElse("false").toBoolean()
+// Starting the daily shift in the app (vehicle tag + daily check). Off since 14.12.2026 until the drivers are used to
+// the app: with `app.shiftStart=false` the tachograph card and the rest alarm of `app.driverShift` stay, the shift start does not.
+val shiftStartEnabled = providers.gradleProperty("app.shiftStart").getOrElse("false").toBoolean()
 
 // Device management and remote screen sessions (docs/29_DEVICE_MANAGEMENT.md). `app.deviceManagement=false` removes
 // the feature from the running app: nothing is scheduled or shown.
@@ -68,13 +71,14 @@ android {
         applicationId = dynamicOneApplicationId
         minSdk = 26
         targetSdk = 37
-        versionCode = 12
-        versionName = "0.5.4"
+        versionCode = 13
+        versionName = "0.5.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "PUSH_CONFIGURED", pushConfigured.toString())
         buildConfigField("boolean", "MOBILE_API_ENABLED", mobileApiEnabled.toString())
         buildConfigField("boolean", "DRIVER_SHIFT_ENABLED", driverShiftEnabled.toString())
+        buildConfigField("boolean", "SHIFT_START_ENABLED", shiftStartEnabled.toString())
         buildConfigField("boolean", "DEVICE_MANAGEMENT_ENABLED", deviceManagementEnabled.toString())
     }
 

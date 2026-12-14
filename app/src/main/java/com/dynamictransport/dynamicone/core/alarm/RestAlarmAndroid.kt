@@ -27,6 +27,7 @@ import com.dynamictransport.dynamicone.core.common.ApplicationScope
 import com.dynamictransport.dynamicone.core.push.EXTRA_TYPE
 import com.dynamictransport.dynamicone.core.push.TYPE_START_SHIFT
 import com.dynamictransport.dynamicone.domain.model.RestWindow
+import com.dynamictransport.dynamicone.domain.repository.AppInfo
 import com.dynamictransport.dynamicone.domain.rules.RestAlarmMode
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -177,6 +178,7 @@ class AndroidRestAlarmPermissions @Inject constructor(
 @Singleton
 class AndroidRestAlarmNotifier @Inject constructor(
     @param:ApplicationContext private val context: Context,
+    private val appInfo: AppInfo,
 ) : RestAlarmNotifier {
 
     private val manager = NotificationManagerCompat.from(context)
@@ -239,7 +241,9 @@ class AndroidRestAlarmNotifier @Inject constructor(
             .setDeleteIntent(action(RestAlarmIntents.ACTION_STOP, rest, test))
             .setAutoCancel(!alarm)
         if (!test) {
-            builder.addAction(0, context.getString(R.string.rest_alarm_start_shift), startShift(rest))
+            if (appInfo.isShiftStartEnabled) {
+                builder.addAction(0, context.getString(R.string.rest_alarm_start_shift), startShift(rest))
+            }
             builder.addAction(0, context.getString(R.string.rest_alarm_snooze), action(RestAlarmIntents.ACTION_SNOOZE, rest, test))
         }
         builder.addAction(0, context.getString(R.string.rest_alarm_stop), action(RestAlarmIntents.ACTION_STOP, rest, test))
@@ -266,7 +270,10 @@ class AndroidRestAlarmNotifier @Inject constructor(
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    /** The app opens on the shift start; the activity stops the ringing (MainActivity). */
+    /**
+     * The app opens on the shift start; the activity stops the ringing (MainActivity). With the shift start switched
+     * off (`app.shiftStart`) the app only opens (AppNavigation).
+     */
     private fun startShift(rest: RestWindow): PendingIntent = PendingIntent.getActivity(
         context,
         REQUEST_START,
