@@ -102,7 +102,7 @@ class DeviceCredentialStore @Inject constructor(
     }
 }
 
-/** What the phone remembers between check-ins; no secrets. */
+/** What the phone remembers between check-ins; no credentials. */
 @Singleton
 class DeviceManagementStateStore @Inject constructor(
     @param:DeviceManagementDataStore private val dataStore: DataStore<Preferences>,
@@ -133,6 +133,17 @@ class DeviceManagementStateStore @Inject constructor(
 
     suspend fun setAccountPushActive(active: Boolean) {
         dataStore.edit { it[ACCOUNT_PUSH_ACTIVE] = active }
+    }
+
+    /**
+     * The push token the last check-in could read (docs/29 §3.2). A check-in that cannot read it now sends this one:
+     * the server forgets the phone's token when a check-in carries none, and then no command reaches the phone before
+     * its next check-in. An address, not a credential; never logged.
+     */
+    suspend fun lastPushToken(): String? = dataStore.data.first()[LAST_PUSH_TOKEN]
+
+    suspend fun setLastPushToken(token: String) {
+        if (dataStore.data.first()[LAST_PUSH_TOKEN] != token) dataStore.edit { it[LAST_PUSH_TOKEN] = token }
     }
 
     /** `dataPeriodStart` of the last policy the phone holds, as the server wrote it (docs/29 §6.5). */
@@ -193,6 +204,7 @@ class DeviceManagementStateStore @Inject constructor(
             it.remove(POLICY_VERSION)
             it.remove(DATA_PERIOD_START)
             it.remove(TRACK_LOCATION)
+            it.remove(LAST_PUSH_TOKEN)
         }
     }
 
@@ -208,6 +220,7 @@ class DeviceManagementStateStore @Inject constructor(
         private val TRACK_LOCATION = booleanPreferencesKey("track_location")
         private val METERED_PACKAGES = stringPreferencesKey("metered_data_disabled_packages")
         private val MOBILE_DATA_RESTRICTED = booleanPreferencesKey("mobile_data_restricted")
+        private val LAST_PUSH_TOKEN = stringPreferencesKey("last_push_token")
         private val WALLPAPER_ID = stringPreferencesKey("wallpaper_id_applied")
         private val HIDDEN_PACKAGES = stringPreferencesKey("hidden_packages")
         private const val PACKAGE_SEPARATOR = "\n"

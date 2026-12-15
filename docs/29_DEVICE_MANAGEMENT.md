@@ -91,6 +91,10 @@ start, on a `device.command` push, and after finishing a command.
 }
 ```
 
+`pushToken` (app 0.6.1): when Firebase cannot give the token in time, the app sends the token of its last
+check-in instead of `null`; `null` only from a phone that never had one. The server drops its stored token on
+`null` and then sends no `device.command` push (docs/12 row 24).
+
 `200`:
 
 ```json
