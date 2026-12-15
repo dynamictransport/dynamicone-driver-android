@@ -38,7 +38,7 @@
     <string name="hr_signature_hint">İmzanızı xanada çəkin.</string>
     <string name="hr_signature_pad">İmza xanası</string>
     <string name="hr_signature_clear">Təmizlə</string>
-    <string name="hr_sign_action">İMZALA VƏ GÖNDƏR</string>
+    <string name="hr_sign_action">İmzala və göndər</string>
     <string name="hr_sign_needs">Davam etmək üçün xananı işarələyin və imzalayın.</string>
     <string name="hr_signed_success">İmzanız qeydə alındı.</string>
     <string name="hr_saved_offline">Telefonda saxlanıldı. İnternet olanda avtomatik göndəriləcək.</string>
@@ -47,7 +47,7 @@
     <string name="hr_failure_signature">İmza qəbul edilmədi. Yenidən imzalayın.</string>
     <string name="hr_failure_language">Bu dil versiyası artıq yoxdur. Başqa dil seçin.</string>
     <string name="hr_failure_rejected">Server imzanı qəbul etmədi. Yenidən imzalayın və ya ofislə əlaqə saxlayın.</string>
-    <string name="hr_open_receipt">İMZALANMIŞ PDF-İ AÇ</string>
+    <string name="hr_open_receipt">İmzalanmış PDF-i aç</string>
     <string name="hr_receipt_pending">İmzalanmış PDF hazırlanır. Bir neçə dəqiqədən sonra yenidən cəhd edin.</string>
     <plurals name="hr_banner_pending">
         <item quantity="one">%1$d sənəd imzanızı gözləyir</item>

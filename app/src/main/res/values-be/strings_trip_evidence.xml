@@ -8,7 +8,7 @@
         <item quantity="other">Спачатку загрузіце %d абавязковага дакумента</item>
     </plurals>
     <string name="exec_blocked_generic">Спачатку загрузіце абавязковыя дакументы.</string>
-    <string name="exec_upload_documents">ЗАГРУЗІЦЬ ДАКУМЕНТЫ</string>
+    <string name="exec_upload_documents">Загрузіць дакументы</string>
     <string name="required_documents_title">Патрэбна перад наступным крокам</string>
     <string name="required_documents_upload">Загрузіць</string>
     <string name="error_documents_required">Спачатку загрузіце абавязковыя дакументы. Крок не запісаны.</string>

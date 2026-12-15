@@ -10,7 +10,7 @@
     <string name="wake_up_reason_trip_changed">Ваш рейс изменился.</string>
     <string name="wake_up_reason_other">Вы нужны офису прямо сейчас.</string>
     <string name="wake_up_trip">Рейс %1$s</string>
-    <string name="wake_up_acknowledge">Я НЕ СПЛЮ</string>
+    <string name="wake_up_acknowledge">Я не сплю</string>
     <string name="wake_up_office">Офис</string>
     <string name="wake_up_home_ringing">%1$s вызывает вас</string>
     <string name="wake_up_home_acknowledged_pending">%1$s вызывал(а) · %2$s · ответ ожидает отправки</string>
@@ -21,5 +21,5 @@
     <string name="wake_up_permission_full_screen">Вызов не может открыться поверх экрана блокировки.</string>
     <string name="wake_up_permission_battery">Вызов может прийти с опозданием: оптимизация батареи ограничивает приложение.</string>
     <string name="wake_up_permission_dnd">Вызов не будет слышен, пока режим «Не беспокоить» установлен на полную тишину.</string>
-    <string name="wake_up_permission_open">РАЗРЕШИТЬ</string>
+    <string name="wake_up_permission_open">Разрешить</string>
 </resources>

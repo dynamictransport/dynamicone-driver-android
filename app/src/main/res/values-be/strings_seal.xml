@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Экспартная пагрузка: нумар і фота пломбы для кожнага кантэйнера (docs/27). -->
 <resources>
-    <string name="exec_confirm_loading">ПАГРУЗКА ЗАВЕРШАНА</string>
-    <string name="exec_record_seal">ЗАХАВАЦЬ НУМАР ПЛОМБЫ</string>
+    <string name="exec_confirm_loading">Пагрузка завершана</string>
+    <string name="exec_record_seal">Захаваць нумар пломбы</string>
     <string name="receipt_confirm_loading">Пагрузка пацверджана</string>
     <string name="receipt_record_seal">Нумар пломбы запісаны</string>
     <string name="seal_loading_hint">Пацвердзіце, калі пагрузка фактычна завершана. Гэты пункт закрывае лагіст.</string>
@@ -14,7 +14,7 @@
     <string name="seal_number_label">Нумар пломбы</string>
     <string name="seal_number_recorded">Захавана: %1$s</string>
     <string name="seal_number_missing">Няма нумара пломбы</string>
-    <string name="seal_save">ЗАХАВАЦЬ НУМАР ПЛОМБЫ</string>
+    <string name="seal_save">Захаваць нумар пломбы</string>
     <string name="seal_saved">Нумар пломбы захаваны.</string>
     <string name="seal_photo_label">Фота пломбы</string>
     <string name="seal_photo_missing">Няма фота</string>
@@ -24,8 +24,8 @@
     <string name="seal_photo_rejected">Адхілена — загрузіце зноў</string>
     <string name="seal_photo_unknown">Статус невядомы</string>
     <string name="seal_photo_no_slot">У гэтым плане няма месца для фота</string>
-    <string name="seal_photo_take">СФАТАГРАФАВАЦЬ ПЛОМБУ</string>
-    <string name="seal_photo_retake">ЗАГРУЗІЦЬ ФОТА ЗНОЎ</string>
+    <string name="seal_photo_take">Сфатаграфаваць пломбу</string>
+    <string name="seal_photo_retake">Загрузіць фота зноў</string>
     <string name="seal_photo_replace">Замяніць фота</string>
     <string name="seal_complete">Даныя пломбы поўныя</string>
     <string name="error_seal_number_invalid">Увядзіце нумар пломбы ад 1 да 100 сімвалаў без пераносу радка.</string>

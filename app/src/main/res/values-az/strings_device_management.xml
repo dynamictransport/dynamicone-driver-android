@@ -19,7 +19,7 @@
     <string name="mdm_enrol_title">Bu telefonu qoş</string>
     <string name="mdm_enrol_hint">Ofis sənə 8 simvoldan ibarət kod verir.</string>
     <string name="mdm_enrol_code">Ofisin verdiyi kod</string>
-    <string name="mdm_enrol_submit">QOŞ</string>
+    <string name="mdm_enrol_submit">Qoş</string>
     <string name="mdm_check_in_now">Ofislə indi əlaqə qur</string>
     <string name="mdm_accessibility_title">Ofis toxunuşla kömək etsin</string>
     <string name="mdm_accessibility_hint">Bu aktiv olanda ofis sənin qəbul etdiyin sessiya zamanı sənin əvəzinə telefona toxuna və yaza bilər. Başqa vaxt heç nə etmir.</string>
@@ -33,7 +33,7 @@
     <string name="mdm_channel_sync">Ofislə əlaqə</string>
     <string name="mdm_ring_title">Ofis bu telefonu axtarır</string>
     <string name="mdm_ring_body">Səsi dayandırmaq üçün toxun.</string>
-    <string name="mdm_ring_stop">DAYANDIR</string>
+    <string name="mdm_ring_stop">Dayandır</string>
     <string name="mdm_message_default_title">Ofisdən mesaj</string>
     <string name="mdm_sync_notification">Ofislə əlaqə qurulur…</string>
     <string name="mdm_admin_description">Ofisə bu şirkət telefonunu kilidləməyə və sıfırlamağa imkan verir.</string>
@@ -44,11 +44,11 @@
     <string name="remote_session_request_title_office">Ofis ekranını görmək istəyir</string>
     <string name="remote_session_request_notification">Cavab vermək üçün toxun.</string>
     <string name="remote_session_request_body">Qəbul etsən, sən dayandırana qədər ofis bu ekrandakı hər şeyi görür. İstənilən vaxt bildirişdən dayandıra bilərsən.</string>
-    <string name="remote_session_accept">QƏBUL ET</string>
+    <string name="remote_session_accept">Qəbul et</string>
     <string name="remote_session_decline">İmtina et</string>
     <string name="remote_session_active_title">Ofis ekranını görür</string>
     <string name="remote_session_active_body">Bitirmək üçün Dayandır düyməsinə toxun.</string>
-    <string name="remote_session_stop">DAYANDIR</string>
+    <string name="remote_session_stop">Dayandır</string>
     <string name="remote_control_service_label">DynamicONE uzaqdan kömək</string>
     <string name="remote_control_service_description">Ofis sənə kömək edərkən bu şirkət telefonunda toxunmağa, sürüşdürməyə və yazmağa imkan verir. Yalnız sənin qəbul etdiyin ekran paylaşımı sessiyası zamanı işləyir və başqa vaxt heç nə oxumur.</string>
 </resources>

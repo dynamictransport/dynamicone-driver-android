@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simple stop flow: stops with their photos and one "done" button (docs/32). -->
 <resources>
-    <string name="stop_flow_done">BAJARDIM</string>
-    <string name="stop_flow_take_photo">SURAT: %1$s</string>
+    <string name="stop_flow_done">Bajardim</string>
+    <string name="stop_flow_take_photo">Surat: %1$s</string>
     <string name="stop_flow_photos_title">Bu punktda olinadigan suratlar</string>
     <string name="stop_flow_hint_interchange">Terminal bergan kvitansiya yoki interchange</string>
     <string name="stop_flow_hint_cmr">Imzolangan, sana va vaqti yozilgan CMR</string>
@@ -11,6 +11,6 @@
     <string name="stop_flow_other_add">Boshqa hujjat qo‘shish</string>
     <string name="stop_flow_photo_sent">Surat yuborildi, tekshiruv kutilmoqda.</string>
     <string name="stop_flow_stop_done">Punkt bajarildi.</string>
-    <string name="stop_flow_now">HOZIR</string>
+    <string name="stop_flow_now">Hozir</string>
     <string name="stop_flow_write_office">Ofisga yozish</string>
 </resources>

@@ -43,7 +43,7 @@
     <string name="hr_signature_hint">Draw your signature in the box.</string>
     <string name="hr_signature_pad">Signature box</string>
     <string name="hr_signature_clear">Clear</string>
-    <string name="hr_sign_action">SIGN AND SEND</string>
+    <string name="hr_sign_action">Sign and send</string>
     <string name="hr_sign_needs">Tick the box and sign to continue.</string>
 
     <string name="hr_signed_success">Your signature was recorded.</string>
@@ -54,7 +54,7 @@
     <string name="hr_failure_language">This language version is no longer available. Choose another language.</string>
     <string name="hr_failure_rejected">The server did not accept the signature. Sign again or contact the office.</string>
 
-    <string name="hr_open_receipt">OPEN SIGNED PDF</string>
+    <string name="hr_open_receipt">Open signed PDF</string>
     <string name="hr_receipt_pending">The signed PDF is being prepared. Try again in a few minutes.</string>
 
     <plurals name="hr_banner_pending">

@@ -62,21 +62,21 @@
     <string name="action_blocked">Bu adım şu anda yapılamıyor. Planlamacınızla görüşün.</string>
 
     <!-- Actions -->
-    <string name="action_start_shift">MESAİYİ BAŞLAT</string>
-    <string name="action_end_shift">MESAİYİ BİTİR</string>
-    <string name="action_review_new_trip">SEFERİ GÖR VE KABUL ET</string>
-    <string name="action_accept_trip">SEFERİ KABUL ET</string>
-    <string name="action_reject_trip">REDDET</string>
-    <string name="action_start_trip">SEFERİ BAŞLAT</string>
-    <string name="action_arrive_pickup">TESİSE VARDIM</string>
-    <string name="action_complete_pickup">YÜKLEME TAMAMLANDI</string>
-    <string name="action_start_delivery_leg">TESLİMATA YOLA ÇIKTIM</string>
-    <string name="action_arrive_delivery">TESLİMATA VARDIM</string>
-    <string name="action_complete_delivery">TESLİMAT TAMAMLANDI</string>
-    <string name="action_finish_trip">SEFERİ BİTİR</string>
-    <string name="action_start_break">MOLAYA ÇIK</string>
-    <string name="action_end_break">MOLAYI BİTİR</string>
-    <string name="action_unknown">KULLANILAMIYOR</string>
+    <string name="action_start_shift">Mesaiyi başlat</string>
+    <string name="action_end_shift">Mesaiyi bitir</string>
+    <string name="action_review_new_trip">Seferi gör ve kabul et</string>
+    <string name="action_accept_trip">Seferi kabul et</string>
+    <string name="action_reject_trip">Reddet</string>
+    <string name="action_start_trip">Seferi başlat</string>
+    <string name="action_arrive_pickup">Tesise vardım</string>
+    <string name="action_complete_pickup">Yükleme tamamlandı</string>
+    <string name="action_start_delivery_leg">Teslimata yola çıktım</string>
+    <string name="action_arrive_delivery">Teslimata vardım</string>
+    <string name="action_complete_delivery">Teslimat tamamlandı</string>
+    <string name="action_finish_trip">Seferi bitir</string>
+    <string name="action_start_break">Molaya çık</string>
+    <string name="action_end_break">Molayı bitir</string>
+    <string name="action_unknown">Kullanılamıyor</string>
 
     <!-- Trip states -->
     <string name="trip_state_assigned">Yeni</string>
@@ -152,7 +152,7 @@
     <string name="reject_reason_other">Diğer</string>
     <string name="reject_note_required">Kısa açıklama (zorunlu)</string>
     <string name="reject_note_optional">Not (isteğe bağlı)</string>
-    <string name="reject_confirm">SEFERİ REDDET</string>
+    <string name="reject_confirm">Seferi reddet</string>
 
     <!-- Shift -->
     <string name="shift_title">Mesai</string>
@@ -176,7 +176,7 @@
     <string name="documents_title">Sefer evrakları</string>
     <string name="documents_no_trip_title">Aktif sefer yok</string>
     <string name="documents_no_trip_body">Evraklar kabul edilmiş, devam eden veya tamamlanmış sefere eklenir. Tamamlanan seferler Seferler ekranından açılır.</string>
-    <string name="documents_take_photo">FOTOĞRAF ÇEK · %1$s</string>
+    <string name="documents_take_photo">Fotoğraf çek · %1$s</string>
     <string name="documents_pick_gallery">Galeriden seç</string>
     <string name="documents_selected">Seçili</string>
     <string name="documents_saved">Fotoğraf kaydedildi. Otomatik gönderilecek.</string>
@@ -220,10 +220,10 @@
     <string name="incident_category_customer">Müşteri sorunu</string>
     <string name="incident_category_other">Diğer</string>
     <string name="incident_note">Not (isteğe bağlı)</string>
-    <string name="incident_submit">BİLDİR</string>
+    <string name="incident_submit">Bildir</string>
     <string name="incident_done_title">Bildiriminiz kaydedildi</string>
     <string name="incident_done_body">İnternet varsa hemen, yoksa bağlantı gelince otomatik gönderilir.</string>
-    <string name="incident_back_home">ANA SAYFAYA DÖN</string>
+    <string name="incident_back_home">Ana sayfaya dön</string>
 
     <!-- Login -->
     <string name="login_welcome">Hoş geldiniz</string>
@@ -231,7 +231,7 @@
     <string name="login_password">Şifre</string>
     <string name="login_show_password">Şifreyi göster</string>
     <string name="login_hide_password">Şifreyi gizle</string>
-    <string name="login_submit">GİRİŞ YAP</string>
+    <string name="login_submit">Giriş yap</string>
     <string name="login_support">Destek</string>
     <string name="login_support_body">Giriş sorunu mu yaşıyorsunuz? Planlamacınızla veya Dynamic Transport ofisiyle iletişime geçin.</string>
     <string name="login_error_empty">Kullanıcı adı ve şifre girin.</string>
@@ -254,7 +254,7 @@
     <string name="password_current">Mevcut şifre</string>
     <string name="password_new">Yeni şifre</string>
     <string name="password_confirm">Yeni şifreyi tekrar girin</string>
-    <string name="password_change_submit">ŞİFREYİ DEĞİŞTİR</string>
+    <string name="password_change_submit">Şifreyi değiştir</string>
     <string name="password_error_empty">Tüm alanları doldurun.</string>
     <string name="password_error_mismatch">Yeni şifreler aynı değil.</string>
     <string name="password_error_rejected">Şifre kabul edilmedi. Mevcut şifreyi ve şifre kurallarını kontrol edin.</string>
@@ -301,7 +301,7 @@
     <string name="documents_open_unavailable">Bu evrakı açacak uygulama bulunamadı.</string>
     <!-- Belge tarayıcı -->
     <string name="scan_close">Kapat</string>
-    <string name="scan_capture">FOTOĞRAFI ÇEK</string>
+    <string name="scan_capture">Fotoğrafı çek</string>
     <string name="scan_auto_hint">Çerçeve yeşil olunca fotoğraf otomatik çekilir. Çekilmezse evrakın tamamını görüntüye alıp düğmeye basın.</string>
     <string name="scan_camera_starting">Kamera açılıyor…</string>
     <string name="scan_capturing">Kıpırdamayın — fotoğraf çekiliyor…</string>
@@ -312,13 +312,13 @@
     <string name="scan_processing">Fotoğraf kontrol ediliyor…</string>
     <string name="scan_review_accepted">Okunaklı. Kullanmadan önce yazıların net olduğunu kontrol edin.</string>
     <string name="scan_review_rejected">Fotoğraf kabul edilmedi</string>
-    <string name="scan_use">BU FOTOĞRAFI KULLAN</string>
-    <string name="scan_retake">TEKRAR ÇEK</string>
+    <string name="scan_use">Bu fotoğrafı kullan</string>
+    <string name="scan_retake">Tekrar çek</string>
     <string name="scan_retake_secondary">Tekrar çek</string>
     <string name="scan_permission_title">Kamera izni gerekli</string>
     <string name="scan_permission_body">Evraklar, okunaklı olup olmadıkları kontrol edilebilsin diye uygulama içinde çekilir.</string>
-    <string name="scan_permission_allow">KAMERAYA İZİN VER</string>
-    <string name="scan_permission_settings">AYARLARI AÇ</string>
+    <string name="scan_permission_allow">Kameraya izin ver</string>
+    <string name="scan_permission_settings">Ayarları aç</string>
     <string name="scan_issue_no_document">Evrakın tamamını koyu bir zemin üzerinde çerçeveye alın.</string>
     <string name="scan_issue_cut_off">Biraz geri çekin — dört köşe de görünmeli.</string>
     <string name="scan_issue_too_far">Evraka yaklaşın.</string>
@@ -331,20 +331,20 @@
     <string name="incident_done_body_sent">Bildirim sefere kaydedildi.</string>
 
     <!-- Driver App operations (TH-2026-0439) -->
-    <string name="action_continue_trip">SEFERE DEVAM ET</string>
-    <string name="exec_start">SEFERE BAŞLADIM</string>
-    <string name="exec_pickup_full">DOLU KONTEYNERİ ALDIM</string>
-    <string name="exec_pickup_empty">BOŞ KONTEYNERİ ALDIM</string>
-    <string name="exec_pickup">KONTEYNERİ ALDIM</string>
-    <string name="exec_load_done">KONTEYNER YÜKLEMESİ TAMAMLANDI</string>
-    <string name="exec_unload_done">KONTEYNER BOŞALTMASI TAMAMLANDI</string>
-    <string name="exec_empty_return">BOŞ KONTEYNERİ İADE ETTİM</string>
-    <string name="exec_deliver_full">DOLU KONTEYNERİ TESLİM ETTİM</string>
-    <string name="exec_deliver_empty">BOŞ KONTEYNERİ TESLİM ETTİM</string>
-    <string name="exec_deliver">KONTEYNERİ TESLİM ETTİM</string>
-    <string name="exec_stop_done">DURAK TAMAMLANDI</string>
-    <string name="exec_rest">MOLA BİLDİR</string>
-    <string name="exec_problem">SORUN BİLDİR</string>
+    <string name="action_continue_trip">Sefere devam et</string>
+    <string name="exec_start">Sefere başladım</string>
+    <string name="exec_pickup_full">Dolu konteyneri aldım</string>
+    <string name="exec_pickup_empty">Boş konteyneri aldım</string>
+    <string name="exec_pickup">Konteyneri aldım</string>
+    <string name="exec_load_done">Konteyner yüklemesi tamamlandı</string>
+    <string name="exec_unload_done">Konteyner boşaltması tamamlandı</string>
+    <string name="exec_empty_return">Boş konteyneri iade ettim</string>
+    <string name="exec_deliver_full">Dolu konteyneri teslim ettim</string>
+    <string name="exec_deliver_empty">Boş konteyneri teslim ettim</string>
+    <string name="exec_deliver">Konteyneri teslim ettim</string>
+    <string name="exec_stop_done">Durak tamamlandı</string>
+    <string name="exec_rest">Mola bildir</string>
+    <string name="exec_problem">Sorun bildir</string>
     <string name="exec_recorded">Sunucuya kaydedildi.</string>
     <string name="exec_context_container">Konteyner %1$s</string>
     <string name="exec_plan_loading">Sıradaki adımlar yükleniyor…</string>
@@ -356,7 +356,7 @@
     <string name="pending_state_unknown">Bağlantı koptu — sunucunun kaydedip kaydetmediği bilinmiyor.</string>
     <string name="pending_state_not_sent">Gönderilmedi.</string>
     <string name="pending_state_recorded">Gönderildi</string>
-    <string name="pending_resend">AYNI İŞLEMİ TEKRAR GÖNDER</string>
+    <string name="pending_resend">Aynı işlemi tekrar gönder</string>
     <string name="pending_discard">Vazgeç ve planı yenile</string>
     <string name="receipts_title">Kaydedilen işlemler</string>
     <string name="receipt_received">Sunucu kaydı: %1$s</string>

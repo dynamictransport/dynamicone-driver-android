@@ -11,7 +11,7 @@
     <string name="wake_up_reason_trip_changed">Рейси шумо тағйир ёфт.</string>
     <string name="wake_up_reason_other">Офис ҳозир ба шумо ниёз дорад.</string>
     <string name="wake_up_trip">Рейс %1$s</string>
-    <string name="wake_up_acknowledge">МАН БЕДОРАМ</string>
+    <string name="wake_up_acknowledge">Ман бедорам</string>
     <string name="wake_up_office">Офис</string>
     <string name="wake_up_home_ringing">%1$s ба шумо занг мезанад</string>
     <string name="wake_up_home_acknowledged_pending">%1$s занг зад · %2$s · ҷавоб дар навбати фиристодан</string>
@@ -22,5 +22,5 @@
     <string name="wake_up_permission_full_screen">Зангҳои бедоркунӣ болои экрани қулф кушода намешаванд.</string>
     <string name="wake_up_permission_battery">Зангҳои бедоркунӣ метавонанд дер расанд: сарфаи батарея барномаро маҳдуд мекунад.</string>
     <string name="wake_up_permission_dnd">То реҷаи «Халал нарасонед» дар ҳолати хомӯшии пурра аст, зангҳои бедоркунӣ бесадо мемонанд.</string>
-    <string name="wake_up_permission_open">ИҶОЗАТ ДОДАН</string>
+    <string name="wake_up_permission_open">Иҷозат додан</string>
 </resources>

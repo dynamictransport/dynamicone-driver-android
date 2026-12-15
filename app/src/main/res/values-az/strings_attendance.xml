@@ -4,10 +4,10 @@
     <string name="nav_attendance_records">Qeydlərim</string>
     <string name="profile_more">Daha çox</string>
     <string name="attendance_title">İş vaxtı</string>
-    <string name="attendance_action_start">İŞƏ BAŞLA</string>
-    <string name="attendance_action_end">İŞİ BİTİR</string>
-    <string name="attendance_cancel_scan">OXUTMANI DAYANDIR</string>
-    <string name="attendance_open_nfc_settings">NFC-Nİ YANDIR</string>
+    <string name="attendance_action_start">İşə başla</string>
+    <string name="attendance_action_end">İşi bitir</string>
+    <string name="attendance_cancel_scan">Oxutmanı dayandır</string>
+    <string name="attendance_open_nfc_settings">NFC-ni yandır</string>
     <string name="attendance_state_in">Siz işdəsiniz</string>
     <string name="attendance_state_out">Siz işdə deyilsiniz</string>
     <string name="attendance_since">Giriş %1$s · %2$s</string>

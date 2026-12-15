@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simple stop flow: stops with their photos and one "done" button (docs/32). -->
 <resources>
-    <string name="stop_flow_done">ТАЙЁР</string>
-    <string name="stop_flow_take_photo">АКС: %1$s</string>
+    <string name="stop_flow_done">Тайёр</string>
+    <string name="stop_flow_take_photo">Акс: %1$s</string>
     <string name="stop_flow_photos_title">Аксҳо дар ин нуқта</string>
     <string name="stop_flow_hint_interchange">Квитансия ё interchange, ки терминал додааст</string>
     <string name="stop_flow_hint_cmr">CMR-и имзошуда бо сана ва вақт</string>
@@ -11,6 +11,6 @@
     <string name="stop_flow_other_add">Илова кардани ҳуҷҷати дигар</string>
     <string name="stop_flow_photo_sent">Акс фиристода шуд, тафтишро интизор аст.</string>
     <string name="stop_flow_stop_done">Нуқта анҷом ёфт.</string>
-    <string name="stop_flow_now">ҲОЗИР</string>
+    <string name="stop_flow_now">Ҳозир</string>
     <string name="stop_flow_write_office">Ба офис навиштан</string>
 </resources>

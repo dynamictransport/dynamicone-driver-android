@@ -20,7 +20,7 @@
     <string name="mdm_enrol_title">Пайваст кардани ин телефон</string>
     <string name="mdm_enrol_hint">Офис ба шумо рамзи 8-аломата медиҳад.</string>
     <string name="mdm_enrol_code">Рамз аз офис</string>
-    <string name="mdm_enrol_submit">ПАЙВАСТ КАРДАН</string>
+    <string name="mdm_enrol_submit">Пайваст кардан</string>
     <string name="mdm_check_in_now">Ҳозир бо офис пайваст шудан</string>
     <string name="mdm_accessibility_title">Ба офис иҷозат диҳед, ки бо ламс кӯмак кунад</string>
     <string name="mdm_accessibility_hint">Вақте ки ин фаъол аст, офис дар давоми сеансе, ки шумо қабул кардед, метавонад ба ҷои шумо дар телефон ламс кунад ва нависад. Дар дигар вақт ҳеҷ кор намекунад.</string>
@@ -34,7 +34,7 @@
     <string name="mdm_channel_sync">Алоқа бо офис</string>
     <string name="mdm_ring_title">Офис ин телефонро ҷустуҷӯ мекунад</string>
     <string name="mdm_ring_body">Барои қатъи садо ламс кунед.</string>
-    <string name="mdm_ring_stop">ҚАТЪ</string>
+    <string name="mdm_ring_stop">Қатъ</string>
     <string name="mdm_message_default_title">Паём аз офис</string>
     <string name="mdm_sync_notification">Пайвастшавӣ бо офис…</string>
     <string name="mdm_admin_description">Ба офис имкон медиҳад, ки ин телефони ширкатро қулф ва аз нав танзим кунад.</string>
@@ -45,11 +45,11 @@
     <string name="remote_session_request_title_office">Офис мехоҳад экрани шуморо бинад</string>
     <string name="remote_session_request_notification">Барои ҷавоб ламс кунед.</string>
     <string name="remote_session_request_body">Агар қабул кунед, офис ҳама чизи ин экранро то қатъ кардани шумо мебинад. Шумо метавонед ҳар вақт аз огоҳинома қатъ кунед.</string>
-    <string name="remote_session_accept">ҚАБУЛ КАРДАН</string>
+    <string name="remote_session_accept">Қабул кардан</string>
     <string name="remote_session_decline">Рад кардан</string>
     <string name="remote_session_active_title">Офис экрани шуморо мебинад</string>
     <string name="remote_session_active_body">Барои анҷом «Қатъ»-ро ламс кунед.</string>
-    <string name="remote_session_stop">ҚАТЪ</string>
+    <string name="remote_session_stop">Қатъ</string>
     <string name="remote_control_service_label">Кӯмаки фосилавии DynamicONE</string>
     <string name="remote_control_service_description">Ба офис имкон медиҳад, ки ҳангоми кӯмак ба шумо дар ин телефони ширкат ламс кунад, ҳаракат диҳад ва нависад. Танҳо дар давоми сеанси намоиши экран, ки шумо қабул кардед, кор мекунад ва дар дигар вақт ҳеҷ чизро намехонад.</string>
 </resources>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simple stop flow: stops with their photos and one "done" button (docs/32). -->
 <resources>
-    <string name="stop_flow_done">DONE</string>
-    <string name="stop_flow_take_photo">PHOTO: %1$s</string>
+    <string name="stop_flow_done">Done</string>
+    <string name="stop_flow_take_photo">Photo: %1$s</string>
     <string name="stop_flow_photos_title">Photos at this stop</string>
     <string name="stop_flow_hint_interchange">The slip or interchange the terminal gave you</string>
     <string name="stop_flow_hint_cmr">Signed CMR with date and time</string>
@@ -11,6 +11,6 @@
     <string name="stop_flow_other_add">Add another document</string>
     <string name="stop_flow_photo_sent">Photo sent, waiting for the check.</string>
     <string name="stop_flow_stop_done">Stop completed.</string>
-    <string name="stop_flow_now">NOW</string>
+    <string name="stop_flow_now">Now</string>
     <string name="stop_flow_write_office">Write to the office</string>
 </resources>

@@ -155,7 +155,7 @@ class TripExecutionScreenTest {
         composeRule.onNodeWithTag("required_document_upload_Cmr:trip:all").assertDoesNotExist()
         composeRule.onNodeWithTag("required_document_upload_Seal:s1:c2").assertDoesNotExist()
 
-        composeRule.onNodeWithTag("execution_upload_documents").assertTextContains("UPLOAD DOCUMENTS").performClick()
+        composeRule.onNodeWithTag("execution_upload_documents").assertTextContains("Upload documents").performClick()
         composeRule.onNodeWithTag("required_document_upload_Interchange:s1:c1").performScrollTo().performClick()
         composeRule.onNodeWithTag("execution_action_1").performClick()
 
@@ -229,8 +229,8 @@ class TripExecutionScreenTest {
         setScreen(state(options).copy(plan = ActionPlan(primary = PrimaryAction.StartShift), shiftStartsAtVehicle = true))
 
         composeRule.onNodeWithTag("trip_shift_start_first").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("START SHIFT")
-        composeRule.onAllNodesWithText("I PICKED UP THE FULL CONTAINER").assertCountEquals(0)
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Start shift")
+        composeRule.onAllNodesWithText("I picked up the full container").assertCountEquals(0)
     }
 
     @Test
@@ -239,10 +239,10 @@ class TripExecutionScreenTest {
         val second = testAction(ExecutionActionCode.COMPLETE_STOP, "I picked up the full container", "s1", "c2")
         setScreen(state(listOf(first, second, testAction(ExecutionActionCode.REST, "Report a break"), testAction(ExecutionActionCode.PROBLEM, "Report a problem"))))
 
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("I PICKED UP THE FULL CONTAINER")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("I picked up the full container")
         composeRule.onNodeWithText("1. Pickup · Rotterdam ECT Delta · Container MSKU 458921-7").assertExists()
         composeRule.onNodeWithText("1. Pickup · Rotterdam ECT Delta · Container TGHU 902114-6").assertExists()
-        composeRule.onNodeWithTag("execution_REST").assertTextContains("REPORT A BREAK")
+        composeRule.onNodeWithTag("execution_REST").assertTextContains("Report a break")
         composeRule.onNodeWithTag("execution_PROBLEM").assertExists()
         composeRule.onNodeWithTag("secondary_START_BREAK").assertDoesNotExist()
 
@@ -263,7 +263,7 @@ class TripExecutionScreenTest {
     fun knownServerLabelsAreTranslated() {
         setScreen(state(listOf(testAction(ExecutionActionCode.COMPLETE_STOP, "I delivered the empty container", "s1", "c1"))))
 
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("BOŞ KONTEYNERİ TESLİM ETTİM")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Boş konteyneri teslim ettim")
         composeRule.onNodeWithText("1. Alım · Rotterdam ECT Delta · Konteyner MSKU 458921-7", substring = true).assertExists()
     }
 
@@ -274,8 +274,8 @@ class TripExecutionScreenTest {
 
         composeRule.onNodeWithTag("pending_action").assertExists()
         composeRule.onNodeWithText("Connection lost — it is not known whether the server recorded it.", substring = true).assertExists()
-        composeRule.onNodeWithText("I STARTED THE TRIP").assertDoesNotExist()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("SEND THE SAME ACTION AGAIN").performClick()
+        composeRule.onNodeWithText("I started the trip").assertDoesNotExist()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Send the same action again").performClick()
 
         assertEquals(1, resent)
         assertTrue(executed.isEmpty())
@@ -356,7 +356,7 @@ class DocumentSlotsScreenTest {
             }
         }
 
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("TAKE PHOTO · Seal photo")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Take photo · Seal photo")
         composeRule.onNodeWithTag("documents_pick_pdf").assertDoesNotExist()
 
         state = state.copy(selectedSlotKey = cmr.key)

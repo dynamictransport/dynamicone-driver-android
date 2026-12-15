@@ -7,10 +7,10 @@
 
     <!-- Office attendance (NFC) -->
     <string name="attendance_title">Mesai</string>
-    <string name="attendance_action_start">MESAİ BAŞLAT</string>
-    <string name="attendance_action_end">MESAİYİ BİTİR</string>
-    <string name="attendance_cancel_scan">VAZGEÇ</string>
-    <string name="attendance_open_nfc_settings">NFC\'Yİ AÇ</string>
+    <string name="attendance_action_start">Mesai başlat</string>
+    <string name="attendance_action_end">Mesaiyi bitir</string>
+    <string name="attendance_cancel_scan">Vazgeç</string>
+    <string name="attendance_open_nfc_settings">NFC\'yi aç</string>
     <string name="attendance_state_in">Mesaidesiniz</string>
     <string name="attendance_state_out">Mesaide değilsiniz</string>
     <string name="attendance_since">Giriş %1$s · %2$s</string>

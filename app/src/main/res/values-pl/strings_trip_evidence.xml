@@ -8,7 +8,7 @@
         <item quantity="other">Najpierw prześlij %d wymaganego dokumentu</item>
     </plurals>
     <string name="exec_blocked_generic">Najpierw prześlij wymagane dokumenty.</string>
-    <string name="exec_upload_documents">PRZEŚLIJ DOKUMENTY</string>
+    <string name="exec_upload_documents">Prześlij dokumenty</string>
     <string name="required_documents_title">Wymagane przed następnym krokiem</string>
     <string name="required_documents_upload">Prześlij</string>
     <string name="error_documents_required">Najpierw prześlij wymagane dokumenty. Krok nie został zapisany.</string>

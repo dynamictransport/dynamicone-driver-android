@@ -8,7 +8,7 @@
     <string name="trailer_search">Ҷустуҷӯи рақами давлатӣ</string>
     <string name="trailer_search_clear">Пок кардани ҷустуҷӯ</string>
     <string name="trailer_no_match">Ягон прицеп ба ҷустуҷӯи шумо мувофиқ нест.</string>
-    <string name="trailer_confirm">ТАСДИҚИ ПРИЦЕП</string>
+    <string name="trailer_confirm">Тасдиқи прицеп</string>
     <string name="trailer_confirmed_banner">Тасдиқ шуд: %1$s</string>
     <string name="trailer_confirmed_banner_at">Тасдиқ шуд: %1$s · %2$s</string>
     <string name="trailer_confirmed_label">Прицеп (тасдиқшуда)</string>
@@ -18,5 +18,5 @@
     <string name="trailer_none_body">Ба офис занг занед. Барнома прицеп илова карда наметавонад.</string>
     <!-- Trip screen while the trip cannot start yet -->
     <string name="trailer_required_hint">Пеш аз оғоз прицепи тягачи худро тасдиқ кунед.</string>
-    <string name="trailer_select_action">ИНТИХОБИ ПРИЦЕП</string>
+    <string name="trailer_select_action">Интихоби прицеп</string>
 </resources>

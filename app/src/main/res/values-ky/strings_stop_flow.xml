@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simple stop flow: stops with their photos and one "done" button (docs/32). -->
 <resources>
-    <string name="stop_flow_done">БҮТТҮ</string>
-    <string name="stop_flow_take_photo">СҮРӨТ: %1$s</string>
+    <string name="stop_flow_done">Бүттү</string>
+    <string name="stop_flow_take_photo">Сүрөт: %1$s</string>
     <string name="stop_flow_photos_title">Бул пунктта тартыла тургандар</string>
     <string name="stop_flow_hint_interchange">Терминал берген квитанция же interchange</string>
     <string name="stop_flow_hint_cmr">Кол коюлган, күнү жана убактысы жазылган CMR</string>
@@ -11,6 +11,6 @@
     <string name="stop_flow_other_add">Башка документ кошуу</string>
     <string name="stop_flow_photo_sent">Сүрөт жөнөтүлдү, текшерүүнү күтүүдө.</string>
     <string name="stop_flow_stop_done">Пункт бүттү.</string>
-    <string name="stop_flow_now">АЗЫР</string>
+    <string name="stop_flow_now">Азыр</string>
     <string name="stop_flow_write_office">Офиске жазуу</string>
 </resources>

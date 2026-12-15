@@ -38,7 +38,7 @@
     <string name="hr_signature_hint">Imzoingizni katakchaga chizing.</string>
     <string name="hr_signature_pad">Imzo maydoni</string>
     <string name="hr_signature_clear">Tozalash</string>
-    <string name="hr_sign_action">IMZOLASH VA YUBORISH</string>
+    <string name="hr_sign_action">Imzolash va yuborish</string>
     <string name="hr_sign_needs">Davom etish uchun katakchani belgilang va imzo qo‘ying.</string>
     <string name="hr_signed_success">Imzoingiz qayd etildi.</string>
     <string name="hr_saved_offline">Telefonda saqlandi. Internet bo‘lganda avtomatik yuboriladi.</string>
@@ -47,7 +47,7 @@
     <string name="hr_failure_signature">Imzo qabul qilinmadi. Qayta imzolang.</string>
     <string name="hr_failure_language">Bu til versiyasi endi mavjud emas. Boshqa tilni tanlang.</string>
     <string name="hr_failure_rejected">Server imzoni qabul qilmadi. Qayta imzolang yoki ofisga murojaat qiling.</string>
-    <string name="hr_open_receipt">IMZOLANGAN PDF NI OCHISH</string>
+    <string name="hr_open_receipt">Imzolangan PDF ni ochish</string>
     <string name="hr_receipt_pending">Imzolangan PDF tayyorlanmoqda. Bir necha daqiqadan keyin qayta urining.</string>
     <plurals name="hr_banner_pending">
         <item quantity="one">%1$d ta hujjat imzoingizni kutmoqda</item>

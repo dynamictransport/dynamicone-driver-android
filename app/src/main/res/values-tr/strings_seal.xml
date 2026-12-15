@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="exec_confirm_loading">YÜKLEME TAMAMLANDI</string>
-    <string name="exec_record_seal">MÜHÜR NUMARASINI KAYDET</string>
+    <string name="exec_confirm_loading">Yükleme tamamlandı</string>
+    <string name="exec_record_seal">Mühür numarasını kaydet</string>
     <string name="receipt_confirm_loading">Yükleme onaylandı</string>
     <string name="receipt_record_seal">Mühür numarası kaydedildi</string>
     <string name="seal_loading_hint">Yükleme fiziksel olarak bittiğinde onaylayın. Bu durağı planlamacı kapatır.</string>
@@ -13,7 +13,7 @@
     <string name="seal_number_label">Mühür numarası</string>
     <string name="seal_number_recorded">Kaydedildi: %1$s</string>
     <string name="seal_number_missing">Mühür numarası eksik</string>
-    <string name="seal_save">MÜHÜR NUMARASINI KAYDET</string>
+    <string name="seal_save">Mühür numarasını kaydet</string>
     <string name="seal_saved">Mühür numarası kaydedildi.</string>
     <string name="seal_photo_label">Mühür fotoğrafı</string>
     <string name="seal_photo_missing">Fotoğraf eksik</string>
@@ -23,8 +23,8 @@
     <string name="seal_photo_rejected">Reddedildi — yeniden yükleyin</string>
     <string name="seal_photo_unknown">Durum bilinmiyor</string>
     <string name="seal_photo_no_slot">Bu planda fotoğraf alanı yok</string>
-    <string name="seal_photo_take">MÜHÜR FOTOĞRAFINI ÇEK</string>
-    <string name="seal_photo_retake">FOTOĞRAFI YENİDEN YÜKLE</string>
+    <string name="seal_photo_take">Mühür fotoğrafını çek</string>
+    <string name="seal_photo_retake">Fotoğrafı yeniden yükle</string>
     <string name="seal_photo_replace">Fotoğrafı değiştir</string>
     <string name="seal_complete">Mühür bilgileri tamamlandı</string>
     <string name="error_seal_number_invalid">1–100 karakterlik, satır sonu içermeyen bir mühür numarası girin.</string>

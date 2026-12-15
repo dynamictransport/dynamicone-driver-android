@@ -66,21 +66,21 @@
     <string name="action_blocked">Гэты крок зараз немагчымы. Звяжыцеся з лагістам.</string>
 
     <!-- Дзеянні -->
-    <string name="action_start_shift">ПАЧАЦЬ ЗМЕНУ</string>
-    <string name="action_end_shift">ЗАВЯРШЫЦЬ ЗМЕНУ</string>
-    <string name="action_review_new_trip">ПАГЛЯДЗЕЦЬ І ПРЫНЯЦЬ РЭЙС</string>
-    <string name="action_accept_trip">ПРЫНЯЦЬ РЭЙС</string>
-    <string name="action_reject_trip">АДМОВІЦЦА</string>
-    <string name="action_start_trip">ПАЧАЦЬ РЭЙС</string>
-    <string name="action_arrive_pickup">Я НА ПАГРУЗЦЫ</string>
-    <string name="action_complete_pickup">ПАГРУЗКА ЗАВЕРШАНА</string>
-    <string name="action_start_delivery_leg">ВЫЕХАЎ НА ДАСТАЎКУ</string>
-    <string name="action_arrive_delivery">Я НА ДАСТАЎЦЫ</string>
-    <string name="action_complete_delivery">ДАСТАЎКА ЗАВЕРШАНА</string>
-    <string name="action_finish_trip">ЗАВЯРШЫЦЬ РЭЙС</string>
-    <string name="action_start_break">ПАЧАЦЬ ПЕРАПЫНАК</string>
-    <string name="action_end_break">ЗАВЯРШЫЦЬ ПЕРАПЫНАК</string>
-    <string name="action_unknown">НЕДАСТУПНА</string>
+    <string name="action_start_shift">Пачаць змену</string>
+    <string name="action_end_shift">Завяршыць змену</string>
+    <string name="action_review_new_trip">Паглядзець і прыняць рэйс</string>
+    <string name="action_accept_trip">Прыняць рэйс</string>
+    <string name="action_reject_trip">Адмовіцца</string>
+    <string name="action_start_trip">Пачаць рэйс</string>
+    <string name="action_arrive_pickup">Я на пагрузцы</string>
+    <string name="action_complete_pickup">Пагрузка завершана</string>
+    <string name="action_start_delivery_leg">Выехаў на дастаўку</string>
+    <string name="action_arrive_delivery">Я на дастаўцы</string>
+    <string name="action_complete_delivery">Дастаўка завершана</string>
+    <string name="action_finish_trip">Завяршыць рэйс</string>
+    <string name="action_start_break">Пачаць перапынак</string>
+    <string name="action_end_break">Завяршыць перапынак</string>
+    <string name="action_unknown">Недаступна</string>
 
     <!-- Статусы рэйса -->
     <string name="trip_state_assigned">Новы</string>
@@ -156,7 +156,7 @@
     <string name="reject_reason_other">Іншае</string>
     <string name="reject_note_required">Кароткае тлумачэнне (абавязкова)</string>
     <string name="reject_note_optional">Нататка (неабавязкова)</string>
-    <string name="reject_confirm">АДМОВІЦЦА АД РЭЙСА</string>
+    <string name="reject_confirm">Адмовіцца ад рэйса</string>
 
     <!-- Змена -->
     <string name="shift_title">Змена</string>
@@ -180,7 +180,7 @@
     <string name="documents_title">Дакументы рэйса</string>
     <string name="documents_no_trip_title">Няма актыўнага рэйса</string>
     <string name="documents_no_trip_body">Дакументы дадаюцца да прынятага, бягучага або завершанага рэйса. Завершаныя рэйсы адкрываюцца з раздзела «Рэйсы».</string>
-    <string name="documents_take_photo">ЗРАБІЦЬ ФОТА · %1$s</string>
+    <string name="documents_take_photo">Зрабіць фота · %1$s</string>
     <string name="documents_pick_gallery">Выбраць з галерэі</string>
     <string name="documents_selected">Выбрана</string>
     <string name="documents_saved">Фота захавана. Яно будзе адпраўлена аўтаматычна.</string>
@@ -226,10 +226,10 @@
     <string name="incident_category_customer">Праблема з кліентам</string>
     <string name="incident_category_other">Іншае</string>
     <string name="incident_note">Нататка (неабавязкова)</string>
-    <string name="incident_submit">АДПРАВІЦЬ</string>
+    <string name="incident_submit">Адправіць</string>
     <string name="incident_done_title">Паведамленне захавана</string>
     <string name="incident_done_body">Яно адпраўляецца зараз або аўтаматычна, як толькі з’явіцца інтэрнэт.</string>
-    <string name="incident_back_home">НА ГАЛОЎНУЮ</string>
+    <string name="incident_back_home">На галоўную</string>
 
     <!-- Уваход -->
     <string name="login_welcome">Вітаем</string>
@@ -237,7 +237,7 @@
     <string name="login_password">Пароль</string>
     <string name="login_show_password">Паказаць пароль</string>
     <string name="login_hide_password">Схаваць пароль</string>
-    <string name="login_submit">УВАЙСЦІ</string>
+    <string name="login_submit">Увайсці</string>
     <string name="login_support">Падтрымка</string>
     <string name="login_support_body">Не атрымліваецца ўвайсці? Звяжыцеся з лагістам або офісам Dynamic Transport.</string>
     <string name="login_error_empty">Увядзіце імя карыстальніка і пароль.</string>
@@ -260,7 +260,7 @@
     <string name="password_current">Бягучы пароль</string>
     <string name="password_new">Новы пароль</string>
     <string name="password_confirm">Паўтарыце новы пароль</string>
-    <string name="password_change_submit">ЗМЯНІЦЬ ПАРОЛЬ</string>
+    <string name="password_change_submit">Змяніць пароль</string>
     <string name="password_error_empty">Запоўніце ўсе палі.</string>
     <string name="password_error_mismatch">Новыя паролі не супадаюць.</string>
     <string name="password_error_rejected">Пароль не прыняты. Праверце бягучы пароль і патрабаванні да пароля.</string>
@@ -307,7 +307,7 @@
     <string name="documents_open_unavailable">Няма праграмы, каб адкрыць гэты дакумент.</string>
     <!-- Сканер дакументаў -->
     <string name="scan_close">Закрыць</string>
-    <string name="scan_capture">ЗРАБІЦЬ ФОТА</string>
+    <string name="scan_capture">Зрабіць фота</string>
     <string name="scan_auto_hint">Фота зробіцца аўтаматычна, калі рамка стане зялёнай. Калі не, змясціце ўвесь дакумент у кадр і націсніце кнопку.</string>
     <string name="scan_camera_starting">Запуск камеры…</string>
     <string name="scan_capturing">Не рухайцеся — робім фота…</string>
@@ -318,13 +318,13 @@
     <string name="scan_processing">Правяраем фота…</string>
     <string name="scan_review_accepted">Чытэльна. Перад выкарыстаннем праверце, што ўвесь тэкст выразны.</string>
     <string name="scan_review_rejected">Фота не прынята</string>
-    <string name="scan_use">ВЫКАРЫСТАЦЬ ГЭТА ФОТА</string>
-    <string name="scan_retake">ЗРАБІЦЬ ЗНОЎ</string>
+    <string name="scan_use">Выкарыстаць гэта фота</string>
+    <string name="scan_retake">Зрабіць зноў</string>
     <string name="scan_retake_secondary">Зрабіць зноў</string>
     <string name="scan_permission_title">Патрэбны доступ да камеры</string>
     <string name="scan_permission_body">Дакументы фатаграфуюцца ў праграме, каб можна было праверыць, ці чытэльныя яны.</string>
-    <string name="scan_permission_allow">ДАЗВОЛІЦЬ КАМЕРУ</string>
-    <string name="scan_permission_settings">АДКРЫЦЬ НАЛАДЫ</string>
+    <string name="scan_permission_allow">Дазволіць камеру</string>
+    <string name="scan_permission_settings">Адкрыць налады</string>
     <string name="scan_issue_no_document">Пакладзіце ўвесь дакумент на цёмную паверхню ў межах рамкі.</string>
     <string name="scan_issue_cut_off">Адсуньцеся крыху — павінны быць бачныя ўсе чатыры вуглы.</string>
     <string name="scan_issue_too_far">Падыдзіце бліжэй да дакумента.</string>
@@ -337,20 +337,20 @@
     <string name="incident_done_body_sent">Паведамленне захавана ў рэйсе.</string>
 
     <!-- Аперацыі вадзіцеля (TH-2026-0439) -->
-    <string name="action_continue_trip">ПРАЦЯГНУЦЬ РЭЙС</string>
-    <string name="exec_start">Я ПАЧАЎ РЭЙС</string>
-    <string name="exec_pickup_full">Я ЗАБРАЎ ГРУЖАНЫ КАНТЭЙНЕР</string>
-    <string name="exec_pickup_empty">Я ЗАБРАЎ ПАРОЖНІ КАНТЭЙНЕР</string>
-    <string name="exec_pickup">Я ЗАБРАЎ КАНТЭЙНЕР</string>
-    <string name="exec_load_done">ПАГРУЗКА КАНТЭЙНЕРА ЗАВЕРШАНА</string>
-    <string name="exec_unload_done">РАЗГРУЗКА КАНТЭЙНЕРА ЗАВЕРШАНА</string>
-    <string name="exec_empty_return">Я ЗДАЎ ПАРОЖНІ КАНТЭЙНЕР</string>
-    <string name="exec_deliver_full">Я ДАСТАВІЎ ГРУЖАНЫ КАНТЭЙНЕР</string>
-    <string name="exec_deliver_empty">Я ДАСТАВІЎ ПАРОЖНІ КАНТЭЙНЕР</string>
-    <string name="exec_deliver">Я ДАСТАВІЎ КАНТЭЙНЕР</string>
-    <string name="exec_stop_done">ПУНКТ ЗАВЕРШАНЫ</string>
-    <string name="exec_rest">АДЗНАЧЫЦЬ ПЕРАПЫНАК</string>
-    <string name="exec_problem">ПАВЕДАМІЦЬ ПРА ПРАБЛЕМУ</string>
+    <string name="action_continue_trip">Працягнуць рэйс</string>
+    <string name="exec_start">Я пачаў рэйс</string>
+    <string name="exec_pickup_full">Я забраў гружаны кантэйнер</string>
+    <string name="exec_pickup_empty">Я забраў парожні кантэйнер</string>
+    <string name="exec_pickup">Я забраў кантэйнер</string>
+    <string name="exec_load_done">Пагрузка кантэйнера завершана</string>
+    <string name="exec_unload_done">Разгрузка кантэйнера завершана</string>
+    <string name="exec_empty_return">Я здаў парожні кантэйнер</string>
+    <string name="exec_deliver_full">Я даставіў гружаны кантэйнер</string>
+    <string name="exec_deliver_empty">Я даставіў парожні кантэйнер</string>
+    <string name="exec_deliver">Я даставіў кантэйнер</string>
+    <string name="exec_stop_done">Пункт завершаны</string>
+    <string name="exec_rest">Адзначыць перапынак</string>
+    <string name="exec_problem">Паведаміць пра праблему</string>
     <string name="exec_recorded">Запісана серверам.</string>
     <string name="exec_context_container">Кантэйнер %1$s</string>
     <string name="exec_plan_loading">Загрузка наступных крокаў…</string>
@@ -362,7 +362,7 @@
     <string name="pending_state_unknown">Злучэнне страчана — невядома, ці запісаў сервер дзеянне.</string>
     <string name="pending_state_not_sent">Не адпраўлена.</string>
     <string name="pending_state_recorded">Адпраўлена</string>
-    <string name="pending_resend">АДПРАВІЦЬ ТОЕ САМАЕ ДЗЕЯННЕ ЗНОЎ</string>
+    <string name="pending_resend">Адправіць тое самае дзеянне зноў</string>
     <string name="pending_discard">Скасаваць і абнавіць план</string>
     <string name="receipts_title">Запісаныя дзеянні</string>
     <string name="receipt_received">Запіс на серверы: %1$s</string>

@@ -85,11 +85,11 @@ class HeadlessAppSmokeTest {
         // 2. Login: wrong password gives a human readable error, then a successful login.
         composeRule.onNodeWithTag("login_username").performTextInput("driver.1027")
         composeRule.onNodeWithTag("login_password").performTextInput("wrong")
-        tapPrimary("SIGN IN")
+        tapPrimary("Sign in")
         waitFor(hasText("Username or password is incorrect."))
         composeRule.onNodeWithTag("login_password").performTextClearance()
         composeRule.onNodeWithTag("login_password").performTextInput("demo")
-        tapPrimary("SIGN IN")
+        tapPrimary("Sign in")
         waitFor(hasText("Hello, Mehmet"))
 
         // 3. Navigation: trips tab + manual refresh pulls the demo trips into Room.
@@ -99,28 +99,28 @@ class HeadlessAppSmokeTest {
         composeRule.onNodeWithTag("nav_HOME").performClick()
 
         // 4. Home: new assignment is the single dominant action.
-        tapPrimary("VIEW AND ACCEPT TRIP")
+        tapPrimary("View and accept trip")
 
         // 5. Active trip screen: accept -> start shift -> start trip -> break on/off.
         waitFor(hasText("Trip TRP-261245"))
         composeRule.onNodeWithTag("secondary_REJECT_TRIP").assertExists()
-        tapPrimary("ACCEPT TRIP")
-        tapPrimary("START SHIFT")
-        tapPrimary("START TRIP")
-        waitForPrimary("ARRIVED AT PICKUP")
+        tapPrimary("Accept trip")
+        tapPrimary("Start shift")
+        tapPrimary("Start trip")
+        waitForPrimary("Arrived at pickup")
         composeRule.onNodeWithTag("secondary_START_BREAK").performClick()
         waitFor(hasTestTag("break_banner"))
-        tapPrimary("END BREAK")
-        waitForPrimary("ARRIVED AT PICKUP")
+        tapPrimary("End break")
+        waitForPrimary("Arrived at pickup")
         composeRule.onNodeWithContentDescription("Back").performClick()
-        waitForPrimary("ARRIVED AT PICKUP")
+        waitForPrimary("Arrived at pickup")
         composeRule.onNodeWithText("Online").assertExists()
 
         // 6. Offline work: simulate no internet, keep progressing, pending is visible.
         toggleSimulatedOffline()
         waitFor(hasText("You are offline — actions are being saved"))
-        tapPrimary("ARRIVED AT PICKUP")
-        waitForPrimary("LOADING COMPLETED")
+        tapPrimary("Arrived at pickup")
+        waitForPrimary("Loading completed")
         waitFor(hasText("waiting to be sent", substring = true))
 
         // 7. Room: the optimistic state and the queue are persisted.
@@ -128,36 +128,36 @@ class HeadlessAppSmokeTest {
 
         // 8. Activity recreation keeps the state.
         composeRule.activityRule.scenario.recreate()
-        waitForPrimary("LOADING COMPLETED")
+        waitForPrimary("Loading completed")
 
         // 9. Secondary screens open without crashing.
         composeRule.onNodeWithTag("nav_DOCUMENTS").performClick()
         waitFor(hasTestTag("slot_demo:CMR"))
         composeRule.onNodeWithTag("slot_demo:CMR").performScrollTo().performClick()
-        waitFor(hasText("TAKE PHOTO · CMR"))
+        waitFor(hasText("Take photo · CMR"))
         // Driver API features the demo backend does not simulate are shown as unavailable, never with invented data.
         composeRule.onNodeWithTag("nav_MESSAGES").performClick()
         waitFor(hasTestTag("messages_unavailable"))
         composeRule.onNodeWithTag("nav_HOME").performClick()
-        waitForPrimary("LOADING COMPLETED")
+        waitForPrimary("Loading completed")
 
         composeRule.onNodeWithText("My pay").performScrollTo().performClick()
         waitFor(hasTestTag("payroll_unavailable"))
         composeRule.onNodeWithContentDescription("Back").performClick()
-        waitForPrimary("LOADING COMPLETED")
+        waitForPrimary("Loading completed")
 
         composeRule.onNodeWithTag("quick_report_problem").performScrollTo().performClick()
         waitFor(hasText("Trip: TRP-261245"))
         composeRule.onNodeWithTag("incident_category_TERMINAL_QUEUE").performScrollTo().performClick()
-        tapPrimary("SEND REPORT")
+        tapPrimary("Send report")
         waitFor(hasTestTag("incident_done"))
-        tapPrimary("BACK TO HOME")
-        waitForPrimary("LOADING COMPLETED")
+        tapPrimary("Back to home")
+        waitForPrimary("Loading completed")
 
         composeRule.onNode(hasText("Shift started", substring = true)).performScrollTo().performClick()
         waitFor(hasText("You cannot end the shift while a trip is in progress."))
         composeRule.onNodeWithContentDescription("Back").performClick()
-        waitForPrimary("LOADING COMPLETED")
+        waitForPrimary("Loading completed")
 
         // 10. Back online.
         toggleSimulatedOffline()
@@ -189,7 +189,7 @@ class HeadlessAppSmokeTest {
         composeRule.waitUntil(TIMEOUT_MILLIS) {
             composeRule.onAllNodes(hasText("waiting to be sent", substring = true)).fetchSemanticsNodes().isEmpty()
         }
-        waitForPrimary("LOADING COMPLETED")
+        waitForPrimary("Loading completed")
 
         // 11. Sign out never deletes unsent work; username is remembered.
         composeRule.onNodeWithTag("nav_PROFILE").performClick()

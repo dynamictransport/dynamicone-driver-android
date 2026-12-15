@@ -8,7 +8,7 @@
     <string name="trailer_search">Szukaj numeru rejestracyjnego</string>
     <string name="trailer_search_clear">Wyczyść wyszukiwanie</string>
     <string name="trailer_no_match">Brak naczepy pasującej do wyszukiwania.</string>
-    <string name="trailer_confirm">POTWIERDŹ NACZEPĘ</string>
+    <string name="trailer_confirm">Potwierdź naczepę</string>
     <string name="trailer_confirmed_banner">Potwierdzona: %1$s</string>
     <string name="trailer_confirmed_banner_at">Potwierdzona: %1$s · %2$s</string>
     <string name="trailer_confirmed_label">Naczepa (potwierdzona)</string>
@@ -19,5 +19,5 @@
 
     <!-- Ekran przejazdu, zanim przejazd może się rozpocząć -->
     <string name="trailer_required_hint">Przed startem potwierdź naczepę pod ciągnikiem.</string>
-    <string name="trailer_select_action">WYBIERZ NACZEPĘ</string>
+    <string name="trailer_select_action">Wybierz naczepę</string>
 </resources>

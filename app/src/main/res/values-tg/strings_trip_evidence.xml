@@ -6,7 +6,7 @@
         <item quantity="other">Аввал %d ҳуҷҷати ҳатмиро фиристед</item>
     </plurals>
     <string name="exec_blocked_generic">Аввал ҳуҷҷатҳои ҳатмиро фиристед.</string>
-    <string name="exec_upload_documents">ФИРИСТОДАНИ ҲУҶҶАТҲО</string>
+    <string name="exec_upload_documents">Фиристодани ҳуҷҷатҳо</string>
     <string name="required_documents_title">Пеш аз қадами навбатӣ лозим аст</string>
     <string name="required_documents_upload">Фиристодан</string>
     <string name="error_documents_required">Аввал ҳуҷҷатҳои ҳатмиро фиристед. Қадам қайд нашуд.</string>

@@ -8,7 +8,7 @@
     <string name="trailer_search">Пошук па нумары</string>
     <string name="trailer_search_clear">Ачысціць пошук</string>
     <string name="trailer_no_match">Па вашым запыце прычэп не знойдзены.</string>
-    <string name="trailer_confirm">ПАЦВЕРДЗІЦЬ ПРЫЧЭП</string>
+    <string name="trailer_confirm">Пацвердзіць прычэп</string>
     <string name="trailer_confirmed_banner">Пацверджана: %1$s</string>
     <string name="trailer_confirmed_banner_at">Пацверджана: %1$s · %2$s</string>
     <string name="trailer_confirmed_label">Прычэп (пацверджаны)</string>
@@ -19,5 +19,5 @@
 
     <!-- Экран рэйса, пакуль рэйс нельга пачаць -->
     <string name="trailer_required_hint">Перад пачаткам пацвердзіце прычэп пад вашым цягачом.</string>
-    <string name="trailer_select_action">ВЫБРАЦЬ ПРЫЧЭП</string>
+    <string name="trailer_select_action">Выбраць прычэп</string>
 </resources>

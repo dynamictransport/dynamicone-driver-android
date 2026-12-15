@@ -102,7 +102,7 @@ class WideScreenLayoutTest {
         setTripDetail(TripState.ASSIGNED)
 
         composeRule.onNodeWithTag(ACTION_BAR_TAG).assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertIsDisplayed().assertTextContains("ACCEPT TRIP")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertIsDisplayed().assertTextContains("Accept trip")
         composeRule.onNode(hasTestTag(PRIMARY_ACTION_TAG) and hasAnyAncestor(hasTestTag(ACTION_BAR_TAG))).assertExists()
         val bar = composeRule.onNodeWithTag(ACTION_BAR_TAG).getUnclippedBoundsInRoot()
         assertTrue("bar spans ${bar.left}..${bar.right}", bar.left == 0.dp && bar.right == 1024.dp)
@@ -127,7 +127,7 @@ class WideScreenLayoutTest {
         setTripDetail(TripState.ASSIGNED)
 
         composeRule.onNodeWithTag(ACTION_BAR_TAG).assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertIsDisplayed().assertTextContains("ACCEPT TRIP")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertIsDisplayed().assertTextContains("Accept trip")
     }
 
     @Test
@@ -136,7 +136,7 @@ class WideScreenLayoutTest {
         val trip = setHome()
 
         composeRule.onNodeWithTag(ACTION_BAR_TAG).assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertIsDisplayed().assertTextContains("ARRIVED AT PICKUP")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertIsDisplayed().assertTextContains("Arrived at pickup")
         composeRule.onNodeWithTag(HOME_DASHBOARD_TAG).assertIsDisplayed()
         composeRule.onNodeWithTag("trip_card_${trip.id}").assertIsDisplayed()
         // The driver on the left, the trip on the right, side by side.

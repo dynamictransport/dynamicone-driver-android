@@ -11,7 +11,7 @@
     <string name="rest_alarm_body_ended">Истироҳати ҳаррӯзаи шумо соати %1$s тамом шуд. Шумо метавонед сменаро оғоз кунед.</string>
     <string name="rest_alarm_test_title">Санҷиши зангӯла</string>
     <string name="rest_alarm_test_body">Зангӯлаи бедорӣ ҳамин тавр садо медиҳад.</string>
-    <string name="rest_alarm_start_shift">ОҒОЗИ СМЕНА</string>
+    <string name="rest_alarm_start_shift">Оғози смена</string>
     <string name="rest_alarm_snooze">Пас аз 10 дақ</string>
     <string name="rest_alarm_stop">Хомӯш кардани зангӯла</string>
     <!-- Wake-up alarm settings -->
@@ -29,7 +29,7 @@
     <string name="rest_alarm_permission_full_screen">Тамоми экран дар экрани қулф</string>
     <string name="rest_alarm_permission_on">Иҷозат дода шуд</string>
     <string name="rest_alarm_permission_off">Иҷозат нест – зангӯла метавонад дер ё бесадо бошад</string>
-    <string name="rest_alarm_permission_open">ИҶОЗАТ ДОДАН</string>
+    <string name="rest_alarm_permission_open">Иҷозат додан</string>
     <string name="rest_alarm_settings_dnd">Реҷаи «Халал нарасонед» метавонад зангӯларо бесадо кунад. Дар танзимоти «Халал нарасонед» зангӯлаҳоро иҷозат диҳед.</string>
     <string name="rest_alarm_try">Санҷиши зангӯла</string>
     <!-- Tachograph card -->
@@ -68,7 +68,7 @@
     <string name="start_shift_rest_title">Истироҳати шумо ҳанӯз тамом нашудааст</string>
     <string name="start_shift_rest_body">Мувофиқи тахограф истироҳати ҳаррӯзаи шумо соати %1$s тамом мешавад (%2$s монд).</string>
     <string name="start_shift_rest_note">Агар ҳозир оғоз кунед, офис мебинад, ки смена пеш аз анҷоми истироҳат оғоз шуд.</string>
-    <string name="start_shift_rest_confirm">БА ҲАР ҲОЛ ОҒОЗ КАРДАН</string>
+    <string name="start_shift_rest_confirm">Ба ҳар ҳол оғоз кардан</string>
     <string name="start_shift_rest_wait">Интизор шудан</string>
     <string name="start_shift_scan_title">Теги мошинро скан кунед</string>
     <string name="start_shift_scan_body">Ба назди тягач равед ва пушти телефонро ба теги DynamicONE дар мошин наздик нигоҳ доред.</string>
@@ -83,12 +83,12 @@
     <string name="start_shift_vehicle_manual">Тег скан нашуд: офис мошинро месанҷад.</string>
     <string name="start_shift_trailer">Прицеп: %1$s</string>
     <string name="start_shift_other_vehicle">Ин мошини нақшавии шумо нест (%1$s). Логист инро мебинад.</string>
-    <string name="start_shift_begin_check">ОҒОЗИ САНҶИШ</string>
+    <string name="start_shift_begin_check">Оғози санҷиш</string>
     <string name="start_shift_rescan">Теги дигарро скан кардан</string>
     <string name="check_progress">Банди %1$d аз %2$d</string>
     <string name="check_ok">OK</string>
-    <string name="check_defect">МУШКИЛОТ</string>
-    <string name="check_not_applicable">ТААЛЛУҚ НАДОРАД</string>
+    <string name="check_defect">Мушкилот</string>
+    <string name="check_not_applicable">Тааллуқ надорад</string>
     <string name="check_answer_ok">OK</string>
     <string name="check_answer_defect">Мушкилот</string>
     <string name="check_answer_not_applicable">Тааллуқ надорад</string>
@@ -97,7 +97,7 @@
     <string name="check_take_photo">Акс гирифтан</string>
     <string name="check_photo_remove">Нест кардани акс</string>
     <string name="check_note_optional">Шарҳи кӯтоҳ (ихтиёрӣ)</string>
-    <string name="check_defect_done">ИДОМА</string>
+    <string name="check_defect_done">Идома</string>
     <string name="check_no_defect_after_all">Мушкилот нест</string>
     <string name="check_photo_required">Аввал аз мушкилот акс гиред.</string>
     <string name="check_photo_failed">Акс нигоҳ дошта нашуд. Аз нав акс гиред.</string>
@@ -123,8 +123,8 @@
     <string name="check_edit">Тағйир додан</string>
     <string name="check_summary_defects_note">Мушкилот сменаро манъ намекунад: офис онҳоро бо аксҳо мегирад ва дар бораи мошин қарор мебарорад.</string>
     <string name="start_shift_summary_rest">Пеш аз анҷоми истироҳат оғоз шуд</string>
-    <string name="start_shift_submit">ФИРИСТОДАНИ САНҶИШ ВА ОҒОЗИ СМЕНА</string>
-    <string name="start_shift_start_over">АЗ НАВ ОҒОЗ КАРДАН</string>
+    <string name="start_shift_submit">Фиристодани санҷиш ва оғози смена</string>
+    <string name="start_shift_start_over">Аз нав оғоз кардан</string>
     <string name="start_shift_recorded">Смена оғоз шуд</string>
     <string name="start_shift_saved">Дар ин телефон нигоҳ дошта шуд</string>
     <string name="start_shift_saved_body">Смена ва санҷиш ҳангоми пайдо шудани интернет худкор фиристода мешаванд.</string>

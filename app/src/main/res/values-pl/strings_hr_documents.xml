@@ -43,7 +43,7 @@
     <string name="hr_signature_hint">Narysuj podpis w ramce.</string>
     <string name="hr_signature_pad">Pole podpisu</string>
     <string name="hr_signature_clear">Wyczyść</string>
-    <string name="hr_sign_action">PODPISZ I WYŚLIJ</string>
+    <string name="hr_sign_action">Podpisz i wyślij</string>
     <string name="hr_sign_needs">Zaznacz pole i podpisz, aby kontynuować.</string>
 
     <string name="hr_signed_success">Twój podpis został zapisany.</string>
@@ -54,7 +54,7 @@
     <string name="hr_failure_language">Ta wersja językowa nie jest już dostępna. Wybierz inny język.</string>
     <string name="hr_failure_rejected">Serwer nie przyjął podpisu. Podpisz ponownie lub skontaktuj się z biurem.</string>
 
-    <string name="hr_open_receipt">OTWÓRZ PODPISANY PDF</string>
+    <string name="hr_open_receipt">Otwórz podpisany PDF</string>
     <string name="hr_receipt_pending">Podpisany PDF jest przygotowywany. Spróbuj ponownie za kilka minut.</string>
 
     <plurals name="hr_banner_pending">

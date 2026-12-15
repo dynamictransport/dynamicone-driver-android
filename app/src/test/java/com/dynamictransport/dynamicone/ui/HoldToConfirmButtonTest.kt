@@ -29,7 +29,7 @@ class HoldToConfirmButtonTest {
         composeRule.setContent {
             DynamicOneTheme(darkTheme = false) {
                 HoldToConfirmButton(
-                    text = "FINISH TRIP",
+                    text = "Finish trip",
                     hint = "Press and hold to confirm",
                     onConfirmed = { confirmations++ },
                     enabled = enabled,
@@ -40,7 +40,7 @@ class HoldToConfirmButtonTest {
 
     private fun holdFor(millis: Long) {
         composeRule.mainClock.autoAdvance = false
-        val node = composeRule.onNodeWithText("FINISH TRIP")
+        val node = composeRule.onNodeWithText("Finish trip")
         node.performTouchInput { down(center) }
         composeRule.mainClock.advanceTimeBy(millis)
         node.performTouchInput { up() }
@@ -51,7 +51,7 @@ class HoldToConfirmButtonTest {
     fun quickTapNeverConfirms() {
         setButton()
 
-        composeRule.onNodeWithText("FINISH TRIP").performTouchInput { click() }
+        composeRule.onNodeWithText("Finish trip").performTouchInput { click() }
         composeRule.mainClock.advanceTimeBy(2_000)
 
         assertEquals(0, confirmations)
@@ -78,7 +78,7 @@ class HoldToConfirmButtonTest {
     @Test
     fun disabledButtonIgnoresHolds() {
         setButton(enabled = false)
-        composeRule.onNodeWithText("FINISH TRIP").assertIsNotEnabled()
+        composeRule.onNodeWithText("Finish trip").assertIsNotEnabled()
 
         holdFor(1_500)
 
@@ -89,7 +89,7 @@ class HoldToConfirmButtonTest {
     fun accessibilityClickConfirms() {
         setButton()
 
-        composeRule.onNodeWithText("FINISH TRIP").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Finish trip").performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(1, confirmations)
     }

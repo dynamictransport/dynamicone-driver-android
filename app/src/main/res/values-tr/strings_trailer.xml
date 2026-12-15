@@ -8,7 +8,7 @@
     <string name="trailer_search">Plaka ara</string>
     <string name="trailer_search_clear">Aramayı temizle</string>
     <string name="trailer_no_match">Aramaya uyan dorse yok.</string>
-    <string name="trailer_confirm">DORSEYİ ONAYLA</string>
+    <string name="trailer_confirm">Dorseyi onayla</string>
     <string name="trailer_confirmed_banner">Onaylandı: %1$s</string>
     <string name="trailer_confirmed_banner_at">Onaylandı: %1$s · %2$s</string>
     <string name="trailer_confirmed_label">Dorse (onaylandı)</string>
@@ -19,5 +19,5 @@
 
     <!-- Sefer ekranı, sefer henüz başlayamazken -->
     <string name="trailer_required_hint">Başlamadan önce çekicinin altındaki dorseyi onaylayın.</string>
-    <string name="trailer_select_action">DORSEYİ SEÇ</string>
+    <string name="trailer_select_action">Dorseyi seç</string>
 </resources>

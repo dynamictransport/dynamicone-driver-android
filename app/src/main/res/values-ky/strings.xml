@@ -62,21 +62,21 @@
     <string name="action_blocked">Бул кадам азыр мүмкүн эмес. Логистиңизге кайрылыңыз.</string>
 
     <!-- Actions -->
-    <string name="action_start_shift">СМЕНАНЫ БАШТОО</string>
-    <string name="action_end_shift">СМЕНАНЫ БҮТҮРҮҮ</string>
-    <string name="action_review_new_trip">РЕЙСТИ КӨРҮП, КАБЫЛ АЛУУ</string>
-    <string name="action_accept_trip">РЕЙСТИ КАБЫЛ АЛУУ</string>
-    <string name="action_reject_trip">БАШ ТАРТУУ</string>
-    <string name="action_start_trip">РЕЙСТИ БАШТОО</string>
-    <string name="action_arrive_pickup">ЖҮК АЛУУЧУ ЖЕРГЕ КЕЛДИМ</string>
-    <string name="action_complete_pickup">ЖҮКТӨӨ БҮТТҮ</string>
-    <string name="action_start_delivery_leg">ЖЕТКИРҮҮГӨ ЖӨНӨДҮМ</string>
-    <string name="action_arrive_delivery">ЖЕТКИРҮҮЧҮ ЖЕРГЕ КЕЛДИМ</string>
-    <string name="action_complete_delivery">ЖЕТКИРҮҮ БҮТТҮ</string>
-    <string name="action_finish_trip">РЕЙСТИ БҮТҮРҮҮ</string>
-    <string name="action_start_break">ТЫНЫГУУНУ БАШТОО</string>
-    <string name="action_end_break">ТЫНЫГУУНУ БҮТҮРҮҮ</string>
-    <string name="action_unknown">ЖЕТКИЛИКСИЗ</string>
+    <string name="action_start_shift">Сменаны баштоо</string>
+    <string name="action_end_shift">Сменаны бүтүрүү</string>
+    <string name="action_review_new_trip">Рейсти көрүп, кабыл алуу</string>
+    <string name="action_accept_trip">Рейсти кабыл алуу</string>
+    <string name="action_reject_trip">Баш тартуу</string>
+    <string name="action_start_trip">Рейсти баштоо</string>
+    <string name="action_arrive_pickup">Жүк алуучу жерге келдим</string>
+    <string name="action_complete_pickup">Жүктөө бүттү</string>
+    <string name="action_start_delivery_leg">Жеткирүүгө жөнөдүм</string>
+    <string name="action_arrive_delivery">Жеткирүүчү жерге келдим</string>
+    <string name="action_complete_delivery">Жеткирүү бүттү</string>
+    <string name="action_finish_trip">Рейсти бүтүрүү</string>
+    <string name="action_start_break">Тыныгууну баштоо</string>
+    <string name="action_end_break">Тыныгууну бүтүрүү</string>
+    <string name="action_unknown">Жеткиликсиз</string>
 
     <!-- Trip states -->
     <string name="trip_state_assigned">Жаңы</string>
@@ -152,7 +152,7 @@
     <string name="reject_reason_other">Башка</string>
     <string name="reject_note_required">Кыскача түшүндүрмө (милдеттүү)</string>
     <string name="reject_note_optional">Эскертме (милдеттүү эмес)</string>
-    <string name="reject_confirm">РЕЙСТЕН БАШ ТАРТУУ</string>
+    <string name="reject_confirm">Рейстен баш тартуу</string>
 
     <!-- Shift -->
     <string name="shift_title">Смена</string>
@@ -176,7 +176,7 @@
     <string name="documents_title">Рейстин документтери</string>
     <string name="documents_no_trip_title">Активдүү рейс жок</string>
     <string name="documents_no_trip_body">Документтер кабыл алынган, жүрүп жаткан же бүткөн рейске кошулат. Бүткөн рейстер «Рейстер» бөлүмүнөн ачылат.</string>
-    <string name="documents_take_photo">СҮРӨТКӨ ТАРТУУ · %1$s</string>
+    <string name="documents_take_photo">Сүрөткө тартуу · %1$s</string>
     <string name="documents_pick_gallery">Галереядан тандоо</string>
     <string name="documents_selected">Тандалды</string>
     <string name="documents_saved">Сүрөт сакталды. Ал өзү жөнөтүлөт.</string>
@@ -218,10 +218,10 @@
     <string name="incident_category_customer">Кардар боюнча көйгөй</string>
     <string name="incident_category_other">Башка</string>
     <string name="incident_note">Эскертме (милдеттүү эмес)</string>
-    <string name="incident_submit">БИЛДИРҮҮНҮ ЖӨНӨТҮҮ</string>
+    <string name="incident_submit">Билдирүүнү жөнөтүү</string>
     <string name="incident_done_title">Билдирүү сакталды</string>
     <string name="incident_done_body">Ал азыр же интернет келери менен өзү жөнөтүлөт.</string>
-    <string name="incident_back_home">БАШКЫ БЕТКЕ</string>
+    <string name="incident_back_home">Башкы бетке</string>
 
     <!-- Login -->
     <string name="login_welcome">Кош келиңиз</string>
@@ -229,7 +229,7 @@
     <string name="login_password">Сырсөз</string>
     <string name="login_show_password">Сырсөздү көрсөтүү</string>
     <string name="login_hide_password">Сырсөздү жашыруу</string>
-    <string name="login_submit">КИРҮҮ</string>
+    <string name="login_submit">Кирүү</string>
     <string name="login_support">Колдоо</string>
     <string name="login_support_body">Кирүүдө көйгөй барбы? Логистиңизге же Dynamic Transport кеңсесине кайрылыңыз.</string>
     <string name="login_error_empty">Колдонуучу атын жана сырсөздү жазыңыз.</string>
@@ -252,7 +252,7 @@
     <string name="password_current">Учурдагы сырсөз</string>
     <string name="password_new">Жаңы сырсөз</string>
     <string name="password_confirm">Жаңы сырсөздү кайталаңыз</string>
-    <string name="password_change_submit">СЫРСӨЗДҮ ӨЗГӨРТҮҮ</string>
+    <string name="password_change_submit">Сырсөздү өзгөртүү</string>
     <string name="password_error_empty">Бардык талааларды толтуруңуз.</string>
     <string name="password_error_mismatch">Жаңы сырсөздөр дал келбейт.</string>
     <string name="password_error_rejected">Сырсөз кабыл алынган жок. Учурдагы сырсөздү жана сырсөз эрежелерин текшериңиз.</string>
@@ -299,7 +299,7 @@
     <string name="documents_open_unavailable">Бул документти ачуучу колдонмо табылган жок.</string>
     <!-- Document scanner -->
     <string name="scan_close">Жабуу</string>
-    <string name="scan_capture">СҮРӨТКӨ ТАРТУУ</string>
+    <string name="scan_capture">Сүрөткө тартуу</string>
     <string name="scan_auto_hint">Алкак жашыл болгондо сүрөт өзү тартылат. Тартылбаса, документти толугу менен кадрга алып, баскычты басыңыз.</string>
     <string name="scan_camera_starting">Камера иштетилүүдө…</string>
     <string name="scan_capturing">Кыймылдабаңыз — сүрөт тартылууда…</string>
@@ -310,13 +310,13 @@
     <string name="scan_processing">Сүрөт текшерилүүдө…</string>
     <string name="scan_review_accepted">Окулат. Колдонуудан мурун бардык текст так экенин текшериңиз.</string>
     <string name="scan_review_rejected">Сүрөт кабыл алынган жок</string>
-    <string name="scan_use">БУЛ СҮРӨТТҮ КОЛДОНУУ</string>
-    <string name="scan_retake">КАЙРА ТАРТУУ</string>
+    <string name="scan_use">Бул сүрөттү колдонуу</string>
+    <string name="scan_retake">Кайра тартуу</string>
     <string name="scan_retake_secondary">Кайра тартуу</string>
     <string name="scan_permission_title">Камерага уруксат керек</string>
     <string name="scan_permission_body">Документтер окулушун текшерүү үчүн колдонмодо сүрөткө тартылат.</string>
-    <string name="scan_permission_allow">КАМЕРАГА УРУКСАТ БЕРҮҮ</string>
-    <string name="scan_permission_settings">ЖӨНДӨӨЛӨРДҮ АЧУУ</string>
+    <string name="scan_permission_allow">Камерага уруксат берүү</string>
+    <string name="scan_permission_settings">Жөндөөлөрдү ачуу</string>
     <string name="scan_issue_no_document">Документти толугу менен караңгы бетке, алкактын ичине коюңуз.</string>
     <string name="scan_issue_cut_off">Бир аз артка жылыңыз — төрт бурчу тең көрүнүшү керек.</string>
     <string name="scan_issue_too_far">Документке жакыныраак келиңиз.</string>
@@ -329,20 +329,20 @@
     <string name="incident_done_body_sent">Билдирүү рейске сакталды.</string>
 
     <!-- Driver App operations (TH-2026-0439) -->
-    <string name="action_continue_trip">РЕЙСТИ УЛАНТУУ</string>
-    <string name="exec_start">РЕЙСТИ БАШТАДЫМ</string>
-    <string name="exec_pickup_full">ТОЛУК КОНТЕЙНЕРДИ АЛДЫМ</string>
-    <string name="exec_pickup_empty">БОШ КОНТЕЙНЕРДИ АЛДЫМ</string>
-    <string name="exec_pickup">КОНТЕЙНЕРДИ АЛДЫМ</string>
-    <string name="exec_load_done">КОНТЕЙНЕРДИ ЖҮКТӨӨ БҮТТҮ</string>
-    <string name="exec_unload_done">КОНТЕЙНЕРДИ ТҮШҮРҮҮ БҮТТҮ</string>
-    <string name="exec_empty_return">БОШ КОНТЕЙНЕРДИ КАЙТАРДЫМ</string>
-    <string name="exec_deliver_full">ТОЛУК КОНТЕЙНЕРДИ ЖЕТКИРДИМ</string>
-    <string name="exec_deliver_empty">БОШ КОНТЕЙНЕРДИ ЖЕТКИРДИМ</string>
-    <string name="exec_deliver">КОНТЕЙНЕРДИ ЖЕТКИРДИМ</string>
-    <string name="exec_stop_done">ПУНКТ БҮТТҮ</string>
-    <string name="exec_rest">ТЫНЫГУУНУ БИЛДИРҮҮ</string>
-    <string name="exec_problem">КӨЙГӨЙ БИЛДИРҮҮ</string>
+    <string name="action_continue_trip">Рейсти улантуу</string>
+    <string name="exec_start">Рейсти баштадым</string>
+    <string name="exec_pickup_full">Толук контейнерди алдым</string>
+    <string name="exec_pickup_empty">Бош контейнерди алдым</string>
+    <string name="exec_pickup">Контейнерди алдым</string>
+    <string name="exec_load_done">Контейнерди жүктөө бүттү</string>
+    <string name="exec_unload_done">Контейнерди түшүрүү бүттү</string>
+    <string name="exec_empty_return">Бош контейнерди кайтардым</string>
+    <string name="exec_deliver_full">Толук контейнерди жеткирдим</string>
+    <string name="exec_deliver_empty">Бош контейнерди жеткирдим</string>
+    <string name="exec_deliver">Контейнерди жеткирдим</string>
+    <string name="exec_stop_done">Пункт бүттү</string>
+    <string name="exec_rest">Тыныгууну билдирүү</string>
+    <string name="exec_problem">Көйгөй билдирүү</string>
     <string name="exec_recorded">Сервер каттады.</string>
     <string name="exec_context_container">Контейнер %1$s</string>
     <string name="exec_plan_loading">Кийинки кадамдар жүктөлүүдө…</string>
@@ -354,7 +354,7 @@
     <string name="pending_state_unknown">Байланыш үзүлдү — сервер каттаганы белгисиз.</string>
     <string name="pending_state_not_sent">Жөнөтүлгөн жок.</string>
     <string name="pending_state_recorded">Жөнөтүлдү</string>
-    <string name="pending_resend">ОШОЛ ЭЛЕ АРАКЕТТИ КАЙРА ЖӨНӨТҮҮ</string>
+    <string name="pending_resend">Ошол эле аракетти кайра жөнөтүү</string>
     <string name="pending_discard">Жокко чыгарып, планды кайра жүктөө</string>
     <string name="receipts_title">Катталган аракеттер</string>
     <string name="receipt_received">Сервердеги жазуу: %1$s</string>

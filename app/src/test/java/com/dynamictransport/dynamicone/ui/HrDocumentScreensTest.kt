@@ -163,7 +163,7 @@ class HrDocumentScreensTest {
         composeRule.onNodeWithTag("hr_detail").performScrollToKey("sign")
 
         composeRule.onNodeWithTag("hr_sign")
-            .assertTextContains("SIGN AND SEND")
+            .assertTextContains("Sign and send")
             .assertHeightIsAtLeast(64.dp)
             .assertIsNotEnabled()
         composeRule.onNodeWithText("Tick the box and sign to continue.").assertIsDisplayed()

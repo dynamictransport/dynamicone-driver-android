@@ -10,7 +10,7 @@
     <string name="rest_alarm_body_ended">Gündəlik istirahətin bitdi: %1$s. Növbəyə başlaya bilərsən.</string>
     <string name="rest_alarm_test_title">Sınaq siqnalı</string>
     <string name="rest_alarm_test_body">Oyatma siqnalı belə səslənir.</string>
-    <string name="rest_alarm_start_shift">NÖVBƏNİ BAŞLAT</string>
+    <string name="rest_alarm_start_shift">Növbəni başlat</string>
     <string name="rest_alarm_snooze">10 dəq təxirə sal</string>
     <string name="rest_alarm_stop">Siqnalı dayandır</string>
     <string name="rest_alarm_settings_title">İstirahət siqnalı</string>
@@ -27,7 +27,7 @@
     <string name="rest_alarm_permission_full_screen">Kilid ekranında tam ekran</string>
     <string name="rest_alarm_permission_on">İcazə verilib</string>
     <string name="rest_alarm_permission_off">İcazə verilməyib – siqnal gecikə və ya səssiz qala bilər</string>
-    <string name="rest_alarm_permission_open">İCAZƏ VER</string>
+    <string name="rest_alarm_permission_open">İcazə ver</string>
     <string name="rest_alarm_settings_dnd">“Narahat etməyin” rejimi siqnalı susdura bilər. “Narahat etməyin” ayarlarında siqnallara icazə ver.</string>
     <string name="rest_alarm_try">Siqnalı yoxla</string>
     <string name="driver_day_title">Taxoqraf</string>
@@ -64,7 +64,7 @@
     <string name="start_shift_rest_title">İstirahətin hələ bitməyib</string>
     <string name="start_shift_rest_body">Taxoqrafa görə gündəlik istirahətin bitir: %1$s (%2$s qalıb).</string>
     <string name="start_shift_rest_note">İndi başlasan, ofis növbənin istirahət bitməmiş başladığını görəcək.</string>
-    <string name="start_shift_rest_confirm">YENƏ DƏ BAŞLA</string>
+    <string name="start_shift_rest_confirm">Yenə də başla</string>
     <string name="start_shift_rest_wait">Gözlə</string>
     <string name="start_shift_scan_title">Maşının etiketini oxut</string>
     <string name="start_shift_scan_body">Maşına get və telefonun arxasını maşındakı DynamicONE etiketinə yaxınlaşdır.</string>
@@ -79,12 +79,12 @@
     <string name="start_shift_vehicle_manual">Etiket oxudulmayıb: maşını ofis yoxlayacaq.</string>
     <string name="start_shift_trailer">Qoşqu: %1$s</string>
     <string name="start_shift_other_vehicle">Bu, planlaşdırılan maşının deyil (%1$s). Dispetçerin bunu görəcək.</string>
-    <string name="start_shift_begin_check">YOXLAMANI BAŞLAT</string>
+    <string name="start_shift_begin_check">Yoxlamanı başlat</string>
     <string name="start_shift_rescan">Başqa etiket oxut</string>
     <string name="check_progress">Bənd %1$d / %2$d</string>
     <string name="check_ok">OK</string>
-    <string name="check_defect">PROBLEM VAR</string>
-    <string name="check_not_applicable">AİD DEYİL</string>
+    <string name="check_defect">Problem var</string>
+    <string name="check_not_applicable">Aid deyil</string>
     <string name="check_answer_ok">OK</string>
     <string name="check_answer_defect">Problem var</string>
     <string name="check_answer_not_applicable">Aid deyil</string>
@@ -93,7 +93,7 @@
     <string name="check_take_photo">Şəkil çək</string>
     <string name="check_photo_remove">Şəkli sil</string>
     <string name="check_note_optional">Qısa qeyd (istəyə bağlı)</string>
-    <string name="check_defect_done">DAVAM ET</string>
+    <string name="check_defect_done">Davam et</string>
     <string name="check_no_defect_after_all">Problem yoxdur</string>
     <string name="check_photo_required">Əvvəlcə problemin şəklini çək.</string>
     <string name="check_photo_failed">Şəkli saxlamaq olmadı. Yenidən çək.</string>
@@ -119,8 +119,8 @@
     <string name="check_edit">Dəyiş</string>
     <string name="check_summary_defects_note">Problemlər növbəyə mane olmur: ofis onları şəkillərlə birlikdə alır və maşın barədə qərar verir.</string>
     <string name="start_shift_summary_rest">İstirahət bitməmiş başladılıb</string>
-    <string name="start_shift_submit">YOXLAMANI GÖNDƏR VƏ NÖVBƏNİ BAŞLAT</string>
-    <string name="start_shift_start_over">YENİDƏN BAŞLA</string>
+    <string name="start_shift_submit">Yoxlamanı göndər və növbəni başlat</string>
+    <string name="start_shift_start_over">Yenidən başla</string>
     <string name="start_shift_recorded">Növbə başladı</string>
     <string name="start_shift_saved">Bu telefonda saxlanıldı</string>
     <string name="start_shift_saved_body">Növbə və yoxlama internet gələndə avtomatik göndəriləcək.</string>

@@ -8,7 +8,7 @@
     <string name="trailer_search">Search registration</string>
     <string name="trailer_search_clear">Clear the search</string>
     <string name="trailer_no_match">No trailer matches your search.</string>
-    <string name="trailer_confirm">CONFIRM THE TRAILER</string>
+    <string name="trailer_confirm">Confirm the trailer</string>
     <string name="trailer_confirmed_banner">Confirmed: %1$s</string>
     <string name="trailer_confirmed_banner_at">Confirmed: %1$s · %2$s</string>
     <string name="trailer_confirmed_label">Trailer (confirmed)</string>
@@ -19,5 +19,5 @@
 
     <!-- Trip screen while the trip cannot start yet -->
     <string name="trailer_required_hint">Confirm the trailer under your truck before you start.</string>
-    <string name="trailer_select_action">SELECT THE TRAILER</string>
+    <string name="trailer_select_action">Select the trailer</string>
 </resources>

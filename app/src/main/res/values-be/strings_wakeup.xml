@@ -11,7 +11,7 @@
     <string name="wake_up_reason_trip_changed">Ваш рэйс змяніўся.</string>
     <string name="wake_up_reason_other">Вы патрэбны офісу зараз.</string>
     <string name="wake_up_trip">Рэйс %1$s</string>
-    <string name="wake_up_acknowledge">Я ПРАЧНУЎСЯ</string>
+    <string name="wake_up_acknowledge">Я прачнуўся</string>
     <string name="wake_up_office">Офіс</string>
     <string name="wake_up_home_ringing">%1$s выклікае вас</string>
     <string name="wake_up_home_acknowledged_pending">%1$s выклікаў · %2$s · адказ чакае адпраўкі</string>
@@ -22,5 +22,5 @@
     <string name="wake_up_permission_full_screen">Выклікі-пабудкі не могуць адкрывацца па-над экранам блакіроўкі.</string>
     <string name="wake_up_permission_battery">Выклікі-пабудкі могуць спазняцца: аптымізацыя батарэі абмяжоўвае праграму.</string>
     <string name="wake_up_permission_dnd">Выклікі-пабудкі будуць без гуку, пакуль рэжым «Не турбаваць» стаіць на поўную цішыню.</string>
-    <string name="wake_up_permission_open">ДАЗВОЛІЦЬ</string>
+    <string name="wake_up_permission_open">Дазволіць</string>
 </resources>

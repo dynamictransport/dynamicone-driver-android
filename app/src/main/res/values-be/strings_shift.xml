@@ -11,7 +11,7 @@
     <string name="rest_alarm_body_ended">Ваш штодзённы адпачынак скончыўся ў %1$s. Можна пачынаць змену.</string>
     <string name="rest_alarm_test_title">Тэставы сігнал</string>
     <string name="rest_alarm_test_body">Так гучыць будзільнік.</string>
-    <string name="rest_alarm_start_shift">ПАЧАЦЬ ЗМЕНУ</string>
+    <string name="rest_alarm_start_shift">Пачаць змену</string>
     <string name="rest_alarm_snooze">Адкласці на 10 хв</string>
     <string name="rest_alarm_stop">Выключыць будзільнік</string>
 
@@ -30,7 +30,7 @@
     <string name="rest_alarm_permission_full_screen">На ўвесь экран на экране блакіроўкі</string>
     <string name="rest_alarm_permission_on">Дазволена</string>
     <string name="rest_alarm_permission_off">Не дазволена – будзільнік можа спазніцца або не прагучаць</string>
-    <string name="rest_alarm_permission_open">ДАЗВОЛІЦЬ</string>
+    <string name="rest_alarm_permission_open">Дазволіць</string>
     <string name="rest_alarm_settings_dnd">Рэжым «Не турбаваць» можа заглушыць будзільнік. Дазвольце будзільнікі ў наладах рэжыму «Не турбаваць».</string>
     <string name="rest_alarm_try">Праверыць будзільнік</string>
 
@@ -71,7 +71,7 @@
     <string name="start_shift_rest_title">Ваш адпачынак яшчэ не скончыўся</string>
     <string name="start_shift_rest_body">Паводле тахографа ваш штодзённы адпачынак скончыцца ў %1$s (засталося %2$s).</string>
     <string name="start_shift_rest_note">Калі пачаць зараз, офіс убачыць, што змена пачалася да канца адпачынку.</string>
-    <string name="start_shift_rest_confirm">УСЁ РОЎНА ПАЧАЦЬ</string>
+    <string name="start_shift_rest_confirm">Усё роўна пачаць</string>
     <string name="start_shift_rest_wait">Пачакаць</string>
     <string name="start_shift_scan_title">Адсканіруйце метку аўтамабіля</string>
     <string name="start_shift_scan_body">Падыдзіце да цягача і прыкладзіце заднюю частку тэлефона да меткі DynamicONE на аўтамабілі.</string>
@@ -86,12 +86,12 @@
     <string name="start_shift_vehicle_manual">Метка не адсканіравана: офіс праверыць аўтамабіль.</string>
     <string name="start_shift_trailer">Прычэп: %1$s</string>
     <string name="start_shift_other_vehicle">Гэта не ваш запланаваны аўтамабіль (%1$s). Лагіст гэта ўбачыць.</string>
-    <string name="start_shift_begin_check">ПАЧАЦЬ ПРАВЕРКУ</string>
+    <string name="start_shift_begin_check">Пачаць праверку</string>
     <string name="start_shift_rescan">Адсканіраваць іншую метку</string>
     <string name="check_progress">Пункт %1$d з %2$d</string>
     <string name="check_ok">OK</string>
-    <string name="check_defect">ПРАБЛЕМА</string>
-    <string name="check_not_applicable">НЕ ДАТЫЧЫЦЦА</string>
+    <string name="check_defect">Праблема</string>
+    <string name="check_not_applicable">Не датычыцца</string>
     <string name="check_answer_ok">OK</string>
     <string name="check_answer_defect">Праблема</string>
     <string name="check_answer_not_applicable">Не датычыцца</string>
@@ -100,7 +100,7 @@
     <string name="check_take_photo">Зрабіць фота</string>
     <string name="check_photo_remove">Выдаліць фота</string>
     <string name="check_note_optional">Кароткая нататка (неабавязкова)</string>
-    <string name="check_defect_done">ДАЛЕЙ</string>
+    <string name="check_defect_done">Далей</string>
     <string name="check_no_defect_after_all">Усё ж няма праблемы</string>
     <string name="check_photo_required">Спачатку сфатаграфуйце праблему.</string>
     <string name="check_photo_failed">Не ўдалося захаваць фота. Зрабіце яго зноў.</string>
@@ -134,8 +134,8 @@
     <string name="check_edit">Змяніць</string>
     <string name="check_summary_defects_note">Праблемы не блакіруюць змену: офіс атрымае іх з фота і вырашыць наконт аўтамабіля.</string>
     <string name="start_shift_summary_rest">Пачата да канца адпачынку</string>
-    <string name="start_shift_submit">АДПРАВІЦЬ ПРАВЕРКУ І ПАЧАЦЬ ЗМЕНУ</string>
-    <string name="start_shift_start_over">ПАЧАЦЬ НАНОВА</string>
+    <string name="start_shift_submit">Адправіць праверку і пачаць змену</string>
+    <string name="start_shift_start_over">Пачаць нанова</string>
     <string name="start_shift_recorded">Змена пачата</string>
     <string name="start_shift_saved">Захавана на гэтым тэлефоне</string>
     <string name="start_shift_saved_body">Змена і праверка адправяцца аўтаматычна, калі з’явіцца інтэрнэт.</string>

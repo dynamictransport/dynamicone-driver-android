@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="exec_confirm_loading">YUKLASH TUGADI</string>
-    <string name="exec_record_seal">PLOMBA RAQAMINI SAQLASH</string>
+    <string name="exec_confirm_loading">Yuklash tugadi</string>
+    <string name="exec_record_seal">Plomba raqamini saqlash</string>
     <string name="receipt_confirm_loading">Yuklash tasdiqlandi</string>
     <string name="receipt_record_seal">Plomba raqami qayd etildi</string>
     <string name="seal_loading_hint">Yuklash amalda tugaganda tasdiqlang. Bu punktni logist yopadi.</string>
@@ -13,7 +13,7 @@
     <string name="seal_number_label">Plomba raqami</string>
     <string name="seal_number_recorded">Saqlangan: %1$s</string>
     <string name="seal_number_missing">Plomba raqami yo‘q</string>
-    <string name="seal_save">PLOMBA RAQAMINI SAQLASH</string>
+    <string name="seal_save">Plomba raqamini saqlash</string>
     <string name="seal_saved">Plomba raqami saqlandi.</string>
     <string name="seal_photo_label">Plomba surati</string>
     <string name="seal_photo_missing">Surat yo‘q</string>
@@ -23,8 +23,8 @@
     <string name="seal_photo_rejected">Rad etildi — qayta yuboring</string>
     <string name="seal_photo_unknown">Holati noma’lum</string>
     <string name="seal_photo_no_slot">Bu rejada surat uchun joy yo‘q</string>
-    <string name="seal_photo_take">PLOMBANI SURATGA OLISH</string>
-    <string name="seal_photo_retake">SURATNI QAYTA YUBORISH</string>
+    <string name="seal_photo_take">Plombani suratga olish</string>
+    <string name="seal_photo_retake">Suratni qayta yuborish</string>
     <string name="seal_photo_replace">Suratni almashtirish</string>
     <string name="seal_complete">Plomba ma’lumotlari to‘liq</string>
     <string name="error_seal_number_invalid">1 dan 100 tagacha belgidan iborat, qator ko‘chirishsiz plomba raqamini kiriting.</string>

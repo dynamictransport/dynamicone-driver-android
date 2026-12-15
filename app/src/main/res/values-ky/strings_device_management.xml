@@ -20,7 +20,7 @@
     <string name="mdm_enrol_title">Бул телефонду туташтыруу</string>
     <string name="mdm_enrol_hint">Кеңсе сизге 8 белгиден турган код берет.</string>
     <string name="mdm_enrol_code">Кеңседен алган код</string>
-    <string name="mdm_enrol_submit">ТУТАШТЫРУУ</string>
+    <string name="mdm_enrol_submit">Туташтыруу</string>
     <string name="mdm_check_in_now">Кеңсе менен азыр байланышуу</string>
     <string name="mdm_accessibility_title">Кеңсеге тийүү менен жардам берүүгө уруксат берүү</string>
     <string name="mdm_accessibility_hint">Бул күйүк болсо, сиз макул болгон сеанс учурунда кеңсе телефондо сиз үчүн басып, жаза алат. Башка убакта ал эч нерсе кылбайт.</string>
@@ -34,7 +34,7 @@
     <string name="mdm_channel_sync">Кеңсе менен байланыш</string>
     <string name="mdm_ring_title">Кеңсе бул телефонду издеп жатат</string>
     <string name="mdm_ring_body">Үндү токтотуу үчүн басыңыз.</string>
-    <string name="mdm_ring_stop">ТОКТОТУУ</string>
+    <string name="mdm_ring_stop">Токтотуу</string>
     <string name="mdm_message_default_title">Кеңседен билдирүү</string>
     <string name="mdm_sync_notification">Кеңсе менен байланышууда…</string>
     <string name="mdm_admin_description">Кеңсеге бул компаниянын телефонун кулпулоого жана баштапкы абалга келтирүүгө мүмкүндүк берет.</string>
@@ -45,11 +45,11 @@
     <string name="remote_session_request_title_office">Кеңсе экраныңызды көргүсү келет</string>
     <string name="remote_session_request_notification">Жооп берүү үчүн басыңыз.</string>
     <string name="remote_session_request_body">Макул болсоңуз, сиз токтотмоюнча кеңсе бул экрандагы бардык нерсени көрөт. Билдирмеден каалаган убакта токтото аласыз.</string>
-    <string name="remote_session_accept">МАКУЛМУН</string>
+    <string name="remote_session_accept">Макулмун</string>
     <string name="remote_session_decline">Баш тартуу</string>
     <string name="remote_session_active_title">Кеңсе экраныңызды көрүп жатат</string>
     <string name="remote_session_active_body">Бүтүрүү үчүн «Токтотуу» баскычын басыңыз.</string>
-    <string name="remote_session_stop">ТОКТОТУУ</string>
+    <string name="remote_session_stop">Токтотуу</string>
     <string name="remote_control_service_label">DynamicONE алыстан жардам</string>
     <string name="remote_control_service_description">Кеңсеге сизге жардам берип жатканда бул компаниянын телефонунда басууга, сүрүүгө жана жазууга мүмкүндүк берет. Ал сиз макул болгон экранды көрсөтүү сеансында гана иштейт жана башка убакта эч нерсе окубайт.</string>
 </resources>

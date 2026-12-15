@@ -6,7 +6,7 @@
         <item quantity="other">Upload %d required documents first</item>
     </plurals>
     <string name="exec_blocked_generic">Upload the required documents first.</string>
-    <string name="exec_upload_documents">UPLOAD DOCUMENTS</string>
+    <string name="exec_upload_documents">Upload documents</string>
     <string name="required_documents_title">Needed before the next step</string>
     <string name="required_documents_upload">Upload</string>
     <string name="error_documents_required">Upload the required documents first. The step was not recorded.</string>

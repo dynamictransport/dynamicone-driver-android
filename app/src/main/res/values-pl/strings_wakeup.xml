@@ -10,7 +10,7 @@
     <string name="wake_up_reason_trip_changed">Twoja trasa się zmieniła.</string>
     <string name="wake_up_reason_other">Biuro potrzebuje Cię teraz.</string>
     <string name="wake_up_trip">Trasa %1$s</string>
-    <string name="wake_up_acknowledge">NIE ŚPIĘ</string>
+    <string name="wake_up_acknowledge">Nie śpię</string>
     <string name="wake_up_office">Biuro</string>
     <string name="wake_up_home_ringing">%1$s Cię wzywa</string>
     <string name="wake_up_home_acknowledged_pending">%1$s wzywał(a) · %2$s · odpowiedź czeka na wysłanie</string>
@@ -21,5 +21,5 @@
     <string name="wake_up_permission_full_screen">Pobudka nie może otworzyć się na ekranie blokady.</string>
     <string name="wake_up_permission_battery">Pobudka może dotrzeć późno: optymalizacja baterii ogranicza aplikację.</string>
     <string name="wake_up_permission_dnd">Pobudka pozostanie cicha, gdy tryb Nie przeszkadzać to „całkowita cisza”.</string>
-    <string name="wake_up_permission_open">ZEZWÓL</string>
+    <string name="wake_up_permission_open">Zezwól</string>
 </resources>

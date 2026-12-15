@@ -10,7 +10,7 @@
     <string name="rest_alarm_body_ended">Kunlik dam olishingiz %1$s da tugadi. Smenani boshlashingiz mumkin.</string>
     <string name="rest_alarm_test_title">Sinov budilniki</string>
     <string name="rest_alarm_test_body">Uyg‘otish budilniki shunday jiringlaydi.</string>
-    <string name="rest_alarm_start_shift">SMENANI BOSHLASH</string>
+    <string name="rest_alarm_start_shift">Smenani boshlash</string>
     <string name="rest_alarm_snooze">10 daqiqaga kechiktirish</string>
     <string name="rest_alarm_stop">Budilnikni o‘chirish</string>
     <string name="rest_alarm_settings_title">Dam olish budilniki</string>
@@ -27,7 +27,7 @@
     <string name="rest_alarm_permission_full_screen">Qulflangan ekranda to‘liq ekran</string>
     <string name="rest_alarm_permission_on">Ruxsat berilgan</string>
     <string name="rest_alarm_permission_off">Ruxsat yo‘q – budilnik kechikishi yoki ovozsiz bo‘lishi mumkin</string>
-    <string name="rest_alarm_permission_open">RUXSAT BERISH</string>
+    <string name="rest_alarm_permission_open">Ruxsat berish</string>
     <string name="rest_alarm_settings_dnd">“Bezovta qilinmasin” rejimi budilnikni ovozsiz qilishi mumkin. Uning sozlamalarida budilniklarga ruxsat bering.</string>
     <string name="rest_alarm_try">Budilnikni sinash</string>
     <string name="driver_day_title">Taxograf</string>
@@ -64,7 +64,7 @@
     <string name="start_shift_rest_title">Dam olishingiz hali tugamagan</string>
     <string name="start_shift_rest_body">Taxograf bo‘yicha kunlik dam olishingiz %1$s da tugaydi (%2$s qoldi).</string>
     <string name="start_shift_rest_note">Hozir boshlasangiz, ofis smena dam olish tugashidan oldin boshlanganini ko‘radi.</string>
-    <string name="start_shift_rest_confirm">BARIBIR BOSHLASH</string>
+    <string name="start_shift_rest_confirm">Baribir boshlash</string>
     <string name="start_shift_rest_wait">Kutish</string>
     <string name="start_shift_scan_title">Mashina metkasini skanerlang</string>
     <string name="start_shift_scan_body">Mashinaga boring va telefonning orqa tomonini mashinadagi DynamicONE metkasiga tuting.</string>
@@ -79,12 +79,12 @@
     <string name="start_shift_vehicle_manual">Metka skanerlanmadi: mashinani ofis tekshiradi.</string>
     <string name="start_shift_trailer">Tirkama: %1$s</string>
     <string name="start_shift_other_vehicle">Bu rejadagi mashinangiz emas (%1$s). Logistingiz buni ko‘radi.</string>
-    <string name="start_shift_begin_check">KO‘RIKNI BOSHLASH</string>
+    <string name="start_shift_begin_check">Ko‘rikni boshlash</string>
     <string name="start_shift_rescan">Boshqa metkani skanerlash</string>
     <string name="check_progress">%2$d tadan %1$d-band</string>
     <string name="check_ok">OK</string>
-    <string name="check_defect">MUAMMO</string>
-    <string name="check_not_applicable">TEGISHLI EMAS</string>
+    <string name="check_defect">Muammo</string>
+    <string name="check_not_applicable">Tegishli emas</string>
     <string name="check_answer_ok">OK</string>
     <string name="check_answer_defect">Muammo</string>
     <string name="check_answer_not_applicable">Tegishli emas</string>
@@ -93,7 +93,7 @@
     <string name="check_take_photo">Suratga olish</string>
     <string name="check_photo_remove">Suratni o‘chirish</string>
     <string name="check_note_optional">Qisqa izoh (ixtiyoriy)</string>
-    <string name="check_defect_done">DAVOM ETISH</string>
+    <string name="check_defect_done">Davom etish</string>
     <string name="check_no_defect_after_all">Muammo yo‘q ekan</string>
     <string name="check_photo_required">Avval muammoni suratga oling.</string>
     <string name="check_photo_failed">Suratni saqlab bo‘lmadi. Qayta suratga oling.</string>
@@ -119,8 +119,8 @@
     <string name="check_edit">O‘zgartirish</string>
     <string name="check_summary_defects_note">Muammolar smenani to‘xtatmaydi: ofis ularni suratlar bilan oladi va mashina bo‘yicha qaror qiladi.</string>
     <string name="start_shift_summary_rest">Dam olish tugashidan oldin boshlandi</string>
-    <string name="start_shift_submit">KO‘RIKNI YUBORIB, SMENANI BOSHLASH</string>
-    <string name="start_shift_start_over">QAYTADAN BOSHLASH</string>
+    <string name="start_shift_submit">Ko‘rikni yuborib, smenani boshlash</string>
+    <string name="start_shift_start_over">Qaytadan boshlash</string>
     <string name="start_shift_recorded">Smena boshlandi</string>
     <string name="start_shift_saved">Telefonda saqlandi</string>
     <string name="start_shift_saved_body">Smena va ko‘rik internet qaytganda avtomatik yuboriladi.</string>

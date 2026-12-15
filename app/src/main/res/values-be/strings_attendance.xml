@@ -7,10 +7,10 @@
 
     <!-- Улік працоўнага часу ў офісе (NFC) -->
     <string name="attendance_title">Улік часу</string>
-    <string name="attendance_action_start">ПАЧАЦЬ ПРАЦУ</string>
-    <string name="attendance_action_end">ЗАВЯРШЫЦЬ ПРАЦУ</string>
-    <string name="attendance_cancel_scan">СПЫНІЦЬ СКАНАВАННЕ</string>
-    <string name="attendance_open_nfc_settings">УКЛЮЧЫЦЬ NFC</string>
+    <string name="attendance_action_start">Пачаць працу</string>
+    <string name="attendance_action_end">Завяршыць працу</string>
+    <string name="attendance_cancel_scan">Спыніць сканаванне</string>
+    <string name="attendance_open_nfc_settings">Уключыць NFC</string>
     <string name="attendance_state_in">Вы на працы</string>
     <string name="attendance_state_out">Вы не на працы</string>
     <string name="attendance_since">Прыход %1$s · %2$s</string>

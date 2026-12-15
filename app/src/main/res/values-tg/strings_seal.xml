@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Export loading: seal number and seal photo per container (docs/27, backend TH-2026-0519). -->
-    <string name="exec_confirm_loading">БОРКУНӢ АНҶОМ ЁФТ</string>
-    <string name="exec_record_seal">НИГОҲ ДОШТАНИ РАҚАМИ ПЛОМБА</string>
+    <string name="exec_confirm_loading">Боркунӣ анҷом ёфт</string>
+    <string name="exec_record_seal">Нигоҳ доштани рақами пломба</string>
     <string name="receipt_confirm_loading">Боркунӣ тасдиқ шуд</string>
     <string name="receipt_record_seal">Рақами пломба қайд шуд</string>
     <string name="seal_loading_hint">Вақте ки боркунӣ воқеан анҷом ёфт, тасдиқ кунед. Ин нуқтаро логист мебандад.</string>
@@ -14,7 +14,7 @@
     <string name="seal_number_label">Рақами пломба</string>
     <string name="seal_number_recorded">Нигоҳ дошта шуд: %1$s</string>
     <string name="seal_number_missing">Рақами пломба нест</string>
-    <string name="seal_save">НИГОҲ ДОШТАНИ РАҚАМИ ПЛОМБА</string>
+    <string name="seal_save">Нигоҳ доштани рақами пломба</string>
     <string name="seal_saved">Рақами пломба нигоҳ дошта шуд.</string>
     <string name="seal_photo_label">Акси пломба</string>
     <string name="seal_photo_missing">Акс нест</string>
@@ -24,8 +24,8 @@
     <string name="seal_photo_rejected">Рад шуд — аз нав фиристед</string>
     <string name="seal_photo_unknown">Ҳолат номаълум</string>
     <string name="seal_photo_no_slot">Дар ин нақша ҷой барои акс нест</string>
-    <string name="seal_photo_take">АКСИ ПЛОМБАРО ГИРЕД</string>
-    <string name="seal_photo_retake">АКСРО АЗ НАВ ФИРИСТЕД</string>
+    <string name="seal_photo_take">Акси пломбаро гиред</string>
+    <string name="seal_photo_retake">Аксро аз нав фиристед</string>
     <string name="seal_photo_replace">Иваз кардани акс</string>
     <string name="seal_complete">Маълумоти пломба пурра аст</string>
     <string name="error_seal_number_invalid">Рақами пломбаро аз 1 то 100 аломат бе сатри нав ворид кунед.</string>

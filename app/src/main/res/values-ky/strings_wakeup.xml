@@ -11,7 +11,7 @@
     <string name="wake_up_reason_trip_changed">Рейсиңиз өзгөрдү.</string>
     <string name="wake_up_reason_other">Кеңсеге азыр керексиз.</string>
     <string name="wake_up_trip">Рейс %1$s</string>
-    <string name="wake_up_acknowledge">ОЙГОНДУМ</string>
+    <string name="wake_up_acknowledge">Ойгондум</string>
     <string name="wake_up_office">Кеңсе</string>
     <string name="wake_up_home_ringing">%1$s сизге чалып жатат</string>
     <string name="wake_up_home_acknowledged_pending">%1$s чалды · %2$s · жооп жөнөтүүнү күтүүдө</string>
@@ -22,5 +22,5 @@
     <string name="wake_up_permission_full_screen">Ойготуу чалуулары кулпуланган экрандын үстүнө ачыла албайт.</string>
     <string name="wake_up_permission_battery">Ойготуу чалуулары кечигиши мүмкүн: батареяны үнөмдөө колдонмону чектейт.</string>
     <string name="wake_up_permission_dnd">«Тынчымды алба» толук үнсүз режимде турганда ойготуу чалуулары үнсүз калат.</string>
-    <string name="wake_up_permission_open">УРУКСАТ БЕРҮҮ</string>
+    <string name="wake_up_permission_open">Уруксат берүү</string>
 </resources>

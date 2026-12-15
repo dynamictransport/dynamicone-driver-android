@@ -66,21 +66,21 @@
     <string name="action_blocked">Ten krok jest teraz niemożliwy. Skontaktuj się z planistą.</string>
 
     <!-- Actions -->
-    <string name="action_start_shift">ROZPOCZNIJ ZMIANĘ</string>
-    <string name="action_end_shift">ZAKOŃCZ ZMIANĘ</string>
-    <string name="action_review_new_trip">ZOBACZ I PRZYJMIJ KURS</string>
-    <string name="action_accept_trip">PRZYJMIJ KURS</string>
-    <string name="action_reject_trip">ODRZUĆ</string>
-    <string name="action_start_trip">ROZPOCZNIJ KURS</string>
-    <string name="action_arrive_pickup">JESTEM NA ZAŁADUNKU</string>
-    <string name="action_complete_pickup">ZAŁADUNEK ZAKOŃCZONY</string>
-    <string name="action_start_delivery_leg">RUSZAM DO ROZŁADUNKU</string>
-    <string name="action_arrive_delivery">JESTEM NA ROZŁADUNKU</string>
-    <string name="action_complete_delivery">ROZŁADUNEK ZAKOŃCZONY</string>
-    <string name="action_finish_trip">ZAKOŃCZ KURS</string>
-    <string name="action_start_break">ROZPOCZNIJ PRZERWĘ</string>
-    <string name="action_end_break">ZAKOŃCZ PRZERWĘ</string>
-    <string name="action_unknown">NIEDOSTĘPNE</string>
+    <string name="action_start_shift">Rozpocznij zmianę</string>
+    <string name="action_end_shift">Zakończ zmianę</string>
+    <string name="action_review_new_trip">Zobacz i przyjmij kurs</string>
+    <string name="action_accept_trip">Przyjmij kurs</string>
+    <string name="action_reject_trip">Odrzuć</string>
+    <string name="action_start_trip">Rozpocznij kurs</string>
+    <string name="action_arrive_pickup">Jestem na załadunku</string>
+    <string name="action_complete_pickup">Załadunek zakończony</string>
+    <string name="action_start_delivery_leg">Ruszam do rozładunku</string>
+    <string name="action_arrive_delivery">Jestem na rozładunku</string>
+    <string name="action_complete_delivery">Rozładunek zakończony</string>
+    <string name="action_finish_trip">Zakończ kurs</string>
+    <string name="action_start_break">Rozpocznij przerwę</string>
+    <string name="action_end_break">Zakończ przerwę</string>
+    <string name="action_unknown">Niedostępne</string>
 
     <!-- Trip states -->
     <string name="trip_state_assigned">Nowy</string>
@@ -156,7 +156,7 @@
     <string name="reject_reason_other">Inne</string>
     <string name="reject_note_required">Krótkie wyjaśnienie (wymagane)</string>
     <string name="reject_note_optional">Notatka (opcjonalnie)</string>
-    <string name="reject_confirm">ODRZUĆ KURS</string>
+    <string name="reject_confirm">Odrzuć kurs</string>
 
     <!-- Shift -->
     <string name="shift_title">Zmiana</string>
@@ -180,7 +180,7 @@
     <string name="documents_title">Dokumenty kursu</string>
     <string name="documents_no_trip_title">Brak aktywnego kursu</string>
     <string name="documents_no_trip_body">Dokumenty dodaje się do przyjętego, trwającego lub zakończonego kursu. Zakończone kursy otwiera się z ekranu Kursy.</string>
-    <string name="documents_take_photo">ZRÓB ZDJĘCIE · %1$s</string>
+    <string name="documents_take_photo">Zrób zdjęcie · %1$s</string>
     <string name="documents_pick_gallery">Wybierz z galerii</string>
     <string name="documents_selected">Wybrano</string>
     <string name="documents_saved">Zdjęcie zapisane. Zostanie wysłane automatycznie.</string>
@@ -226,10 +226,10 @@
     <string name="incident_category_customer">Problem z klientem</string>
     <string name="incident_category_other">Inne</string>
     <string name="incident_note">Notatka (opcjonalnie)</string>
-    <string name="incident_submit">WYŚLIJ ZGŁOSZENIE</string>
+    <string name="incident_submit">Wyślij zgłoszenie</string>
     <string name="incident_done_title">Zgłoszenie zapisane</string>
     <string name="incident_done_body">Zostanie wysłane teraz lub automatycznie po powrocie internetu.</string>
-    <string name="incident_back_home">WRÓĆ DO STARTU</string>
+    <string name="incident_back_home">Wróć do startu</string>
 
     <!-- Login -->
     <string name="login_welcome">Witamy</string>
@@ -237,7 +237,7 @@
     <string name="login_password">Hasło</string>
     <string name="login_show_password">Pokaż hasło</string>
     <string name="login_hide_password">Ukryj hasło</string>
-    <string name="login_submit">ZALOGUJ</string>
+    <string name="login_submit">Zaloguj</string>
     <string name="login_support">Pomoc</string>
     <string name="login_support_body">Problem z logowaniem? Skontaktuj się z planistą lub biurem Dynamic Transport.</string>
     <string name="login_error_empty">Wpisz nazwę użytkownika i hasło.</string>
@@ -260,7 +260,7 @@
     <string name="password_current">Obecne hasło</string>
     <string name="password_new">Nowe hasło</string>
     <string name="password_confirm">Powtórz nowe hasło</string>
-    <string name="password_change_submit">ZMIEŃ HASŁO</string>
+    <string name="password_change_submit">Zmień hasło</string>
     <string name="password_error_empty">Wypełnij wszystkie pola.</string>
     <string name="password_error_mismatch">Nowe hasła nie są identyczne.</string>
     <string name="password_error_rejected">Hasło nie zostało przyjęte. Sprawdź obecne hasło i zasady tworzenia haseł.</string>
@@ -307,7 +307,7 @@
     <string name="documents_open_unavailable">Nie znaleziono aplikacji do otwarcia dokumentu.</string>
     <!-- Skaner dokumentów -->
     <string name="scan_close">Zamknij</string>
-    <string name="scan_capture">ZRÓB ZDJĘCIE</string>
+    <string name="scan_capture">Zrób zdjęcie</string>
     <string name="scan_auto_hint">Zdjęcie zostanie zrobione automatycznie, gdy ramka zmieni kolor na zielony. Jeśli nie, ustaw cały dokument w kadrze i naciśnij przycisk.</string>
     <string name="scan_camera_starting">Uruchamianie aparatu…</string>
     <string name="scan_capturing">Nie ruszaj się — robię zdjęcie…</string>
@@ -318,13 +318,13 @@
     <string name="scan_processing">Sprawdzanie zdjęcia…</string>
     <string name="scan_review_accepted">Czytelne. Przed użyciem sprawdź, czy cały tekst jest ostry.</string>
     <string name="scan_review_rejected">Zdjęcie nie zostało przyjęte</string>
-    <string name="scan_use">UŻYJ TEGO ZDJĘCIA</string>
-    <string name="scan_retake">ZRÓB PONOWNIE</string>
+    <string name="scan_use">Użyj tego zdjęcia</string>
+    <string name="scan_retake">Zrób ponownie</string>
     <string name="scan_retake_secondary">Zrób ponownie</string>
     <string name="scan_permission_title">Wymagany dostęp do aparatu</string>
     <string name="scan_permission_body">Dokumenty są fotografowane w aplikacji, aby można było sprawdzić ich czytelność.</string>
-    <string name="scan_permission_allow">ZEZWÓL NA APARAT</string>
-    <string name="scan_permission_settings">OTWÓRZ USTAWIENIA</string>
+    <string name="scan_permission_allow">Zezwól na aparat</string>
+    <string name="scan_permission_settings">Otwórz ustawienia</string>
     <string name="scan_issue_no_document">Połóż cały dokument na ciemnym tle w ramce.</string>
     <string name="scan_issue_cut_off">Odsuń się trochę — muszą być widoczne wszystkie cztery rogi.</string>
     <string name="scan_issue_too_far">Zbliż się do dokumentu.</string>
@@ -337,20 +337,20 @@
     <string name="incident_done_body_sent">Zgłoszenie zostało zapisane w kursie.</string>
 
     <!-- Driver App operations (TH-2026-0439) -->
-    <string name="action_continue_trip">KONTYNUUJ KURS</string>
-    <string name="exec_start">ROZPOCZĄŁEM KURS</string>
-    <string name="exec_pickup_full">ODEBRAŁEM PEŁNY KONTENER</string>
-    <string name="exec_pickup_empty">ODEBRAŁEM PUSTY KONTENER</string>
-    <string name="exec_pickup">ODEBRAŁEM KONTENER</string>
-    <string name="exec_load_done">ZAŁADUNEK KONTENERA ZAKOŃCZONY</string>
-    <string name="exec_unload_done">ROZŁADUNEK KONTENERA ZAKOŃCZONY</string>
-    <string name="exec_empty_return">ZWRÓCIŁEM PUSTY KONTENER</string>
-    <string name="exec_deliver_full">DOSTARCZYŁEM PEŁNY KONTENER</string>
-    <string name="exec_deliver_empty">DOSTARCZYŁEM PUSTY KONTENER</string>
-    <string name="exec_deliver">DOSTARCZYŁEM KONTENER</string>
-    <string name="exec_stop_done">POSTÓJ ZAKOŃCZONY</string>
-    <string name="exec_rest">ZGŁOŚ PRZERWĘ</string>
-    <string name="exec_problem">ZGŁOŚ PROBLEM</string>
+    <string name="action_continue_trip">Kontynuuj kurs</string>
+    <string name="exec_start">Rozpocząłem kurs</string>
+    <string name="exec_pickup_full">Odebrałem pełny kontener</string>
+    <string name="exec_pickup_empty">Odebrałem pusty kontener</string>
+    <string name="exec_pickup">Odebrałem kontener</string>
+    <string name="exec_load_done">Załadunek kontenera zakończony</string>
+    <string name="exec_unload_done">Rozładunek kontenera zakończony</string>
+    <string name="exec_empty_return">Zwróciłem pusty kontener</string>
+    <string name="exec_deliver_full">Dostarczyłem pełny kontener</string>
+    <string name="exec_deliver_empty">Dostarczyłem pusty kontener</string>
+    <string name="exec_deliver">Dostarczyłem kontener</string>
+    <string name="exec_stop_done">Postój zakończony</string>
+    <string name="exec_rest">Zgłoś przerwę</string>
+    <string name="exec_problem">Zgłoś problem</string>
     <string name="exec_recorded">Zapisano na serwerze.</string>
     <string name="exec_context_container">Kontener %1$s</string>
     <string name="exec_plan_loading">Wczytywanie kolejnych kroków…</string>
@@ -362,7 +362,7 @@
     <string name="pending_state_unknown">Połączenie przerwane — nie wiadomo, czy serwer to zapisał.</string>
     <string name="pending_state_not_sent">Nie wysłano.</string>
     <string name="pending_state_recorded">Wysłano</string>
-    <string name="pending_resend">WYŚLIJ PONOWNIE TĘ SAMĄ CZYNNOŚĆ</string>
+    <string name="pending_resend">Wyślij ponownie tę samą czynność</string>
     <string name="pending_discard">Odrzuć i odśwież plan</string>
     <string name="receipts_title">Zapisane czynności</string>
     <string name="receipt_received">Zapis serwera: %1$s</string>

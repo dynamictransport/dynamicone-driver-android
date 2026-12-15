@@ -20,7 +20,7 @@
     <string name="mdm_enrol_title">Падключыць гэты тэлефон</string>
     <string name="mdm_enrol_hint">Офіс дае вам код з 8 сімвалаў.</string>
     <string name="mdm_enrol_code">Код з офіса</string>
-    <string name="mdm_enrol_submit">ПАДКЛЮЧЫЦЬ</string>
+    <string name="mdm_enrol_submit">Падключыць</string>
     <string name="mdm_check_in_now">Звязацца з офісам зараз</string>
     <string name="mdm_accessibility_title">Дазволіць офісу дапамагаць дотыкам</string>
     <string name="mdm_accessibility_hint">Калі гэта ўключана, офіс можа націскаць і ўводзіць тэкст на тэлефоне за вас падчас сеанса, які вы прынялі. У іншы час гэта нічога не робіць.</string>
@@ -34,7 +34,7 @@
     <string name="mdm_channel_sync">Сувязь з офісам</string>
     <string name="mdm_ring_title">Офіс шукае гэты тэлефон</string>
     <string name="mdm_ring_body">Націсніце, каб спыніць гук.</string>
-    <string name="mdm_ring_stop">СТОП</string>
+    <string name="mdm_ring_stop">Стоп</string>
     <string name="mdm_message_default_title">Паведамленне з офіса</string>
     <string name="mdm_sync_notification">Сувязь з офісам…</string>
     <string name="mdm_admin_description">Дазваляе офісу блакіраваць і скідаць гэты службовы тэлефон.</string>
@@ -45,11 +45,11 @@
     <string name="remote_session_request_title_office">Офіс хоча бачыць ваш экран</string>
     <string name="remote_session_request_notification">Націсніце, каб адказаць.</string>
     <string name="remote_session_request_body">Калі вы згодзіцеся, офіс будзе бачыць усё на гэтым экране, пакуль вы не спыніце. Спыніць можна ў любы час з апавяшчэння.</string>
-    <string name="remote_session_accept">ПРЫНЯЦЬ</string>
+    <string name="remote_session_accept">Прыняць</string>
     <string name="remote_session_decline">Адхіліць</string>
     <string name="remote_session_active_title">Офіс бачыць ваш экран</string>
     <string name="remote_session_active_body">Націсніце «Стоп», каб завяршыць.</string>
-    <string name="remote_session_stop">СТОП</string>
+    <string name="remote_session_stop">Стоп</string>
     <string name="remote_control_service_label">Аддаленая дапамога DynamicONE</string>
     <string name="remote_control_service_description">Дазваляе офісу націскаць, гартаць і ўводзіць тэкст на гэтым службовым тэлефоне, калі ён вам дапамагае. Працуе толькі падчас сеанса паказу экрана, які вы прынялі, і ў іншы час нічога не чытае.</string>
 </resources>

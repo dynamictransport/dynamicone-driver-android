@@ -33,8 +33,8 @@
     <string name="cash_signature_hint">Osoba odbierająca pieniądze podpisuje się w ramce.</string>
     <string name="cash_signature_pad">Pole podpisu</string>
     <string name="cash_signature_clear">Wyczyść</string>
-    <string name="cash_sign_action">OTRZYMAŁEM PIENIĄDZE</string>
-    <string name="cash_resend_action">WYŚLIJ PONOWNIE</string>
+    <string name="cash_sign_action">Otrzymałem pieniądze</string>
+    <string name="cash_resend_action">Wyślij ponownie</string>
     <string name="cash_sign_needs">Zaznacz oświadczenie i podpisz, aby kontynuować.</string>
     <string name="cash_sign_not_ready">Tej wypłaty nie można teraz podpisać. Odśwież i spróbuj ponownie.</string>
     <string name="cash_waiting_hint">Wydanie nie jest zakończone, dopóki serwer go nie potwierdzi. To samo żądanie zostanie wysłane ponownie.</string>
@@ -48,7 +48,7 @@
     <string name="cash_failure_conflict">Wypłata zmieniła się w międzyczasie. Sprawdź aktualny stan i podpisz ponownie.</string>
     <string name="cash_failure_rejected">Serwer nie przyjął podpisu. Podpisz ponownie lub skontaktuj się z działem finansów.</string>
 
-    <string name="cash_open_receipt">OTWÓRZ PODPISANE POKWITOWANIE</string>
+    <string name="cash_open_receipt">Otwórz podpisane pokwitowanie</string>
     <string name="cash_receipt_pending">Podpisane pokwitowanie nie jest jeszcze dostępne.</string>
     <string name="cash_receipt_missing">Nie znaleziono podpisanego pokwitowania.</string>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="exec_confirm_loading">ПОГРУЗКА ЗАВЕРШЕНА</string>
-    <string name="exec_record_seal">СОХРАНИТЬ НОМЕР ПЛОМБЫ</string>
+    <string name="exec_confirm_loading">Погрузка завершена</string>
+    <string name="exec_record_seal">Сохранить номер пломбы</string>
     <string name="receipt_confirm_loading">Погрузка подтверждена</string>
     <string name="receipt_record_seal">Номер пломбы сохранён</string>
     <string name="seal_loading_hint">Подтвердите, когда погрузка физически завершена. Эту остановку закрывает планировщик.</string>
@@ -13,7 +13,7 @@
     <string name="seal_number_label">Номер пломбы</string>
     <string name="seal_number_recorded">Сохранено: %1$s</string>
     <string name="seal_number_missing">Номер пломбы отсутствует</string>
-    <string name="seal_save">СОХРАНИТЬ НОМЕР ПЛОМБЫ</string>
+    <string name="seal_save">Сохранить номер пломбы</string>
     <string name="seal_saved">Номер пломбы сохранён.</string>
     <string name="seal_photo_label">Фото пломбы</string>
     <string name="seal_photo_missing">Фото отсутствует</string>
@@ -23,8 +23,8 @@
     <string name="seal_photo_rejected">Отклонено — загрузите снова</string>
     <string name="seal_photo_unknown">Статус неизвестен</string>
     <string name="seal_photo_no_slot">В этом плане нет поля для фото</string>
-    <string name="seal_photo_take">СНЯТЬ ФОТО ПЛОМБЫ</string>
-    <string name="seal_photo_retake">ЗАГРУЗИТЬ ФОТО СНОВА</string>
+    <string name="seal_photo_take">Снять фото пломбы</string>
+    <string name="seal_photo_retake">Загрузить фото снова</string>
     <string name="seal_photo_replace">Заменить фото</string>
     <string name="seal_complete">Данные пломбы заполнены</string>
     <string name="error_seal_number_invalid">Введите номер пломбы от 1 до 100 символов без переносов строк.</string>

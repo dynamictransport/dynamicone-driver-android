@@ -66,7 +66,7 @@ class DocumentScanScreenTest {
         setScreen(cmr.copy(liveIssue = ScanIssue.CUT_OFF))
 
         composeRule.onNodeWithText("all four corners must be visible", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("TAKE PHOTO").assertIsNotEnabled()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Take photo").assertIsNotEnabled()
         assertEquals(0, captures)
     }
 
@@ -86,7 +86,7 @@ class DocumentScanScreenTest {
 
         composeRule.onNodeWithTag("scan_review_accepted").assertIsDisplayed()
         composeRule.onNodeWithText("Photo not accepted").assertDoesNotExist()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("USE THIS PHOTO")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Use this photo")
     }
 
     @Test
@@ -108,8 +108,8 @@ class DocumentScanScreenTest {
         composeRule.onNodeWithText("Photo not accepted").assertIsDisplayed()
         composeRule.onNodeWithTag("scan_issue_BLURRY").assertIsDisplayed()
         composeRule.onNodeWithTag("scan_issue_LOW_RESOLUTION").assertIsDisplayed()
-        composeRule.onNodeWithText("USE THIS PHOTO").assertDoesNotExist()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("TAKE AGAIN").performClick()
+        composeRule.onNodeWithText("Use this photo").assertDoesNotExist()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Take again").performClick()
         assertEquals(1, retakes)
     }
 
@@ -118,7 +118,7 @@ class DocumentScanScreenTest {
         setScreen(cmr.copy(phase = ScanPhase.REVIEW, review = ScanReview("/missing.jpg", emptyList())))
 
         composeRule.onNodeWithTag("scan_review_accepted").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("USE THIS PHOTO").performClick()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Use this photo").performClick()
         composeRule.onNodeWithText("Take again").performClick()
         assertEquals(1, uses)
         assertEquals(1, retakes)
@@ -129,6 +129,6 @@ class DocumentScanScreenTest {
         setScreen(cmr, permission = CameraPermission.BLOCKED)
 
         composeRule.onNodeWithText("Camera access needed").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("OPEN SETTINGS")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Open settings")
     }
 }

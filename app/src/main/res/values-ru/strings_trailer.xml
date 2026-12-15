@@ -8,7 +8,7 @@
     <string name="trailer_search">Поиск по номеру</string>
     <string name="trailer_search_clear">Очистить поиск</string>
     <string name="trailer_no_match">По вашему запросу прицепов не найдено.</string>
-    <string name="trailer_confirm">ПОДТВЕРДИТЬ ПРИЦЕП</string>
+    <string name="trailer_confirm">Подтвердить прицеп</string>
     <string name="trailer_confirmed_banner">Подтверждён: %1$s</string>
     <string name="trailer_confirmed_banner_at">Подтверждён: %1$s · %2$s</string>
     <string name="trailer_confirmed_label">Прицеп (подтверждён)</string>
@@ -19,5 +19,5 @@
 
     <!-- Экран рейса, пока рейс ещё нельзя начать -->
     <string name="trailer_required_hint">Перед началом подтвердите прицеп вашего тягача.</string>
-    <string name="trailer_select_action">ВЫБРАТЬ ПРИЦЕП</string>
+    <string name="trailer_select_action">Выбрать прицеп</string>
 </resources>

@@ -33,8 +33,8 @@
     <string name="cash_signature_hint">Чалавек, які атрымлівае грошы, падпісваецца ў полі.</string>
     <string name="cash_signature_pad">Поле для подпісу</string>
     <string name="cash_signature_clear">Ачысціць</string>
-    <string name="cash_sign_action">Я АТРЫМАЎ ГРОШЫ</string>
-    <string name="cash_resend_action">АДПРАВІЦЬ ЗНОЎ</string>
+    <string name="cash_sign_action">Я атрымаў грошы</string>
+    <string name="cash_resend_action">Адправіць зноў</string>
     <string name="cash_sign_needs">Адзначце заяву і падпішыцеся, каб працягнуць.</string>
     <string name="cash_sign_not_ready">Гэту выплату зараз нельга падпісаць. Абнавіце і паспрабуйце зноў.</string>
     <string name="cash_waiting_hint">Не завершана, пакуль сервер не пацвердзіць. Той самы запыт адпраўляецца зноў.</string>
@@ -48,7 +48,7 @@
     <string name="cash_failure_conflict">Выплата тым часам змянілася. Праверце бягучы стан і падпішыцеся зноў.</string>
     <string name="cash_failure_rejected">Сервер не прыняў подпіс. Падпішыцеся зноў або звяжыцеся з бухгалтэрыяй.</string>
 
-    <string name="cash_open_receipt">АДКРЫЦЬ ПАДПІСАНУЮ КВІТАНЦЫЮ</string>
+    <string name="cash_open_receipt">Адкрыць падпісаную квітанцыю</string>
     <string name="cash_receipt_pending">Падпісаная квітанцыя яшчэ недаступная.</string>
     <string name="cash_receipt_missing">Падпісаная квітанцыя не знойдзена.</string>
 </resources>

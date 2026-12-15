@@ -8,7 +8,7 @@
         <item quantity="other">Сначала загрузите %d обязательного документа</item>
     </plurals>
     <string name="exec_blocked_generic">Сначала загрузите обязательные документы.</string>
-    <string name="exec_upload_documents">ЗАГРУЗИТЬ ДОКУМЕНТЫ</string>
+    <string name="exec_upload_documents">Загрузить документы</string>
     <string name="required_documents_title">Нужно до следующего этапа</string>
     <string name="required_documents_upload">Загрузить</string>
     <string name="error_documents_required">Сначала загрузите обязательные документы. Этап не записан.</string>

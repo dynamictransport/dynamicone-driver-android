@@ -78,7 +78,7 @@ class TrailerScreenTest {
         composeRule.onNodeWithText("WGM 45T2").assertIsDisplayed()
         // The planned trailer is marked, not preselected.
         composeRule.onNodeWithText("Planned").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("CONFIRM THE TRAILER")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Confirm the trailer")
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertIsNotEnabled()
 
         composeRule.onNodeWithTag("trailer_option_tr1").performClick()
@@ -137,8 +137,8 @@ class TrailerScreenTest {
         }
 
         composeRule.onNodeWithTag("trailer_required").assertIsDisplayed()
-        composeRule.onAllNodesWithText("I STARTED THE TRIP").assertCountEquals(0)
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("SELECT THE TRAILER")
+        composeRule.onAllNodesWithText("I started the trip").assertCountEquals(0)
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Select the trailer")
 
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).performClick()
         assertEquals(1, trailerRequested)
@@ -167,6 +167,6 @@ class TrailerScreenTest {
         }
 
         composeRule.onNodeWithText("WGM 45T2 · DYNA-120").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("I STARTED THE TRIP")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("I started the trip")
     }
 }

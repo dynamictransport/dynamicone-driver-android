@@ -43,7 +43,7 @@
     <string name="hr_signature_hint">Колуңузду кутуга тартыңыз.</string>
     <string name="hr_signature_pad">Кол коюу кутусу</string>
     <string name="hr_signature_clear">Тазалоо</string>
-    <string name="hr_sign_action">КОЛ КОЮП, ЖӨНӨТҮҮ</string>
+    <string name="hr_sign_action">Кол коюп, жөнөтүү</string>
     <string name="hr_sign_needs">Улантуу үчүн кутучаны белгилеп, кол коюңуз.</string>
 
     <string name="hr_signed_success">Колуңуз катталды.</string>
@@ -54,7 +54,7 @@
     <string name="hr_failure_language">Бул тилдик версия мындан ары жеткиликсиз. Башка тил тандаңыз.</string>
     <string name="hr_failure_rejected">Сервер колду кабыл алган жок. Кайра кол коюңуз же кеңсеге кайрылыңыз.</string>
 
-    <string name="hr_open_receipt">КОЛ КОЮЛГАН PDF АЧУУ</string>
+    <string name="hr_open_receipt">Кол коюлган PDF ачуу</string>
     <string name="hr_receipt_pending">Кол коюлган PDF даярдалууда. Бир нече мүнөттөн кийин кайталаңыз.</string>
 
     <plurals name="hr_banner_pending">

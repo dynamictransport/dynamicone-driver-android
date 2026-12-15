@@ -129,10 +129,10 @@ class DailyShiftScreensTest {
         composeRule.onNodeWithTag("start_shift_rest_warning").assertIsDisplayed()
         composeRule.onNodeWithText("According to the tachograph your daily rest ends at 08:25 (0 h 25 min left).").assertIsDisplayed()
         // A tap does not start: the button must be held (accessibility click confirms).
-        assertTagHasText(PRIMARY_ACTION_TAG, "START ANYWAY")
+        assertTagHasText(PRIMARY_ACTION_TAG, "Start anyway")
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).performClick()
         assertEquals(emptyList<String>(), calls)
-        composeRule.onNodeWithText("START ANYWAY").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Start anyway").performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(listOf("rest_confirmed"), calls)
     }
 
@@ -148,7 +148,7 @@ class DailyShiftScreensTest {
 
         composeRule.onNodeWithTag("start_shift_scanning").assertIsDisplayed()
         composeRule.onNodeWithTag("start_shift_nfc_disabled").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("TURN ON NFC").assertHeightIsAtLeast(64.dp).performClick()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Turn on NFC").assertHeightIsAtLeast(64.dp).performClick()
         composeRule.onNodeWithTag("start_shift_use_planned").assertTextContains("Tag does not read: use WX 12345").performClick()
         assertEquals(listOf("nfc_settings", "planned"), calls)
     }
@@ -168,7 +168,7 @@ class DailyShiftScreensTest {
         composeRule.onNodeWithTag("start_shift_plate").assertTextContains("WX 12345")
         assertTagHasText("start_shift_other_vehicle", "WX 99999")
         composeRule.onNodeWithText("Trailer: WGM 1234A").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("START CHECK").performClick()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Start check").performClick()
         assertEquals(listOf("start_check"), calls)
     }
 
@@ -199,7 +199,7 @@ class DailyShiftScreensTest {
 
         composeRule.onNodeWithTag("check_defect_panel").assertIsDisplayed()
         composeRule.onNodeWithText("Take a photo of the problem").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("CONTINUE").assertIsNotEnabled()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Continue").assertIsNotEnabled()
         composeRule.onNodeWithTag("check_take_photo").performScrollTo().performClick()
         composeRule.onNodeWithTag("check_answer_ok_after_all").performClick()
         assertEquals(listOf("photo", "ok"), calls)
@@ -223,10 +223,10 @@ class DailyShiftScreensTest {
         composeRule.onNodeWithText("1 problem reported").assertIsDisplayed()
         composeRule.onNodeWithText("Started before the end of the rest").assertIsDisplayed()
         composeRule.onNodeWithTag("summary_defect_lights").performScrollTo().assertTextContains("Left brake light", substring = true).performClick()
-        assertTagHasText(PRIMARY_ACTION_TAG, "SEND CHECK AND START SHIFT")
+        assertTagHasText(PRIMARY_ACTION_TAG, "Send check and start shift")
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).performClick()
         assertEquals(listOf("edit_lights"), calls)
-        composeRule.onNodeWithText("SEND CHECK AND START SHIFT").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Send check and start shift").performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(listOf("edit_lights", "submit"), calls)
     }
 
@@ -242,7 +242,7 @@ class DailyShiftScreensTest {
         )
 
         assertTagHasText("start_shift_failed", "the scanned tag is not registered")
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("START AGAIN").performClick()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Start again").performClick()
         assertEquals(listOf("start_over"), calls)
     }
 
@@ -340,7 +340,7 @@ class DailyShiftScreensTest {
         }
 
         composeRule.onNodeWithTag("rest_alarm_title").assertTextContains("Your rest is over")
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("START SHIFT").assertHeightIsAtLeast(64.dp).performClick()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Start shift").assertHeightIsAtLeast(64.dp).performClick()
         composeRule.onNodeWithTag("rest_alarm_snooze").performClick()
         composeRule.onNodeWithTag("rest_alarm_stop").performClick()
         assertEquals(listOf("start", "snooze", "stop"), calls)
@@ -362,7 +362,7 @@ class DailyShiftScreensTest {
         }
 
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertDoesNotExist()
-        composeRule.onNodeWithText("START SHIFT", substring = true, ignoreCase = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Start shift", substring = true, ignoreCase = true).assertDoesNotExist()
         composeRule.onNodeWithTag("rest_alarm_stop").assertHeightIsAtLeast(64.dp).performClick()
         composeRule.onNodeWithTag("rest_alarm_snooze").performClick()
         assertEquals(listOf("stop", "snooze"), calls)
@@ -397,7 +397,7 @@ class DailyShiftScreensTest {
         composeRule.onNodeWithTag("shift_command_c9").performScrollTo()
         assertTagHasText("shift_command_c9", "the scanned tag is not registered")
         composeRule.onNodeWithText("Send again").performClick()
-        composeRule.onNodeWithText("END SHIFT").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("End shift").performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(listOf("resend_c9", "end"), calls)
     }
 }
