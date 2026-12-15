@@ -37,6 +37,8 @@ Backend sözleşmesi: [docs/15_MOBILE_APP_API.md](docs/15_MOBILE_APP_API.md). 30
 
 Backend sözleşmesi ve Codex görevi: [docs/16_DRIVER_SHIFT_REST_AND_VEHICLE_CHECK.md](docs/16_DRIVER_SHIFT_REST_AND_VEHICLE_CHECK.md). Backend uçları yayına alınana kadar `app.driverShift=false` (varsayılan) ile bugünkü davranış sürer; denemek için `gradlew.bat assembleDebug -Papp.driverShift=true`.
 
+**Basit durak akışı (şoför modülünde, `app.simpleTrip`, 0.6.0)** — sefer ekranı durak durak ilerler: şoför yalnızca o duraktaki fotoğrafları (interchange, imzalı CMR, konteyner, mühür, "başka evrak") çeker ve **TAMAMLADIM**'a basar. "Seferi kabul et" ve "Sefere başla" adımları ekrandan kalktı; sunucuya arka planda gönderilir. Ayrıntı ve açık sorular: [docs/32_SIMPLE_STOP_FLOW.md](docs/32_SIMPLE_STOP_FLOW.md). Varsayılan `app.simpleTrip=true`; eski ekran için `gradlew.bat assembleDebug -Papp.simpleTrip=false`.
+
 **Dorse onayı (şoför modülünde)** — sefer kabul edildikten sonra, başlamadan önce:
 
 - Ofisin aktif dorse listesinden seçim: plakalar büyük satırlarda, uzun listede plaka/şirket kodu araması

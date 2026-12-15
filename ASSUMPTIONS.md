@@ -593,3 +593,26 @@ Kullanıcı isteği: şoförlerin telefondaki *Mesai başlat* özelliği kaldır
   dinlenme alarmı için `-Papp.driverShift=true` almaya devam eder.
 - **M5 — Bekleyen kayıtlar:** Güncellemeden önce telefonda bekleyen mesai başlat/bitir kayıtları silinmez, gönderilmeye
   devam eder. Sunucuda açık kalan bir mesai uygulamadan bitirilemez; backend'in bunu kendiliğinden kapatıp kapatmadığı doğrulanmadı.
+
+## Basit durak akışı (15.12.2026)
+
+Kullanıcı isteği: şoför için kullanım basitleşsin; atanan iş duraklarıyla görünsün, durakta fotoğraflar çekilip tek
+butonla tamamlansın, *sefere başla* vb. kalksın (`docs/32_SIMPLE_STOP_FLOW.md`).
+
+- **B1 — Kabul adımı yok (varsayım):** Yeni atanan sefer, şoför onu açtığında uygulama tarafından kabul edilir
+  (`POST accept`). Sunucu kabul edilmemiş sefere evrak ve adım kabul etmediği için başka yol yok. Sonuç: basit akışta
+  seferi reddetme butonu yoktur; şoför *Ofise yaz* ile bildirir. Reddetme ekranı silinmedi.
+- **B2 — Başlat adımı yok (varsayım):** Sunucunun `Start` adımı şoförün o seferdeki ilk adımında (ilk fotoğraf ya da
+  ilk *TAMAMLADIM*) gönderilir; sefer açılınca değil, çünkü `Start` kalkış zamanını kaydeder ve başka sefer sürerken
+  reddedilir.
+- **B3 — Evrak kuralları sunucunun:** Hangi durakta ne çekileceği sunucunun slot listesinden gelir; uygulama yalnızca
+  nerede soracağına karar verir. CMR yükleme/boşaltma durağında sorulur ve çekilmeden *TAMAMLADIM* çıkmaz (sunucu
+  CMR'yi yalnızca son durakta zorunlu tutar; uygulama kullanıcı isteğiyle daha erken ister). CMR yoksa planlamacı
+  zorunluluğu kaldırabilir.
+- **B4 — Tek buton, çok konteyner:** *TAMAMLADIM* o durağın bütün konteynerlerini sırayla tamamlar; biri reddedilirse
+  durur ve nedeni gösterir.
+- **B5 — Kaldırılanlar:** Basit ekranda *Mola bildir*, işlem geçmişi, koordinat kopyalama ve reddetme yoktur.
+  `-Papp.simpleTrip=false` ile eski ekran geri gelir.
+- **B6 — Mühür numarası:** Kullanıcı exportta yalnızca mühür fotoğrafı istedi; sunucu ayrıca mühür numarası istediği
+  için (docs/27) yükleme onayından sonra numara kartı gösterilmeye devam eder.
+- **B7 — Çeviriler:** 12 yeni metin 10 dilde; pl/ru dışındaki yeni diller taslaktır (D4).

@@ -361,22 +361,25 @@ private fun guidanceOf(state: DocumentScanUiState): StatusUi {
 
 private val NotReadyOutline = Color(0xFFFFB300)
 
-/** Guide corners (documents) and the detected sheet: green when every check passes, amber otherwise. */
+/** Guide corners and, for documents, the detected sheet: green when every check passes, amber otherwise. */
 @Composable
 private fun ScanOverlay(mode: ScanMode, quad: DocumentQuad?, ready: Boolean, modifier: Modifier = Modifier) {
     val outline = if (ready) DriverTheme.colors.action else NotReadyOutline
     Canvas(modifier) {
         val stroke = 4.dp.toPx()
-        if (mode == ScanMode.DOCUMENT) {
-            val inset = min(size.width, size.height) * 0.04f
+        // Documents fill the picture; a container or seal belongs in the middle part that is checked for sharpness
+        // and light, so that frame is drawn there and turns green when the photo can be taken.
+        val insetX = if (mode == ScanMode.DOCUMENT) min(size.width, size.height) * 0.04f else size.width * PHOTO_GUIDE_INSET
+        val insetY = if (mode == ScanMode.DOCUMENT) insetX else size.height * PHOTO_GUIDE_INSET
+        run {
             val arm = min(size.width, size.height) * 0.12f
-            val guide = Color.White.copy(alpha = 0.9f)
+            val guide = if (mode == ScanMode.PHOTO && ready) outline else Color.White.copy(alpha = 0.9f)
             val guideEdge = Color.Black.copy(alpha = 0.45f)
             listOf(
-                Offset(inset, inset) to Offset(1f, 1f),
-                Offset(size.width - inset, inset) to Offset(-1f, 1f),
-                Offset(size.width - inset, size.height - inset) to Offset(-1f, -1f),
-                Offset(inset, size.height - inset) to Offset(1f, -1f),
+                Offset(insetX, insetY) to Offset(1f, 1f),
+                Offset(size.width - insetX, insetY) to Offset(-1f, 1f),
+                Offset(size.width - insetX, size.height - insetY) to Offset(-1f, -1f),
+                Offset(insetX, size.height - insetY) to Offset(1f, -1f),
             ).forEach { (corner, direction) ->
                 val horizontalEnd = Offset(corner.x + arm * direction.x, corner.y)
                 val verticalEnd = Offset(corner.x, corner.y + arm * direction.y)
@@ -512,4 +515,7 @@ private fun MessageContent(icon: ImageVector, @StringRes title: Int, @StringRes 
 }
 
 private const val MAX_SHOWN_ISSUES = 3
+
+/** The middle 60 % of the picture is what the photo check looks at (ScanQualityPolicy). */
+private const val PHOTO_GUIDE_INSET = 0.2f
 private const val REVIEW_EDGE_PX = 2048

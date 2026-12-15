@@ -330,6 +330,7 @@ object AppModule {
         override val isDriverShiftEnabled: Boolean = isDriverShift()
         override val isShiftStartEnabled: Boolean = isShiftStart()
         override val isDeviceManagementEnabled: Boolean = isDeviceManagement()
+        override val isSimpleTripFlow: Boolean = BuildConfig.SIMPLE_TRIP_ENABLED && !isDemoMode()
     }
 }
 

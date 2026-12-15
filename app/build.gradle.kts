@@ -48,6 +48,9 @@ val driverShiftEnabled = providers.gradleProperty("app.driverShift").getOrElse("
 // Starting the daily shift in the app (vehicle tag + daily check). Off since 14.12.2026 until the drivers are used to
 // the app: with `app.shiftStart=false` the tachograph card and the rest alarm of `app.driverShift` stay, the shift start does not.
 val shiftStartEnabled = providers.gradleProperty("app.shiftStart").getOrElse("false").toBoolean()
+// Simple stop flow (docs/32_SIMPLE_STOP_FLOW.md): the trip is a list of stops with their photos and one "done" button;
+// accepting and starting are sent by the app. `app.simpleTrip=false` brings the classic trip screen back.
+val simpleTripEnabled = providers.gradleProperty("app.simpleTrip").getOrElse("true").toBoolean()
 
 // Device management and remote screen sessions (docs/29_DEVICE_MANAGEMENT.md). `app.deviceManagement=false` removes
 // the feature from the running app: nothing is scheduled or shown.
@@ -71,14 +74,15 @@ android {
         applicationId = dynamicOneApplicationId
         minSdk = 26
         targetSdk = 37
-        versionCode = 14
-        versionName = "0.5.6"
+        versionCode = 15
+        versionName = "0.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "PUSH_CONFIGURED", pushConfigured.toString())
         buildConfigField("boolean", "MOBILE_API_ENABLED", mobileApiEnabled.toString())
         buildConfigField("boolean", "DRIVER_SHIFT_ENABLED", driverShiftEnabled.toString())
         buildConfigField("boolean", "SHIFT_START_ENABLED", shiftStartEnabled.toString())
+        buildConfigField("boolean", "SIMPLE_TRIP_ENABLED", simpleTripEnabled.toString())
         buildConfigField("boolean", "DEVICE_MANAGEMENT_ENABLED", deviceManagementEnabled.toString())
     }
 
