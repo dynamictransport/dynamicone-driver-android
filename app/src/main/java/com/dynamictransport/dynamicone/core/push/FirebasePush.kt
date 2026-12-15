@@ -126,7 +126,8 @@ fun interface DevicePushTokenSource {
 
 /**
  * Asks FCM for the token directly: a managed phone is reachable with nobody signed in, although FCM's automatic
- * registration stays tied to the account session. The token is neither stored nor logged.
+ * registration stays tied to the account session. The token is never logged; the check-in keeps the last one it read
+ * (DeviceManagementStateStore.lastPushToken).
  */
 @Singleton
 class FirebaseDevicePushTokenSource @Inject constructor(

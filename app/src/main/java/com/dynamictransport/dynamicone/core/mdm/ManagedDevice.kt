@@ -171,7 +171,10 @@ class DeviceCheckInSender @Inject constructor(
     /** @throws com.dynamictransport.dynamicone.core.network.RemoteException as the gateway does. */
     suspend fun send(): DeviceCheckIn {
         val report = managed.report()
-        val reply = gateway.checkIn(statusCollector.collect(), pushTokens.current(), state.policyVersionApplied(), report)
+        // Firebase could not answer in time (no network to Google, a refresh in progress): the token is still the
+        // one of the last check-in. Sending none would make the server drop it (docs/29 §3.2).
+        val pushToken = pushTokens.current()?.also { state.setLastPushToken(it) } ?: state.lastPushToken()
+        val reply = gateway.checkIn(statusCollector.collect(), pushToken, state.policyVersionApplied(), report)
         managed.onDelivered(report)
         return reply
     }

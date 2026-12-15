@@ -526,6 +526,12 @@ interface AppInfo {
 
     /** Device management and remote screen sessions (`app.deviceManagement`, docs/29); never in the demo. */
     val isDeviceManagementEnabled: Boolean get() = false
+
+    /**
+     * Trips of the server workflow are shown as stops with their photos and one "done" button; accepting and
+     * starting are sent by the app (`app.simpleTrip`, docs/32). Never in the demo, which has no server plan.
+     */
+    val isSimpleTripFlow: Boolean get() = false
 }
 
 /** Controls for the in-app fake backend. `isAvailable` is false against a real backend. */

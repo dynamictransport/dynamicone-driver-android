@@ -308,7 +308,7 @@
     <!-- Сканер документов -->
     <string name="scan_close">Закрыть</string>
     <string name="scan_capture">СДЕЛАТЬ ФОТО</string>
-    <string name="scan_auto_hint">Фото будет сделано автоматически, когда рамка станет зелёной.</string>
+    <string name="scan_auto_hint">Фото будет сделано автоматически, когда рамка станет зелёной. Если нет, поместите весь документ в кадр и нажмите кнопку.</string>
     <string name="scan_camera_starting">Запуск камеры…</string>
     <string name="scan_capturing">Не двигайтесь — идёт съёмка…</string>
     <string name="scan_ready_auto">Хорошо — держите неподвижно, фото будет сделано автоматически.</string>

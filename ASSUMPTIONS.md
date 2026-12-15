@@ -107,6 +107,7 @@ Kaynak: backend OpenAPI `driver-v1` (`/api/driver/v1`). Backend kodu değiştiri
 - **S6 — Konteyner ve mühür fotoğrafı:** Kâğıt olmadığı için çerçeve/kırpma ve otomatik çekim yoktur; netlik, karanlık ve çözünürlük (uzun kenar ≥ 1600 px) kontrol edilir. Parlama bu fotoğraflarda engel değildir. *Diğer* tipi kâğıt belge sayılır.
 - **S7 — Belge tespiti:** Belge, üzerinde durduğu zeminden açık renkli olmalıdır; beyaz masa gibi açık zeminde belge bulunamaz ve şoföre “koyu bir zemin üzerine koyun” denir. OpenCV/ML Kit veya Google Play Services gerekmez; tamamen internetsiz çalışır.
 - **S8 — Dosyalar:** İşlenmemiş fotoğraf yüklenmez ve kontrolden hemen sonra silinir. *TEKRAR ÇEK* veya tarayıcıdan çıkış çekilen fotoğrafı siler. Evrak fotoğrafları artık başka bir uygulamayla paylaşılmaz (FileProvider'daki `document_media` yolu kaldırıldı).
+- **S10 — Çerçeve engel değil, yönlendirme (2026-12-15):** Şoförlerin gönderdiği gerçek örneklerde (CMR'nin üstüne konmuş HHLA fişi ve interchange, gri masada yakıt fişi, el gölgesi düşmüş CMR) beş fotoğrafın beşinde kâğıt bulunamadı ya da kesik/eğik sanıldı ve *FOTOĞRAFI ÇEK* hiç açılmadı; aynı fotoğraflar ışık ve netlik kontrolünü geçiyordu. Bu yüzden S1, S2, S4 ve S7 şöyle değişti: belge bulunamadı / kesik / uzak / eğik yalnızca yönlendirme metnidir (`ScanIssue.blocksPhoto = false`), düğmeyi ve *KULLAN*'ı kapatmaz; karanlık, parlama, bulanık ve düşük çözünürlük engellemeye devam eder. Otomatik çekim yalnızca bütün kontroller geçince yapılır. Kaydedilen fotoğrafta kâğıt temiz bulunursa kırpılıp düzeltilir; bulunamazsa ya da kesik/eğik bulunursa fotoğraf bütün olarak saklanır (yanlış kenardan kırpıp evrakın bir kısmını kaybetmemek için). Dar fişler (uzun kenar ≥ 1,8 × kısa kenar): kareyi %40 doldurması beklenmez, genişlik ya da yüksekliğin %70'ini kaplaması yeter; son kontrolde kısa kenar ≥ 540 px (80 mm fiş için ~170 dpi) aranır. Ürün sahibinin 13.09.2026 tarihli “düzgün olana kadar kabul edilmez” kararını gevşetir; ürün sahibi 15.12.2026'da onayladı.
 - **S9 — Kamera izni:** Tarayıcı ilk açıldığında istenir. Reddedilirse *KAMERAYA İZİN VER*, kalıcı reddedilmişse *AYARLARI AÇ* gösterilir.
 
 ## Driver App operasyon sözleşmesi (TH-2026-0439, 2026-09-13)
@@ -593,3 +594,41 @@ Kullanıcı isteği: şoförlerin telefondaki *Mesai başlat* özelliği kaldır
   dinlenme alarmı için `-Papp.driverShift=true` almaya devam eder.
 - **M5 — Bekleyen kayıtlar:** Güncellemeden önce telefonda bekleyen mesai başlat/bitir kayıtları silinmez, gönderilmeye
   devam eder. Sunucuda açık kalan bir mesai uygulamadan bitirilemez; backend'in bunu kendiliğinden kapatıp kapatmadığı doğrulanmadı.
+
+## Basit durak akışı (15.12.2026)
+
+Kullanıcı isteği: şoför için kullanım basitleşsin; atanan iş duraklarıyla görünsün, durakta fotoğraflar çekilip tek
+butonla tamamlansın, *sefere başla* vb. kalksın (`docs/32_SIMPLE_STOP_FLOW.md`).
+
+- **B1 — Kabul adımı yok (kullanıcı onayladı, 15.12.2026):** Yeni atanan sefer, şoför onu açtığında uygulama tarafından kabul edilir
+  (`POST accept`). Sunucu kabul edilmemiş sefere evrak ve adım kabul etmediği için başka yol yok. Sonuç: basit akışta
+  seferi reddetme butonu yoktur; şoför *Ofise yaz* ile bildirir. Reddetme ekranı silinmedi.
+- **B2 — Başlat adımı yok (varsayım):** Sunucunun `Start` adımı şoförün o seferdeki ilk adımında (ilk fotoğraf ya da
+  ilk *TAMAMLADIM*) gönderilir; sefer açılınca değil, çünkü `Start` kalkış zamanını kaydeder ve başka sefer sürerken
+  reddedilir.
+- **B3 — Evrak kuralları sunucunun:** Hangi durakta ne çekileceği sunucunun slot listesinden gelir; uygulama yalnızca
+  nerede soracağına karar verir. CMR yükleme/boşaltma durağında sorulur ve çekilmeden *TAMAMLADIM* çıkmaz (sunucu
+  CMR'yi yalnızca son durakta zorunlu tutar; uygulama kullanıcı isteğiyle daha erken ister). CMR yoksa planlamacı
+  zorunluluğu kaldırabilir.
+- **B4 — Tek buton, çok konteyner:** *TAMAMLADIM* o durağın bütün konteynerlerini sırayla tamamlar; biri reddedilirse
+  durur ve nedeni gösterir.
+- **B5 — Kaldırılanlar:** Basit ekranda *Mola bildir*, işlem geçmişi, koordinat kopyalama ve reddetme yoktur.
+  `-Papp.simpleTrip=false` ile eski ekran geri gelir.
+- **B6 — Mühür numarası:** Kullanıcı exportta yalnızca mühür fotoğrafı istedi; sunucu ayrıca mühür numarası istediği
+  için (docs/27) yükleme onayından sonra numara kartı gösterilmeye devam eder.
+- **B7 — Çeviriler:** 12 yeni metin 10 dilde; pl/ru dışındaki yeni diller taslaktır (D4).
+- **B8 — Evrak fotoğrafı denetimi (15.12.2026):** imza, tarih-saat, okunabilirlik ve CMR'deki konteyner numarası denetimi sunucuda yapılır varsayıldı (`docs/33_DOCUMENT_PHOTO_CHECK.md`, öneri). Hatalı sonuç yalnız uyarır, durağı engellemez (K1: kullanıcı kararı, 15.12.2026). Kapsam yalnız CMR (K2, onay bekliyor). Uygulanmadı.
+
+## Sadeleştirme: belge geçmişi ve Haritada göster (15.12.2026)
+
+Kullanıcı kararı: şoför için *Belgelerim*'deki belge geçmişi kafa karıştırıyor, ana sayfadaki *Haritada göster* gereksiz.
+
+- **S1 — Belge geçmişi:** `driver` modülü olan hesapta *Belgelerim* yalnızca zorunlu belgeleri ve özeti gösterir; geçmiş
+  ucu (`me/documents`) şoför için hiç çağrılmaz. Zorunlu belgenin dosyası `hrDocuments` ile açılmaya devam eder (F1'in
+  yerini alır).
+- **S2 — Şoför olmayan hesap (varsayım):** yalnızca `hrDocuments` modülü olan hesapta (ofis) *Belgelerim*'in tek içeriği
+  bu listedir; kaldırılırsa ekran boş kalırdı, bu yüzden orada liste durur. Ofiste de kalkması istenirse *Belgelerim*
+  ofis menüsünden tümüyle çıkar.
+- **S3 — Haritada göster:** araç konumu satırı yalnızca yer adı (ya da koordinat) ve konumun yaşını yazar; düğme, harita
+  uygulamasına geçiş ve metni kaldırıldı (V12'nin düğme kısmının yerini alır). Duraklardaki navigasyon düğmeleri aynen
+  durur.

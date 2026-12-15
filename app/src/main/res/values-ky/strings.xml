@@ -300,7 +300,7 @@
     <!-- Document scanner -->
     <string name="scan_close">Жабуу</string>
     <string name="scan_capture">СҮРӨТКӨ ТАРТУУ</string>
-    <string name="scan_auto_hint">Алкак жашыл болгондо сүрөт өзү тартылат.</string>
+    <string name="scan_auto_hint">Алкак жашыл болгондо сүрөт өзү тартылат. Тартылбаса, документти толугу менен кадрга алып, баскычты басыңыз.</string>
     <string name="scan_camera_starting">Камера иштетилүүдө…</string>
     <string name="scan_capturing">Кыймылдабаңыз — сүрөт тартылууда…</string>
     <string name="scan_ready_auto">Жакшы — кыймылдабаңыз, сүрөт өзү тартылат.</string>

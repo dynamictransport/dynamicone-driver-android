@@ -52,7 +52,6 @@ import com.dynamictransport.dynamicone.core.design.layout.readableWidth
 import com.dynamictransport.dynamicone.core.design.theme.Dimens
 import com.dynamictransport.dynamicone.core.design.theme.DriverTheme
 import com.dynamictransport.dynamicone.domain.model.AssignedVehicleState
-import com.dynamictransport.dynamicone.domain.model.GeoPoint
 import com.dynamictransport.dynamicone.domain.model.RestWindow
 import com.dynamictransport.dynamicone.domain.model.Shift
 import com.dynamictransport.dynamicone.domain.model.ShiftStatus
@@ -66,7 +65,6 @@ import com.dynamictransport.dynamicone.feature.common.DemoBadge
 import com.dynamictransport.dynamicone.feature.common.DriverActionButton
 import com.dynamictransport.dynamicone.feature.common.DriverFormats
 import com.dynamictransport.dynamicone.feature.common.MessageEffect
-import com.dynamictransport.dynamicone.feature.common.NavigationLinks
 import com.dynamictransport.dynamicone.feature.common.PRIMARY_ACTION_TAG
 import com.dynamictransport.dynamicone.feature.common.SyncBanners
 import com.dynamictransport.dynamicone.feature.common.SyncStateBadge
@@ -76,7 +74,6 @@ import com.dynamictransport.dynamicone.feature.common.currentLocale
 import com.dynamictransport.dynamicone.feature.common.formatDuration
 import com.dynamictransport.dynamicone.feature.common.rememberCurrentInstant
 import com.dynamictransport.dynamicone.feature.common.toActionUi
-import com.dynamictransport.dynamicone.feature.common.vehicleLabel
 import com.dynamictransport.dynamicone.feature.shift.DriverDayCard
 import com.dynamictransport.dynamicone.feature.snapshot.SnapshotBanner
 import com.dynamictransport.dynamicone.feature.wakeup.WakeUpCallBanner
@@ -133,7 +130,6 @@ fun HomeRoute(
         documentsToSignBanner = documentsToSignBanner,
         onRetryAssignedVehicle = viewModel::onRetryAssignedVehicle,
         onRetryVehiclePosition = viewModel::onRetryVehiclePosition,
-        onShowVehicleOnMap = { point, label -> if (!NavigationLinks.open(context, point, label)) viewModel.onMapUnavailable() },
         onOpenWakeUpSettings = { issue -> WakeUpCallSettingsScreens.open(context, issue) },
     )
 }
@@ -157,7 +153,6 @@ fun HomeScreen(
     documentsToSignBanner: (@Composable () -> Unit)? = null,
     onRetryAssignedVehicle: () -> Unit = {},
     onRetryVehiclePosition: () -> Unit = {},
-    onShowVehicleOnMap: (GeoPoint, String?) -> Unit = { _, _ -> },
     onOpenWakeUpSettings: (WakeUpPermissionIssue) -> Unit = {},
     now: Instant = rememberCurrentInstant(),
 ) {
@@ -185,7 +180,6 @@ fun HomeScreen(
                 onOpenShift = onOpenShift,
                 onRetryAssignedVehicle = onRetryAssignedVehicle,
                 onRetryVehiclePosition = onRetryVehiclePosition,
-                onShowVehicleOnMap = onShowVehicleOnMap,
             )
             state.driverDay?.let { day ->
                 DriverDayCard(
@@ -330,7 +324,6 @@ private fun DriverHeader(
     onOpenShift: () -> Unit,
     onRetryAssignedVehicle: () -> Unit,
     onRetryVehiclePosition: () -> Unit,
-    onShowVehicleOnMap: (GeoPoint, String?) -> Unit,
 ) {
     Column {
         val firstName = state.driverName?.substringBefore(' ')
@@ -343,13 +336,10 @@ private fun DriverHeader(
             style = MaterialTheme.typography.headlineSmall,
         )
         AssignedVehicleRow(state = state.assignedVehicle, onRetry = onRetryAssignedVehicle)
-        val vehicle = (state.assignedVehicle as? AssignedVehicleState.Assigned)?.vehicle
-        val mapLabel = vehicle?.let { vehicleLabel(it.companyCode, it.registrationNumber) }
         VehiclePositionRow(
             state = state.vehiclePosition,
             placeName = state.vehiclePlace,
             now = now,
-            onShowOnMap = { point -> onShowVehicleOnMap(point, mapLabel) },
             onRetry = onRetryVehiclePosition,
         )
         // No shift line while the shift is not tracked (shift start switched off, `app.shiftStart`).

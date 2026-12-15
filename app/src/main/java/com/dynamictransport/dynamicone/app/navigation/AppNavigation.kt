@@ -117,7 +117,7 @@ import com.dynamictransport.dynamicone.feature.shift.ShiftRoute
 import com.dynamictransport.dynamicone.feature.shiftstart.StartShiftRoute
 import com.dynamictransport.dynamicone.feature.trailer.ConfirmTrailerRoute
 import com.dynamictransport.dynamicone.feature.tripdetail.RejectTripRoute
-import com.dynamictransport.dynamicone.feature.tripdetail.TripDetailRoute
+import com.dynamictransport.dynamicone.feature.tripdetail.TripRoute
 import com.dynamictransport.dynamicone.feature.trips.TripsRoute
 import kotlinx.serialization.Serializable
 
@@ -587,8 +587,11 @@ private fun MainNavigation(modules: Set<AppModule>) {
                 composable<ChangePasswordDestination> {
                     ChangePasswordRoute(onBack = { navController.popBackStack() })
                 }
-                composable<TripDetailDestination> {
-                    TripDetailRoute(
+                composable<TripDetailDestination> { entry ->
+                    // The scanner hands its accepted photo back to the trip screen it was opened from (docs/32).
+                    val results = entry.savedStateHandle
+                    val acceptedScan by remember(results) { results.getStateFlow<String?>(SCAN_RESULT_KEY, null) }.collectAsStateWithLifecycle()
+                    TripRoute(
                         onBack = { navController.popBackStack() },
                         onOpenDocuments = { tripId, slot -> navController.navigate(TripDocumentsDestination(tripId, slot)) },
                         onOpenMessages = { navController.navigate(TripMessagesDestination(it)) },
@@ -596,6 +599,11 @@ private fun MainNavigation(modules: Set<AppModule>) {
                         onReportIncident = { navController.navigate(ReportIncidentDestination(it)) },
                         onStartShift = { navController.navigate(StartShiftDestination) { launchSingleTop = true } },
                         onConfirmTrailer = { navController.navigate(ConfirmTrailerDestination(it)) { launchSingleTop = true } },
+                        onScan = { request ->
+                            navController.navigate(DocumentScanDestination(request.documentType.name, request.sourcePath)) { launchSingleTop = true }
+                        },
+                        acceptedScan = acceptedScan,
+                        onAcceptedScanConsumed = { results.remove<String>(SCAN_RESULT_KEY) },
                     )
                 }
                 composable<ConfirmTrailerDestination> {

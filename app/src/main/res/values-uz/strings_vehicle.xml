@@ -12,5 +12,4 @@
     <string name="vehicle_position_just_now">hozirgina</string>
     <string name="vehicle_position_ago">%1$s oldin</string>
     <string name="vehicle_position_minutes">%1$d daq</string>
-    <string name="vehicle_position_show_on_map">Xaritada ko‘rsatish</string>
 </resources>

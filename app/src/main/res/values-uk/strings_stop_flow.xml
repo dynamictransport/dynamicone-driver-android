@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple stop flow: stops with their photos and one "done" button (docs/32). -->
+<resources>
+    <string name="stop_flow_done">ГОТОВО</string>
+    <string name="stop_flow_take_photo">ФОТО: %1$s</string>
+    <string name="stop_flow_photos_title">Фото на цій точці</string>
+    <string name="stop_flow_hint_interchange">Квитанція або interchange, видані терміналом</string>
+    <string name="stop_flow_hint_cmr">Підписана CMR з датою і часом</string>
+    <string name="stop_flow_hint_container">Контейнер, номер має читатися</string>
+    <string name="stop_flow_hint_seal">Встановлена пломба, номер має читатися</string>
+    <string name="stop_flow_other_add">Додати інший документ</string>
+    <string name="stop_flow_photo_sent">Фото надіслано, очікує перевірки.</string>
+    <string name="stop_flow_stop_done">Точку завершено.</string>
+    <string name="stop_flow_now">ЗАРАЗ</string>
+    <string name="stop_flow_write_office">Написати в офіс</string>
+</resources>

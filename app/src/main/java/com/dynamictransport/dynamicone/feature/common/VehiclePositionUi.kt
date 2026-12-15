@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOff
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.SyncProblem
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.dynamictransport.dynamicone.R
-import com.dynamictransport.dynamicone.core.design.component.SecondaryActionButton
 import com.dynamictransport.dynamicone.core.design.theme.DriverTheme
 import com.dynamictransport.dynamicone.domain.model.GeoPoint
 import com.dynamictransport.dynamicone.domain.model.VehiclePositionState
@@ -36,7 +33,6 @@ import java.util.Locale
 
 const val VEHICLE_POSITION_TAG = "vehicle_position"
 const val VEHICLE_POSITION_VALUE_TAG = "vehicle_position_value"
-const val VEHICLE_POSITION_MAP_TAG = "vehicle_position_map"
 const val VEHICLE_POSITION_RETRY_TAG = "vehicle_position_retry"
 
 /** The row is left out when the server has no position endpoint or no vehicle is assigned. */
@@ -45,14 +41,14 @@ val VehiclePositionState.isShown: Boolean
 
 /**
  * Last reported position of the assigned vehicle (docs/19): place (or coordinates when the phone cannot name it) and how
- * old the position is. The map app is opened with the vehicle's point; nothing is tracked on the phone.
+ * old the position is. Shown as text only, without a map button (user decision, 15.12.2026); nothing is tracked on
+ * the phone.
  */
 @Composable
 fun VehiclePositionRow(
     state: VehiclePositionState,
     placeName: String?,
     now: Instant,
-    onShowOnMap: (GeoPoint) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -111,16 +107,6 @@ fun VehiclePositionRow(
                     Text(stringResource(R.string.common_retry))
                 }
             }
-        }
-        if (known != null) {
-            SecondaryActionButton(
-                text = stringResource(R.string.vehicle_position_show_on_map),
-                onClick = { onShowOnMap(known.position.point) },
-                icon = Icons.Filled.Map,
-                modifier = Modifier
-                    .padding(start = 36.dp, top = 4.dp)
-                    .testTag(VEHICLE_POSITION_MAP_TAG),
-            )
         }
     }
 }

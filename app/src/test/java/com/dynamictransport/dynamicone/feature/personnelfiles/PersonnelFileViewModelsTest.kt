@@ -58,16 +58,18 @@ class PersonnelFileViewModelsTest {
     // --- My documents ---
 
     @Test
-    fun `a driver with the hr module reads both parts, an office account only the history`() = runTest {
+    fun `a driver sees the required documents only, an office account only the history`() = runTest {
         loggedIn(AppModule.DRIVER, AppModule.HR_DOCUMENTS)
         val viewModel = MyDocumentsViewModel(myDocuments, auth)
         keepCollecting(viewModel.uiState)
         viewModel.refresh()
 
+        // The history is neither shown to a driver nor read for one; the files of the required documents still open.
         assertTrue(viewModel.uiState.value.showRequirements)
-        assertTrue(viewModel.uiState.value.showHistory)
+        assertFalse(viewModel.uiState.value.showHistory)
+        assertTrue(viewModel.uiState.value.filesOpenable)
         assertEquals(1, myDocuments.requirementReads)
-        assertEquals(1, myDocuments.historyReads)
+        assertEquals(0, myDocuments.historyReads)
 
         loggedIn(AppModule.OFFICE_ATTENDANCE, AppModule.HR_DOCUMENTS)
         val office = MyDocumentsViewModel(myDocuments, auth)
@@ -77,7 +79,7 @@ class PersonnelFileViewModelsTest {
         assertFalse(office.uiState.value.showRequirements)
         assertTrue(office.uiState.value.showHistory)
         assertEquals(1, myDocuments.requirementReads)
-        assertEquals(2, myDocuments.historyReads)
+        assertEquals(1, myDocuments.historyReads)
     }
 
     @Test
@@ -88,6 +90,7 @@ class PersonnelFileViewModelsTest {
         viewModel.refresh()
 
         assertFalse(viewModel.uiState.value.showHistory)
+        assertFalse(viewModel.uiState.value.filesOpenable)
         assertEquals(0, myDocuments.historyReads)
     }
 

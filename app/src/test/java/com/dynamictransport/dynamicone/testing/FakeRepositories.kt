@@ -160,9 +160,13 @@ class FakeTripRepository(initial: List<Trip> = emptyList()) : TripRepository {
 
     override suspend fun currentTrips(): List<Trip> = trips.value
 
+    /** Lets a test move the trips the way the server would after a recorded action. */
+    var onSubmitted: ((TripActionCommand) -> Unit)? = null
+
     override suspend fun submitAction(command: TripActionCommand): ActionResult {
         submitted += command
         gate?.await()
+        if (nextResult == ActionResult.Queued) onSubmitted?.invoke(command)
         return nextResult
     }
 
@@ -211,9 +215,13 @@ class FakeTripExecutionRepository : TripExecutionRepository {
         return RefreshResult.SUCCESS
     }
 
+    /** Lets a test move the plan the way the server would after a recorded action. */
+    var onSubmitted: ((ExecutionAction) -> Unit)? = null
+
     override suspend fun submit(tripId: String, action: ExecutionAction, note: String?): ActionResult {
         submitted += Submitted(tripId, action, note)
         gate?.await()
+        if (submitResult == ActionResult.Queued) onSubmitted?.invoke(action)
         return submitResult
     }
 
@@ -320,6 +328,7 @@ class FakeAppInfo(
     override val isShiftStartEnabled: Boolean = false,
     override val isDeviceManagementEnabled: Boolean = false,
     override val isPushConfigured: Boolean = false,
+    override val isSimpleTripFlow: Boolean = false,
 ) : AppInfo
 
 class FakeIncidentRepository : IncidentRepository {

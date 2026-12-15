@@ -308,7 +308,7 @@
     <!-- Сканер дакументаў -->
     <string name="scan_close">Закрыць</string>
     <string name="scan_capture">ЗРАБІЦЬ ФОТА</string>
-    <string name="scan_auto_hint">Фота зробіцца аўтаматычна, калі рамка стане зялёнай.</string>
+    <string name="scan_auto_hint">Фота зробіцца аўтаматычна, калі рамка стане зялёнай. Калі не, змясціце ўвесь дакумент у кадр і націсніце кнопку.</string>
     <string name="scan_camera_starting">Запуск камеры…</string>
     <string name="scan_capturing">Не рухайцеся — робім фота…</string>
     <string name="scan_ready_auto">Добра — не рухайцеся, фота зробіцца аўтаматычна.</string>

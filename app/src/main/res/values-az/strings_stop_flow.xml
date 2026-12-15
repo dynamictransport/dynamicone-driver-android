@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple stop flow: stops with their photos and one "done" button (docs/32). -->
+<resources>
+    <string name="stop_flow_done">TAMAMLADIM</string>
+    <string name="stop_flow_take_photo">ŞƏKİL ÇƏK: %1$s</string>
+    <string name="stop_flow_photos_title">Bu dayanacaqda çəkiləcəklər</string>
+    <string name="stop_flow_hint_interchange">Limanın verdiyi qəbz və ya interchange</string>
+    <string name="stop_flow_hint_cmr">İmzalı, tarix və saat yazılmış CMR</string>
+    <string name="stop_flow_hint_container">Konteyner, nömrəsi oxunaqlı olsun</string>
+    <string name="stop_flow_hint_seal">Taxılmış plomb, nömrəsi oxunaqlı olsun</string>
+    <string name="stop_flow_other_add">Başqa sənəd əlavə et</string>
+    <string name="stop_flow_photo_sent">Şəkil göndərildi, yoxlama gözləyir.</string>
+    <string name="stop_flow_stop_done">Dayanacaq tamamlandı.</string>
+    <string name="stop_flow_now">İNDİ</string>
+    <string name="stop_flow_write_office">Ofisə yaz</string>
+</resources>

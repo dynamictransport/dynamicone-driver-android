@@ -5,16 +5,22 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-/** Problems that block a document photo, declared in the order they are shown to the driver. */
-enum class ScanIssue {
-    NO_DOCUMENT,
-    CUT_OFF,
-    TOO_FAR,
-    TILTED,
-    TOO_DARK,
-    GLARE,
-    BLURRY,
-    LOW_RESOLUTION,
+/**
+ * Problems of a document photo, declared in the order they are shown to the driver.
+ *
+ * Only what makes the writing unreadable ([blocksPhoto]) stops a photo. Framing is guidance: the sheet is not
+ * found reliably on a light table, under the shadow of the hand, or when a narrow terminal slip lies on another
+ * paper, and the driver must still be able to take the photo then.
+ */
+enum class ScanIssue(val blocksPhoto: Boolean) {
+    NO_DOCUMENT(false),
+    CUT_OFF(false),
+    TOO_FAR(false),
+    TILTED(false),
+    TOO_DARK(true),
+    GLARE(true),
+    BLURRY(true),
+    LOW_RESOLUTION(true),
 }
 
 /** Paper documents are framed, straightened and cleaned; container/seal photos are checked for sharpness and light. */
@@ -28,7 +34,11 @@ val DocumentType.scanMode: ScanMode
 
 /** Check result of one live camera frame. [quad] is normalised to 0..1 of the upright frame. */
 data class FrameVerdict(val issues: List<ScanIssue>, val quad: DocumentQuad?) {
+    /** Every check passes: a document is photographed automatically. */
     val acceptable: Boolean get() = issues.isEmpty()
+
+    /** Nothing makes the writing unreadable: the driver may take the photo with the button. */
+    val capturable: Boolean get() = issues.none { it.blocksPhoto }
 }
 
 sealed interface ScanOutcome {
@@ -45,6 +55,8 @@ data class ScanThresholds(
     val edgeMargin: Float = 0.02f,
     /** Live frame: the document must fill this much of the frame so the photo has enough pixels. */
     val minCoverage: Float = 0.40f,
+    /** A narrow slip never fills that much: it is close enough when it spans this much of the frame's width or height. */
+    val minSpan: Float = 0.70f,
     val maxCornerAngleDeviation: Double = 20.0,
     val minMeanLuma: Double = 85.0,
     val glareLuma: Int = 250,
@@ -57,6 +69,10 @@ data class ScanThresholds(
     /** About 170 dpi for an A4 sheet. */
     val minDocumentShortEdgePx: Int = 1400,
     val minDocumentLongEdgePx: Int = 2000,
+    /** Sheets at least this many times longer than wide are slips (terminal, fuel, weighbridge receipts). */
+    val slipAspect: Float = 1.8f,
+    /** About 170 dpi for an 80 mm thermal slip. */
+    val minSlipShortEdgePx: Int = 540,
     val minPhotoLongEdgePx: Int = 1600,
 )
 
@@ -69,12 +85,14 @@ class ScanQualityPolicy(val thresholds: ScanThresholds = ScanThresholds()) {
     fun evaluateFrame(mode: ScanMode, frame: LumaImage, sharpnessPatch: LumaImage): FrameVerdict {
         val issues = sortedSetOf<ScanIssue>()
         var normalizedQuad: DocumentQuad? = null
-        val subject = if (mode == ScanMode.DOCUMENT) {
-            val quad = DocumentDetector.detect(frame) ?: return FrameVerdict(listOf(ScanIssue.NO_DOCUMENT), null)
+        val quad = if (mode == ScanMode.DOCUMENT) DocumentDetector.detect(frame) else null
+        val subject = if (quad != null) {
             normalizedQuad = quad.scale(1f / frame.width, 1f / frame.height)
             issues += geometryIssues(quad, frame.width, frame.height, checkCoverage = true)
             paperArea(frame, quad)
         } else {
+            // No sheet found: light and sharpness are still judged, on the middle of the picture.
+            if (mode == ScanMode.DOCUMENT) issues += ScanIssue.NO_DOCUMENT
             frame.centerCrop(PHOTO_SUBJECT_FRACTION)
         }
         issues += lightIssues(subject, checkGlare = mode == ScanMode.DOCUMENT)
@@ -91,7 +109,11 @@ class ScanQualityPolicy(val thresholds: ScanThresholds = ScanThresholds()) {
         if (quad.corners.any { it.x < marginX || it.y < marginY || it.x > width - marginX || it.y > height - marginY }) {
             issues += ScanIssue.CUT_OFF
         }
-        if (checkCoverage && quad.area() < thresholds.minCoverage * width * height) issues += ScanIssue.TOO_FAR
+        if (checkCoverage && quad.area() < thresholds.minCoverage * width * height) {
+            val spanX = (quad.corners.maxOf { it.x } - quad.corners.minOf { it.x }) / width
+            val spanY = (quad.corners.maxOf { it.y } - quad.corners.minOf { it.y }) / height
+            if (max(spanX, spanY) < thresholds.minSpan) issues += ScanIssue.TOO_FAR
+        }
         if (quad.maxCornerAngleDeviation() > thresholds.maxCornerAngleDeviation) issues += ScanIssue.TILTED
         return issues
     }
@@ -109,7 +131,11 @@ class ScanQualityPolicy(val thresholds: ScanThresholds = ScanThresholds()) {
         val shortEdge = min(resultWidth, resultHeight)
         val longEdge = max(resultWidth, resultHeight)
         val lowResolution = when (mode) {
-            ScanMode.DOCUMENT -> shortEdge < thresholds.minDocumentShortEdgePx || longEdge < thresholds.minDocumentLongEdgePx
+            ScanMode.DOCUMENT -> {
+                val slip = longEdge >= thresholds.slipAspect * shortEdge
+                val minShortEdge = if (slip) thresholds.minSlipShortEdgePx else thresholds.minDocumentShortEdgePx
+                shortEdge < minShortEdge || longEdge < thresholds.minDocumentLongEdgePx
+            }
             ScanMode.PHOTO -> longEdge < thresholds.minPhotoLongEdgePx
         }
         if (lowResolution) issues += ScanIssue.LOW_RESOLUTION

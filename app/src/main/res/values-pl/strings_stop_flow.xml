@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple stop flow: stops with their photos and one "done" button (docs/32). -->
+<resources>
+    <string name="stop_flow_done">GOTOWE</string>
+    <string name="stop_flow_take_photo">ZDJĘCIE: %1$s</string>
+    <string name="stop_flow_photos_title">Zdjęcia na tym przystanku</string>
+    <string name="stop_flow_hint_interchange">Kwit lub interchange wydany przez terminal</string>
+    <string name="stop_flow_hint_cmr">Podpisany CMR z datą i godziną</string>
+    <string name="stop_flow_hint_container">Kontener z czytelnym numerem</string>
+    <string name="stop_flow_hint_seal">Założona plomba z czytelnym numerem</string>
+    <string name="stop_flow_other_add">Dodaj inny dokument</string>
+    <string name="stop_flow_photo_sent">Zdjęcie wysłane, czeka na sprawdzenie.</string>
+    <string name="stop_flow_stop_done">Przystanek zakończony.</string>
+    <string name="stop_flow_now">TERAZ</string>
+    <string name="stop_flow_write_office">Napisz do biura</string>
+</resources>

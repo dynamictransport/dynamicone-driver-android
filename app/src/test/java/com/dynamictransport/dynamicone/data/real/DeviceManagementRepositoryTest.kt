@@ -253,6 +253,33 @@ class DeviceManagementRepositoryTest {
     }
 
     @Test
+    fun `a check-in that cannot read the push token sends the last one instead of none`() = runBlocking {
+        val repository = enrolled()
+        repository.checkIn()
+        assertEquals("fcm-token-1", gateway.lastPushToken)
+
+        // Firebase does not answer in time: the server would forget the token and no command would reach the phone.
+        pushTokens.token = null
+        repository.checkIn()
+        assertEquals("fcm-token-1", gateway.lastPushToken)
+
+        pushTokens.token = "fcm-token-2"
+        repository.checkIn()
+        assertEquals("fcm-token-2", gateway.lastPushToken)
+        pushTokens.token = null
+        repository.checkIn()
+        assertEquals("fcm-token-2", gateway.lastPushToken)
+    }
+
+    @Test
+    fun `a phone that never had a push token reports none`() = runBlocking {
+        pushTokens.token = null
+        val repository = enrolled()
+        repository.checkIn()
+        assertEquals(null, gateway.lastPushToken)
+    }
+
+    @Test
     fun `a changed interval reschedules the periodic check-in, never below fifteen minutes`() = runBlocking {
         val repository = enrolled()
         gateway.checkIns += DeviceCheckIn(3_600, null, emptyList())

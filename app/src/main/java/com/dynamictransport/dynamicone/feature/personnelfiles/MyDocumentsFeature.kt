@@ -118,8 +118,13 @@ data class MyDocumentsUiState(
     /** Driver module: the required documents and their summary. */
     val showRequirements: Boolean = false,
     /**
-     * `hrDocuments` module: every file of the personnel file. The server hands out file contents with this module only,
-     * so without it a required document shows its state but cannot be opened.
+     * `hrDocuments` module: the server hands out file contents with this module only, so without it a required
+     * document shows its state but cannot be opened.
+     */
+    val filesOpenable: Boolean = false,
+    /**
+     * Every file of the personnel file, for accounts without the required documents only: next to the required
+     * documents the same files appeared twice and confused drivers (user decision, 15.12.2026).
      */
     val showHistory: Boolean = false,
     val requirements: LoadedPart<DocumentRequirements> = LoadedPart(),
@@ -156,7 +161,8 @@ class MyDocumentsViewModel @Inject constructor(
     ) { accountModules, requirements, history, (requirementsResult, historyResult), (isRefreshing, isLoadingMore, currentMessage) ->
         MyDocumentsUiState(
             showRequirements = AppModule.DRIVER in accountModules,
-            showHistory = AppModule.HR_DOCUMENTS in accountModules,
+            filesOpenable = AppModule.HR_DOCUMENTS in accountModules,
+            showHistory = showsHistory(accountModules),
             requirements = LoadedPart.of(requirements, requirementsResult),
             history = LoadedPart.of(history?.documents, historyResult),
             canLoadMore = history?.canLoadMore == true,
@@ -173,7 +179,7 @@ class MyDocumentsViewModel @Inject constructor(
         val accountModules = (authRepository.sessionState.value as? SessionState.LoggedIn)?.modules.orEmpty()
         viewModelScope.launch {
             val requirements = if (AppModule.DRIVER in accountModules) launch { requirementsRead.value = repository.refreshRequirements() } else null
-            val history = if (AppModule.HR_DOCUMENTS in accountModules) launch { historyRead.value = repository.refreshHistory() } else null
+            val history = if (showsHistory(accountModules)) launch { historyRead.value = repository.refreshHistory() } else null
             requirements?.join()
             history?.join()
             refreshing.value = false
@@ -192,6 +198,10 @@ class MyDocumentsViewModel @Inject constructor(
     fun onMessageShown() {
         message.value = null
     }
+
+    /** Drivers see their required documents only; the full list is for accounts that have nothing else here. */
+    private fun showsHistory(accountModules: Set<AppModule>): Boolean =
+        AppModule.HR_DOCUMENTS in accountModules && AppModule.DRIVER !in accountModules
 }
 
 @Composable
@@ -253,7 +263,7 @@ fun MyDocumentsScreen(
             if (state.refreshing) {
                 item(key = "refreshing") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
             }
-            if (state.showRequirements) requirementsSection(state.requirements, state.showHistory, onOpenFile, onRetry)
+            if (state.showRequirements) requirementsSection(state.requirements, state.filesOpenable, onOpenFile, onRetry)
             if (state.showHistory) historySection(state, today, onOpenFile, onRetry, onLoadMore)
             // No upload from the phone: the office keeps the personnel file.
             item(key = "note") {

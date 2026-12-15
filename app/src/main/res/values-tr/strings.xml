@@ -302,7 +302,7 @@
     <!-- Belge tarayıcı -->
     <string name="scan_close">Kapat</string>
     <string name="scan_capture">FOTOĞRAFI ÇEK</string>
-    <string name="scan_auto_hint">Çerçeve yeşil olunca fotoğraf otomatik çekilir.</string>
+    <string name="scan_auto_hint">Çerçeve yeşil olunca fotoğraf otomatik çekilir. Çekilmezse evrakın tamamını görüntüye alıp düğmeye basın.</string>
     <string name="scan_camera_starting">Kamera açılıyor…</string>
     <string name="scan_capturing">Kıpırdamayın — fotoğraf çekiliyor…</string>
     <string name="scan_ready_auto">Tamam — sabit tutun, fotoğraf otomatik çekilecek.</string>

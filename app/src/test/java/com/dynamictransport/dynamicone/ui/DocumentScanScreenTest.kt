@@ -71,6 +71,25 @@ class DocumentScanScreenTest {
     }
 
     @Test
+    fun aSheetThatIsNotFoundStillLeavesThePhotoButtonOn() {
+        setScreen(cmr.copy(liveIssue = ScanIssue.NO_DOCUMENT, canCapture = true))
+
+        composeRule.onNodeWithTag("scan_guidance").assertIsDisplayed()
+        composeRule.onNodeWithText("press the button", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertIsEnabled().performClick()
+        assertEquals(1, captures)
+    }
+
+    @Test
+    fun aPhotoWithOnlyAFramingRemarkCanBeUsed() {
+        setScreen(cmr.copy(phase = ScanPhase.REVIEW, review = ScanReview("/missing.jpg", listOf(ScanIssue.NO_DOCUMENT, ScanIssue.CUT_OFF))))
+
+        composeRule.onNodeWithTag("scan_review_accepted").assertIsDisplayed()
+        composeRule.onNodeWithText("Photo not accepted").assertDoesNotExist()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("USE THIS PHOTO")
+    }
+
+    @Test
     fun readyCameraAllowsALargePhotoButton() {
         setScreen(cmr.copy(canCapture = true))
 

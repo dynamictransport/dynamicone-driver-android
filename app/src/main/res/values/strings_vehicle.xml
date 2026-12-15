@@ -15,5 +15,4 @@
     <string name="vehicle_position_just_now">just now</string>
     <string name="vehicle_position_ago">%1$s ago</string>
     <string name="vehicle_position_minutes">%1$d min</string>
-    <string name="vehicle_position_show_on_map">Show on map</string>
 </resources>

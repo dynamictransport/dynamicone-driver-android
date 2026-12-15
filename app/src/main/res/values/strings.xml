@@ -320,7 +320,7 @@
     <!-- Document scanner -->
     <string name="scan_close">Close</string>
     <string name="scan_capture">TAKE PHOTO</string>
-    <string name="scan_auto_hint">The photo is taken automatically when the frame turns green.</string>
+    <string name="scan_auto_hint">The photo is taken automatically when the frame turns green. If it is not, get the whole document in the picture and press the button.</string>
     <string name="scan_camera_starting">Starting the camera…</string>
     <string name="scan_capturing">Hold still — taking the photo…</string>
     <string name="scan_ready_auto">Good — hold still, the photo is taken automatically.</string>

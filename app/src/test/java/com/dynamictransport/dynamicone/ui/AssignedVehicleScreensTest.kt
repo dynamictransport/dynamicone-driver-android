@@ -30,7 +30,6 @@ import com.dynamictransport.dynamicone.domain.statemachine.NextActionResolver
 import com.dynamictransport.dynamicone.feature.common.ASSIGNED_VEHICLE_RETRY_TAG
 import com.dynamictransport.dynamicone.feature.common.ASSIGNED_VEHICLE_TAG
 import com.dynamictransport.dynamicone.feature.common.ASSIGNED_VEHICLE_VALUE_TAG
-import com.dynamictransport.dynamicone.feature.common.VEHICLE_POSITION_MAP_TAG
 import com.dynamictransport.dynamicone.feature.common.VEHICLE_POSITION_RETRY_TAG
 import com.dynamictransport.dynamicone.feature.common.VEHICLE_POSITION_TAG
 import com.dynamictransport.dynamicone.feature.common.VEHICLE_POSITION_VALUE_TAG
@@ -61,7 +60,6 @@ class AssignedVehicleScreensTest {
 
     private var vehicleRetries = 0
     private var positionRetries = 0
-    private val mapRequests = mutableListOf<Pair<GeoPoint, String?>>()
 
     private val dyna042 = AssignedVehicleState.Assigned(AssignedVehicle("veh-42", "Dyna042", "WX 12345"))
     private val gliwice = GeoPoint(50.294512, 18.671433)
@@ -101,7 +99,6 @@ class AssignedVehicleScreensTest {
                     onMessageShown = {},
                     onRetryAssignedVehicle = { vehicleRetries++ },
                     onRetryVehiclePosition = { positionRetries++ },
-                    onShowVehicleOnMap = { point, label -> mapRequests += point to label },
                     now = TEST_NOW,
                 )
             }
@@ -119,14 +116,12 @@ class AssignedVehicleScreensTest {
     // --- Vehicle position (docs/19) ---
 
     @Test
-    fun homeShowsWhereTheVehicleIsAndOpensTheMapWithIt() {
+    fun homeShowsWhereTheVehicleIsWithoutAMapButton() {
         setHome { homeState(dyna042, position = positionAt(12), place = "Gliwice, PL") }
 
         composeRule.onNodeWithText("Vehicle location", useUnmergedTree = true).assertIsDisplayed()
         assertPositionText("Gliwice, PL · 12 min ago")
-        composeRule.onNodeWithTag(VEHICLE_POSITION_MAP_TAG).assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
-
-        assertEquals(listOf(gliwice to "Dyna042 · WX 12345"), mapRequests)
+        composeRule.onAllNodesWithText("Show on map").assertCountEquals(0)
         composeRule.onAllNodesWithTag(VEHICLE_POSITION_RETRY_TAG).assertCountEquals(0)
     }
 
@@ -162,7 +157,6 @@ class AssignedVehicleScreensTest {
         position = VehiclePositionState.NotLinked
         composeRule.waitForIdle()
         assertPositionText("Not connected to fleet tracking")
-        composeRule.onAllNodesWithTag(VEHICLE_POSITION_MAP_TAG).assertCountEquals(0)
         composeRule.onAllNodesWithTag(VEHICLE_POSITION_RETRY_TAG).assertCountEquals(0)
 
         position = VehiclePositionState.Unavailable
@@ -190,7 +184,7 @@ class AssignedVehicleScreensTest {
 
         composeRule.onNodeWithText("Araç konumu", useUnmergedTree = true).assertIsDisplayed()
         assertPositionText("Gliwice, PL · 12 dk önce")
-        composeRule.onNodeWithText("Haritada göster", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onAllNodesWithText("Haritada göster", useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test

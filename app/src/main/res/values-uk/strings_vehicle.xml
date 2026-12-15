@@ -12,5 +12,4 @@
     <string name="vehicle_position_just_now">щойно</string>
     <string name="vehicle_position_ago">%1$s тому</string>
     <string name="vehicle_position_minutes">%1$d хв</string>
-    <string name="vehicle_position_show_on_map">Показати на карті</string>
 </resources>

@@ -96,8 +96,11 @@ class PersonnelFileScreensTest {
     @Test
     fun anExpiredDocumentOpensAndSaysItExpired() {
         showMyDocuments(
-            MyDocumentsUiState(showRequirements = true, showHistory = true, requirements = LoadedPart(driverRequirements), history = LoadedPart(emptyList())),
+            MyDocumentsUiState(showRequirements = true, filesOpenable = true, requirements = LoadedPart(driverRequirements)),
         )
+
+        // A driver's screen has no document history next to the required documents.
+        composeRule.onAllNodes(hasText("Document history")).assertCountEquals(0)
 
         composeRule.onNodeWithTag(MY_DOCUMENTS_LIST_TAG).performScrollToKey("requirement_CODE_95_d-95")
         assertShows("my_documents_requirement_CODE_95", "Expired on")

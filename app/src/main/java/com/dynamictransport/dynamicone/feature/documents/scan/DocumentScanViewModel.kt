@@ -36,7 +36,8 @@ const val SCAN_RESULT_KEY = "document_scan_result"
 enum class ScanPhase { CAMERA, PROCESSING, REVIEW }
 
 data class ScanReview(val imagePath: String, val issues: List<ScanIssue>) {
-    val accepted: Boolean get() = issues.isEmpty()
+    /** Framing remarks do not reject a photo; only what makes it unreadable does. */
+    val accepted: Boolean get() = issues.none { it.blocksPhoto }
 }
 
 data class DocumentScanUiState(
@@ -45,7 +46,7 @@ data class DocumentScanUiState(
     val phase: ScanPhase = ScanPhase.CAMERA,
     /** No camera frame has been checked yet. */
     val cameraStarting: Boolean = true,
-    /** Most important problem in the live picture; null while every check passes. */
+    /** Most important problem in the live picture; null while every check passes. A framing problem leaves [canCapture] on. */
     val liveIssue: ScanIssue? = null,
     /** Detected sheet, normalised to the preview. */
     val quad: DocumentQuad? = null,
@@ -64,9 +65,9 @@ data class DocumentScanUiState(
 )
 
 /**
- * In-app document scanner. A photo can only be taken while the live checks pass (documents are taken
- * automatically once the sheet is steady); the stored photo is then straightened and checked again, and only
- * an image without issues can be used. Gallery photos ([SOURCE_PATH_ARG]) go through the same final check.
+ * In-app document scanner. A photo can be taken while nothing makes the writing unreadable (dark, glare, blur);
+ * a well framed, steady sheet is photographed automatically. The stored photo is then straightened when its
+ * sheet was found, checked again, and can be used unless it is unreadable. Gallery photos ([SOURCE_PATH_ARG]) go through the same final check.
  */
 @HiltViewModel
 class DocumentScanViewModel @Inject constructor(
@@ -121,7 +122,7 @@ class DocumentScanViewModel @Inject constructor(
                     cameraStarting = false,
                     quad = verdict.quad,
                     liveIssue = (readiness as? CaptureReadiness.NotReady)?.issue,
-                    canCapture = readiness !is CaptureReadiness.NotReady,
+                    canCapture = verdict.capturable,
                 )
             }
             readiness == CaptureReadiness.Ready && mode == ScanMode.DOCUMENT && autoCaptureAllowed

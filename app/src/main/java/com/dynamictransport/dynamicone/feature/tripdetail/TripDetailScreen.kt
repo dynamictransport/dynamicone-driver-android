@@ -466,7 +466,7 @@ private fun ExecutionAction.completesLastOpenStop(trip: Trip): Boolean {
 }
 
 @Composable
-private fun PendingActionPanel(
+internal fun PendingActionPanel(
     pending: PendingTripAction,
     trip: Trip,
     busy: Boolean,
@@ -500,7 +500,7 @@ private fun PendingActionPanel(
 }
 
 @Composable
-private fun CenteredHint(text: String, modifier: Modifier = Modifier) {
+internal fun CenteredHint(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
@@ -761,7 +761,7 @@ private fun NextStopCard(
 }
 
 @Composable
-private fun LocationMissing(modifier: Modifier = Modifier) {
+internal fun LocationMissing(modifier: Modifier = Modifier) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         Icon(Icons.Filled.LocationOff, contentDescription = null, tint = DriverTheme.colors.muted, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
@@ -899,7 +899,7 @@ private fun CoordinateLine(label: String, value: String, tag: String) {
 
 /** The reload failed: the screen keeps the last successful read and says how old it is (docs/26). */
 @Composable
-private fun StaleBanner(result: RefreshResult?, lastUpdatedAt: Instant?, onRetry: () -> Unit) {
+internal fun StaleBanner(result: RefreshResult?, lastUpdatedAt: Instant?, onRetry: () -> Unit) {
     val message = when {
         lastUpdatedAt == null -> stringResource(R.string.trip_stale_no_details)
         result == RefreshResult.OFFLINE -> stringResource(R.string.trip_stale_offline, DriverFormats.time(lastUpdatedAt))

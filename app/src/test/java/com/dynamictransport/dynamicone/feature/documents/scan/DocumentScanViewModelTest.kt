@@ -64,6 +64,27 @@ class DocumentScanViewModelTest {
     }
 
     @Test
+    fun `a sheet that is not found is not photographed automatically but the button takes the photo`() = runTest {
+        val viewModel = viewModel()
+        val unframed = FrameVerdict(listOf(ScanIssue.NO_DOCUMENT), null)
+
+        viewModel.onFrameAnalyzed(unframed, 0)
+        viewModel.onFrameAnalyzed(unframed, 800 * MILLIS)
+        viewModel.onFrameAnalyzed(unframed, 1_600 * MILLIS)
+        advanceUntilIdle()
+
+        assertEquals(ScanIssue.NO_DOCUMENT, viewModel.uiState.value.liveIssue)
+        assertTrue(viewModel.uiState.value.canCapture)
+        assertNull(viewModel.uiState.value.captureRequest)
+
+        viewModel.onCaptureClicked()
+        advanceUntilIdle()
+
+        assertEquals("/files/document_media/capture-1.jpg", viewModel.uiState.value.captureRequest)
+        assertEquals(1, media.created)
+    }
+
+    @Test
     fun `steady good document is photographed automatically, exactly once`() = runTest {
         val viewModel = viewModel()
 
@@ -173,6 +194,10 @@ class DocumentScanViewModelTest {
 
         assertEquals("/files/document_media/imported.jpg", scanner.calls.single().sourcePath)
         assertEquals(listOf(ScanIssue.NO_DOCUMENT), viewModel.uiState.value.review?.issues)
+        // A photo whose sheet was not found is kept whole and can be used.
+        assertTrue(viewModel.uiState.value.review!!.accepted)
+        viewModel.onUse()
+        assertNotNull(viewModel.uiState.value.acceptedPath)
         assertTrue("/files/document_media/imported.jpg" in media.discarded)
     }
 

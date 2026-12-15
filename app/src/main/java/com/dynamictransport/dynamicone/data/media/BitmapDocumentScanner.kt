@@ -35,8 +35,8 @@ import kotlin.math.roundToInt
 
 /**
  * Turns a camera or gallery photo into what a flatbed scanner would deliver: the sheet is found again in the
- * stored photo, cut out, straightened, and uneven light and shadows are evened out. The same rules as the live
- * camera then decide whether the image may be used. Only the document's area is decoded at full resolution.
+ * stored photo, cut out, straightened, and uneven light and shadows are evened out; a photo whose sheet is not
+ * found cleanly is kept whole. The same rules as the live camera then decide whether the image may be used. Only the document's area is decoded at full resolution.
  */
 class BitmapDocumentScanner @Inject constructor(
     @param:IoDispatcher private val io: CoroutineDispatcher,
@@ -67,8 +67,11 @@ class BitmapDocumentScanner @Inject constructor(
         val result = if (mode == ScanMode.DOCUMENT) {
             val detection = detectionImage(source, size, rotation) ?: return ScanOutcome.Unreadable
             val quad = DocumentDetector.detect(detection)
-            val document = quad?.let { straighten(source, size, rotation, it, detection.width, detection.height) }
             if (quad != null) issues += policy.geometryIssues(quad, detection.width, detection.height, checkCoverage = false)
+            // A sheet that was found cut off or skewed is usually a shadow or a second paper: cutting along it
+            // would lose part of the document, so the whole photo is kept then.
+            val document = quad?.takeIf { issues.isEmpty() }
+                ?.let { straighten(source, size, rotation, it, detection.width, detection.height) }
             if (document != null) {
                 straightened = true
                 document
