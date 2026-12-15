@@ -336,7 +336,7 @@ private fun CameraContent(state: DocumentScanUiState, cameraPreview: @Composable
             // Same 4:3 shape as the sensor, so the checked frame and the visible picture match exactly.
             Box(Modifier.aspectRatio(if (landscape) 4f / 3f else 3f / 4f)) {
                 cameraPreview(Modifier.fillMaxSize())
-                ScanOverlay(mode = state.mode, quad = state.quad, ready = state.canCapture, modifier = Modifier.fillMaxSize())
+                ScanOverlay(mode = state.mode, quad = state.quad, ready = state.canCapture && state.liveIssue == null, modifier = Modifier.fillMaxSize())
             }
         }
         GuidanceBanner(

@@ -172,6 +172,35 @@ class ScanQualityPolicyTest {
     }
 
     @Test
+    fun `a dark picture without a sheet is still told to be too dark`() {
+        val random = Random(2)
+        val dark = LumaImage(FRAME_WIDTH, FRAME_HEIGHT, IntArray(FRAME_WIDTH * FRAME_HEIGHT) { 40 + random.nextInt(-4, 5) })
+
+        assertEquals(listOf(ScanIssue.NO_DOCUMENT, ScanIssue.TOO_DARK), live(dark).issues)
+    }
+
+    @Test
+    fun `framing never stops a photo, unreadable writing does`() {
+        val framing = listOf(ScanIssue.NO_DOCUMENT, ScanIssue.CUT_OFF, ScanIssue.TOO_FAR, ScanIssue.TILTED)
+        assertEquals(framing, ScanIssue.entries.filterNot { it.blocksPhoto })
+
+        val unframed = FrameVerdict(framing, null)
+        assertFalse(unframed.acceptable)
+        assertTrue(unframed.capturable)
+        assertFalse(FrameVerdict(listOf(ScanIssue.CUT_OFF, ScanIssue.BLURRY), null).capturable)
+    }
+
+    @Test
+    fun `a narrow slip that spans the picture is close enough`() {
+        // 150 x 470 of 480 x 640: a fifth of the picture, as much as a terminal slip can fill.
+        val slip = listOf(point(165, 85), point(315, 85), point(315, 555), point(165, 555))
+        val verdict = live(sheetFrame(slip))
+
+        assertNotNull(verdict.quad)
+        assertFalse(verdict.issues.toString(), ScanIssue.TOO_FAR in verdict.issues)
+    }
+
+    @Test
     fun `sheet running out of the frame is cut off`() {
         val verdict = live(sheetFrame(listOf(point(100, 80), point(520, 80), point(520, 560), point(100, 560))))
         assertEquals(ScanIssue.CUT_OFF, verdict.issues.first())
@@ -218,6 +247,15 @@ class ScanQualityPolicyTest {
     @Test
     fun `processed document with too few pixels is rejected`() {
         assertEquals(listOf(ScanIssue.LOW_RESOLUTION), policy.evaluateResult(ScanMode.DOCUMENT, textPage(), 1000, 1414))
+    }
+
+    @Test
+    fun `a slip needs the pixels of its own width, not of an A4 sheet`() {
+        assertEquals(emptyList<ScanIssue>(), policy.evaluateResult(ScanMode.DOCUMENT, textPage(width = 600, height = 1754), 1000, 3200))
+        assertEquals(
+            listOf(ScanIssue.LOW_RESOLUTION),
+            policy.evaluateResult(ScanMode.DOCUMENT, textPage(width = 600, height = 1754), 500, 2200),
+        )
     }
 
     @Test

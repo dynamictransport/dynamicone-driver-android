@@ -308,7 +308,7 @@
     <!-- Skaner dokumentów -->
     <string name="scan_close">Zamknij</string>
     <string name="scan_capture">ZRÓB ZDJĘCIE</string>
-    <string name="scan_auto_hint">Zdjęcie zostanie zrobione automatycznie, gdy ramka zmieni kolor na zielony.</string>
+    <string name="scan_auto_hint">Zdjęcie zostanie zrobione automatycznie, gdy ramka zmieni kolor na zielony. Jeśli nie, ustaw cały dokument w kadrze i naciśnij przycisk.</string>
     <string name="scan_camera_starting">Uruchamianie aparatu…</string>
     <string name="scan_capturing">Nie ruszaj się — robię zdjęcie…</string>
     <string name="scan_ready_auto">Dobrze — trzymaj nieruchomo, zdjęcie zostanie zrobione automatycznie.</string>

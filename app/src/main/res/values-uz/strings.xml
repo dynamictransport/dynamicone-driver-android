@@ -266,7 +266,7 @@
     <string name="documents_open_unavailable">Bu hujjatni ochadigan ilova topilmadi.</string>
     <string name="scan_close">Yopish</string>
     <string name="scan_capture">SURATGA OLISH</string>
-    <string name="scan_auto_hint">Ramka yashil bo‘lganda surat avtomatik olinadi.</string>
+    <string name="scan_auto_hint">Ramka yashil bo‘lganda surat avtomatik olinadi. Olinmasa, hujjatni to‘liq kadrga olib, tugmani bosing.</string>
     <string name="scan_camera_starting">Kamera ishga tushmoqda…</string>
     <string name="scan_capturing">Qimirlamang — surat olinmoqda…</string>
     <string name="scan_ready_auto">Yaxshi — qimirlamang, surat avtomatik olinadi.</string>

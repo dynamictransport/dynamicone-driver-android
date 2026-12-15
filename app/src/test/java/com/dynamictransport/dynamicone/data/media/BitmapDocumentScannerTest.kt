@@ -141,7 +141,21 @@ class BitmapDocumentScannerTest {
     }
 
     @Test
-    fun `picture without a sheet is rejected but still shown`() = runTest {
+    fun `a sheet found running out of the picture is not cut along and the whole photo is kept`() = runTest {
+        val cutOff = floatArrayOf(900f, 420f, 3000f, 420f, 3000f, 3600f, 900f, 3600f)
+        val source = save(documentPhoto(3000, 4000, cutOff))
+        val target = folder.newFile()
+
+        val outcome = scanner.process(source.path, target.path, ScanMode.DOCUMENT) as ScanOutcome.Processed
+
+        assertTrue(outcome.issues.toString(), outcome.issues.isNotEmpty() && outcome.issues.none { it.blocksPhoto })
+        val result = BitmapFactory.decodeFile(target.path)
+        assertEquals(3000, result.width)
+        assertEquals(4000, result.height)
+    }
+
+    @Test
+    fun `picture without a sheet is kept whole with a framing remark`() = runTest {
         val plain = Bitmap.createBitmap(1600, 1200, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(128, 128, 128)) }
         val source = save(plain)
         val target = folder.newFile()

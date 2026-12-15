@@ -300,7 +300,7 @@
     <!-- Document scanner -->
     <string name="scan_close">Пӯшидан</string>
     <string name="scan_capture">АКС ГИРИФТАН</string>
-    <string name="scan_auto_hint">Вақте ки чорчӯба сабз мешавад, акс худкор гирифта мешавад.</string>
+    <string name="scan_auto_hint">Вақте ки чорчӯба сабз мешавад, акс худкор гирифта мешавад. Агар гирифта нашавад, тамоми ҳуҷҷатро ба кадр гиред ва тугмаро пахш кунед.</string>
     <string name="scan_camera_starting">Камера кушода мешавад…</string>
     <string name="scan_capturing">Ҳаракат накунед — акс гирифта мешавад…</string>
     <string name="scan_ready_auto">Хуб — ҳаракат накунед, акс худкор гирифта мешавад.</string>

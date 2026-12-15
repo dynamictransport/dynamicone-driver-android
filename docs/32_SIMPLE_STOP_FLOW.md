@@ -67,8 +67,11 @@ Değişmeyen korumalar:
 
 Fotoğraflar uygulama içi tarayıcıyla çekilir (`feature/documents/scan`). CMR, interchange ve diğer evraklarda
 köşe çerçevesi, kağıt algılama ve canlı uyarılar vardır: kağıt yok, kesik, uzak, eğik, karanlık, parlama,
-bulanık, düşük çözünürlük. Hepsi geçince fotoğraf kendiliğinden çekilir; kaydedilen fotoğraf düzeltilir ve
-yeniden denetlenir, sorunlu fotoğraf kullanılamaz.
+bulanık, düşük çözünürlük. Hepsi geçince fotoğraf kendiliğinden çekilir. Çerçeve uyarıları (kağıt yok, kesik,
+uzak, eğik) yalnızca yönlendirir: dar terminal fişinde, açık renkli masada ya da gölgede kağıt bulunamasa da
+şoför düğmeyle çekebilir. Okunmayı bozan sorunlar (karanlık, parlama, bulanık, düşük çözünürlük) çekimi ve
+kullanımı engeller. Kaydedilen fotoğraf kağıdı temiz bulunursa düzeltilir, bulunmazsa bütün olarak saklanır
+(`ASSUMPTIONS.md` S10).
 
 Yeni: konteyner ve mühür fotoğraflarında da çerçeve gösterilir (netlik ve ışığın denetlendiği orta alan) ve
 çekilebilir olunca yeşile döner.

@@ -272,7 +272,7 @@
     <string name="documents_open_unavailable">Не знайдено застосунку для відкриття документа.</string>
     <string name="scan_close">Закрити</string>
     <string name="scan_capture">ЗРОБИТИ ФОТО</string>
-    <string name="scan_auto_hint">Фото буде зроблено автоматично, коли рамка стане зеленою.</string>
+    <string name="scan_auto_hint">Фото буде зроблено автоматично, коли рамка стане зеленою. Якщо ні, помістіть увесь документ у кадр і натисніть кнопку.</string>
     <string name="scan_camera_starting">Запуск камери…</string>
     <string name="scan_capturing">Не рухайтеся — триває зйомка…</string>
     <string name="scan_ready_auto">Добре — тримайте нерухомо, фото буде зроблено автоматично.</string>

@@ -266,7 +266,7 @@
     <string name="documents_open_unavailable">Bu sənədi açmaq üçün tətbiq tapılmadı.</string>
     <string name="scan_close">Bağla</string>
     <string name="scan_capture">ŞƏKİL ÇƏK</string>
-    <string name="scan_auto_hint">Çərçivə yaşıl olanda şəkil avtomatik çəkilir.</string>
+    <string name="scan_auto_hint">Çərçivə yaşıl olanda şəkil avtomatik çəkilir. Çəkilməsə, sənədin hamısını kadra alıb düyməni basın.</string>
     <string name="scan_camera_starting">Kamera işə düşür…</string>
     <string name="scan_capturing">Tərpənməyin — şəkil çəkilir…</string>
     <string name="scan_ready_auto">Yaxşı — tərpənməyin, şəkil avtomatik çəkiləcək.</string>
