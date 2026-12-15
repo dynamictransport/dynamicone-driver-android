@@ -76,8 +76,8 @@ Kurallar:
 
 ## 4. Kullanıcı kararı bekleyenler
 
-- **K1 — Hatalı fotoğraf durağı engellesin mi?** Öneri: hayır, yalnız uyar (yanlış alarm şoförü limanda
-  bekletmesin); planlamacı listede işaretli görür.
+- **K1 — karar verildi (kullanıcı, 15.12.2026):** hatalı fotoğraf durağı **engellemez**, yalnız uyarır;
+  planlamacı listede işaretli görür.
 - **K2 — Kapsam genişlesin mi?** Konteyner numarası denetimi interchange ve konteyner fotoğrafına, mühür
   numarası okuması mühür fotoğrafına da uygulanabilir. İstek yalnız CMR içindi; eklenmedi.
 - **K3 — Görüntü modeli sağlayıcısı ve maliyeti** backend tarafının seçimidir.
