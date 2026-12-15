@@ -59,6 +59,7 @@ class HomeScreenTest {
 
     private val primaryActions = mutableListOf<PrimaryAction>()
     private var incidentReports = 0
+    private var myDocumentsOpened = 0
 
     private fun homeState(trip: Trip?, primary: PrimaryAction?, shift: Shift = ACTIVE_SHIFT) = HomeUiState(
         loading = false,
@@ -78,7 +79,7 @@ class HomeScreenTest {
                     onPrimaryAction = { primaryActions += it },
                     onOpenTrip = {},
                     onOpenTrips = {},
-                    onOpenDocuments = {},
+                    onOpenMyDocuments = { myDocumentsOpened++ },
                     onOpenEarnings = {},
                     onReportIncident = { incidentReports++ },
                     onOpenShift = {},
@@ -88,6 +89,15 @@ class HomeScreenTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun homeShortcutOpensTheDriversOwnDocuments() {
+        setHome(homeState(null, null))
+
+        composeRule.onNodeWithTag("quick_my_documents").performScrollTo().assertTextContains("My files").performClick()
+
+        assertEquals(1, myDocumentsOpened)
     }
 
     @Test

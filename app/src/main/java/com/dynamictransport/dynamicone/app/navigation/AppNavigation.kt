@@ -454,7 +454,7 @@ private fun MainNavigation(modules: Set<AppModule>) {
                         documentsToSignBanner = documentsToSignBanner,
                         onOpenTrip = { navController.navigate(TripDetailDestination(it)) },
                         onOpenTrips = { openSection(AppSection.TRIPS) },
-                        onOpenDocuments = { openSection(AppSection.DOCUMENTS) },
+                        onOpenMyDocuments = { openSection(AppSection.MY_DOCUMENTS) },
                         onOpenEarnings = { navController.navigate(PayrollDestination) },
                         onReportIncident = { navController.navigate(ReportIncidentDestination(it)) },
                         onOpenShift = { navController.navigate(ShiftDestination) },

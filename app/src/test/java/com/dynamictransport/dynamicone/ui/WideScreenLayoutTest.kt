@@ -175,7 +175,7 @@ class WideScreenLayoutTest {
                     onPrimaryAction = {},
                     onOpenTrip = {},
                     onOpenTrips = {},
-                    onOpenDocuments = {},
+                    onOpenMyDocuments = {},
                     onOpenEarnings = {},
                     onReportIncident = {},
                     onOpenShift = {},

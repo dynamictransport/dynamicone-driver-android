@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.AssignmentInd
 import androidx.compose.material.icons.filled.Euro
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.NewReleases
@@ -90,7 +90,7 @@ fun HomeRoute(
     /** The card of personnel documents to sign; null without that module (docs/17). */
     documentsToSignBanner: (@Composable () -> Unit)? = null,
     onOpenTrips: () -> Unit,
-    onOpenDocuments: () -> Unit,
+    onOpenMyDocuments: () -> Unit,
     onOpenEarnings: () -> Unit,
     onReportIncident: (String?) -> Unit,
     onOpenShift: () -> Unit,
@@ -121,7 +121,7 @@ fun HomeRoute(
         onOpenRestAlarmSettings = onOpenRestAlarmSettings,
         onOpenTrip = onOpenTrip,
         onOpenTrips = onOpenTrips,
-        onOpenDocuments = onOpenDocuments,
+        onOpenMyDocuments = onOpenMyDocuments,
         onOpenEarnings = onOpenEarnings,
         onReportIncident = onReportIncident,
         onOpenShift = onOpenShift,
@@ -141,7 +141,7 @@ fun HomeScreen(
     onPrimaryAction: (PrimaryAction) -> Unit,
     onOpenTrip: (String) -> Unit,
     onOpenTrips: () -> Unit,
-    onOpenDocuments: () -> Unit,
+    onOpenMyDocuments: () -> Unit,
     onOpenEarnings: () -> Unit,
     onReportIncident: (String?) -> Unit,
     onOpenShift: () -> Unit,
@@ -247,7 +247,7 @@ fun HomeScreen(
             }
             QuickActions(
                 onOpenTrips = onOpenTrips,
-                onOpenDocuments = onOpenDocuments,
+                onOpenMyDocuments = onOpenMyDocuments,
                 onOpenEarnings = onOpenEarnings,
                 onReportIncident = { onReportIncident(focusTrip?.id) },
             )
@@ -404,7 +404,7 @@ private fun NewTripAlert(trip: Trip, showViewAction: Boolean, onView: () -> Unit
 @Composable
 private fun QuickActions(
     onOpenTrips: () -> Unit,
-    onOpenDocuments: () -> Unit,
+    onOpenMyDocuments: () -> Unit,
     onOpenEarnings: () -> Unit,
     onReportIncident: () -> Unit,
 ) {
@@ -422,12 +422,13 @@ private fun QuickActions(
                     .fillMaxHeight(),
             )
             QuickActionTile(
-                label = stringResource(R.string.nav_documents),
-                icon = Icons.Filled.Description,
-                onClick = onOpenDocuments,
+                label = stringResource(R.string.nav_my_documents),
+                icon = Icons.Filled.AssignmentInd,
+                onClick = onOpenMyDocuments,
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    .testTag("quick_my_documents"),
             )
         }
         Row(
