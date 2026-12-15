@@ -32,6 +32,7 @@ import com.dynamictransport.dynamicone.feature.auth.LoginUiState
 import com.dynamictransport.dynamicone.feature.common.ACTION_BAR_TAG
 import com.dynamictransport.dynamicone.feature.common.PRIMARY_ACTION_TAG
 import com.dynamictransport.dynamicone.feature.home.HOME_DASHBOARD_TAG
+import com.dynamictransport.dynamicone.feature.home.HOME_DRIVER_CARD_TAG
 import com.dynamictransport.dynamicone.feature.home.HomeScreen
 import com.dynamictransport.dynamicone.feature.home.HomeUiState
 import com.dynamictransport.dynamicone.feature.tripdetail.TripDetailScreen
@@ -139,10 +140,11 @@ class WideScreenLayoutTest {
         composeRule.onNodeWithTag(HOME_DASHBOARD_TAG).assertIsDisplayed()
         composeRule.onNodeWithTag("trip_card_${trip.id}").assertIsDisplayed()
         // The driver on the left, the trip on the right, side by side.
-        val greeting = composeRule.onNode(hasText("Hello, Mehmet")).getUnclippedBoundsInRoot()
+        composeRule.onNode(hasText("Hello, Mehmet")).assertIsDisplayed()
+        val driver = composeRule.onNodeWithTag(HOME_DRIVER_CARD_TAG).getUnclippedBoundsInRoot()
         val card = composeRule.onNodeWithTag("trip_card_${trip.id}").getUnclippedBoundsInRoot()
-        assertTrue("greeting at ${greeting.left}, card at ${card.left}", greeting.left < 512.dp && card.left >= 512.dp)
-        assertTrue("greeting top ${greeting.top}, card top ${card.top}", card.top < greeting.bottom)
+        assertTrue("driver at ${driver.left}, card at ${card.left}", driver.left < 512.dp && card.left >= 512.dp)
+        assertTrue("driver top ${driver.top}, card top ${card.top}", card.top < driver.bottom)
     }
 
     @Test
@@ -152,9 +154,9 @@ class WideScreenLayoutTest {
 
         composeRule.onNodeWithTag(HOME_DASHBOARD_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(ACTION_BAR_TAG).assertIsDisplayed()
-        val greeting = composeRule.onNode(hasText("Hello, Mehmet")).getUnclippedBoundsInRoot()
+        val driver = composeRule.onNodeWithTag(HOME_DRIVER_CARD_TAG).getUnclippedBoundsInRoot()
         val card = composeRule.onNodeWithTag("trip_card_${trip.id}").getUnclippedBoundsInRoot()
-        assertTrue("greeting bottom ${greeting.bottom}, card top ${card.top}", card.top >= greeting.bottom)
+        assertTrue("driver bottom ${driver.bottom}, card top ${card.top}", card.top >= driver.bottom)
     }
 
     private fun setHome(): Trip {

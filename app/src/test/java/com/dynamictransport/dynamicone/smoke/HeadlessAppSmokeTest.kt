@@ -154,7 +154,7 @@ class HeadlessAppSmokeTest {
         tapPrimary("BACK TO HOME")
         waitForPrimary("LOADING COMPLETED")
 
-        composeRule.onNode(hasText("Shift started", substring = true)).performClick()
+        composeRule.onNode(hasText("Shift started", substring = true)).performScrollTo().performClick()
         waitFor(hasText("You cannot end the shift while a trip is in progress."))
         composeRule.onNodeWithContentDescription("Back").performClick()
         waitForPrimary("LOADING COMPLETED")

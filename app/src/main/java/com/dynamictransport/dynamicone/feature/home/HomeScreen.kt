@@ -46,6 +46,7 @@ import com.dynamictransport.dynamicone.R
 import com.dynamictransport.dynamicone.core.design.component.DriverTopBar
 import com.dynamictransport.dynamicone.core.design.component.EmptyState
 import com.dynamictransport.dynamicone.core.design.component.QuickActionTile
+import com.dynamictransport.dynamicone.core.design.component.SectionCard
 import com.dynamictransport.dynamicone.core.design.component.StatusBanner
 import com.dynamictransport.dynamicone.core.design.component.StatusTone
 import com.dynamictransport.dynamicone.core.design.layout.readableWidth
@@ -68,7 +69,7 @@ import com.dynamictransport.dynamicone.feature.common.MessageEffect
 import com.dynamictransport.dynamicone.feature.common.PRIMARY_ACTION_TAG
 import com.dynamictransport.dynamicone.feature.common.SyncBanners
 import com.dynamictransport.dynamicone.feature.common.SyncStateBadge
-import com.dynamictransport.dynamicone.feature.common.TripSummaryCard
+import com.dynamictransport.dynamicone.feature.common.HeroTripCard
 import com.dynamictransport.dynamicone.feature.common.VehiclePositionRow
 import com.dynamictransport.dynamicone.feature.common.currentLocale
 import com.dynamictransport.dynamicone.feature.common.formatDuration
@@ -161,8 +162,14 @@ fun HomeScreen(
 
     ActionScaffold(
         topBar = {
+            // The greeting is the title: the app's name is on the launcher and the login screen already.
+            val firstName = state.driverName?.substringBefore(' ')
             DriverTopBar(
-                title = stringResource(R.string.app_name),
+                title = if (firstName != null) {
+                    stringResource(R.string.home_greeting, firstName)
+                } else {
+                    stringResource(R.string.home_greeting_no_name)
+                },
                 actions = {
                     if (state.isDemoMode) DemoBadge(Modifier.padding(end = 8.dp))
                     ConnectivityBadge(state.isOnline, Modifier.padding(end = 12.dp))
@@ -224,7 +231,7 @@ fun HomeScreen(
             }
             val focusTrip = state.focusTrip
             if (focusTrip != null) {
-                TripSummaryCard(trip = focusTrip, onClick = { onOpenTrip(focusTrip.id) })
+                HeroTripCard(trip = focusTrip, onClick = { onOpenTrip(focusTrip.id) })
             } else if (state.loading) {
                 LinearProgressIndicator(
                     modifier = Modifier
@@ -288,6 +295,9 @@ fun HomeScreen(
     }
 }
 
+/** The driver's vehicle, its position and the day, in one card under the greeting. */
+const val HOME_DRIVER_CARD_TAG = "home_driver_card"
+
 /** The two-column home of a wide screen; absent on a phone. */
 const val HOME_DASHBOARD_TAG = "home_dashboard"
 
@@ -325,16 +335,7 @@ private fun DriverHeader(
     onRetryAssignedVehicle: () -> Unit,
     onRetryVehiclePosition: () -> Unit,
 ) {
-    Column {
-        val firstName = state.driverName?.substringBefore(' ')
-        Text(
-            text = if (firstName != null) {
-                stringResource(R.string.home_greeting, firstName)
-            } else {
-                stringResource(R.string.home_greeting_no_name)
-            },
-            style = MaterialTheme.typography.headlineSmall,
-        )
+    SectionCard(modifier = Modifier.testTag(HOME_DRIVER_CARD_TAG)) {
         AssignedVehicleRow(state = state.assignedVehicle, onRetry = onRetryAssignedVehicle)
         VehiclePositionRow(
             state = state.vehiclePosition,

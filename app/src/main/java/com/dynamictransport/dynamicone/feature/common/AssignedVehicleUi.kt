@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.dynamictransport.dynamicone.R
+import com.dynamictransport.dynamicone.core.design.component.IconTile
 import com.dynamictransport.dynamicone.core.design.theme.DriverTheme
 import com.dynamictransport.dynamicone.domain.model.AssignedVehicleState
 
@@ -62,19 +63,26 @@ fun AssignedVehicleRow(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .testTag(ASSIGNED_VEHICLE_TAG),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(24.dp)) {
+        val colors = DriverTheme.colors
+        IconTile(
+            container = when (state) {
+                is AssignedVehicleState.Assigned -> colors.accentContainer
+                AssignedVehicleState.Unavailable -> colors.dangerContainer
+                else -> colors.neutralContainer
+            },
+        ) {
             when (state) {
                 is AssignedVehicleState.Assigned ->
-                    Icon(Icons.Filled.LocalShipping, contentDescription = null, tint = DriverTheme.colors.brand)
+                    Icon(Icons.Filled.LocalShipping, contentDescription = null, tint = colors.onAccentContainer)
                 AssignedVehicleState.NotAssigned ->
-                    Icon(Icons.Outlined.LocalShipping, contentDescription = null, tint = DriverTheme.colors.muted)
+                    Icon(Icons.Outlined.LocalShipping, contentDescription = null, tint = colors.onNeutralContainer)
                 AssignedVehicleState.Loading ->
                     CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
                 AssignedVehicleState.Unavailable ->
-                    Icon(Icons.Filled.SyncProblem, contentDescription = null, tint = DriverTheme.colors.danger)
+                    Icon(Icons.Filled.SyncProblem, contentDescription = null, tint = colors.onDangerContainer)
             }
         }
         Spacer(Modifier.width(12.dp))

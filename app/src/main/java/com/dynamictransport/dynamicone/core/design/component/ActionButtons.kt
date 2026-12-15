@@ -68,7 +68,7 @@ internal fun actionColors(tone: ActionTone, active: Boolean, loading: Boolean, c
         else -> ToneColors(colors.danger, colors.onDanger)
     }
 
-private val ActionShape = RoundedCornerShape(16.dp)
+private val ActionShape = RoundedCornerShape(20.dp)
 
 /** The screen's single dominant action: full width, at least 64dp high. */
 @Composable
@@ -189,7 +189,7 @@ fun SecondaryActionButton(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = Dimens.SecondaryActionHeight),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
         border = BorderStroke(1.dp, if (danger) content else MaterialTheme.colorScheme.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = content),
     ) {
