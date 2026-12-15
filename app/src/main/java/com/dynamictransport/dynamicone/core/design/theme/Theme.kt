@@ -58,6 +58,9 @@ data class DriverColors(
     val heroInset: Color,
     val heroProgress: Color,
     val heroTrack: Color,
+    /** Pay screen totals on the hero card: earnings and deductions, readable on the dark surface. */
+    val onHeroEarning: Color,
+    val onHeroDeduction: Color,
     /** Null: cards float on a soft shadow. In the dark theme a shadow cannot be seen, so an outline separates them. */
     val cardBorder: Color?,
 )
@@ -100,6 +103,8 @@ private val LightDriverColors = DriverColors(
     heroInset = Color(0xFF1C3A57),
     heroProgress = Color(0xFF7DB3FF),
     heroTrack = Color(0xFF35506C),
+    onHeroEarning = Color(0xFF6FD3A4),
+    onHeroDeduction = Color(0xFFFF9AA2),
     cardBorder = null,
 )
 
@@ -138,6 +143,8 @@ private val DarkDriverColors = DriverColors(
     heroInset = Color(0xFF2A4A68),
     heroProgress = Color(0xFF7DB3FF),
     heroTrack = Color(0xFF45627F),
+    onHeroEarning = Color(0xFF6FD3A4),
+    onHeroDeduction = Color(0xFFFF9AA2),
     cardBorder = Color(0xFF2C3A46),
 )
 
