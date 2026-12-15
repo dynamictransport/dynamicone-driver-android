@@ -15,5 +15,4 @@
     <string name="vehicle_position_just_now">азыр эле</string>
     <string name="vehicle_position_ago">%1$s мурун</string>
     <string name="vehicle_position_minutes">%1$d мүн</string>
-    <string name="vehicle_position_show_on_map">Картадан көрсөтүү</string>
 </resources>

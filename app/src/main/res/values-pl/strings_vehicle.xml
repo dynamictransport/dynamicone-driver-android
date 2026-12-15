@@ -15,5 +15,4 @@
     <string name="vehicle_position_just_now">przed chwilą</string>
     <string name="vehicle_position_ago">%1$s temu</string>
     <string name="vehicle_position_minutes">%1$d min</string>
-    <string name="vehicle_position_show_on_map">Pokaż na mapie</string>
 </resources>

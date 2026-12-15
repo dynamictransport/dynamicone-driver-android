@@ -15,5 +15,4 @@
     <string name="vehicle_position_just_now">az önce</string>
     <string name="vehicle_position_ago">%1$s önce</string>
     <string name="vehicle_position_minutes">%1$d dk</string>
-    <string name="vehicle_position_show_on_map">Haritada göster</string>
 </resources>

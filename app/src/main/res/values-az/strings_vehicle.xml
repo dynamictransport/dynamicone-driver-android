@@ -12,5 +12,4 @@
     <string name="vehicle_position_just_now">indicə</string>
     <string name="vehicle_position_ago">%1$s əvvəl</string>
     <string name="vehicle_position_minutes">%1$d dəq</string>
-    <string name="vehicle_position_show_on_map">Xəritədə göstər</string>
 </resources>

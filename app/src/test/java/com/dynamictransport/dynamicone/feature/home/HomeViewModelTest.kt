@@ -296,7 +296,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `retrying the position reads it once and a missing map app is told`() = runTest {
+    fun `retrying the position reads it once`() = runTest {
         auth.assignedVehicle.value = dyna042
         positions.position.value = VehiclePositionState.Unavailable
         val viewModel = viewModel()
@@ -305,8 +305,5 @@ class HomeViewModelTest {
         viewModel.onRetryVehiclePosition()
         advanceUntilIdle()
         assertEquals(1, positions.refreshes)
-
-        viewModel.onMapUnavailable()
-        assertEquals(R.string.navigation_unavailable, viewModel.uiState.value.message)
     }
 }

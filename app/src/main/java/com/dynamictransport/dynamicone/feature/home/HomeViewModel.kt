@@ -272,10 +272,6 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { vehiclePositions.refresh() }
     }
 
-    fun onMapUnavailable() {
-        message.value = R.string.navigation_unavailable
-    }
-
     private fun refreshProfile() {
         viewModelScope.launch { authRepository.refreshProfile() }
     }

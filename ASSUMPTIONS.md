@@ -618,3 +618,17 @@ butonla tamamlansın, *sefere başla* vb. kalksın (`docs/32_SIMPLE_STOP_FLOW.md
   için (docs/27) yükleme onayından sonra numara kartı gösterilmeye devam eder.
 - **B7 — Çeviriler:** 12 yeni metin 10 dilde; pl/ru dışındaki yeni diller taslaktır (D4).
 - **B8 — Evrak fotoğrafı denetimi (15.12.2026):** imza, tarih-saat, okunabilirlik ve CMR'deki konteyner numarası denetimi sunucuda yapılır varsayıldı (`docs/33_DOCUMENT_PHOTO_CHECK.md`, öneri). Hatalı sonuç yalnız uyarır, durağı engellemez (K1: kullanıcı kararı, 15.12.2026). Kapsam yalnız CMR (K2, onay bekliyor). Uygulanmadı.
+
+## Sadeleştirme: belge geçmişi ve Haritada göster (15.12.2026)
+
+Kullanıcı kararı: şoför için *Belgelerim*'deki belge geçmişi kafa karıştırıyor, ana sayfadaki *Haritada göster* gereksiz.
+
+- **S1 — Belge geçmişi:** `driver` modülü olan hesapta *Belgelerim* yalnızca zorunlu belgeleri ve özeti gösterir; geçmiş
+  ucu (`me/documents`) şoför için hiç çağrılmaz. Zorunlu belgenin dosyası `hrDocuments` ile açılmaya devam eder (F1'in
+  yerini alır).
+- **S2 — Şoför olmayan hesap (varsayım):** yalnızca `hrDocuments` modülü olan hesapta (ofis) *Belgelerim*'in tek içeriği
+  bu listedir; kaldırılırsa ekran boş kalırdı, bu yüzden orada liste durur. Ofiste de kalkması istenirse *Belgelerim*
+  ofis menüsünden tümüyle çıkar.
+- **S3 — Haritada göster:** araç konumu satırı yalnızca yer adı (ya da koordinat) ve konumun yaşını yazar; düğme, harita
+  uygulamasına geçiş ve metni kaldırıldı (V12'nin düğme kısmının yerini alır). Duraklardaki navigasyon düğmeleri aynen
+  durur.
