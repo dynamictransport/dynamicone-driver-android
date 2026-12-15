@@ -85,7 +85,8 @@ Yeni: konteyner ve mühür fotoğraflarında da çerçeve gösterilir (netlik ve
 1. **İmza, tarih-saat var mı kontrolü.** Bugün uygulama okunabilirliği (netlik, ışık, kesiklik) denetler;
    imzayı ve el yazısı tarih-saati tanımaz. Öneri: fotoğraf yüklenince sunucuda görüntü modeliyle denetim
    ("imza yok", "tarih/saat yok", "okunmuyor") ve sonucun yükleme cevabında dönmesi; uygulama şoföre hemen
-   gösterir. Yeni sözleşme alanı gerekir, bu yüzden uygulanmadı.
+   gösterir. Yeni sözleşme alanı gerekir, bu yüzden uygulanmadı. Konteyner numarasının CMR'den okunup seferle
+   karşılaştırılması da aynı denetime girer (istek 15.12.2026). Sözleşme önerisi: `docs/33_DOCUMENT_PHOTO_CHECK.md`.
 2. **Çevrimdışı fotoğraf.** Gerçek API'de fotoğraf yüklemesi bağlantı ister; bağlantı yoksa fotoğraf kuyruğa
    alınmaz, şoför yeniden çeker. Liman içinde zayıf çekimde sorun olur. Öneri: yerel yükleme kuyruğu.
 3. **Durak başına CMR.** Sunucuda CMR sefer düzeyinde tek slottur. Hem yükleme hem boşaltma durağı olan

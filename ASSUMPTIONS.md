@@ -616,3 +616,4 @@ butonla tamamlansın, *sefere başla* vb. kalksın (`docs/32_SIMPLE_STOP_FLOW.md
 - **B6 — Mühür numarası:** Kullanıcı exportta yalnızca mühür fotoğrafı istedi; sunucu ayrıca mühür numarası istediği
   için (docs/27) yükleme onayından sonra numara kartı gösterilmeye devam eder.
 - **B7 — Çeviriler:** 12 yeni metin 10 dilde; pl/ru dışındaki yeni diller taslaktır (D4).
+- **B8 — Evrak fotoğrafı denetimi (15.12.2026):** imza, tarih-saat, okunabilirlik ve CMR'deki konteyner numarası denetimi sunucuda yapılır varsayıldı (`docs/33_DOCUMENT_PHOTO_CHECK.md`, öneri). Hatalı sonuç yalnız uyarır, durağı engellemez (K1); kapsam yalnız CMR (K2). Kullanıcı onayı bekliyor; uygulanmadı.
