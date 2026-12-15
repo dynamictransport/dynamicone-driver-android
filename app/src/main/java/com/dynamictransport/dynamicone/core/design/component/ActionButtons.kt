@@ -181,8 +181,15 @@ fun SecondaryActionButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     danger: Boolean = false,
+    /** Filled with the accent tint instead of outlined: for the one helper action inside a white card. */
+    tonal: Boolean = false,
 ) {
-    val content = if (danger) DriverTheme.colors.danger else DriverTheme.colors.brand
+    val colors = DriverTheme.colors
+    val content = when {
+        danger -> colors.danger
+        tonal -> colors.onAccentContainer
+        else -> colors.brand
+    }
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
@@ -190,8 +197,11 @@ fun SecondaryActionButton(
             .fillMaxWidth()
             .heightIn(min = Dimens.SecondaryActionHeight),
         shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, if (danger) content else MaterialTheme.colorScheme.outline),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = content),
+        border = if (tonal) null else BorderStroke(1.dp, if (danger) content else MaterialTheme.colorScheme.outline),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (tonal) colors.accentContainer else androidx.compose.ui.graphics.Color.Transparent,
+            contentColor = content,
+        ),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (icon != null) {

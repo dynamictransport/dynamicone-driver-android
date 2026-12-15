@@ -1,20 +1,15 @@
 package com.dynamictransport.dynamicone.feature.common
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -30,9 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -118,60 +110,11 @@ fun HeroTripCard(
 @Composable
 private fun HeroRoute(trip: Trip) {
     val colors = DriverTheme.colors
-    val start = trip.origin?.name ?: trip.pickupName
-    val end = trip.destination?.name ?: trip.deliveryName
-    if (start == null || end == null || start == end) {
-        Text(
-            text = start ?: end ?: trip.orderNumber ?: trip.tripNo,
-            style = MaterialTheme.typography.titleLarge,
-        )
-        return
-    }
-    val route = stringResource(R.string.trip_route, start, end)
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        modifier = Modifier
-            .height(IntrinsicSize.Min)
-            .semantics(mergeDescendants = true) { contentDescription = route },
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .width(16.dp)
-                .fillMaxHeight()
-                .padding(vertical = 6.dp),
-        ) {
-            Box(
-                Modifier
-                    .size(14.dp)
-                    .border(3.dp, colors.heroProgress, CircleShape),
-            )
-            val line = colors.onHeroMuted
-            Canvas(
-                Modifier
-                    .weight(1f)
-                    .width(2.dp)
-                    .padding(vertical = 4.dp),
-            ) {
-                drawLine(
-                    color = line,
-                    start = Offset(size.width / 2, 0f),
-                    end = Offset(size.width / 2, size.height),
-                    strokeWidth = size.width,
-                    cap = StrokeCap.Round,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 5.dp.toPx())),
-                )
-            }
-            Box(
-                Modifier
-                    .size(14.dp)
-                    .background(colors.onHero, RoundedCornerShape(4.dp)),
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.weight(1f)) {
-            Text(start, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(end, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
+    val ends = trip.routeEnds()
+    if (ends == null) {
+        Text(text = trip.singleTitle(), style = MaterialTheme.typography.titleLarge)
+    } else {
+        TripRouteLines(ends.first, ends.second, ring = colors.heroProgress, line = colors.onHeroMuted, endMark = colors.onHero)
     }
 }
 
