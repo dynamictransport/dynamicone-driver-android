@@ -91,6 +91,5 @@ Yeni: konteyner ve mühür fotoğraflarında da çerçeve gösterilir (netlik ve
    alınmaz, şoför yeniden çeker. Liman içinde zayıf çekimde sorun olur. Öneri: yerel yükleme kuyruğu.
 3. **Durak başına CMR.** Sunucuda CMR sefer düzeyinde tek slottur. Hem yükleme hem boşaltma durağı olan
    seferde ikinci durakta CMR "çekildi" görünür. Öneri: durağa bağlı CMR slotu.
-4. **Ofis yazışmaları.** Şoför–ofis mesajlaşması uygulamada var (genel ve sefer konuşmaları, push). Ofis
-   personelinin mobil uygulamadan yazışması için Mobile API'de mesaj modülü yok; kapsam netleşince sözleşme
-   önerilecek.
+4. **Ofis yazışmaları — netleşti (kullanıcı, 15.12.2026).** Kastedilen şoför–ofis mesajlaşmasıdır; uygulamada
+   vardır ve durak ekranındaki *Ofise yaz* kutusundan açılır. Yeni sözleşme gerekmez.

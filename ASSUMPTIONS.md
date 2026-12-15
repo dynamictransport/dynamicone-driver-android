@@ -599,7 +599,7 @@ Kullanıcı isteği: şoförlerin telefondaki *Mesai başlat* özelliği kaldır
 Kullanıcı isteği: şoför için kullanım basitleşsin; atanan iş duraklarıyla görünsün, durakta fotoğraflar çekilip tek
 butonla tamamlansın, *sefere başla* vb. kalksın (`docs/32_SIMPLE_STOP_FLOW.md`).
 
-- **B1 — Kabul adımı yok (varsayım):** Yeni atanan sefer, şoför onu açtığında uygulama tarafından kabul edilir
+- **B1 — Kabul adımı yok (kullanıcı onayladı, 15.12.2026):** Yeni atanan sefer, şoför onu açtığında uygulama tarafından kabul edilir
   (`POST accept`). Sunucu kabul edilmemiş sefere evrak ve adım kabul etmediği için başka yol yok. Sonuç: basit akışta
   seferi reddetme butonu yoktur; şoför *Ofise yaz* ile bildirir. Reddetme ekranı silinmedi.
 - **B2 — Başlat adımı yok (varsayım):** Sunucunun `Start` adımı şoförün o seferdeki ilk adımında (ilk fotoğraf ya da

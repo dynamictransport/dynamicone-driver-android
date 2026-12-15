@@ -78,6 +78,7 @@ Kurallar:
 
 - **K1 — karar verildi (kullanıcı, 15.12.2026):** hatalı fotoğraf durağı **engellemez**, yalnız uyarır;
   planlamacı listede işaretli görür.
-- **K2 — Kapsam genişlesin mi?** Konteyner numarası denetimi interchange ve konteyner fotoğrafına, mühür
-  numarası okuması mühür fotoğrafına da uygulanabilir. İstek yalnız CMR içindi; eklenmedi.
+- **K2 — karar verildi (kullanıcı, 15.12.2026):** konteyner numarası denetimi yalnız CMR'de kalır; interchange,
+  konteyner ve mühür fotoğrafına numara denetimi **eklenmez**. Okunabilirlik (`unreadable`) ise her evrak
+  türünde denetlenir ve önemlidir.
 - **K3 — Görüntü modeli sağlayıcısı ve maliyeti** backend tarafının seçimidir.
