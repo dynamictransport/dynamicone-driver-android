@@ -179,6 +179,7 @@ class HomeViewModel @Inject constructor(
         .onStart { emit(null) }
 
     private var positionReads: Job? = null
+    private var tripReads: Job? = null
 
     private val contentWithDay = combine(
         content,
@@ -251,19 +252,23 @@ class HomeViewModel @Inject constructor(
 
     /**
      * The screen came to the front: alarm permissions may have been changed in the settings, and the office may have
-     * changed the vehicle assignment.
+     * changed the vehicle assignment or assigned a trip. The server sends no push for a new assignment, so the trips
+     * are read here.
      */
     fun onResume() {
         restAlarm.refreshPermissions()
         if (!demoMode) wakeUpIssue.value = wakeUpPermissions.firstIssue()
         refreshProfile()
         readVehiclePosition()
+        readTrips()
     }
 
     /** Home left the screen: the vehicle position is not read in the background. */
     fun onPause() {
         positionReads?.cancel()
         positionReads = null
+        tripReads?.cancel()
+        tripReads = null
     }
 
     fun onRetryAssignedVehicle() = refreshProfile()
@@ -291,8 +296,24 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Read at once and then every two minutes while home is on screen, so a trip assigned by the office appears without
+     * the driver asking for it. Reads are safe to repeat; a failed one shows in the sync status like any other. The demo
+     * has no office that assigns trips.
+     */
+    private fun readTrips() {
+        if (demoMode || tripReads?.isActive == true) return
+        tripReads = viewModelScope.launch {
+            while (true) {
+                syncRepository.refreshFromServer()
+                delay(TRIP_READ_INTERVAL_MILLIS)
+            }
+        }
+    }
+
     private companion object {
         const val POSITION_READ_INTERVAL_MILLIS = 60_000L
+        const val TRIP_READ_INTERVAL_MILLIS = 120_000L
         val SNAPSHOT_SHOWN_FOR: Duration = Duration.ofHours(4)
         val FINAL_POSITION_STATES = setOf(
             VehiclePositionState.NotSupported,

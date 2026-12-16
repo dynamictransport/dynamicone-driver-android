@@ -64,13 +64,13 @@ class HomeViewModelTest {
     private val positions = FakeVehiclePositionRepository()
     private var places = FakePlaceNameResolver()
 
-    private fun viewModel() = HomeViewModel(
+    private fun viewModel(demoMode: Boolean = true) = HomeViewModel(
         authRepository = auth,
         shiftRepository = shifts,
         tripRepository = trips,
         syncRepository = sync,
         networkMonitor = network,
-        appInfo = FakeAppInfo(isDemoMode = true),
+        appInfo = FakeAppInfo(isDemoMode = demoMode),
         submitTripAction = SubmitTripActionUseCase(trips, shifts),
         driverTimes = driverTimes,
         restAlarm = RestAlarmHarness(driverTimes, shifts, scope = CoroutineScope(mainDispatcherRule.dispatcher)).controller,
@@ -215,6 +215,45 @@ class HomeViewModelTest {
         viewModel.onRetryAssignedVehicle()
         advanceUntilIdle()
         assertEquals(2, auth.profileRefreshes)
+    }
+
+    @Test
+    fun `trips are read on return and every two minutes until home leaves the screen`() = runTest {
+        val viewModel = viewModel(demoMode = false)
+        keepCollecting(viewModel.uiState)
+
+        viewModel.onResume()
+        runCurrent()
+        assertEquals(1, sync.refreshCalls)
+
+        advanceTimeBy(120_001)
+        assertEquals(2, sync.refreshCalls)
+
+        // Coming back again while reads run does not start a second loop.
+        viewModel.onResume()
+        runCurrent()
+        assertEquals(2, sync.refreshCalls)
+
+        viewModel.onPause()
+        advanceTimeBy(600_000)
+        assertEquals(2, sync.refreshCalls)
+
+        // The next return reads at once.
+        viewModel.onResume()
+        runCurrent()
+        assertEquals(3, sync.refreshCalls)
+        viewModel.onPause()
+    }
+
+    @Test
+    fun `the demo does not read trips on its own`() = runTest {
+        val viewModel = viewModel()
+        keepCollecting(viewModel.uiState)
+
+        viewModel.onResume()
+        advanceTimeBy(600_000)
+        assertEquals(0, sync.refreshCalls)
+        viewModel.onPause()
     }
 
     @Test
