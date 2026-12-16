@@ -5,7 +5,7 @@
         <item quantity="other">Əvvəlcə %d məcburi sənədi yükləyin</item>
     </plurals>
     <string name="exec_blocked_generic">Əvvəlcə məcburi sənədləri yükləyin.</string>
-    <string name="exec_upload_documents">SƏNƏDLƏRİ YÜKLƏ</string>
+    <string name="exec_upload_documents">Sənədləri yüklə</string>
     <string name="required_documents_title">Növbəti addımdan əvvəl lazımdır</string>
     <string name="required_documents_upload">Yüklə</string>
     <string name="error_documents_required">Əvvəlcə məcburi sənədləri yükləyin. Addım qeydə alınmadı.</string>

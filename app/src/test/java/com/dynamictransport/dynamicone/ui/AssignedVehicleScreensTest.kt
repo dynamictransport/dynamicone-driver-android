@@ -91,7 +91,7 @@ class AssignedVehicleScreensTest {
                     onPrimaryAction = {},
                     onOpenTrip = {},
                     onOpenTrips = {},
-                    onOpenDocuments = {},
+                    onOpenMyDocuments = {},
                     onOpenEarnings = {},
                     onReportIncident = {},
                     onOpenShift = {},

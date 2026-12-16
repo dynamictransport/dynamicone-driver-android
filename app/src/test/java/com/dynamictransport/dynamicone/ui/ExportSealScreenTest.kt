@@ -124,7 +124,7 @@ class ExportSealScreenTest {
         composeRule.onNodeWithTag("seal_loading_hint").assertExists()
         // A hold-to-confirm button: the loading confirmation cannot be undone and starts the seal reminders.
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertExists()
-        composeRule.onNode(hasAnyAncestor(hasTestTag(PRIMARY_ACTION_TAG)) and hasText("LOADING COMPLETED"), useUnmergedTree = true).assertExists()
+        composeRule.onNode(hasAnyAncestor(hasTestTag(PRIMARY_ACTION_TAG)) and hasText("Loading completed"), useUnmergedTree = true).assertExists()
         val button = composeRule.onNodeWithTag(PRIMARY_ACTION_TAG)
         button.performClick()
         composeRule.mainClock.advanceTimeBy(2_000)
@@ -135,7 +135,7 @@ class ExportSealScreenTest {
         button.performTouchInput { up() }
         composeRule.mainClock.advanceTimeBy(300)
         assertEquals(listOf(confirmLoading), confirmedLoading)
-        composeRule.onNodeWithText("CONTAINER LOADING COMPLETED").assertDoesNotExist()
+        composeRule.onNodeWithText("Container loading completed").assertDoesNotExist()
         composeRule.onNodeWithTag("execution_action_1").assertDoesNotExist()
         composeRule.onNodeWithTag("execution_no_action").assertDoesNotExist()
         composeRule.onNodeWithTag("required_documents").assertDoesNotExist()
@@ -158,7 +158,7 @@ class ExportSealScreenTest {
 
         composeRule.onNodeWithTag("seal_hint").assertExists()
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertDoesNotExist()
-        composeRule.onNodeWithText("CONTAINER LOADING COMPLETED").assertDoesNotExist()
+        composeRule.onNodeWithText("Container loading completed").assertDoesNotExist()
         composeRule.onNodeWithTag("seal_waiting_planner").assertDoesNotExist()
 
         // First container: nothing recorded yet.
@@ -185,7 +185,7 @@ class ExportSealScreenTest {
         assertEquals(listOf("c1" to " SEAL-001 "), recordedSeals)
 
         // The photo of each container opens its own slot.
-        composeRule.onNodeWithTag("seal_photo_upload_c1").performScrollTo().assertTextContains("TAKE THE SEAL PHOTO").performClick()
+        composeRule.onNodeWithTag("seal_photo_upload_c1").performScrollTo().assertTextContains("Take the seal photo").performClick()
         composeRule.onNodeWithTag("seal_photo_upload_c2").performScrollTo().assertTextContains("Replace the photo").performClick()
         assertEquals(listOf("Seal:s1:c1", "Seal:s1:c2"), openedDocuments)
         assertTrue(executed.isEmpty())
@@ -205,7 +205,7 @@ class ExportSealScreenTest {
         composeRule.onNodeWithTag("seal_complete_c2").assertDoesNotExist()
         composeRule.onNodeWithTag("seal_waiting_planner").assertDoesNotExist()
         composeRule.onNodeWithText("Reason: Blurry").assertExists()
-        composeRule.onNodeWithTag("seal_photo_upload_c2").assertTextContains("UPLOAD THE PHOTO AGAIN")
+        composeRule.onNodeWithTag("seal_photo_upload_c2").assertTextContains("Upload the photo again")
 
         composeRule.onNodeWithTag("seal_input_c2").performScrollTo().performTextClearance()
         composeRule.onNodeWithTag("seal_save_c2").assertIsNotEnabled()
@@ -232,7 +232,7 @@ class ExportSealScreenTest {
         composeRule.onNodeWithTag("seal_waiting_planner").assertExists()
         composeRule.onNodeWithText("Seal details saved. Waiting for the planner's confirmation.").assertExists()
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertDoesNotExist()
-        composeRule.onNodeWithText("CONTAINER LOADING COMPLETED").assertDoesNotExist()
+        composeRule.onNodeWithText("Container loading completed").assertDoesNotExist()
         composeRule.onNodeWithTag("seal_complete_c1").assertExists()
         composeRule.onNodeWithTag("seal_complete_c2").assertExists()
     }
@@ -243,7 +243,7 @@ class ExportSealScreenTest {
         setScreen(state(testExecution(actions = listOf(sealFirst, sealSecond), documents = listOf(photoFirst, photoSecond)), pending = pending))
 
         composeRule.onNodeWithTag("pending_action").assertExists()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("SEND THE SAME ACTION AGAIN")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Send the same action again")
         composeRule.onNodeWithTag("seal_pending_c1").performScrollTo().assertExists()
         composeRule.onNodeWithTag("seal_save_c1").assertIsNotEnabled()
         composeRule.onNodeWithTag("seal_pending_c2").assertDoesNotExist()

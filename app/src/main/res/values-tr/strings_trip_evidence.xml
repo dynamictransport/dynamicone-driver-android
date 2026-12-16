@@ -6,7 +6,7 @@
         <item quantity="other">Önce %d zorunlu evrakı yükleyin</item>
     </plurals>
     <string name="exec_blocked_generic">Önce gerekli evrakları yükleyin.</string>
-    <string name="exec_upload_documents">EVRAK YÜKLE</string>
+    <string name="exec_upload_documents">Evrak yükle</string>
     <string name="required_documents_title">Sonraki adımdan önce gerekli evraklar</string>
     <string name="required_documents_upload">Yükle</string>
     <string name="error_documents_required">Önce gerekli evrakları yükleyin. Adım kaydedilmedi.</string>

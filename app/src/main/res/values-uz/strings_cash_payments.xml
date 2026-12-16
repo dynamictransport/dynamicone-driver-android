@@ -29,8 +29,8 @@
     <string name="cash_signature_hint">Pulni olayotgan shaxs katakchaga imzo qo‘yadi.</string>
     <string name="cash_signature_pad">Imzo maydoni</string>
     <string name="cash_signature_clear">Tozalash</string>
-    <string name="cash_sign_action">PULNI OLDIM</string>
-    <string name="cash_resend_action">QAYTA YUBORISH</string>
+    <string name="cash_sign_action">Pulni oldim</string>
+    <string name="cash_resend_action">Qayta yuborish</string>
     <string name="cash_sign_needs">Davom etish uchun bayonnomani belgilang va imzo qo‘ying.</string>
     <string name="cash_sign_not_ready">Bu to‘lovni hozir imzolab bo‘lmaydi. Yangilab, qayta urining.</string>
     <string name="cash_waiting_hint">Server tasdiqlamaguncha tugallanmaydi. Xuddi shu so‘rov qayta yuboriladi.</string>
@@ -42,7 +42,7 @@
     <string name="cash_failure_employee_inactive">Oluvchi faol xodim emas. Moliya bo‘limiga murojaat qiling.</string>
     <string name="cash_failure_conflict">To‘lov bu orada o‘zgardi. Joriy holatni tekshirib, qayta imzolang.</string>
     <string name="cash_failure_rejected">Server imzoni qabul qilmadi. Qayta imzolang yoki moliya bo‘limiga murojaat qiling.</string>
-    <string name="cash_open_receipt">IMZOLANGAN KVITANSIYANI OCHISH</string>
+    <string name="cash_open_receipt">Imzolangan kvitansiyani ochish</string>
     <string name="cash_receipt_pending">Imzolangan kvitansiya hali tayyor emas.</string>
     <string name="cash_receipt_missing">Imzolangan kvitansiya topilmadi.</string>
 </resources>

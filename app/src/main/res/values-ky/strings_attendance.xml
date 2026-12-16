@@ -7,10 +7,10 @@
 
     <!-- Office attendance (NFC) -->
     <string name="attendance_title">Иш убактысы</string>
-    <string name="attendance_action_start">ИШТИ БАШТОО</string>
-    <string name="attendance_action_end">ИШТИ БҮТҮРҮҮ</string>
-    <string name="attendance_cancel_scan">СКАНДООНУ ТОКТОТУУ</string>
-    <string name="attendance_open_nfc_settings">NFC КҮЙГҮЗҮҮ</string>
+    <string name="attendance_action_start">Ишти баштоо</string>
+    <string name="attendance_action_end">Ишти бүтүрүү</string>
+    <string name="attendance_cancel_scan">Скандоону токтотуу</string>
+    <string name="attendance_open_nfc_settings">NFC күйгүзүү</string>
     <string name="attendance_state_in">Сиз жумуштасыз</string>
     <string name="attendance_state_out">Сиз жумушта эмессиз</string>
     <string name="attendance_since">Келгениңиз: %1$s · %2$s</string>

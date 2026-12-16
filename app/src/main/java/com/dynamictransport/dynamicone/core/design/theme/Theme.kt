@@ -47,6 +47,22 @@ data class DriverColors(
     val earning: Color,
     /** Pay screen: deductions (with a minus sign); the one agreed use of red outside errors (CLAUDE.md section 7). */
     val deduction: Color,
+    /** Selection, route and icon tiles: the one accent beside the green of the dominant action. */
+    val accent: Color,
+    val accentContainer: Color,
+    val onAccentContainer: Color,
+    /** The trip of the moment on the home screen: a dark card that is read first. */
+    val hero: Color,
+    val onHero: Color,
+    val onHeroMuted: Color,
+    val heroInset: Color,
+    val heroProgress: Color,
+    val heroTrack: Color,
+    /** Pay screen totals on the hero card: earnings and deductions, readable on the dark surface. */
+    val onHeroEarning: Color,
+    val onHeroDeduction: Color,
+    /** Null: cards float on a soft shadow. In the dark theme a shadow cannot be seen, so an outline separates them. */
+    val cardBorder: Color?,
 )
 
 private val LightDriverColors = DriverColors(
@@ -77,6 +93,19 @@ private val LightDriverColors = DriverColors(
     // On white cards: contrast about 5.4:1 (green) and 6.3:1 (red).
     earning = Color(0xFF157B4F),
     deduction = Color(0xFFAA2F35),
+    accent = Color(0xFF1D5FD1),
+    accentContainer = Color(0xFFE6EEF8),
+    // On the container: contrast about 7:1.
+    onAccentContainer = Color(0xFF154A9E),
+    hero = Color(0xFF102B46),
+    onHero = Color.White,
+    onHeroMuted = Color(0xFFB9CADB),
+    heroInset = Color(0xFF1C3A57),
+    heroProgress = Color(0xFF7DB3FF),
+    heroTrack = Color(0xFF35506C),
+    onHeroEarning = Color(0xFF6FD3A4),
+    onHeroDeduction = Color(0xFFFF9AA2),
+    cardBorder = null,
 )
 
 private val DarkDriverColors = DriverColors(
@@ -105,6 +134,18 @@ private val DarkDriverColors = DriverColors(
     receivedMessageBorder = Color(0xFF3E5061),
     earning = Color(0xFF6FD3A4),
     deduction = Color(0xFFFF9AA2),
+    accent = Color(0xFF7DB3FF),
+    accentContainer = Color(0xFF1A2F47),
+    onAccentContainer = Color(0xFF9CC3E6),
+    hero = Color(0xFF1C3A57),
+    onHero = Color.White,
+    onHeroMuted = Color(0xFFB9CADB),
+    heroInset = Color(0xFF2A4A68),
+    heroProgress = Color(0xFF7DB3FF),
+    heroTrack = Color(0xFF45627F),
+    onHeroEarning = Color(0xFF6FD3A4),
+    onHeroDeduction = Color(0xFFFF9AA2),
+    cardBorder = Color(0xFF2C3A46),
 )
 
 private val LightScheme: ColorScheme = lightColorScheme(
@@ -114,11 +155,14 @@ private val LightScheme: ColorScheme = lightColorScheme(
     onPrimaryContainer = Color(0xFF0B2236),
     secondary = Color(0xFF0F5F8A),
     onSecondary = Color.White,
+    // The selected item of the navigation bar and rail.
+    secondaryContainer = Color(0xFFDCE8F7),
+    onSecondaryContainer = Color(0xFF102B46),
     tertiary = Color(0xFF157B4F),
     onTertiary = Color.White,
     error = Color(0xFFAA2F35),
     onError = Color.White,
-    background = Color(0xFFEEF2F5),
+    background = Color(0xFFF2F5F8),
     onBackground = Color(0xFF14202B),
     surface = Color(0xFFF7F9FA),
     onSurface = Color(0xFF14202B),
@@ -139,6 +183,8 @@ private val DarkScheme: ColorScheme = darkColorScheme(
     onPrimaryContainer = Color(0xFFD6E4F2),
     secondary = Color(0xFF8CC8EC),
     onSecondary = Color(0xFF06283B),
+    secondaryContainer = Color(0xFF1C3A57),
+    onSecondaryContainer = Color(0xFFD6E4F2),
     tertiary = Color(0xFF6FD3A4),
     onTertiary = Color(0xFF00391F),
     error = Color(0xFFFFB3B6),
@@ -178,7 +224,9 @@ object Dimens {
     val PrimaryActionHeight = 64.dp
     val SecondaryActionHeight = 56.dp
     val TileMinHeight = 88.dp
-    val CardCorner = 16.dp
+    val CardCorner = 20.dp
+    val HeroCorner = 24.dp
+    val IconTileSize = 44.dp
 
     /** Wide screens (tablet in the truck): content stays readable, the action area stays within one glance. */
     val ContentMaxWidth = 720.dp

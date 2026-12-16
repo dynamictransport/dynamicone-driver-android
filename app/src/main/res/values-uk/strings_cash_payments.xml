@@ -29,8 +29,8 @@
     <string name="cash_signature_hint">Людина, яка отримує гроші, розписується в рамці.</string>
     <string name="cash_signature_pad">Поле підпису</string>
     <string name="cash_signature_clear">Очистити</string>
-    <string name="cash_sign_action">ГРОШІ ОТРИМАВ</string>
-    <string name="cash_resend_action">НАДІСЛАТИ ЩЕ РАЗ</string>
+    <string name="cash_sign_action">Гроші отримав</string>
+    <string name="cash_resend_action">Надіслати ще раз</string>
     <string name="cash_sign_needs">Позначте заяву й розпишіться, щоб продовжити.</string>
     <string name="cash_sign_not_ready">Цю виплату зараз не можна підписати. Оновіть і спробуйте ще раз.</string>
     <string name="cash_waiting_hint">Видачу не завершено, доки сервер її не підтвердить. Той самий запит буде надіслано ще раз.</string>
@@ -42,7 +42,7 @@
     <string name="cash_failure_employee_inactive">Отримувач не є чинним працівником. Зверніться до фінансового відділу.</string>
     <string name="cash_failure_conflict">Виплата тим часом змінилася. Перевірте поточний стан і розпишіться знову.</string>
     <string name="cash_failure_rejected">Сервер не прийняв підпис. Розпишіться знову або зверніться до фінансового відділу.</string>
-    <string name="cash_open_receipt">ВІДКРИТИ ПІДПИСАНУ КВИТАНЦІЮ</string>
+    <string name="cash_open_receipt">Відкрити підписану квитанцію</string>
     <string name="cash_receipt_pending">Підписана квитанція поки недоступна.</string>
     <string name="cash_receipt_missing">Підписану квитанцію не знайдено.</string>
 </resources>

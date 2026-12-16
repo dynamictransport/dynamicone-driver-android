@@ -4,10 +4,10 @@
     <string name="nav_attendance_records">Yozuvlarim</string>
     <string name="profile_more">Yana</string>
     <string name="attendance_title">Davomat</string>
-    <string name="attendance_action_start">ISHNI BOSHLASH</string>
-    <string name="attendance_action_end">ISHNI TUGATISH</string>
-    <string name="attendance_cancel_scan">SKANERLASHNI TO‘XTATISH</string>
-    <string name="attendance_open_nfc_settings">NFC NI YOQISH</string>
+    <string name="attendance_action_start">Ishni boshlash</string>
+    <string name="attendance_action_end">Ishni tugatish</string>
+    <string name="attendance_cancel_scan">Skanerlashni to‘xtatish</string>
+    <string name="attendance_open_nfc_settings">NFC ni yoqish</string>
     <string name="attendance_state_in">Siz ishdasiz</string>
     <string name="attendance_state_out">Siz ishda emassiz</string>
     <string name="attendance_since">Kelgan vaqt %1$s · %2$s</string>

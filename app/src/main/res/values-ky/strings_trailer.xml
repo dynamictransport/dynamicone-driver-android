@@ -8,7 +8,7 @@
     <string name="trailer_search">Номер боюнча издөө</string>
     <string name="trailer_search_clear">Издөөнү тазалоо</string>
     <string name="trailer_no_match">Издөөңүзгө дал келген прицеп жок.</string>
-    <string name="trailer_confirm">ПРИЦЕПТИ ЫРАСТОО</string>
+    <string name="trailer_confirm">Прицепти ырастоо</string>
     <string name="trailer_confirmed_banner">Ырасталды: %1$s</string>
     <string name="trailer_confirmed_banner_at">Ырасталды: %1$s · %2$s</string>
     <string name="trailer_confirmed_label">Прицеп (ырасталды)</string>
@@ -19,5 +19,5 @@
 
     <!-- Trip screen while the trip cannot start yet -->
     <string name="trailer_required_hint">Баштоодон мурун тягачыңыздагы прицепти ырастаңыз.</string>
-    <string name="trailer_select_action">ПРИЦЕПТИ ТАНДОО</string>
+    <string name="trailer_select_action">Прицепти тандоо</string>
 </resources>

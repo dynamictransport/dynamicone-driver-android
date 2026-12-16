@@ -71,6 +71,7 @@ import com.dynamictransport.dynamicone.core.design.component.EmptyState
 import com.dynamictransport.dynamicone.core.design.component.InfoRow
 import com.dynamictransport.dynamicone.core.design.component.PrimaryActionButton
 import com.dynamictransport.dynamicone.core.design.component.QuickActionTile
+import com.dynamictransport.dynamicone.core.design.component.cardShadow
 import com.dynamictransport.dynamicone.core.design.component.SecondaryActionButton
 import com.dynamictransport.dynamicone.core.design.component.SectionCard
 import com.dynamictransport.dynamicone.core.design.component.StatusBadge
@@ -357,6 +358,8 @@ private fun StopFlowContent(
         StatusBanner(stringResource(R.string.sync_offline_real), Icons.Filled.CloudOff, StatusTone.Warning)
     }
 
+    if (state.flow.steps.size > 1) StopStepper(state.flow.steps.map { it.phase })
+
     TripFacts(trip)
 
     trip.instructions?.takeIf { it.isNotBlank() }?.let { instructions ->
@@ -461,20 +464,22 @@ private fun CurrentStopCard(
 ) {
     val colors = DriverTheme.colors
     val stop = step.stop
+    val shape = RoundedCornerShape(Dimens.HeroCorner)
     Surface(
-        shape = RoundedCornerShape(Dimens.CardCorner),
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(2.dp, colors.brand),
+        border = BorderStroke(2.dp, colors.accent),
         modifier = Modifier
             .fillMaxWidth()
+            .cardShadow(shape, elevation = 10.dp)
             .testTag("stop_current_${stop.id}"),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StopNumber(stop.sequence, StopPhase.CURRENT)
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(stop.activity.labelRes()), style = MaterialTheme.typography.titleSmall, color = colors.brand)
+                    Text(stringResource(stop.activity.labelRes()), style = MaterialTheme.typography.titleSmall, color = colors.accent)
                     Text(
                         text = stop.locationName ?: stop.address ?: stringResource(R.string.value_unknown),
                         style = MaterialTheme.typography.titleLarge,
@@ -508,6 +513,7 @@ private fun CurrentStopCard(
                     text = stringResource(R.string.trip_navigation),
                     onClick = { onOpenNavigation(point, stop.locationName) },
                     icon = Icons.Filled.Navigation,
+                    tonal = true,
                     modifier = Modifier.testTag("stop_navigate_${stop.id}"),
                 )
             } else {
@@ -670,7 +676,7 @@ private fun StopNumber(sequence: Int, phase: StopPhase) {
     val colors = DriverTheme.colors
     val (background, content) = when (phase) {
         StopPhase.DONE -> colors.action to colors.onAction
-        StopPhase.CURRENT -> colors.brand to MaterialTheme.colorScheme.surfaceContainerLowest
+        StopPhase.CURRENT -> colors.accent to MaterialTheme.colorScheme.surfaceContainerLowest
         StopPhase.UPCOMING -> colors.neutralContainer to colors.onNeutralContainer
     }
     Box(

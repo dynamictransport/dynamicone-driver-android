@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="exec_confirm_loading">ЗАВАНТАЖЕННЯ ЗАВЕРШЕНО</string>
-    <string name="exec_record_seal">ЗБЕРЕГТИ НОМЕР ПЛОМБИ</string>
+    <string name="exec_confirm_loading">Завантаження завершено</string>
+    <string name="exec_record_seal">Зберегти номер пломби</string>
     <string name="receipt_confirm_loading">Завантаження підтверджено</string>
     <string name="receipt_record_seal">Номер пломби збережено</string>
     <string name="seal_loading_hint">Підтвердьте, коли завантаження фактично завершено. Цю точку закриває логіст.</string>
@@ -13,7 +13,7 @@
     <string name="seal_number_label">Номер пломби</string>
     <string name="seal_number_recorded">Збережено: %1$s</string>
     <string name="seal_number_missing">Немає номера пломби</string>
-    <string name="seal_save">ЗБЕРЕГТИ НОМЕР ПЛОМБИ</string>
+    <string name="seal_save">Зберегти номер пломби</string>
     <string name="seal_saved">Номер пломби збережено.</string>
     <string name="seal_photo_label">Фото пломби</string>
     <string name="seal_photo_missing">Немає фото</string>
@@ -23,8 +23,8 @@
     <string name="seal_photo_rejected">Відхилено — завантажте знову</string>
     <string name="seal_photo_unknown">Статус невідомий</string>
     <string name="seal_photo_no_slot">У цьому плані немає поля для фото</string>
-    <string name="seal_photo_take">ЗРОБИТИ ФОТО ПЛОМБИ</string>
-    <string name="seal_photo_retake">ЗАВАНТАЖИТИ ФОТО ЗНОВУ</string>
+    <string name="seal_photo_take">Зробити фото пломби</string>
+    <string name="seal_photo_retake">Завантажити фото знову</string>
     <string name="seal_photo_replace">Замінити фото</string>
     <string name="seal_complete">Дані пломби заповнено</string>
     <string name="error_seal_number_invalid">Введіть номер пломби від 1 до 100 символів без розривів рядка.</string>

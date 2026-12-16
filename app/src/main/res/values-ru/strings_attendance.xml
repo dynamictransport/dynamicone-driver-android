@@ -7,10 +7,10 @@
 
     <!-- Рабочее время в офисе (NFC) -->
     <string name="attendance_title">Рабочее время</string>
-    <string name="attendance_action_start">НАЧАТЬ РАБОТУ</string>
-    <string name="attendance_action_end">ЗАВЕРШИТЬ РАБОТУ</string>
-    <string name="attendance_cancel_scan">ОСТАНОВИТЬ</string>
-    <string name="attendance_open_nfc_settings">ВКЛЮЧИТЬ NFC</string>
+    <string name="attendance_action_start">Начать работу</string>
+    <string name="attendance_action_end">Завершить работу</string>
+    <string name="attendance_cancel_scan">Остановить</string>
+    <string name="attendance_open_nfc_settings">Включить NFC</string>
     <string name="attendance_state_in">Вы на работе</string>
     <string name="attendance_state_out">Вы не на работе</string>
     <string name="attendance_since">Приход %1$s · %2$s</string>

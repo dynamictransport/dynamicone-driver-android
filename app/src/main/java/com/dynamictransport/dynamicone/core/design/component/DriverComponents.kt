@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -32,6 +33,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -83,16 +85,49 @@ fun StatusBadge(
     }
 }
 
+private val CardShape = RoundedCornerShape(Dimens.CardCorner)
+
+/** A soft, wide shadow under a card; nothing where the theme outlines its cards instead (the dark theme). */
+@Composable
+fun Modifier.cardShadow(shape: androidx.compose.ui.graphics.Shape = CardShape, elevation: androidx.compose.ui.unit.Dp = 6.dp): Modifier =
+    if (DriverTheme.colors.cardBorder != null) {
+        this
+    } else {
+        val tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f)
+        shadow(elevation = elevation, shape = shape, clip = false, ambientColor = tint, spotColor = tint)
+    }
+
+@Composable
+private fun cardBorder(): BorderStroke? = DriverTheme.colors.cardBorder?.let { BorderStroke(1.dp, it) }
+
+/** The rounded, tinted square an icon sits in: vehicle, shortcuts, list rows. */
+@Composable
+fun IconTile(
+    modifier: Modifier = Modifier,
+    container: Color = DriverTheme.colors.accentContainer,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(Dimens.IconTileSize)
+            .background(container, RoundedCornerShape(14.dp)),
+        content = content,
+    )
+}
+
 @Composable
 fun SectionCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.CardCorner),
+        modifier = modifier
+            .fillMaxWidth()
+            .cardShadow(),
+        shape = CardShape,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = cardBorder(),
     ) {
         Column(modifier = Modifier.padding(16.dp), content = content)
     }
@@ -106,10 +141,12 @@ fun ClickableCard(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.CardCorner),
+        modifier = modifier
+            .fillMaxWidth()
+            .cardShadow(),
+        shape = CardShape,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = cardBorder(),
     ) {
         Column(modifier = Modifier.padding(16.dp), content = content)
     }
@@ -124,16 +161,20 @@ fun QuickActionTile(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = Dimens.TileMinHeight),
-        shape = RoundedCornerShape(Dimens.CardCorner),
+        modifier = modifier
+            .heightIn(min = Dimens.TileMinHeight)
+            .cardShadow(),
+        shape = CardShape,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = cardBorder(),
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(icon, contentDescription = null, tint = DriverTheme.colors.brand, modifier = Modifier.size(28.dp))
+            IconTile {
+                Icon(icon, contentDescription = null, tint = DriverTheme.colors.onAccentContainer, modifier = Modifier.size(26.dp))
+            }
             Text(text = label, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -277,7 +318,7 @@ fun DriverTopBar(
         },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            containerColor = MaterialTheme.colorScheme.background,
         ),
     )
 }

@@ -184,7 +184,7 @@ class CashPaymentScreensTest {
         composeRule.onNodeWithTag("cash_declaration_text", useUnmergedTree = true)
             .assertTextContains("Yukarıda yazılı tutarı nakit olarak eksiksiz teslim aldım.", substring = true)
         composeRule.onNodeWithTag("cash_sign")
-            .assertTextContains("I RECEIVED THE MONEY")
+            .assertTextContains("I received the money")
             .assertHeightIsAtLeast(64.dp)
             .assertIsNotEnabled()
         composeRule.onNodeWithText("Tick the declaration and sign to continue.").assertIsDisplayed()
@@ -217,7 +217,7 @@ class CashPaymentScreensTest {
         assertTextUnder("cash_state_waiting", "Signed on the phone")
         assertTrue(composeRule.onAllNodes(hasTestTag("cash_sign")).fetchSemanticsNodes().isEmpty())
         assertTrue(composeRule.onAllNodes(hasTestTag("cash_state_received")).fetchSemanticsNodes().isEmpty())
-        composeRule.onNodeWithTag("cash_resend").assertTextContains("SEND AGAIN").assertIsEnabled().performClick()
+        composeRule.onNodeWithTag("cash_resend").assertTextContains("Send again").assertIsEnabled().performClick()
         assertEquals(1, resends)
         composeRule.onNodeWithText("Not completed until the server confirms it. The same request is sent again.").assertIsDisplayed()
     }
@@ -233,7 +233,7 @@ class CashPaymentScreensTest {
 
         assertTextUnder("cash_state_received", "Handed over: 28 Oct 2026, 10:05")
         assertTrue(composeRule.onAllNodes(hasTestTag("cash_sign_section")).fetchSemanticsNodes().isEmpty())
-        composeRule.onNodeWithTag("cash_open_receipt").assertTextContains("OPEN SIGNED RECEIPT").assertIsEnabled().performClick()
+        composeRule.onNodeWithTag("cash_open_receipt").assertTextContains("Open signed receipt").assertIsEnabled().performClick()
         assertEquals(1, receipts)
     }
 

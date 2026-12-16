@@ -10,6 +10,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -56,6 +59,7 @@ class HomeScreenTest {
 
     private val primaryActions = mutableListOf<PrimaryAction>()
     private var incidentReports = 0
+    private var myDocumentsOpened = 0
 
     private fun homeState(trip: Trip?, primary: PrimaryAction?, shift: Shift = ACTIVE_SHIFT) = HomeUiState(
         loading = false,
@@ -75,7 +79,7 @@ class HomeScreenTest {
                     onPrimaryAction = { primaryActions += it },
                     onOpenTrip = {},
                     onOpenTrips = {},
-                    onOpenDocuments = {},
+                    onOpenMyDocuments = { myDocumentsOpened++ },
                     onOpenEarnings = {},
                     onReportIncident = { incidentReports++ },
                     onOpenShift = {},
@@ -88,12 +92,21 @@ class HomeScreenTest {
     }
 
     @Test
+    fun homeShortcutOpensTheDriversOwnDocuments() {
+        setHome(homeState(null, null))
+
+        composeRule.onNodeWithTag("quick_my_documents").performScrollTo().assertTextContains("My files").performClick()
+
+        assertEquals(1, myDocumentsOpened)
+    }
+
+    @Test
     fun newTripShowsOneDominantReviewAction() {
         val trip = testTrip(state = TripState.ASSIGNED)
         setHome(homeState(trip, PrimaryAction.ReviewNewTrip(trip.id), Shift.NotStarted))
 
         composeRule.onAllNodesWithTag(PRIMARY_ACTION_TAG).assertCountEquals(1)
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("VIEW AND ACCEPT TRIP")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("View and accept trip")
         composeRule.onNodeWithTag("new_trip_alert").assertIsDisplayed()
     }
 
@@ -103,7 +116,7 @@ class HomeScreenTest {
         setHome(homeState(trip, PrimaryAction.OnTrip(trip.id, TripActionType.ARRIVE_PICKUP)))
 
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG)
-            .assertTextContains("ARRIVED AT PICKUP")
+            .assertTextContains("Arrived at pickup")
             .assertHeightIsAtLeast(64.dp)
     }
 
@@ -172,7 +185,7 @@ class HomeScreenTest {
         val trip = testTrip(state = TripState.AT_PICKUP)
         setHome(homeState(trip, PrimaryAction.OnTrip(trip.id, TripActionType.COMPLETE_PICKUP)))
 
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("YÜKLEME TAMAMLANDI")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Yükleme tamamlandı")
         composeRule.onNodeWithText("Merhaba, Mehmet").assertIsDisplayed()
     }
 
@@ -185,7 +198,7 @@ class HomeScreenTest {
 
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG)
             .assertIsDisplayed()
-            .assertTextContains("RUSZAM DO ROZŁADUNKU")
+            .assertTextContains("Ruszam do rozładunku")
             .assertHeightIsAtLeast(64.dp)
     }
 }
@@ -227,7 +240,7 @@ class TripDetailScreenTest {
     fun breakShowsOnlyEndBreak() {
         setDetail(testTrip(state = TripState.EN_ROUTE_DELIVERY, breakState = BreakState.ON_BREAK))
 
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("END BREAK")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("End break")
         composeRule.onNodeWithTag("secondary_START_BREAK").assertDoesNotExist()
         composeRule.onNodeWithTag("break_banner").assertExists()
     }
@@ -236,7 +249,7 @@ class TripDetailScreenTest {
     fun rejectIsHiddenWhenTheBackendDoesNotAllowIt() {
         setDetail(testTrip(state = TripState.ASSIGNED, serverAllowedActions = setOf(TripActionType.ACCEPT_TRIP)))
 
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("ACCEPT TRIP")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Accept trip")
         composeRule.onNodeWithTag("secondary_REJECT_TRIP").assertDoesNotExist()
     }
 
@@ -255,7 +268,7 @@ class TripDetailScreenTest {
     @Test
     fun completingDeliveryRequiresAHoldNotATap() {
         setDetail(testTrip(state = TripState.AT_DELIVERY))
-        val button = composeRule.onNodeWithText("DELIVERY COMPLETED")
+        val button = composeRule.onNodeWithText("Delivery completed")
 
         button.performClick()
         composeRule.mainClock.advanceTimeBy(2_000)
@@ -274,7 +287,7 @@ class TripDetailScreenTest {
     fun acceptedTripWithoutShiftOffersStartShift() {
         setDetail(testTrip(state = TripState.ACCEPTED), shift = Shift.NotStarted)
 
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("START SHIFT")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Start shift")
     }
 }
 
@@ -304,9 +317,9 @@ class RejectTripScreenTest {
     fun rejectNeedsAPresetReason() {
         setScreen()
 
-        composeRule.onNodeWithText("REJECT TRIP").assertIsNotEnabled()
+        composeRule.onNode(hasText("Reject trip") and hasAnyAncestor(hasTestTag(PRIMARY_ACTION_TAG))).assertIsNotEnabled()
         composeRule.onNodeWithTag("reject_reason_HEALTH").performScrollTo().performClick()
-        composeRule.onNodeWithText("REJECT TRIP").assertIsEnabled()
+        composeRule.onNode(hasText("Reject trip") and hasAnyAncestor(hasTestTag(PRIMARY_ACTION_TAG))).assertIsEnabled()
     }
 
     @Test
@@ -314,9 +327,9 @@ class RejectTripScreenTest {
         setScreen()
 
         composeRule.onNodeWithTag("reject_reason_OTHER").performScrollTo().performClick()
-        composeRule.onNodeWithText("REJECT TRIP").assertIsNotEnabled()
+        composeRule.onNode(hasText("Reject trip") and hasAnyAncestor(hasTestTag(PRIMARY_ACTION_TAG))).assertIsNotEnabled()
 
         composeRule.onNodeWithTag("reject_note").performScrollTo().performTextInput("Truck in workshop")
-        composeRule.onNodeWithText("REJECT TRIP").assertIsEnabled()
+        composeRule.onNode(hasText("Reject trip") and hasAnyAncestor(hasTestTag(PRIMARY_ACTION_TAG))).assertIsEnabled()
     }
 }

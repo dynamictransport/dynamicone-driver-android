@@ -10,7 +10,7 @@
     <string name="rest_alarm_body_ended">Ваш щоденний відпочинок закінчився о %1$s. Можна починати зміну.</string>
     <string name="rest_alarm_test_title">Пробний сигнал</string>
     <string name="rest_alarm_test_body">Так звучить будильник.</string>
-    <string name="rest_alarm_start_shift">ПОЧАТИ ЗМІНУ</string>
+    <string name="rest_alarm_start_shift">Почати зміну</string>
     <string name="rest_alarm_snooze">Відкласти на 10 хв</string>
     <string name="rest_alarm_stop">Вимкнути</string>
     <string name="rest_alarm_settings_title">Будильник відпочинку</string>
@@ -27,7 +27,7 @@
     <string name="rest_alarm_permission_full_screen">На весь екран на екрані блокування</string>
     <string name="rest_alarm_permission_on">Дозволено</string>
     <string name="rest_alarm_permission_off">Не дозволено – будильник може запізнитися або не задзвонити</string>
-    <string name="rest_alarm_permission_open">ДОЗВОЛИТИ</string>
+    <string name="rest_alarm_permission_open">Дозволити</string>
     <string name="rest_alarm_settings_dnd">Режим «Не турбувати» може заглушити будильник. Дозвольте будильники в налаштуваннях режиму «Не турбувати».</string>
     <string name="rest_alarm_try">Пробний сигнал</string>
     <string name="driver_day_title">Тахограф</string>
@@ -64,7 +64,7 @@
     <string name="start_shift_rest_title">Ваш відпочинок ще не закінчився</string>
     <string name="start_shift_rest_body">За даними тахографа ваш щоденний відпочинок закінчується о %1$s (залишилося %2$s).</string>
     <string name="start_shift_rest_note">Якщо ви почнете зараз, офіс побачить, що зміну розпочато до закінчення відпочинку.</string>
-    <string name="start_shift_rest_confirm">УСЕ ОДНО ПОЧАТИ</string>
+    <string name="start_shift_rest_confirm">Усе одно почати</string>
     <string name="start_shift_rest_wait">Зачекати</string>
     <string name="start_shift_scan_title">Відскануйте мітку ТЗ</string>
     <string name="start_shift_scan_body">Підійдіть до тягача й прикладіть задню сторону телефона до мітки DynamicONE на транспортному засобі.</string>
@@ -79,12 +79,12 @@
     <string name="start_shift_vehicle_manual">Мітку не відскановано: офіс перевірить ТЗ.</string>
     <string name="start_shift_trailer">Причіп: %1$s</string>
     <string name="start_shift_other_vehicle">Це не запланований для вас ТЗ (%1$s). Ваш логіст це побачить.</string>
-    <string name="start_shift_begin_check">ПОЧАТИ ПЕРЕВІРКУ</string>
+    <string name="start_shift_begin_check">Почати перевірку</string>
     <string name="start_shift_rescan">Відсканувати іншу мітку</string>
     <string name="check_progress">Пункт %1$d з %2$d</string>
     <string name="check_ok">OK</string>
-    <string name="check_defect">ПРОБЛЕМА</string>
-    <string name="check_not_applicable">НЕ СТОСУЄТЬСЯ</string>
+    <string name="check_defect">Проблема</string>
+    <string name="check_not_applicable">Не стосується</string>
     <string name="check_answer_ok">OK</string>
     <string name="check_answer_defect">Проблема</string>
     <string name="check_answer_not_applicable">Не стосується</string>
@@ -93,7 +93,7 @@
     <string name="check_take_photo">Зробити фото</string>
     <string name="check_photo_remove">Видалити фото</string>
     <string name="check_note_optional">Коротка примітка (необов’язково)</string>
-    <string name="check_defect_done">ДАЛІ</string>
+    <string name="check_defect_done">Далі</string>
     <string name="check_no_defect_after_all">Проблеми все-таки немає</string>
     <string name="check_photo_required">Спочатку сфотографуйте проблему.</string>
     <string name="check_photo_failed">Не вдалося зберегти фото. Зробіть його ще раз.</string>
@@ -127,8 +127,8 @@
     <string name="check_edit">Змінити</string>
     <string name="check_summary_defects_note">Проблеми не блокують зміну: офіс отримає їх разом із фото й ухвалить рішення щодо ТЗ.</string>
     <string name="start_shift_summary_rest">Розпочато до закінчення відпочинку</string>
-    <string name="start_shift_submit">НАДІСЛАТИ ПЕРЕВІРКУ Й ПОЧАТИ ЗМІНУ</string>
-    <string name="start_shift_start_over">ПОЧАТИ ЗАНОВО</string>
+    <string name="start_shift_submit">Надіслати перевірку й почати зміну</string>
+    <string name="start_shift_start_over">Почати заново</string>
     <string name="start_shift_recorded">Зміну розпочато</string>
     <string name="start_shift_saved">Збережено на цьому телефоні</string>
     <string name="start_shift_saved_body">Зміну й перевірку буде надіслано автоматично, коли з’явиться інтернет.</string>

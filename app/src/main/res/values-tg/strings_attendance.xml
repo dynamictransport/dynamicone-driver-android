@@ -6,10 +6,10 @@
     <string name="profile_more">Боз</string>
     <!-- Office attendance (NFC) -->
     <string name="attendance_title">Ҳозиршавӣ</string>
-    <string name="attendance_action_start">ОҒОЗИ КОР</string>
-    <string name="attendance_action_end">АНҶОМИ КОР</string>
-    <string name="attendance_cancel_scan">ҚАТЪИ СКАН</string>
-    <string name="attendance_open_nfc_settings">NFC-РО ДАРГИРОНЕД</string>
+    <string name="attendance_action_start">Оғози кор</string>
+    <string name="attendance_action_end">Анҷоми кор</string>
+    <string name="attendance_cancel_scan">Қатъи скан</string>
+    <string name="attendance_open_nfc_settings">NFC-ро даргиронед</string>
     <string name="attendance_state_in">Шумо дар кор ҳастед</string>
     <string name="attendance_state_out">Шумо дар кор нестед</string>
     <string name="attendance_since">Омадан %1$s · %2$s</string>

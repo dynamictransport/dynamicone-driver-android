@@ -7,7 +7,7 @@
     <string name="trailer_search">Пошук за номером</string>
     <string name="trailer_search_clear">Очистити пошук</string>
     <string name="trailer_no_match">За вашим запитом причепів не знайдено.</string>
-    <string name="trailer_confirm">ПІДТВЕРДИТИ ПРИЧІП</string>
+    <string name="trailer_confirm">Підтвердити причіп</string>
     <string name="trailer_confirmed_banner">Підтверджено: %1$s</string>
     <string name="trailer_confirmed_banner_at">Підтверджено: %1$s · %2$s</string>
     <string name="trailer_confirmed_label">Причіп (підтверджено)</string>
@@ -16,5 +16,5 @@
     <string name="trailer_none_title">У списку немає активних причепів</string>
     <string name="trailer_none_body">Зателефонуйте в офіс. Застосунок не може додати причіп.</string>
     <string name="trailer_required_hint">Перед початком підтвердьте причіп вашого тягача.</string>
-    <string name="trailer_select_action">ВИБРАТИ ПРИЧІП</string>
+    <string name="trailer_select_action">Вибрати причіп</string>
 </resources>

@@ -65,7 +65,7 @@ class WakeUpCallScreensTest {
         composeRule.onNodeWithTag("wake_up_title").assertTextContains("Ayşe Yılmaz is calling you")
         composeRule.onNodeWithTag("wake_up_reason").assertTextContains("The loading time has changed.")
         composeRule.onNodeWithTag("wake_up_trip").assertTextContains("Trip DT-2026-000012-01")
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("I'M AWAKE").assertHeightIsAtLeast(72.dp).performClick()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("I'm awake").assertHeightIsAtLeast(72.dp).performClick()
         assertEquals(listOf("awake"), calls)
     }
 
@@ -96,7 +96,7 @@ class WakeUpCallScreensTest {
         composeRule.onNodeWithTag("wake_up_home_NO_ANSWER").assertIsDisplayed()
         composeRule.onNodeWithText("Ayşe Yılmaz called · 05:05 · not answered").assertIsDisplayed()
         composeRule.onNodeWithTag("wake_up_permission_BATTERY").assertIsDisplayed()
-        composeRule.onNodeWithText("ALLOW").performClick()
+        composeRule.onNodeWithText("Allow").performClick()
         assertEquals(listOf("settings"), calls)
     }
 }

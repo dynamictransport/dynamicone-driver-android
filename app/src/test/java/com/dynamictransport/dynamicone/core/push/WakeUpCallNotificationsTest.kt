@@ -79,7 +79,7 @@ class AndroidWakeUpCallNotifierTest {
         val screen = shadowOf(posted.fullScreenIntent).savedIntent
         assertEquals(WakeUpCallActivity::class.java.name, screen.component?.className)
         assertEquals("call-1", screen.getStringExtra(EXTRA_CALL_ID))
-        assertEquals("I'M AWAKE", posted.actions.single().title.toString())
+        assertEquals("I'm awake", posted.actions.single().title.toString())
         val answer = shadowOf(posted.actions.single().actionIntent).savedIntent
         assertEquals(ACTION_WAKE_UP_ACKNOWLEDGE, answer.action)
         assertEquals("call-1", answer.getStringExtra(EXTRA_CALL_ID))

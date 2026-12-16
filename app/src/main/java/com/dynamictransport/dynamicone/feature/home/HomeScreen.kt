@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.AssignmentInd
 import androidx.compose.material.icons.filled.Euro
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.NewReleases
@@ -46,6 +46,7 @@ import com.dynamictransport.dynamicone.R
 import com.dynamictransport.dynamicone.core.design.component.DriverTopBar
 import com.dynamictransport.dynamicone.core.design.component.EmptyState
 import com.dynamictransport.dynamicone.core.design.component.QuickActionTile
+import com.dynamictransport.dynamicone.core.design.component.SectionCard
 import com.dynamictransport.dynamicone.core.design.component.StatusBanner
 import com.dynamictransport.dynamicone.core.design.component.StatusTone
 import com.dynamictransport.dynamicone.core.design.layout.readableWidth
@@ -68,7 +69,7 @@ import com.dynamictransport.dynamicone.feature.common.MessageEffect
 import com.dynamictransport.dynamicone.feature.common.PRIMARY_ACTION_TAG
 import com.dynamictransport.dynamicone.feature.common.SyncBanners
 import com.dynamictransport.dynamicone.feature.common.SyncStateBadge
-import com.dynamictransport.dynamicone.feature.common.TripSummaryCard
+import com.dynamictransport.dynamicone.feature.common.HeroTripCard
 import com.dynamictransport.dynamicone.feature.common.VehiclePositionRow
 import com.dynamictransport.dynamicone.feature.common.currentLocale
 import com.dynamictransport.dynamicone.feature.common.formatDuration
@@ -89,7 +90,7 @@ fun HomeRoute(
     /** The card of personnel documents to sign; null without that module (docs/17). */
     documentsToSignBanner: (@Composable () -> Unit)? = null,
     onOpenTrips: () -> Unit,
-    onOpenDocuments: () -> Unit,
+    onOpenMyDocuments: () -> Unit,
     onOpenEarnings: () -> Unit,
     onReportIncident: (String?) -> Unit,
     onOpenShift: () -> Unit,
@@ -120,7 +121,7 @@ fun HomeRoute(
         onOpenRestAlarmSettings = onOpenRestAlarmSettings,
         onOpenTrip = onOpenTrip,
         onOpenTrips = onOpenTrips,
-        onOpenDocuments = onOpenDocuments,
+        onOpenMyDocuments = onOpenMyDocuments,
         onOpenEarnings = onOpenEarnings,
         onReportIncident = onReportIncident,
         onOpenShift = onOpenShift,
@@ -140,7 +141,7 @@ fun HomeScreen(
     onPrimaryAction: (PrimaryAction) -> Unit,
     onOpenTrip: (String) -> Unit,
     onOpenTrips: () -> Unit,
-    onOpenDocuments: () -> Unit,
+    onOpenMyDocuments: () -> Unit,
     onOpenEarnings: () -> Unit,
     onReportIncident: (String?) -> Unit,
     onOpenShift: () -> Unit,
@@ -161,8 +162,14 @@ fun HomeScreen(
 
     ActionScaffold(
         topBar = {
+            // The greeting is the title: the app's name is on the launcher and the login screen already.
+            val firstName = state.driverName?.substringBefore(' ')
             DriverTopBar(
-                title = stringResource(R.string.app_name),
+                title = if (firstName != null) {
+                    stringResource(R.string.home_greeting, firstName)
+                } else {
+                    stringResource(R.string.home_greeting_no_name)
+                },
                 actions = {
                     if (state.isDemoMode) DemoBadge(Modifier.padding(end = 8.dp))
                     ConnectivityBadge(state.isOnline, Modifier.padding(end = 12.dp))
@@ -224,7 +231,7 @@ fun HomeScreen(
             }
             val focusTrip = state.focusTrip
             if (focusTrip != null) {
-                TripSummaryCard(trip = focusTrip, onClick = { onOpenTrip(focusTrip.id) })
+                HeroTripCard(trip = focusTrip, onClick = { onOpenTrip(focusTrip.id) })
             } else if (state.loading) {
                 LinearProgressIndicator(
                     modifier = Modifier
@@ -240,7 +247,7 @@ fun HomeScreen(
             }
             QuickActions(
                 onOpenTrips = onOpenTrips,
-                onOpenDocuments = onOpenDocuments,
+                onOpenMyDocuments = onOpenMyDocuments,
                 onOpenEarnings = onOpenEarnings,
                 onReportIncident = { onReportIncident(focusTrip?.id) },
             )
@@ -288,6 +295,9 @@ fun HomeScreen(
     }
 }
 
+/** The driver's vehicle, its position and the day, in one card under the greeting. */
+const val HOME_DRIVER_CARD_TAG = "home_driver_card"
+
 /** The two-column home of a wide screen; absent on a phone. */
 const val HOME_DASHBOARD_TAG = "home_dashboard"
 
@@ -325,16 +335,7 @@ private fun DriverHeader(
     onRetryAssignedVehicle: () -> Unit,
     onRetryVehiclePosition: () -> Unit,
 ) {
-    Column {
-        val firstName = state.driverName?.substringBefore(' ')
-        Text(
-            text = if (firstName != null) {
-                stringResource(R.string.home_greeting, firstName)
-            } else {
-                stringResource(R.string.home_greeting_no_name)
-            },
-            style = MaterialTheme.typography.headlineSmall,
-        )
+    SectionCard(modifier = Modifier.testTag(HOME_DRIVER_CARD_TAG)) {
         AssignedVehicleRow(state = state.assignedVehicle, onRetry = onRetryAssignedVehicle)
         VehiclePositionRow(
             state = state.vehiclePosition,
@@ -403,7 +404,7 @@ private fun NewTripAlert(trip: Trip, showViewAction: Boolean, onView: () -> Unit
 @Composable
 private fun QuickActions(
     onOpenTrips: () -> Unit,
-    onOpenDocuments: () -> Unit,
+    onOpenMyDocuments: () -> Unit,
     onOpenEarnings: () -> Unit,
     onReportIncident: () -> Unit,
 ) {
@@ -421,12 +422,13 @@ private fun QuickActions(
                     .fillMaxHeight(),
             )
             QuickActionTile(
-                label = stringResource(R.string.nav_documents),
-                icon = Icons.Filled.Description,
-                onClick = onOpenDocuments,
+                label = stringResource(R.string.nav_my_documents),
+                icon = Icons.Filled.AssignmentInd,
+                onClick = onOpenMyDocuments,
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    .testTag("quick_my_documents"),
             )
         }
         Row(

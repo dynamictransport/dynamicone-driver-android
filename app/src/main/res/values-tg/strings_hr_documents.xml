@@ -39,7 +39,7 @@
     <string name="hr_signature_hint">Имзои худро дар чорчӯба кашед.</string>
     <string name="hr_signature_pad">Ҷои имзо</string>
     <string name="hr_signature_clear">Пок кардан</string>
-    <string name="hr_sign_action">ИМЗО ВА ФИРИСТОДАН</string>
+    <string name="hr_sign_action">Имзо ва фиристодан</string>
     <string name="hr_sign_needs">Барои идома қуттиро қайд кунед ва имзо гузоред.</string>
     <string name="hr_signed_success">Имзои шумо қайд шуд.</string>
     <string name="hr_saved_offline">Дар телефон нигоҳ дошта шуд. Ҳангоми пайдо шудани интернет худкор фиристода мешавад.</string>
@@ -48,7 +48,7 @@
     <string name="hr_failure_signature">Имзо қабул нашуд. Аз нав имзо кунед.</string>
     <string name="hr_failure_language">Ин версияи забонӣ дигар дастрас нест. Забони дигарро интихоб кунед.</string>
     <string name="hr_failure_rejected">Сервер имзоро қабул накард. Аз нав имзо кунед ё бо офис тамос гиред.</string>
-    <string name="hr_open_receipt">КУШОДАНИ PDF-И ИМЗОШУДА</string>
+    <string name="hr_open_receipt">Кушодани PDF-и имзошуда</string>
     <string name="hr_receipt_pending">PDF-и имзошуда омода мешавад. Пас аз чанд дақиқа боз кӯшиш кунед.</string>
     <plurals name="hr_banner_pending">
         <item quantity="one">%1$d ҳуҷҷат интизори имзои шумост</item>

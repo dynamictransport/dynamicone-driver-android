@@ -43,7 +43,7 @@
     <string name="hr_signature_hint">Нарисуйте подпись в рамке.</string>
     <string name="hr_signature_pad">Поле подписи</string>
     <string name="hr_signature_clear">Очистить</string>
-    <string name="hr_sign_action">ПОДПИСАТЬ И ОТПРАВИТЬ</string>
+    <string name="hr_sign_action">Подписать и отправить</string>
     <string name="hr_sign_needs">Отметьте поле и подпишите, чтобы продолжить.</string>
 
     <string name="hr_signed_success">Ваша подпись сохранена.</string>
@@ -54,7 +54,7 @@
     <string name="hr_failure_language">Эта языковая версия больше недоступна. Выберите другой язык.</string>
     <string name="hr_failure_rejected">Сервер не принял подпись. Подпишите снова или обратитесь в офис.</string>
 
-    <string name="hr_open_receipt">ОТКРЫТЬ ПОДПИСАННЫЙ PDF</string>
+    <string name="hr_open_receipt">Открыть подписанный PDF</string>
     <string name="hr_receipt_pending">Подписанный PDF готовится. Попробуйте через несколько минут.</string>
 
     <plurals name="hr_banner_pending">

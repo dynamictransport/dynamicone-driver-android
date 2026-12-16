@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="exec_confirm_loading">YÜKLƏMƏ BİTDİ</string>
-    <string name="exec_record_seal">PLOMB NÖMRƏSİNİ SAXLA</string>
+    <string name="exec_confirm_loading">Yükləmə bitdi</string>
+    <string name="exec_record_seal">Plomb nömrəsini saxla</string>
     <string name="receipt_confirm_loading">Yükləmə təsdiqləndi</string>
     <string name="receipt_record_seal">Plomb nömrəsi qeydə alındı</string>
     <string name="seal_loading_hint">Yükləmə faktiki bitəndə təsdiqləyin. Bu dayanacağı dispetçer bağlayır.</string>
@@ -13,7 +13,7 @@
     <string name="seal_number_label">Plomb nömrəsi</string>
     <string name="seal_number_recorded">Saxlanılıb: %1$s</string>
     <string name="seal_number_missing">Plomb nömrəsi yoxdur</string>
-    <string name="seal_save">PLOMB NÖMRƏSİNİ SAXLA</string>
+    <string name="seal_save">Plomb nömrəsini saxla</string>
     <string name="seal_saved">Plomb nömrəsi saxlanıldı.</string>
     <string name="seal_photo_label">Plombun şəkli</string>
     <string name="seal_photo_missing">Şəkil yoxdur</string>
@@ -23,8 +23,8 @@
     <string name="seal_photo_rejected">Rədd edilib — yenidən yükləyin</string>
     <string name="seal_photo_unknown">Status məlum deyil</string>
     <string name="seal_photo_no_slot">Bu planda şəkil yeri yoxdur</string>
-    <string name="seal_photo_take">PLOMBUN ŞƏKLİNİ ÇƏK</string>
-    <string name="seal_photo_retake">ŞƏKLİ YENİDƏN YÜKLƏ</string>
+    <string name="seal_photo_take">Plombun şəklini çək</string>
+    <string name="seal_photo_retake">Şəkli yenidən yüklə</string>
     <string name="seal_photo_replace">Şəkli dəyiş</string>
     <string name="seal_complete">Plomb məlumatları tamamdır</string>
     <string name="error_seal_number_invalid">Sətir keçidi olmadan 1–100 simvolluq plomb nömrəsi daxil edin.</string>

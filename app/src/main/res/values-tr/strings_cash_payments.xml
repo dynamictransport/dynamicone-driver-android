@@ -33,8 +33,8 @@
     <string name="cash_signature_hint">Parayı alan kişi imzasını kutunun içine atar.</string>
     <string name="cash_signature_pad">İmza alanı</string>
     <string name="cash_signature_clear">Temizle</string>
-    <string name="cash_sign_action">PARAYI ALDIM</string>
-    <string name="cash_resend_action">TEKRAR GÖNDER</string>
+    <string name="cash_sign_action">Parayı aldım</string>
+    <string name="cash_resend_action">Tekrar gönder</string>
     <string name="cash_sign_needs">Devam etmek için beyanı işaretleyin ve imzalayın.</string>
     <string name="cash_sign_not_ready">Bu ödeme şu anda imzalanamıyor. Yenileyip tekrar deneyin.</string>
     <string name="cash_waiting_hint">Sunucu onaylamadan teslim tamamlanmış sayılmaz. Aynı istek yeniden gönderilir.</string>
@@ -48,7 +48,7 @@
     <string name="cash_failure_conflict">Ödeme bu arada değişti. Güncel durumu kontrol edip yeniden imzalayın.</string>
     <string name="cash_failure_rejected">Sunucu imzayı kabul etmedi. Yeniden imzalayın veya finansa başvurun.</string>
 
-    <string name="cash_open_receipt">İMZALI MAKBUZU AÇ</string>
+    <string name="cash_open_receipt">İmzalı makbuzu aç</string>
     <string name="cash_receipt_pending">İmzalı makbuz henüz hazır değil.</string>
     <string name="cash_receipt_missing">İmzalı makbuz bulunamadı.</string>
 </resources>

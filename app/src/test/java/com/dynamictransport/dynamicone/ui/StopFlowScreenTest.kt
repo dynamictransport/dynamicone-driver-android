@@ -1,5 +1,6 @@
 package com.dynamictransport.dynamicone.ui
 
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
@@ -30,6 +31,7 @@ import com.dynamictransport.dynamicone.domain.model.TripStop
 import com.dynamictransport.dynamicone.domain.model.TripWorkflow
 import com.dynamictransport.dynamicone.feature.common.ACTION_BAR_TAG
 import com.dynamictransport.dynamicone.feature.common.PRIMARY_ACTION_TAG
+import com.dynamictransport.dynamicone.feature.tripdetail.STOP_STEPPER_TAG
 import com.dynamictransport.dynamicone.feature.tripdetail.StopFlowScreen
 import com.dynamictransport.dynamicone.feature.tripdetail.StopFlowUiState
 import com.dynamictransport.dynamicone.testing.testAction
@@ -182,5 +184,22 @@ class StopFlowScreenTest {
         composeRule.onAllNodesWithTag(ACTION_BAR_TAG).assertCountEquals(0)
         composeRule.onNodeWithTag("tile_messages").performScrollTo().performClick()
         assertEquals(1, messagesOpened)
+    }
+
+    @Test
+    fun `the stepper above the stops says how many are behind the driver`() {
+        val stops = listOf(pickup.copy(status = StopStatus.COMPLETED), load.copy(status = StopStatus.EN_ROUTE), deliver)
+        show(state(testExecution(actions = emptyList(), documents = listOf(other)), stops = stops))
+
+        composeRule.onNodeWithTag(STOP_STEPPER_TAG).assertIsDisplayed().assertContentDescriptionEquals("Trip progress 1 / 3")
+        composeRule.onNodeWithTag("stop_current_s2").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a trip with one stop has no stepper`() {
+        show(state(testExecution(actions = listOf(completion), documents = listOf(other)), stops = listOf(pickup)))
+
+        composeRule.onNodeWithTag("stop_current_s1").assertIsDisplayed()
+        composeRule.onNodeWithTag(STOP_STEPPER_TAG).assertDoesNotExist()
     }
 }

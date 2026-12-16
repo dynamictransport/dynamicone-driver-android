@@ -278,11 +278,23 @@ fun TripSummaryCard(
             )
             StatusUiBadge(trip.toStatusUi())
         }
-        Text(
-            text = tripTitle(trip),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(vertical = 8.dp),
-        )
+        val ends = trip.routeEnds()
+        if (ends == null) {
+            Text(
+                text = trip.singleTitle(),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(vertical = 8.dp),
+            )
+        } else {
+            TripRouteLines(
+                start = ends.first,
+                end = ends.second,
+                ring = DriverTheme.colors.accent,
+                line = MaterialTheme.colorScheme.outline,
+                endMark = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(vertical = 10.dp),
+            )
+        }
         trip.nextStop?.takeIf { !trip.state.isTerminal }?.let { next ->
             MetaItem(Icons.Filled.Place, stringResource(R.string.trip_next_stop_value, next.name ?: stringResource(R.string.value_unknown)))
             if (next.coordinates == null) {
@@ -303,18 +315,6 @@ fun TripSummaryCard(
             Spacer(Modifier.size(8.dp))
             SyncStateBadge(trip.syncState)
         }
-    }
-}
-
-/** Planned route (first → last stop) when known; the Driver API list has no placeholder places. */
-@Composable
-private fun tripTitle(trip: Trip): String {
-    val start = trip.origin?.name ?: trip.pickupName
-    val end = trip.destination?.name ?: trip.deliveryName
-    return if (start != null && end != null && start != end) {
-        stringResource(R.string.trip_route, start, end)
-    } else {
-        start ?: end ?: trip.orderNumber ?: trip.tripNo
     }
 }
 

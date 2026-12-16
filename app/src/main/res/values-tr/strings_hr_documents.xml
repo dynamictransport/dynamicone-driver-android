@@ -43,7 +43,7 @@
     <string name="hr_signature_hint">İmzanızı kutunun içine çizin.</string>
     <string name="hr_signature_pad">İmza alanı</string>
     <string name="hr_signature_clear">Temizle</string>
-    <string name="hr_sign_action">İMZALA VE GÖNDER</string>
+    <string name="hr_sign_action">İmzala ve gönder</string>
     <string name="hr_sign_needs">Devam etmek için kutuyu işaretleyin ve imzalayın.</string>
 
     <string name="hr_signed_success">İmzanız kaydedildi.</string>
@@ -54,7 +54,7 @@
     <string name="hr_failure_language">Bu dil sürümü artık yok. Başka bir dil seçin.</string>
     <string name="hr_failure_rejected">Sunucu imzayı kabul etmedi. Yeniden imzalayın veya ofise başvurun.</string>
 
-    <string name="hr_open_receipt">İMZALI PDF\'İ AÇ</string>
+    <string name="hr_open_receipt">İmzalı PDF\'i aç</string>
     <string name="hr_receipt_pending">İmzalı PDF hazırlanıyor. Birkaç dakika sonra tekrar deneyin.</string>
 
     <plurals name="hr_banner_pending">

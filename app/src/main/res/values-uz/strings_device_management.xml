@@ -19,7 +19,7 @@
     <string name="mdm_enrol_title">Bu telefonni ulash</string>
     <string name="mdm_enrol_hint">Ofis sizga 8 belgili kod beradi.</string>
     <string name="mdm_enrol_code">Ofis bergan kod</string>
-    <string name="mdm_enrol_submit">ULASH</string>
+    <string name="mdm_enrol_submit">Ulash</string>
     <string name="mdm_check_in_now">Ofis bilan hozir bog‘lanish</string>
     <string name="mdm_accessibility_title">Ofisga teginish orqali yordam berishga ruxsat</string>
     <string name="mdm_accessibility_hint">Bu yoqilganda, siz rozi bo‘lgan seans davomida ofis siz uchun telefonga teginishi va yozishi mumkin. Boshqa paytda u hech narsa qilmaydi.</string>
@@ -33,7 +33,7 @@
     <string name="mdm_channel_sync">Ofis bilan aloqa</string>
     <string name="mdm_ring_title">Ofis bu telefonni qidirmoqda</string>
     <string name="mdm_ring_body">Ovozni to‘xtatish uchun bosing.</string>
-    <string name="mdm_ring_stop">TO‘XTATISH</string>
+    <string name="mdm_ring_stop">To‘xtatish</string>
     <string name="mdm_message_default_title">Ofisdan xabar</string>
     <string name="mdm_sync_notification">Ofis bilan bog‘lanilmoqda…</string>
     <string name="mdm_admin_description">Ofisga bu kompaniya telefonini qulflash va tiklash imkonini beradi.</string>
@@ -44,11 +44,11 @@
     <string name="remote_session_request_title_office">Ofis ekraningizni ko‘rmoqchi</string>
     <string name="remote_session_request_notification">Javob berish uchun bosing.</string>
     <string name="remote_session_request_body">Agar rozi bo‘lsangiz, siz to‘xtatmaguningizcha ofis bu ekrandagi hamma narsani ko‘radi. Istalgan vaqtda bildirishnomadan to‘xtatishingiz mumkin.</string>
-    <string name="remote_session_accept">ROZIMAN</string>
+    <string name="remote_session_accept">Roziman</string>
     <string name="remote_session_decline">Rad etish</string>
     <string name="remote_session_active_title">Ofis ekraningizni ko‘rmoqda</string>
     <string name="remote_session_active_body">Tugatish uchun To‘xtatish tugmasini bosing.</string>
-    <string name="remote_session_stop">TO‘XTATISH</string>
+    <string name="remote_session_stop">To‘xtatish</string>
     <string name="remote_control_service_label">DynamicONE masofaviy yordam</string>
     <string name="remote_control_service_description">Ofis sizga yordam berayotganda bu kompaniya telefoniga teginish, surish va yozish imkonini beradi. Faqat siz rozi bo‘lgan ekranni ko‘rsatish seansida ishlaydi va boshqa paytda hech narsani o‘qimaydi.</string>
 </resources>

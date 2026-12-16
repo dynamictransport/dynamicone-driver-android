@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simple stop flow: stops with their photos and one "done" button (docs/32). -->
 <resources>
-    <string name="stop_flow_done">ГАТОВА</string>
-    <string name="stop_flow_take_photo">ФОТА: %1$s</string>
+    <string name="stop_flow_done">Гатова</string>
+    <string name="stop_flow_take_photo">Фота: %1$s</string>
     <string name="stop_flow_photos_title">Фота на гэтым пункце</string>
     <string name="stop_flow_hint_interchange">Квітанцыя або interchange, выдадзеныя тэрміналам</string>
     <string name="stop_flow_hint_cmr">Падпісаная CMR з датай і часам</string>
@@ -11,6 +11,6 @@
     <string name="stop_flow_other_add">Дадаць іншы дакумент</string>
     <string name="stop_flow_photo_sent">Фота адпраўлена, чакае праверкі.</string>
     <string name="stop_flow_stop_done">Пункт завершаны.</string>
-    <string name="stop_flow_now">ЗАРАЗ</string>
+    <string name="stop_flow_now">Зараз</string>
     <string name="stop_flow_write_office">Напісаць у офіс</string>
 </resources>

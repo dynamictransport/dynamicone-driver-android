@@ -7,10 +7,10 @@
 
     <!-- Office attendance (NFC) -->
     <string name="attendance_title">Attendance</string>
-    <string name="attendance_action_start">START WORK</string>
-    <string name="attendance_action_end">END WORK</string>
-    <string name="attendance_cancel_scan">STOP SCANNING</string>
-    <string name="attendance_open_nfc_settings">TURN ON NFC</string>
+    <string name="attendance_action_start">Start work</string>
+    <string name="attendance_action_end">End work</string>
+    <string name="attendance_cancel_scan">Stop scanning</string>
+    <string name="attendance_open_nfc_settings">Turn on NFC</string>
     <string name="attendance_state_in">You are at work</string>
     <string name="attendance_state_out">You are not at work</string>
     <string name="attendance_since">Checked in %1$s · %2$s</string>

@@ -108,7 +108,7 @@ class AttendanceScreensTest {
 
         composeRule.onNodeWithTag("attendance_checked_out").assertIsDisplayed()
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG)
-            .assertTextContains("START WORK")
+            .assertTextContains("Start work")
             .assertHeightIsAtLeast(64.dp)
             .performClick()
 
@@ -153,7 +153,7 @@ class AttendanceScreensTest {
 
         composeRule.onNodeWithTag("attendance_checked_in").assertIsDisplayed()
         composeRule.onNodeWithText("Checked in 05:50 · 2 h 10 min").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("END WORK")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("End work")
         composeRule.onNodeWithTag("attendance_today").performScrollTo()
         composeRule.onNodeWithText("Check-in 05:50").assertIsDisplayed()
     }
@@ -164,7 +164,7 @@ class AttendanceScreensTest {
 
         composeRule.onNodeWithTag("attendance_scanning").assertIsDisplayed()
         composeRule.onNodeWithText("Scan the check-out tag").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("STOP SCANNING").performClick()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Stop scanning").performClick()
 
         assertEquals(1, cancels)
         assertEquals(0, primaryActions)
@@ -183,7 +183,7 @@ class AttendanceScreensTest {
         setScreen(AttendanceUiState(loading = false, situation = situation(checkedIn = false), nfc = NfcAvailability.DISABLED))
 
         composeRule.onNodeWithTag("attendance_nfc_disabled").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("TURN ON NFC").performClick()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Turn on NFC").performClick()
 
         assertEquals(1, nfcSettings)
         assertEquals(0, primaryActions)
@@ -258,7 +258,7 @@ class AttendanceScreensTest {
         setScreen(AttendanceUiState(loading = false, situation = situation(checkedIn = false)))
 
         composeRule.onNodeWithText("Mesaide değilsiniz").assertIsDisplayed()
-        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("MESAİ BAŞLAT")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Mesai başlat")
     }
 
     @Test

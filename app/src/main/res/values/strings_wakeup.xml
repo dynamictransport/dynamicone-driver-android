@@ -11,7 +11,7 @@
     <string name="wake_up_reason_trip_changed">Your trip has changed.</string>
     <string name="wake_up_reason_other">The office needs you now.</string>
     <string name="wake_up_trip">Trip %1$s</string>
-    <string name="wake_up_acknowledge">I\'M AWAKE</string>
+    <string name="wake_up_acknowledge">I\'m awake</string>
     <string name="wake_up_office">The office</string>
     <string name="wake_up_home_ringing">%1$s is calling you</string>
     <string name="wake_up_home_acknowledged_pending">%1$s called · %2$s · answer waiting to be sent</string>
@@ -22,5 +22,5 @@
     <string name="wake_up_permission_full_screen">Wake-up calls cannot open over the lock screen.</string>
     <string name="wake_up_permission_battery">Wake-up calls may arrive late: battery optimisation limits the app.</string>
     <string name="wake_up_permission_dnd">Wake-up calls stay silent while Do Not Disturb is set to total silence.</string>
-    <string name="wake_up_permission_open">ALLOW</string>
+    <string name="wake_up_permission_open">Allow</string>
 </resources>

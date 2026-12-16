@@ -5,7 +5,7 @@
         <item quantity="other">Avval %d ta majburiy hujjatni yuboring</item>
     </plurals>
     <string name="exec_blocked_generic">Avval majburiy hujjatlarni yuboring.</string>
-    <string name="exec_upload_documents">HUJJATLARNI YUBORISH</string>
+    <string name="exec_upload_documents">Hujjatlarni yuborish</string>
     <string name="required_documents_title">Keyingi qadamdan oldin kerak</string>
     <string name="required_documents_upload">Yuborish</string>
     <string name="error_documents_required">Avval majburiy hujjatlarni yuboring. Qadam qayd etilmadi.</string>

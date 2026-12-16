@@ -20,7 +20,7 @@
     <string name="mdm_enrol_title">Bu telefonu bağla</string>
     <string name="mdm_enrol_hint">Ofis sana 8 karakterlik bir kod verir.</string>
     <string name="mdm_enrol_code">Ofisin verdiği kod</string>
-    <string name="mdm_enrol_submit">BAĞLA</string>
+    <string name="mdm_enrol_submit">Bağla</string>
     <string name="mdm_check_in_now">Ofisle şimdi bağlan</string>
     <string name="mdm_accessibility_title">Ofis dokunarak yardım edebilsin</string>
     <string name="mdm_accessibility_hint">Bu açıkken ofis, senin kabul ettiğin bir oturumda telefona senin yerine dokunabilir ve yazabilir. Başka zaman hiçbir şey yapmaz.</string>
@@ -34,7 +34,7 @@
     <string name="mdm_channel_sync">Ofisle bağlantı</string>
     <string name="mdm_ring_title">Ofis bu telefonu arıyor</string>
     <string name="mdm_ring_body">Sesi durdurmak için dokun.</string>
-    <string name="mdm_ring_stop">DURDUR</string>
+    <string name="mdm_ring_stop">Durdur</string>
     <string name="mdm_message_default_title">Ofisten mesaj</string>
     <string name="mdm_sync_notification">Ofisle bağlantı kuruluyor…</string>
     <string name="mdm_admin_description">Ofisin bu şirket telefonunu kilitlemesine ve sıfırlamasına izin verir.</string>
@@ -45,11 +45,11 @@
     <string name="remote_session_request_title_office">Ofis ekranını görmek istiyor</string>
     <string name="remote_session_request_notification">Cevaplamak için dokun.</string>
     <string name="remote_session_request_body">Kabul edersen ofis, sen durdurana kadar bu ekrandaki her şeyi görür. İstediğin an bildirimden durdurabilirsin.</string>
-    <string name="remote_session_accept">KABUL ET</string>
+    <string name="remote_session_accept">Kabul et</string>
     <string name="remote_session_decline">Reddet</string>
     <string name="remote_session_active_title">Ofis ekranınızı görüyor</string>
     <string name="remote_session_active_body">Bitirmek için Durdur\'a dokun.</string>
-    <string name="remote_session_stop">DURDUR</string>
+    <string name="remote_session_stop">Durdur</string>
     <string name="remote_control_service_label">DynamicONE uzaktan yardım</string>
     <string name="remote_control_service_description">Ofis sana yardım ederken bu şirket telefonuna dokunabilmesini, kaydırabilmesini ve yazabilmesini sağlar. Yalnızca senin kabul ettiğin ekran paylaşımı sırasında çalışır, başka zaman hiçbir şey okumaz.</string>
 </resources>

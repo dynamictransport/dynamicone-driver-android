@@ -10,7 +10,7 @@
     <string name="wake_up_reason_trip_changed">Reysin dəyişib.</string>
     <string name="wake_up_reason_other">Ofisin indi sənə ehtiyacı var.</string>
     <string name="wake_up_trip">Reys %1$s</string>
-    <string name="wake_up_acknowledge">OYANMIŞAM</string>
+    <string name="wake_up_acknowledge">Oyanmışam</string>
     <string name="wake_up_office">Ofis</string>
     <string name="wake_up_home_ringing">%1$s sənə zəng edir</string>
     <string name="wake_up_home_acknowledged_pending">%1$s zəng etdi · %2$s · cavab göndərilməyi gözləyir</string>
@@ -21,5 +21,5 @@
     <string name="wake_up_permission_full_screen">Oyatma zəngləri kilid ekranının üstündə açıla bilmir.</string>
     <string name="wake_up_permission_battery">Oyatma zəngləri gecikə bilər: batareya optimallaşdırması tətbiqi məhdudlaşdırır.</string>
     <string name="wake_up_permission_dnd">“Narahat etməyin” tam səssiz rejimdə olanda oyatma zəngləri səslənmir.</string>
-    <string name="wake_up_permission_open">İCAZƏ VER</string>
+    <string name="wake_up_permission_open">İcazə ver</string>
 </resources>

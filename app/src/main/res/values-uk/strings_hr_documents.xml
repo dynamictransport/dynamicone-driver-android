@@ -38,7 +38,7 @@
     <string name="hr_signature_hint">Намалюйте підпис у рамці.</string>
     <string name="hr_signature_pad">Поле підпису</string>
     <string name="hr_signature_clear">Очистити</string>
-    <string name="hr_sign_action">ПІДПИСАТИ Й НАДІСЛАТИ</string>
+    <string name="hr_sign_action">Підписати й надіслати</string>
     <string name="hr_sign_needs">Позначте поле й підпишіть, щоб продовжити.</string>
     <string name="hr_signed_success">Ваш підпис збережено.</string>
     <string name="hr_saved_offline">Збережено в телефоні. Буде надіслано автоматично, коли з’явиться інтернет.</string>
@@ -47,7 +47,7 @@
     <string name="hr_failure_signature">Підпис не прийнято. Підпишіть знову.</string>
     <string name="hr_failure_language">Ця мовна версія більше недоступна. Виберіть іншу мову.</string>
     <string name="hr_failure_rejected">Сервер не прийняв підпис. Підпишіть знову або зверніться до офісу.</string>
-    <string name="hr_open_receipt">ВІДКРИТИ ПІДПИСАНИЙ PDF</string>
+    <string name="hr_open_receipt">Відкрити підписаний PDF</string>
     <string name="hr_receipt_pending">Підписаний PDF готується. Спробуйте за кілька хвилин.</string>
     <plurals name="hr_banner_pending">
         <item quantity="one">%1$d документ чекає на ваш підпис</item>

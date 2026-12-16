@@ -29,8 +29,8 @@
     <string name="cash_signature_hint">Pulu alan şəxs xanada imza atır.</string>
     <string name="cash_signature_pad">İmza xanası</string>
     <string name="cash_signature_clear">Təmizlə</string>
-    <string name="cash_sign_action">PULU ALDIM</string>
-    <string name="cash_resend_action">YENİDƏN GÖNDƏR</string>
+    <string name="cash_sign_action">Pulu aldım</string>
+    <string name="cash_resend_action">Yenidən göndər</string>
     <string name="cash_sign_needs">Davam etmək üçün bəyannaməni işarələyin və imzalayın.</string>
     <string name="cash_sign_not_ready">Bu ödənişi hazırda imzalamaq olmaz. Yeniləyin və yenidən cəhd edin.</string>
     <string name="cash_waiting_hint">Server təsdiqləyənə qədər tamamlanmış sayılmır. Eyni sorğu yenidən göndərilir.</string>
@@ -42,7 +42,7 @@
     <string name="cash_failure_employee_inactive">Alan şəxs aktiv işçi deyil. Zəhmət olmasa, maliyyə şöbəsi ilə əlaqə saxlayın.</string>
     <string name="cash_failure_conflict">Ödəniş bu arada dəyişib. Cari vəziyyəti yoxlayın və yenidən imzalayın.</string>
     <string name="cash_failure_rejected">Server imzanı qəbul etmədi. Yenidən imzalayın və ya maliyyə şöbəsi ilə əlaqə saxlayın.</string>
-    <string name="cash_open_receipt">İMZALANMIŞ QƏBZİ AÇ</string>
+    <string name="cash_open_receipt">İmzalanmış qəbzi aç</string>
     <string name="cash_receipt_pending">İmzalanmış qəbz hələ hazır deyil.</string>
     <string name="cash_receipt_missing">İmzalanmış qəbz tapılmadı.</string>
 </resources>

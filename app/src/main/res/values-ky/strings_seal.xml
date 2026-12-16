@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Export loading: seal number and seal photo per container (docs/27, backend TH-2026-0519). -->
 <resources>
-    <string name="exec_confirm_loading">ЖҮКТӨӨ БҮТТҮ</string>
-    <string name="exec_record_seal">ПЛОМБА НОМЕРИН САКТОО</string>
+    <string name="exec_confirm_loading">Жүктөө бүттү</string>
+    <string name="exec_record_seal">Пломба номерин сактоо</string>
     <string name="receipt_confirm_loading">Жүктөө ырасталды</string>
     <string name="receipt_record_seal">Пломба номери катталды</string>
     <string name="seal_loading_hint">Жүктөө чындап бүткөндө ырастаңыз. Бул пунктту логист жабат.</string>
@@ -14,7 +14,7 @@
     <string name="seal_number_label">Пломба номери</string>
     <string name="seal_number_recorded">Сакталды: %1$s</string>
     <string name="seal_number_missing">Пломба номери жок</string>
-    <string name="seal_save">ПЛОМБА НОМЕРИН САКТОО</string>
+    <string name="seal_save">Пломба номерин сактоо</string>
     <string name="seal_saved">Пломба номери сакталды.</string>
     <string name="seal_photo_label">Пломбанын сүрөтү</string>
     <string name="seal_photo_missing">Сүрөт жок</string>
@@ -24,8 +24,8 @@
     <string name="seal_photo_rejected">Четке кагылды — кайра жүктөңүз</string>
     <string name="seal_photo_unknown">Абалы белгисиз</string>
     <string name="seal_photo_no_slot">Бул планда сүрөт үчүн орун жок</string>
-    <string name="seal_photo_take">ПЛОМБАНЫ СҮРӨТКӨ ТАРТУУ</string>
-    <string name="seal_photo_retake">СҮРӨТТҮ КАЙРА ЖҮКТӨӨ</string>
+    <string name="seal_photo_take">Пломбаны сүрөткө тартуу</string>
+    <string name="seal_photo_retake">Сүрөттү кайра жүктөө</string>
     <string name="seal_photo_replace">Сүрөттү алмаштыруу</string>
     <string name="seal_complete">Пломба маалыматы толук</string>
     <string name="error_seal_number_invalid">Пломба номерин 1ден 100гө чейинки белги менен, сап которбой жазыңыз.</string>

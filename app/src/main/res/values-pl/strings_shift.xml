@@ -11,7 +11,7 @@
     <string name="rest_alarm_body_ended">Twój odpoczynek dzienny zakończył się o %1$s. Możesz rozpocząć zmianę.</string>
     <string name="rest_alarm_test_title">Alarm testowy</string>
     <string name="rest_alarm_test_body">Tak brzmi budzik.</string>
-    <string name="rest_alarm_start_shift">ROZPOCZNIJ ZMIANĘ</string>
+    <string name="rest_alarm_start_shift">Rozpocznij zmianę</string>
     <string name="rest_alarm_snooze">Drzemka 10 min</string>
     <string name="rest_alarm_stop">Wyłącz alarm</string>
 
@@ -30,7 +30,7 @@
     <string name="rest_alarm_permission_full_screen">Pełny ekran na ekranie blokady</string>
     <string name="rest_alarm_permission_on">Włączone</string>
     <string name="rest_alarm_permission_off">Wyłączone – alarm może się spóźnić lub być cichy</string>
-    <string name="rest_alarm_permission_open">WŁĄCZ</string>
+    <string name="rest_alarm_permission_open">Włącz</string>
     <string name="rest_alarm_settings_dnd">Tryb Nie przeszkadzać może wyciszyć alarm. Zezwól na alarmy w ustawieniach trybu Nie przeszkadzać.</string>
     <string name="rest_alarm_try">Wypróbuj alarm</string>
 
@@ -71,7 +71,7 @@
     <string name="start_shift_rest_title">Odpoczynek jeszcze się nie skończył</string>
     <string name="start_shift_rest_body">Według tachografu Twój odpoczynek dzienny kończy się o %1$s (pozostało %2$s).</string>
     <string name="start_shift_rest_note">Jeśli zaczniesz teraz, biuro zobaczy, że zmiana zaczęła się przed końcem odpoczynku.</string>
-    <string name="start_shift_rest_confirm">ZACZNIJ MIMO TO</string>
+    <string name="start_shift_rest_confirm">Zacznij mimo to</string>
     <string name="start_shift_rest_wait">Poczekaj</string>
     <string name="start_shift_scan_title">Zeskanuj tag pojazdu</string>
     <string name="start_shift_scan_body">Podejdź do ciężarówki i przyłóż tył telefonu do tagu DynamicONE na pojeździe.</string>
@@ -86,12 +86,12 @@
     <string name="start_shift_vehicle_manual">Tag nie został zeskanowany: biuro sprawdzi pojazd.</string>
     <string name="start_shift_trailer">Naczepa: %1$s</string>
     <string name="start_shift_other_vehicle">To nie jest Twój zaplanowany pojazd (%1$s). Planista to zobaczy.</string>
-    <string name="start_shift_begin_check">ROZPOCZNIJ KONTROLĘ</string>
+    <string name="start_shift_begin_check">Rozpocznij kontrolę</string>
     <string name="start_shift_rescan">Zeskanuj inny tag</string>
     <string name="check_progress">Punkt %1$d z %2$d</string>
     <string name="check_ok">OK</string>
-    <string name="check_defect">PROBLEM</string>
-    <string name="check_not_applicable">NIE DOTYCZY</string>
+    <string name="check_defect">Problem</string>
+    <string name="check_not_applicable">Nie dotyczy</string>
     <string name="check_answer_ok">OK</string>
     <string name="check_answer_defect">Problem</string>
     <string name="check_answer_not_applicable">Nie dotyczy</string>
@@ -100,7 +100,7 @@
     <string name="check_take_photo">Zrób zdjęcie</string>
     <string name="check_photo_remove">Usuń zdjęcie</string>
     <string name="check_note_optional">Krótka notatka (opcjonalnie)</string>
-    <string name="check_defect_done">DALEJ</string>
+    <string name="check_defect_done">Dalej</string>
     <string name="check_no_defect_after_all">Jednak bez problemu</string>
     <string name="check_photo_required">Najpierw zrób zdjęcie problemu.</string>
     <string name="check_photo_failed">Nie udało się zapisać zdjęcia. Zrób je ponownie.</string>
@@ -134,8 +134,8 @@
     <string name="check_edit">Zmień</string>
     <string name="check_summary_defects_note">Problemy nie blokują zmiany: biuro otrzyma je ze zdjęciami i zdecyduje o pojeździe.</string>
     <string name="start_shift_summary_rest">Rozpoczęto przed końcem odpoczynku</string>
-    <string name="start_shift_submit">WYŚLIJ KONTROLĘ I ROZPOCZNIJ ZMIANĘ</string>
-    <string name="start_shift_start_over">ZACZNIJ OD NOWA</string>
+    <string name="start_shift_submit">Wyślij kontrolę i rozpocznij zmianę</string>
+    <string name="start_shift_start_over">Zacznij od nowa</string>
     <string name="start_shift_recorded">Zmiana rozpoczęta</string>
     <string name="start_shift_saved">Zapisano na tym telefonie</string>
     <string name="start_shift_saved_body">Zmiana i kontrola zostaną wysłane automatycznie, gdy wróci internet.</string>

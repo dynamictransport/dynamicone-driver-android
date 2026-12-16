@@ -7,7 +7,7 @@
     <string name="trailer_search">Davlat raqami bo‘yicha qidirish</string>
     <string name="trailer_search_clear">Qidiruvni tozalash</string>
     <string name="trailer_no_match">Qidiruvga mos tirkama yo‘q.</string>
-    <string name="trailer_confirm">TIRKAMANI TASDIQLASH</string>
+    <string name="trailer_confirm">Tirkamani tasdiqlash</string>
     <string name="trailer_confirmed_banner">Tasdiqlangan: %1$s</string>
     <string name="trailer_confirmed_banner_at">Tasdiqlangan: %1$s · %2$s</string>
     <string name="trailer_confirmed_label">Tirkama (tasdiqlangan)</string>
@@ -16,5 +16,5 @@
     <string name="trailer_none_title">Ro‘yxatda faol tirkama yo‘q</string>
     <string name="trailer_none_body">Ofisga qo‘ng‘iroq qiling. Ilova tirkama qo‘sha olmaydi.</string>
     <string name="trailer_required_hint">Boshlashdan oldin mashinangizdagi tirkamani tasdiqlang.</string>
-    <string name="trailer_select_action">TIRKAMANI TANLASH</string>
+    <string name="trailer_select_action">Tirkamani tanlash</string>
 </resources>

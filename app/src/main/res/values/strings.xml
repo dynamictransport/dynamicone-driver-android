@@ -5,6 +5,7 @@
     <string name="trip_route" translatable="false">%1$s → %2$s</string>
     <string name="counter_of" translatable="false">%1$d / %2$d</string>
     <string name="value_separator" translatable="false">%1$s · %2$s</string>
+    <string name="value_fraction" translatable="false">%1$d / %2$d</string>
     <string name="value_unknown" translatable="false">—</string>
     <string name="login_language" translatable="false">Language / Dil / Język / Язык</string>
     <string name="language_en" translatable="false">English</string>
@@ -80,21 +81,21 @@
     <string name="action_blocked">This step is not possible right now. Contact your planner.</string>
 
     <!-- Actions -->
-    <string name="action_start_shift">START SHIFT</string>
-    <string name="action_end_shift">END SHIFT</string>
-    <string name="action_review_new_trip">VIEW AND ACCEPT TRIP</string>
-    <string name="action_accept_trip">ACCEPT TRIP</string>
-    <string name="action_reject_trip">REJECT</string>
-    <string name="action_start_trip">START TRIP</string>
-    <string name="action_arrive_pickup">ARRIVED AT PICKUP</string>
-    <string name="action_complete_pickup">LOADING COMPLETED</string>
-    <string name="action_start_delivery_leg">DEPARTED FOR DELIVERY</string>
-    <string name="action_arrive_delivery">ARRIVED AT DELIVERY</string>
-    <string name="action_complete_delivery">DELIVERY COMPLETED</string>
-    <string name="action_finish_trip">FINISH TRIP</string>
-    <string name="action_start_break">START BREAK</string>
-    <string name="action_end_break">END BREAK</string>
-    <string name="action_unknown">UNAVAILABLE</string>
+    <string name="action_start_shift">Start shift</string>
+    <string name="action_end_shift">End shift</string>
+    <string name="action_review_new_trip">View and accept trip</string>
+    <string name="action_accept_trip">Accept trip</string>
+    <string name="action_reject_trip">Reject</string>
+    <string name="action_start_trip">Start trip</string>
+    <string name="action_arrive_pickup">Arrived at pickup</string>
+    <string name="action_complete_pickup">Loading completed</string>
+    <string name="action_start_delivery_leg">Departed for delivery</string>
+    <string name="action_arrive_delivery">Arrived at delivery</string>
+    <string name="action_complete_delivery">Delivery completed</string>
+    <string name="action_finish_trip">Finish trip</string>
+    <string name="action_start_break">Start break</string>
+    <string name="action_end_break">End break</string>
+    <string name="action_unknown">Unavailable</string>
 
     <!-- Trip states -->
     <string name="trip_state_assigned">New</string>
@@ -170,7 +171,7 @@
     <string name="reject_reason_other">Other</string>
     <string name="reject_note_required">Short explanation (required)</string>
     <string name="reject_note_optional">Note (optional)</string>
-    <string name="reject_confirm">REJECT TRIP</string>
+    <string name="reject_confirm">Reject trip</string>
 
     <!-- Shift -->
     <string name="shift_title">Shift</string>
@@ -194,7 +195,7 @@
     <string name="documents_title">Trip documents</string>
     <string name="documents_no_trip_title">No active trip</string>
     <string name="documents_no_trip_body">Documents are added to an accepted, running or completed trip. Completed trips are opened from Trips.</string>
-    <string name="documents_take_photo">TAKE PHOTO · %1$s</string>
+    <string name="documents_take_photo">Take photo · %1$s</string>
     <string name="documents_pick_gallery">Choose from gallery</string>
     <string name="documents_selected">Selected</string>
     <string name="documents_saved">Photo saved. It will be sent automatically.</string>
@@ -238,10 +239,10 @@
     <string name="incident_category_customer">Customer problem</string>
     <string name="incident_category_other">Other</string>
     <string name="incident_note">Note (optional)</string>
-    <string name="incident_submit">SEND REPORT</string>
+    <string name="incident_submit">Send report</string>
     <string name="incident_done_title">Report saved</string>
     <string name="incident_done_body">It is sent now, or automatically as soon as internet is back.</string>
-    <string name="incident_back_home">BACK TO HOME</string>
+    <string name="incident_back_home">Back to home</string>
 
     <!-- Login -->
     <string name="login_welcome">Welcome</string>
@@ -249,7 +250,7 @@
     <string name="login_password">Password</string>
     <string name="login_show_password">Show password</string>
     <string name="login_hide_password">Hide password</string>
-    <string name="login_submit">SIGN IN</string>
+    <string name="login_submit">Sign in</string>
     <string name="login_support">Support</string>
     <string name="login_support_body">Problems signing in? Contact your planner or the Dynamic Transport office.</string>
     <string name="login_error_empty">Enter username and password.</string>
@@ -272,7 +273,7 @@
     <string name="password_current">Current password</string>
     <string name="password_new">New password</string>
     <string name="password_confirm">Repeat new password</string>
-    <string name="password_change_submit">CHANGE PASSWORD</string>
+    <string name="password_change_submit">Change password</string>
     <string name="password_error_empty">Fill in all fields.</string>
     <string name="password_error_mismatch">The new passwords do not match.</string>
     <string name="password_error_rejected">The password was not accepted. Check the current password and the password rules.</string>
@@ -319,7 +320,7 @@
     <string name="documents_open_unavailable">No app found to open this document.</string>
     <!-- Document scanner -->
     <string name="scan_close">Close</string>
-    <string name="scan_capture">TAKE PHOTO</string>
+    <string name="scan_capture">Take photo</string>
     <string name="scan_auto_hint">The photo is taken automatically when the frame turns green. If it is not, get the whole document in the picture and press the button.</string>
     <string name="scan_camera_starting">Starting the camera…</string>
     <string name="scan_capturing">Hold still — taking the photo…</string>
@@ -330,13 +331,13 @@
     <string name="scan_processing">Checking the photo…</string>
     <string name="scan_review_accepted">Readable. Check that all text is sharp before you use it.</string>
     <string name="scan_review_rejected">Photo not accepted</string>
-    <string name="scan_use">USE THIS PHOTO</string>
-    <string name="scan_retake">TAKE AGAIN</string>
+    <string name="scan_use">Use this photo</string>
+    <string name="scan_retake">Take again</string>
     <string name="scan_retake_secondary">Take again</string>
     <string name="scan_permission_title">Camera access needed</string>
     <string name="scan_permission_body">Documents are photographed in the app so their readability can be checked.</string>
-    <string name="scan_permission_allow">ALLOW CAMERA</string>
-    <string name="scan_permission_settings">OPEN SETTINGS</string>
+    <string name="scan_permission_allow">Allow camera</string>
+    <string name="scan_permission_settings">Open settings</string>
     <string name="scan_issue_no_document">Place the whole document on a dark surface inside the frame.</string>
     <string name="scan_issue_cut_off">Move back a little — all four corners must be visible.</string>
     <string name="scan_issue_too_far">Move closer to the document.</string>
@@ -350,20 +351,20 @@
 
     <!-- Driver App operations (TH-2026-0439) -->
     <string name="stop_sequence_label" translatable="false">%1$d. %2$s · %3$s</string>
-    <string name="action_continue_trip">CONTINUE TRIP</string>
-    <string name="exec_start">I STARTED THE TRIP</string>
-    <string name="exec_pickup_full">I PICKED UP THE FULL CONTAINER</string>
-    <string name="exec_pickup_empty">I PICKED UP THE EMPTY CONTAINER</string>
-    <string name="exec_pickup">I PICKED UP THE CONTAINER</string>
-    <string name="exec_load_done">CONTAINER LOADING COMPLETED</string>
-    <string name="exec_unload_done">CONTAINER UNLOADING COMPLETED</string>
-    <string name="exec_empty_return">I RETURNED THE EMPTY CONTAINER</string>
-    <string name="exec_deliver_full">I DELIVERED THE FULL CONTAINER</string>
-    <string name="exec_deliver_empty">I DELIVERED THE EMPTY CONTAINER</string>
-    <string name="exec_deliver">I DELIVERED THE CONTAINER</string>
-    <string name="exec_stop_done">STOP COMPLETED</string>
-    <string name="exec_rest">REPORT A BREAK</string>
-    <string name="exec_problem">REPORT A PROBLEM</string>
+    <string name="action_continue_trip">Continue trip</string>
+    <string name="exec_start">I started the trip</string>
+    <string name="exec_pickup_full">I picked up the full container</string>
+    <string name="exec_pickup_empty">I picked up the empty container</string>
+    <string name="exec_pickup">I picked up the container</string>
+    <string name="exec_load_done">Container loading completed</string>
+    <string name="exec_unload_done">Container unloading completed</string>
+    <string name="exec_empty_return">I returned the empty container</string>
+    <string name="exec_deliver_full">I delivered the full container</string>
+    <string name="exec_deliver_empty">I delivered the empty container</string>
+    <string name="exec_deliver">I delivered the container</string>
+    <string name="exec_stop_done">Stop completed</string>
+    <string name="exec_rest">Report a break</string>
+    <string name="exec_problem">Report a problem</string>
     <string name="exec_recorded">Recorded by the server.</string>
     <string name="exec_context_container">Container %1$s</string>
     <string name="exec_plan_loading">Loading the next steps…</string>
@@ -375,7 +376,7 @@
     <string name="pending_state_unknown">Connection lost — it is not known whether the server recorded it.</string>
     <string name="pending_state_not_sent">Not sent.</string>
     <string name="pending_state_recorded">Sent</string>
-    <string name="pending_resend">SEND THE SAME ACTION AGAIN</string>
+    <string name="pending_resend">Send the same action again</string>
     <string name="pending_discard">Discard and reload the plan</string>
     <string name="receipts_title">Recorded actions</string>
     <string name="receipt_received">Server record: %1$s</string>

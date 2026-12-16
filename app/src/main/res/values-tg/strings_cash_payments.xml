@@ -30,8 +30,8 @@
     <string name="cash_signature_hint">Шахси гирандаи пул дар чорчӯба имзо мекунад.</string>
     <string name="cash_signature_pad">Ҷои имзо</string>
     <string name="cash_signature_clear">Пок кардан</string>
-    <string name="cash_sign_action">ПУЛРО ГИРИФТАМ</string>
-    <string name="cash_resend_action">АЗ НАВ ФИРИСТОДАН</string>
+    <string name="cash_sign_action">Пулро гирифтам</string>
+    <string name="cash_resend_action">Аз нав фиристодан</string>
     <string name="cash_sign_needs">Барои идома изҳоротро қайд кунед ва имзо гузоред.</string>
     <string name="cash_sign_not_ready">Ин пардохтро ҳоло имзо кардан мумкин нест. Навсозӣ кунед ва боз кӯшиш кунед.</string>
     <string name="cash_waiting_hint">То тасдиқи сервер анҷом наёфтааст. Ҳамон дархост аз нав фиристода мешавад.</string>
@@ -43,7 +43,7 @@
     <string name="cash_failure_employee_inactive">Гиранда корманди фаъол нест. Лутфан бо шуъбаи молия тамос гиред.</string>
     <string name="cash_failure_conflict">Пардохт дар ин миён тағйир ёфт. Ҳолати ҷориро санҷед ва аз нав имзо кунед.</string>
     <string name="cash_failure_rejected">Сервер имзоро қабул накард. Аз нав имзо кунед ё бо шуъбаи молия тамос гиред.</string>
-    <string name="cash_open_receipt">КУШОДАНИ КВИТАНСИЯИ ИМЗОШУДА</string>
+    <string name="cash_open_receipt">Кушодани квитансияи имзошуда</string>
     <string name="cash_receipt_pending">Квитансияи имзошуда ҳанӯз дастрас нест.</string>
     <string name="cash_receipt_missing">Квитансияи имзошуда ёфт нашуд.</string>
 </resources>

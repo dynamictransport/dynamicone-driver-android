@@ -11,7 +11,7 @@
     <string name="rest_alarm_body_ended">Günlük dinlenmen bitti (%1$s). Mesaiye başlayabilirsin.</string>
     <string name="rest_alarm_test_title">Deneme alarmı</string>
     <string name="rest_alarm_test_body">Uyandırma alarmı böyle çalar.</string>
-    <string name="rest_alarm_start_shift">MESAİ BAŞLAT</string>
+    <string name="rest_alarm_start_shift">Mesai başlat</string>
     <string name="rest_alarm_snooze">10 dk ertele</string>
     <string name="rest_alarm_stop">Alarmı kapat</string>
 
@@ -30,7 +30,7 @@
     <string name="rest_alarm_permission_full_screen">Kilit ekranında tam ekran</string>
     <string name="rest_alarm_permission_on">Açık</string>
     <string name="rest_alarm_permission_off">Kapalı – alarm gecikebilir veya sessiz kalabilir</string>
-    <string name="rest_alarm_permission_open">AÇ</string>
+    <string name="rest_alarm_permission_open">Aç</string>
     <string name="rest_alarm_settings_dnd">Rahatsız Etmeyin modu alarmı susturabilir. Rahatsız Etmeyin ayarlarında alarmlara izin ver.</string>
     <string name="rest_alarm_try">Alarmı dene</string>
 
@@ -71,7 +71,7 @@
     <string name="start_shift_rest_title">Dinlenmen henüz bitmedi</string>
     <string name="start_shift_rest_body">Takografa göre günlük dinlenmenin bitişi: %1$s (%2$s kaldı).</string>
     <string name="start_shift_rest_note">Şimdi başlarsan ofis, mesainin dinlenme bitmeden başladığını görür.</string>
-    <string name="start_shift_rest_confirm">YİNE DE BAŞLA</string>
+    <string name="start_shift_rest_confirm">Yine de başla</string>
     <string name="start_shift_rest_wait">Bekle</string>
     <string name="start_shift_scan_title">Araç etiketini okut</string>
     <string name="start_shift_scan_body">Araca git ve telefonun arkasını araçtaki DynamicONE etiketine tut.</string>
@@ -86,12 +86,12 @@
     <string name="start_shift_vehicle_manual">Etiket okutulmadı: aracı ofis kontrol edecek.</string>
     <string name="start_shift_trailer">Dorse: %1$s</string>
     <string name="start_shift_other_vehicle">Bu, planlanan aracın değil (%1$s). Planlamacın görecek.</string>
-    <string name="start_shift_begin_check">KONTROLE BAŞLA</string>
+    <string name="start_shift_begin_check">Kontrole başla</string>
     <string name="start_shift_rescan">Başka etiket okut</string>
     <string name="check_progress">Madde %1$d / %2$d</string>
-    <string name="check_ok">TAMAM</string>
-    <string name="check_defect">SORUN VAR</string>
-    <string name="check_not_applicable">GEÇERLİ DEĞİL</string>
+    <string name="check_ok">Tamam</string>
+    <string name="check_defect">Sorun var</string>
+    <string name="check_not_applicable">Geçerli değil</string>
     <string name="check_answer_ok">Tamam</string>
     <string name="check_answer_defect">Sorun var</string>
     <string name="check_answer_not_applicable">Geçerli değil</string>
@@ -100,7 +100,7 @@
     <string name="check_take_photo">Fotoğraf çek</string>
     <string name="check_photo_remove">Fotoğrafı kaldır</string>
     <string name="check_note_optional">Kısa not (isteğe bağlı)</string>
-    <string name="check_defect_done">DEVAM</string>
+    <string name="check_defect_done">Devam</string>
     <string name="check_no_defect_after_all">Sorun yok, tamam</string>
     <string name="check_photo_required">Önce sorunun fotoğrafını çek.</string>
     <string name="check_photo_failed">Fotoğraf kaydedilemedi. Tekrar çek.</string>
@@ -126,8 +126,8 @@
     <string name="check_edit">Değiştir</string>
     <string name="check_summary_defects_note">Sorunlar mesaiyi engellemez: ofis onları fotoğraflarla birlikte alır ve araç hakkında karar verir.</string>
     <string name="start_shift_summary_rest">Dinlenme bitmeden başlatıldı</string>
-    <string name="start_shift_submit">KONTROLÜ GÖNDER, MESAİYİ BAŞLAT</string>
-    <string name="start_shift_start_over">BAŞTAN BAŞLA</string>
+    <string name="start_shift_submit">Kontrolü gönder, mesaiyi başlat</string>
+    <string name="start_shift_start_over">Baştan başla</string>
     <string name="start_shift_recorded">Mesai başladı</string>
     <string name="start_shift_saved">Telefona kaydedildi</string>
     <string name="start_shift_saved_body">Mesai ve kontrol, internet gelince otomatik gönderilecek.</string>
@@ -135,7 +135,7 @@
         <item quantity="one">%d sorun ofise bildirildi.</item>
         <item quantity="other">%d sorun ofise bildirildi.</item>
     </plurals>
-    <string name="start_shift_done">TAMAM</string>
+    <string name="start_shift_done">Tamam</string>
 
     <!-- Shift screen (daily shift) -->
     <string name="shift_end_during_trip">Devam eden bir sefer var. Günlük dinlenme için mesaiyi bitirebilirsin; sefere bir sonraki mesaide devam edersin.</string>

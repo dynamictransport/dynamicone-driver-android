@@ -43,7 +43,7 @@
     <string name="hr_signature_hint">Намалюйце свой подпіс у полі.</string>
     <string name="hr_signature_pad">Поле для подпісу</string>
     <string name="hr_signature_clear">Ачысціць</string>
-    <string name="hr_sign_action">ПАДПІСАЦЬ І АДПРАВІЦЬ</string>
+    <string name="hr_sign_action">Падпісаць і адправіць</string>
     <string name="hr_sign_needs">Пастаўце адзнаку і падпішыцеся, каб працягнуць.</string>
 
     <string name="hr_signed_success">Ваш подпіс запісаны.</string>
@@ -54,7 +54,7 @@
     <string name="hr_failure_language">Гэта моўная версія больш недаступная. Выберыце іншую мову.</string>
     <string name="hr_failure_rejected">Сервер не прыняў подпіс. Падпішыцеся зноў або звяжыцеся з офісам.</string>
 
-    <string name="hr_open_receipt">АДКРЫЦЬ ПАДПІСАНЫ PDF</string>
+    <string name="hr_open_receipt">Адкрыць падпісаны PDF</string>
     <string name="hr_receipt_pending">Падпісаны PDF рыхтуецца. Паспрабуйце зноў праз некалькі хвілін.</string>
 
     <plurals name="hr_banner_pending">

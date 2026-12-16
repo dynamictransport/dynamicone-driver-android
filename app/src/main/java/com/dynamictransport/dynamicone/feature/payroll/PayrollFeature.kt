@@ -1,6 +1,8 @@
 package com.dynamictransport.dynamicone.feature.payroll
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -25,11 +28,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +52,7 @@ import com.dynamictransport.dynamicone.core.design.component.SecondaryActionButt
 import com.dynamictransport.dynamicone.core.design.component.SectionCard
 import com.dynamictransport.dynamicone.core.design.component.StatusBanner
 import com.dynamictransport.dynamicone.core.design.component.StatusTone
+import com.dynamictransport.dynamicone.core.design.component.cardShadow
 import com.dynamictransport.dynamicone.core.design.layout.readableWidth
 import com.dynamictransport.dynamicone.core.design.theme.Dimens
 import com.dynamictransport.dynamicone.core.design.theme.DriverTheme
@@ -268,7 +274,17 @@ fun PayrollScreen(
 
 @Composable
 private fun MonthSelector(state: PayrollUiState, locale: Locale, onPreviousMonth: () -> Unit, onNextMonth: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+    val shape = RoundedCornerShape(Dimens.CardCorner)
+    val border = DriverTheme.colors.cardBorder
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .cardShadow(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest, shape)
+            .then(if (border != null) Modifier.border(1.dp, border, shape) else Modifier)
+            .padding(4.dp),
+    ) {
         IconButton(onClick = onPreviousMonth, enabled = state.canGoBack, modifier = Modifier.size(56.dp).testTag("payroll_previous")) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.payroll_previous_month))
         }
@@ -308,48 +324,66 @@ private fun PublishedPayroll(payroll: MonthlyPayroll.Published, locale: Locale) 
 private fun CurrencyCard(currency: PayrollCurrency, locale: Locale) {
     val code = currency.currencyCode.takeIf { it.isNotBlank() }
     val key = code ?: "UNKNOWN"
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.CardGap), modifier = Modifier.testTag("payroll_currency_$key")) {
+        CurrencySummary(currency, code, key, locale)
+        SectionCard {
+            SectionTitle(stringResource(R.string.payroll_earnings), AmountKind.EARNING)
+            AmountRow(stringResource(R.string.payroll_base_gross), currency.baseGross, code, locale, kind = AmountKind.EARNING)
+            LinesSection(stringResource(R.string.payroll_additions), currency.additions, AmountKind.EARNING, code, locale, "payroll_additions_$key")
+            LabeledDivider()
+            SectionTitle(stringResource(R.string.payroll_deductions), AmountKind.DEDUCTION)
+            LinesSection(null, currency.deductions, AmountKind.DEDUCTION, code, locale, "payroll_deductions_$key")
+        }
+    }
+}
+
+/** The month at a glance on the dark card: the balance large, the two totals under it. */
+@Composable
+private fun CurrencySummary(currency: PayrollCurrency, code: String?, key: String, locale: Locale) {
     val colors = DriverTheme.colors
-    SectionCard(modifier = Modifier.testTag("payroll_currency_$key")) {
-        Text(
-            text = stringResource(R.string.payroll_currency, code ?: stringResource(R.string.value_unknown)),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Spacer(Modifier.height(8.dp))
-        // The final figure first and large. It is the balance before statutory deductions: never called net pay.
-        Column(modifier = Modifier.fillMaxWidth().testTag("payroll_balance_$key")) {
-            Text(stringResource(R.string.payroll_balance), style = MaterialTheme.typography.titleSmall, color = colors.muted)
+    val shape = RoundedCornerShape(Dimens.HeroCorner)
+    Surface(
+        shape = shape,
+        color = colors.hero,
+        contentColor = colors.onHero,
+        modifier = Modifier
+            .fillMaxWidth()
+            .cardShadow(shape, elevation = 10.dp),
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) {
             Text(
-                text = signedMoney(currency.balanceBeforeStatutoryDeductions, AmountKind.NEUTRAL, code, locale),
-                style = MaterialTheme.typography.displaySmall,
+                text = stringResource(R.string.payroll_currency, code ?: stringResource(R.string.value_unknown)),
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.onHeroMuted,
             )
-            Text(stringResource(R.string.payroll_balance_note), style = MaterialTheme.typography.bodySmall, color = colors.muted)
+            Spacer(Modifier.height(10.dp))
+            // The final figure first and large. It is the balance before statutory deductions: never called net pay.
+            Column(modifier = Modifier.fillMaxWidth().testTag("payroll_balance_$key")) {
+                Text(stringResource(R.string.payroll_balance), style = MaterialTheme.typography.titleSmall, color = colors.onHeroMuted)
+                Text(
+                    text = signedMoney(currency.balanceBeforeStatutoryDeductions, AmountKind.NEUTRAL, code, locale),
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(stringResource(R.string.payroll_balance_note), style = MaterialTheme.typography.bodySmall, color = colors.onHeroMuted)
+            }
+            Spacer(Modifier.height(14.dp))
+            // One under the other: a large amount in a long currency format does not fit two to a row on a narrow phone.
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                SummaryFigure(
+                    label = stringResource(R.string.payroll_gross_earnings),
+                    text = signedMoney(currency.grossEarnings, AmountKind.EARNING, code, locale),
+                    color = colors.onHeroEarning,
+                    modifier = Modifier.testTag("payroll_earnings_total_$key"),
+                )
+                SummaryFigure(
+                    label = stringResource(R.string.payroll_total_deductions),
+                    text = signedMoney(currency.totalDeductions, AmountKind.DEDUCTION, code, locale),
+                    color = colors.onHeroDeduction,
+                    modifier = Modifier.testTag("payroll_deductions_total_$key"),
+                )
+            }
         }
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.CardGap), modifier = Modifier.fillMaxWidth()) {
-            SummaryFigure(
-                label = stringResource(R.string.payroll_gross_earnings),
-                amount = currency.grossEarnings,
-                kind = AmountKind.EARNING,
-                currency = code,
-                locale = locale,
-                modifier = Modifier.weight(1f).testTag("payroll_earnings_total_$key"),
-            )
-            SummaryFigure(
-                label = stringResource(R.string.payroll_total_deductions),
-                amount = currency.totalDeductions,
-                kind = AmountKind.DEDUCTION,
-                currency = code,
-                locale = locale,
-                modifier = Modifier.weight(1f).testTag("payroll_deductions_total_$key"),
-            )
-        }
-        LabeledDivider()
-        SectionTitle(stringResource(R.string.payroll_earnings), AmountKind.EARNING)
-        AmountRow(stringResource(R.string.payroll_base_gross), currency.baseGross, code, locale, kind = AmountKind.EARNING)
-        LinesSection(stringResource(R.string.payroll_additions), currency.additions, AmountKind.EARNING, code, locale, "payroll_additions_$key")
-        LabeledDivider()
-        SectionTitle(stringResource(R.string.payroll_deductions), AmountKind.DEDUCTION)
-        LinesSection(null, currency.deductions, AmountKind.DEDUCTION, code, locale, "payroll_deductions_$key")
     }
 }
 
@@ -383,10 +417,18 @@ private fun signedMoney(amount: BigDecimal?, kind: AmountKind, currency: String?
 }
 
 @Composable
-private fun SummaryFigure(label: String, amount: BigDecimal?, kind: AmountKind, currency: String?, locale: Locale, modifier: Modifier) {
-    Column(modifier = modifier) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = DriverTheme.colors.muted)
-        Text(signedMoney(amount, kind, currency, locale), style = MaterialTheme.typography.titleLarge, color = kind.color())
+private fun SummaryFigure(label: String, text: String, color: Color, modifier: Modifier) {
+    val colors = DriverTheme.colors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .background(colors.heroInset, RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = colors.onHeroMuted, modifier = Modifier.weight(1f))
+        Text(text, style = MaterialTheme.typography.titleLarge, color = color)
     }
 }
 

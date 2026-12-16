@@ -4,10 +4,10 @@
     <string name="nav_attendance_records">Мої записи</string>
     <string name="profile_more">Ще</string>
     <string name="attendance_title">Робочий час</string>
-    <string name="attendance_action_start">ПОЧАТИ РОБОТУ</string>
-    <string name="attendance_action_end">ЗАВЕРШИТИ РОБОТУ</string>
-    <string name="attendance_cancel_scan">ЗУПИНИТИ</string>
-    <string name="attendance_open_nfc_settings">УВІМКНУТИ NFC</string>
+    <string name="attendance_action_start">Почати роботу</string>
+    <string name="attendance_action_end">Завершити роботу</string>
+    <string name="attendance_cancel_scan">Зупинити</string>
+    <string name="attendance_open_nfc_settings">Увімкнути NFC</string>
     <string name="attendance_state_in">Ви на роботі</string>
     <string name="attendance_state_out">Ви не на роботі</string>
     <string name="attendance_since">Прихід %1$s · %2$s</string>

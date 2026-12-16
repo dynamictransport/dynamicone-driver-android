@@ -62,21 +62,21 @@
     <string name="action_blocked">Ин қадам ҳоло имконнопазир аст. Бо логист тамос гиред.</string>
 
     <!-- Actions -->
-    <string name="action_start_shift">ОҒОЗИ СМЕНА</string>
-    <string name="action_end_shift">АНҶОМИ СМЕНА</string>
-    <string name="action_review_new_trip">ДИДАН ВА ҚАБУЛИ РЕЙС</string>
-    <string name="action_accept_trip">ҚАБУЛИ РЕЙС</string>
-    <string name="action_reject_trip">РАД КАРДАН</string>
-    <string name="action_start_trip">ОҒОЗИ РЕЙС</string>
-    <string name="action_arrive_pickup">БА ҶОИ БОРГИРӢ РАСИДАМ</string>
-    <string name="action_complete_pickup">БОРКУНӢ АНҶОМ ЁФТ</string>
-    <string name="action_start_delivery_leg">БА СӮИ СУПОРИДАН РАФТАМ</string>
-    <string name="action_arrive_delivery">БА ҶОИ СУПОРИДАН РАСИДАМ</string>
-    <string name="action_complete_delivery">СУПОРИДАН АНҶОМ ЁФТ</string>
-    <string name="action_finish_trip">АНҶОМИ РЕЙС</string>
-    <string name="action_start_break">ОҒОЗИ ТАНАФФУС</string>
-    <string name="action_end_break">АНҶОМИ ТАНАФФУС</string>
-    <string name="action_unknown">ДАСТРАС НЕСТ</string>
+    <string name="action_start_shift">Оғози смена</string>
+    <string name="action_end_shift">Анҷоми смена</string>
+    <string name="action_review_new_trip">Дидан ва қабули рейс</string>
+    <string name="action_accept_trip">Қабули рейс</string>
+    <string name="action_reject_trip">Рад кардан</string>
+    <string name="action_start_trip">Оғози рейс</string>
+    <string name="action_arrive_pickup">Ба ҷои боргирӣ расидам</string>
+    <string name="action_complete_pickup">Боркунӣ анҷом ёфт</string>
+    <string name="action_start_delivery_leg">Ба сӯи супоридан рафтам</string>
+    <string name="action_arrive_delivery">Ба ҷои супоридан расидам</string>
+    <string name="action_complete_delivery">Супоридан анҷом ёфт</string>
+    <string name="action_finish_trip">Анҷоми рейс</string>
+    <string name="action_start_break">Оғози танаффус</string>
+    <string name="action_end_break">Анҷоми танаффус</string>
+    <string name="action_unknown">Дастрас нест</string>
 
     <!-- Trip states -->
     <string name="trip_state_assigned">Нав</string>
@@ -152,7 +152,7 @@
     <string name="reject_reason_other">Дигар</string>
     <string name="reject_note_required">Шарҳи кӯтоҳ (ҳатмӣ)</string>
     <string name="reject_note_optional">Шарҳ (ихтиёрӣ)</string>
-    <string name="reject_confirm">РАД КАРДАНИ РЕЙС</string>
+    <string name="reject_confirm">Рад кардани рейс</string>
 
     <!-- Shift -->
     <string name="shift_title">Смена</string>
@@ -176,7 +176,7 @@
     <string name="documents_title">Ҳуҷҷатҳои рейс</string>
     <string name="documents_no_trip_title">Рейси фаъол нест</string>
     <string name="documents_no_trip_body">Ҳуҷҷатҳо ба рейси қабулшуда, равон ё анҷомёфта илова мешаванд. Рейсҳои анҷомёфта аз бахши Рейсҳо кушода мешаванд.</string>
-    <string name="documents_take_photo">АКС ГИРИФТАН · %1$s</string>
+    <string name="documents_take_photo">Акс гирифтан · %1$s</string>
     <string name="documents_pick_gallery">Аз галерея интихоб кардан</string>
     <string name="documents_selected">Интихобшуда</string>
     <string name="documents_saved">Акс нигоҳ дошта шуд. Он худкор фиристода мешавад.</string>
@@ -218,10 +218,10 @@
     <string name="incident_category_customer">Мушкилот бо мизоҷ</string>
     <string name="incident_category_other">Дигар</string>
     <string name="incident_note">Шарҳ (ихтиёрӣ)</string>
-    <string name="incident_submit">ФИРИСТОДАНИ ХАБАР</string>
+    <string name="incident_submit">Фиристодани хабар</string>
     <string name="incident_done_title">Хабар нигоҳ дошта шуд</string>
     <string name="incident_done_body">Он ҳозир ё баробари пайдо шудани интернет худкор фиристода мешавад.</string>
-    <string name="incident_back_home">БА САҲИФАИ АСОСӢ</string>
+    <string name="incident_back_home">Ба саҳифаи асосӣ</string>
 
     <!-- Login -->
     <string name="login_welcome">Хуш омадед</string>
@@ -229,7 +229,7 @@
     <string name="login_password">Парол</string>
     <string name="login_show_password">Нишон додани парол</string>
     <string name="login_hide_password">Пинҳон кардани парол</string>
-    <string name="login_submit">ВОРИД ШУДАН</string>
+    <string name="login_submit">Ворид шудан</string>
     <string name="login_support">Дастгирӣ</string>
     <string name="login_support_body">Ворид шуда наметавонед? Бо логист ё офиси Dynamic Transport тамос гиред.</string>
     <string name="login_error_empty">Номи корбар ва паролро ворид кунед.</string>
@@ -252,7 +252,7 @@
     <string name="password_current">Пароли ҷорӣ</string>
     <string name="password_new">Пароли нав</string>
     <string name="password_confirm">Пароли навро такрор кунед</string>
-    <string name="password_change_submit">ИВАЗ КАРДАНИ ПАРОЛ</string>
+    <string name="password_change_submit">Иваз кардани парол</string>
     <string name="password_error_empty">Ҳамаи майдонҳоро пур кунед.</string>
     <string name="password_error_mismatch">Паролҳои нав мувофиқ нестанд.</string>
     <string name="password_error_rejected">Парол қабул нашуд. Пароли ҷорӣ ва қоидаҳои паролро санҷед.</string>
@@ -299,7 +299,7 @@
     <string name="documents_open_unavailable">Барои кушодани ин ҳуҷҷат барнома ёфт нашуд.</string>
     <!-- Document scanner -->
     <string name="scan_close">Пӯшидан</string>
-    <string name="scan_capture">АКС ГИРИФТАН</string>
+    <string name="scan_capture">Акс гирифтан</string>
     <string name="scan_auto_hint">Вақте ки чорчӯба сабз мешавад, акс худкор гирифта мешавад. Агар гирифта нашавад, тамоми ҳуҷҷатро ба кадр гиред ва тугмаро пахш кунед.</string>
     <string name="scan_camera_starting">Камера кушода мешавад…</string>
     <string name="scan_capturing">Ҳаракат накунед — акс гирифта мешавад…</string>
@@ -310,13 +310,13 @@
     <string name="scan_processing">Акс санҷида мешавад…</string>
     <string name="scan_review_accepted">Хондан мумкин аст. Пеш аз истифода санҷед, ки ҳамаи матн равшан аст.</string>
     <string name="scan_review_rejected">Акс қабул нашуд</string>
-    <string name="scan_use">ИН АКСРО ИСТИФОДА БАРЕД</string>
-    <string name="scan_retake">АЗ НАВ АКС ГИРИФТАН</string>
+    <string name="scan_use">Ин аксро истифода баред</string>
+    <string name="scan_retake">Аз нав акс гирифтан</string>
     <string name="scan_retake_secondary">Аз нав акс гирифтан</string>
     <string name="scan_permission_title">Дастрасӣ ба камера лозим аст</string>
     <string name="scan_permission_body">Ҳуҷҷатҳо дар барнома акс гирифта мешаванд, то хоноии онҳо санҷида шавад.</string>
-    <string name="scan_permission_allow">ИҶОЗАТ ДОДАН БА КАМЕРА</string>
-    <string name="scan_permission_settings">КУШОДАНИ ТАНЗИМОТ</string>
+    <string name="scan_permission_allow">Иҷозат додан ба камера</string>
+    <string name="scan_permission_settings">Кушодани танзимот</string>
     <string name="scan_issue_no_document">Тамоми ҳуҷҷатро дар сатҳи торик дар дохили чорчӯба гузоред.</string>
     <string name="scan_issue_cut_off">Каме дуртар шавед — ҳар чор кунҷ бояд намоён бошанд.</string>
     <string name="scan_issue_too_far">Ба ҳуҷҷат наздиктар шавед.</string>
@@ -329,20 +329,20 @@
     <string name="incident_done_body_sent">Хабар дар рейс нигоҳ дошта шуд.</string>
 
     <!-- Driver App operations (TH-2026-0439) -->
-    <string name="action_continue_trip">ИДОМАИ РЕЙС</string>
-    <string name="exec_start">РЕЙСРО ОҒОЗ КАРДАМ</string>
-    <string name="exec_pickup_full">КОНТЕЙНЕРИ ПУРРО ГИРИФТАМ</string>
-    <string name="exec_pickup_empty">КОНТЕЙНЕРИ ХОЛИРО ГИРИФТАМ</string>
-    <string name="exec_pickup">КОНТЕЙНЕРРО ГИРИФТАМ</string>
-    <string name="exec_load_done">БОРКУНИИ КОНТЕЙНЕР АНҶОМ ЁФТ</string>
-    <string name="exec_unload_done">БОРФАРОРИИ КОНТЕЙНЕР АНҶОМ ЁФТ</string>
-    <string name="exec_empty_return">КОНТЕЙНЕРИ ХОЛИРО БАРГАРДОНДАМ</string>
-    <string name="exec_deliver_full">КОНТЕЙНЕРИ ПУРРО СУПОРИДАМ</string>
-    <string name="exec_deliver_empty">КОНТЕЙНЕРИ ХОЛИРО СУПОРИДАМ</string>
-    <string name="exec_deliver">КОНТЕЙНЕРРО СУПОРИДАМ</string>
-    <string name="exec_stop_done">НУҚТА АНҶОМ ЁФТ</string>
-    <string name="exec_rest">ҚАЙДИ ТАНАФФУС</string>
-    <string name="exec_problem">ХАБАР ДОДАНИ МУШКИЛОТ</string>
+    <string name="action_continue_trip">Идомаи рейс</string>
+    <string name="exec_start">Рейсро оғоз кардам</string>
+    <string name="exec_pickup_full">Контейнери пурро гирифтам</string>
+    <string name="exec_pickup_empty">Контейнери холиро гирифтам</string>
+    <string name="exec_pickup">Контейнерро гирифтам</string>
+    <string name="exec_load_done">Боркунии контейнер анҷом ёфт</string>
+    <string name="exec_unload_done">Борфарории контейнер анҷом ёфт</string>
+    <string name="exec_empty_return">Контейнери холиро баргардондам</string>
+    <string name="exec_deliver_full">Контейнери пурро супоридам</string>
+    <string name="exec_deliver_empty">Контейнери холиро супоридам</string>
+    <string name="exec_deliver">Контейнерро супоридам</string>
+    <string name="exec_stop_done">Нуқта анҷом ёфт</string>
+    <string name="exec_rest">Қайди танаффус</string>
+    <string name="exec_problem">Хабар додани мушкилот</string>
     <string name="exec_recorded">Сервер қайд кард.</string>
     <string name="exec_context_container">Контейнер %1$s</string>
     <string name="exec_plan_loading">Қадамҳои навбатӣ бор мешаванд…</string>
@@ -354,7 +354,7 @@
     <string name="pending_state_unknown">Алоқа канда шуд — маълум нест, ки сервер онро қайд кард ё не.</string>
     <string name="pending_state_not_sent">Фиристода нашуд.</string>
     <string name="pending_state_recorded">Фиристода шуд</string>
-    <string name="pending_resend">ҲАМОН АМАЛРО АЗ НАВ ФИРИСТОДАН</string>
+    <string name="pending_resend">Ҳамон амалро аз нав фиристодан</string>
     <string name="pending_discard">Бекор кардан ва нақшаро аз нав бор кардан</string>
     <string name="receipts_title">Амалҳои қайдшуда</string>
     <string name="receipt_received">Қайди сервер: %1$s</string>

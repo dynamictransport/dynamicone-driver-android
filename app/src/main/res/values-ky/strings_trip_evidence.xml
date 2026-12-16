@@ -6,7 +6,7 @@
         <item quantity="other">Адегенде %d милдеттүү документти жүктөңүз</item>
     </plurals>
     <string name="exec_blocked_generic">Адегенде милдеттүү документтерди жүктөңүз.</string>
-    <string name="exec_upload_documents">ДОКУМЕНТТЕРДИ ЖҮКТӨӨ</string>
+    <string name="exec_upload_documents">Документтерди жүктөө</string>
     <string name="required_documents_title">Кийинки кадамга чейин керек</string>
     <string name="required_documents_upload">Жүктөө</string>
     <string name="error_documents_required">Адегенде милдеттүү документтерди жүктөңүз. Кадам катталган жок.</string>
