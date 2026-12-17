@@ -1,7 +1,9 @@
 # 34 — Office-managed accounts on vehicle phones and tablets
 
 Status: proposed 2026-12-17. App side implemented on `feature/office-managed-sessions` (not released).
-Backend: nothing of §2–§7 exists yet (checked against `origin/main`, PR #1153).
+Backend: §2–§9.3 built in dynamictransport/DynamicONE#1160 (open 2026-12-17, not merged, migration
+`20261217180743_OfficeManagedAccounts` not applied; backend doc `docs/97_OfficeManagedAccounts.md`). The
+lines marked "backend #1160" below are what that PR does, as its author reported it.
 
 ## 1. Purpose
 
@@ -91,13 +93,15 @@ a password, and the driver must not be stopped by a password screen on a phone t
 The server:
 
 - accepts only a pending, unexpired `account.signIn` command of the calling device → otherwise
-  `404 command_not_found`,
+  `404 command_not_found` (backend #1160: also for a command that already has a result),
 - hands the session out once → a second call answers `409 account_session_used`,
 - refuses an account that is disabled or locked, or that is not a driver when a planner sent the command →
-  `403 account_not_allowed`,
+  `403 account_not_allowed` (backend #1160: also a closed account and a dashboard-only account),
 - creates the session with `mobile: true` like `auth/login` of the Mobile API, bound to the device (§4),
 - ends the account's sessions on **other managed vehicle devices of the same kind** (a driver uses one truck;
-  his personal, unmanaged phone is not touched),
+  his personal, unmanaged phone is not touched). Backend #1160: for a device paired with a vehicle the
+  sessions end on the devices of **other vehicles**, so the phone and the tablet of one truck keep the same
+  driver; "same kind" applies only to a device without a vehicle,
 - writes an audit record: who sent the command, which account, which device.
 
 The second factor is not asked: the device credential, held in the phone's Keystore and issued at enrolment
@@ -131,6 +135,9 @@ It is the `installationId` of `mdm/enroll`. The server stores it on the session
 over. Sessions of `mdm/account-session` get the installation id of the calling device. An older app sends
 none: such a session is treated as a session on an unmanaged device.
 
+Backend #1160: the session also carries `OfficeSignedIn`. The password-change requirement is skipped only
+on sessions the office opened (§3.2), never on a session the driver opened with his password.
+
 ## 5. Vehicle tablets show no personal data
 
 A device is a vehicle tablet when its kind (`OfficeKind`, else `ReportedKind`) is `tablet`. For a session
@@ -150,6 +157,10 @@ the marker. Trips, messages, vehicle documents and the problem report stay. An a
 marker ignores it (`AppModule.fromWire`).
 
 Enforcement is on the server because hiding a menu entry protects nothing.
+
+Backend #1160: a session counts as a tablet session only when it carries the tablet's `installationId`
+(§4). An app older than this contract sends none, so on a tablet it still gets personal data until it is
+updated.
 
 ## 6. Passwords (decided 2026-12-17: reset, never readable)
 
@@ -229,6 +240,10 @@ driver's vehicle.
 A device that is offline gets the command with its next check-in; `account.signIn` is renewed while the
 assignment stands (its 15 minutes are the life of one command, not of the rule). The server never sends a
 sign-in for a driver who is already reported as signed in on that device (§2).
+
+Backend #1160: devices are brought in line at every check-in and at once on assign/unassign. The automatic
+sign-in stops for a device after 5 failed tries, after an `unsupported` answer (old app), or after the
+office sent a manual account command once the assignment began. No sign-in is sent during a leave.
 
 ### 9.4 Tachograph card: a suggestion only (owner, 2026-12-17)
 
