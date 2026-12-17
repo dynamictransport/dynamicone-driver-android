@@ -25,7 +25,7 @@ Decisions taken by the owner (2026-12-17):
 
 - A change of the vehicle's driver signs the new driver in on the vehicle's devices automatically (§9.3).
 
-Open: §9.4 (tachograph card as a second trigger).
+- The tachograph card only suggests a sign-in to the office, it triggers nothing (§9.4).
 
 ## 2. The device reports its account (check-in)
 
@@ -228,19 +228,16 @@ A device that is offline gets the command with its next check-in; `account.signI
 assignment stands (its 15 minutes are the life of one command, not of the rule). The server never sends a
 sign-in for a driver who is already reported as signed in on that device (§2).
 
-### 9.4 Tachograph card (idea of the owner, to be checked)
+### 9.4 Tachograph card: a suggestion only (owner, 2026-12-17)
 
-The driver card in the truck's tachograph says who really drives. If the backend's tachograph source gives
-the card's driver per vehicle in time (minutes, not the 24 h the remote download can lag, docs/16), it
-becomes a second trigger: a card of driver B read in slot 1 of vehicle X → `account.signIn` for B on the
-devices of X, whatever the planning says, and the office sees the mismatch with the assignment (§9.2).
+The driver card in the truck's tachograph says who really drives. It never signs anybody in or out by
+itself. When the card read in slot 1 of vehicle X belongs to a driver other than the one signed in on the
+devices of X, the office sees a suggestion on the device and vehicle pages: "Card of B is in the truck —
+sign B in?" One click sends `account.signIn`. The co-driver's card in slot 2 and a withdrawn card suggest
+nothing.
 
-Proposed rules, not decided: the card wins over the planning; a withdrawn card alone signs nobody out
-(drivers take the card out for short stops), only another driver's card or §9.3 does; the co-driver's card
-in slot 2 changes nothing.
-
-First step is a finding, not code: which source reports card insertions, how late, and how a card number
-maps to a DynamicONE driver.
+First step is a finding, not code: which source reports card insertions, how late (the remote download can
+lag 24 h, docs/16), and how a card number maps to a DynamicONE driver.
 
 ## 10. Tests on the app side
 
