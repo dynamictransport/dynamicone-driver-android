@@ -96,6 +96,8 @@ fun HomeRoute(
     onOpenShift: () -> Unit,
     onStartShift: () -> Unit = {},
     onOpenRestAlarmSettings: () -> Unit = {},
+    /** False on a vehicle tablet (docs/34 §5): no entry to the personnel file or to pay. */
+    personalData: Boolean = true,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -132,6 +134,7 @@ fun HomeRoute(
         onRetryAssignedVehicle = viewModel::onRetryAssignedVehicle,
         onRetryVehiclePosition = viewModel::onRetryVehiclePosition,
         onOpenWakeUpSettings = { issue -> WakeUpCallSettingsScreens.open(context, issue) },
+        personalData = personalData,
     )
 }
 
@@ -148,6 +151,7 @@ fun HomeScreen(
     onRetrySync: () -> Unit,
     onMessageShown: () -> Unit,
     onRefresh: () -> Unit = {},
+    personalData: Boolean = true,
     onDismissRestAlarm: (RestWindow) -> Unit = {},
     onRestoreRestAlarm: () -> Unit = {},
     onOpenRestAlarmSettings: () -> Unit = {},
@@ -250,6 +254,7 @@ fun HomeScreen(
                 onOpenMyDocuments = onOpenMyDocuments,
                 onOpenEarnings = onOpenEarnings,
                 onReportIncident = { onReportIncident(focusTrip?.id) },
+                personalData = personalData,
             )
         }
         BoxWithConstraints(
@@ -407,7 +412,34 @@ private fun QuickActions(
     onOpenMyDocuments: () -> Unit,
     onOpenEarnings: () -> Unit,
     onReportIncident: () -> Unit,
+    personalData: Boolean = true,
 ) {
+    if (!personalData) {
+        // A vehicle tablet (docs/34 §5): the two entries that belong to the truck's work share one row.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Dimens.CardGap),
+            modifier = Modifier.height(IntrinsicSize.Min),
+        ) {
+            QuickActionTile(
+                label = stringResource(R.string.nav_trips),
+                icon = Icons.Filled.LocalShipping,
+                onClick = onOpenTrips,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+            )
+            QuickActionTile(
+                label = stringResource(R.string.quick_report_problem),
+                icon = Icons.Filled.ReportProblem,
+                onClick = onReportIncident,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .testTag("quick_report_problem"),
+            )
+        }
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.CardGap)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Dimens.CardGap),

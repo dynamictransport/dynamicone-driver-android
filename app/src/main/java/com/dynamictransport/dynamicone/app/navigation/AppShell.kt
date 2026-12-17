@@ -5,9 +5,9 @@ import com.dynamictransport.dynamicone.domain.model.AppModule
 /**
  * Top-level areas of the app and the modules that bring them (any one of [modules] is enough; empty: every account).
  * Declaration order is the bottom bar order; a lower [priority] wins a place in the bar when more areas are enabled
- * than fit.
+ * than fit. [personal] areas show data of the person, not of the truck: a vehicle tablet leaves them out (docs/34 §5).
  */
-enum class AppSection(val modules: Set<AppModule>, val priority: Int) {
+enum class AppSection(val modules: Set<AppModule>, val priority: Int, val personal: Boolean = false) {
     HOME(setOf(AppModule.DRIVER), 0),
     TRIPS(setOf(AppModule.DRIVER), 2),
     DOCUMENTS(setOf(AppModule.DRIVER), 4),
@@ -16,22 +16,22 @@ enum class AppSection(val modules: Set<AppModule>, val priority: Int) {
     ATTENDANCE_RECORDS(setOf(AppModule.OFFICE_ATTENDANCE), 5),
 
     /** Personnel documents to sign (docs/17): in the office bar, from the profile and the home card for drivers. */
-    HR_DOCUMENTS(setOf(AppModule.HR_DOCUMENTS), 6),
+    HR_DOCUMENTS(setOf(AppModule.HR_DOCUMENTS), 6, personal = true),
 
     /** Files of the own personnel file: the history (`hrDocuments`) and the driver's required documents (`driver`). */
-    MY_DOCUMENTS(setOf(AppModule.HR_DOCUMENTS, AppModule.DRIVER), 7),
+    MY_DOCUMENTS(setOf(AppModule.HR_DOCUMENTS, AppModule.DRIVER), 7, personal = true),
 
     /** Files of the driver's assigned vehicle. */
     VEHICLE_DOCUMENTS(setOf(AppModule.DRIVER), 8),
 
     /** Cash approved by finance that this account hands over to personnel (docs/28). */
-    CASH_DISBURSEMENTS(setOf(AppModule.CASH_DISBURSEMENTS), 9),
+    CASH_DISBURSEMENTS(setOf(AppModule.CASH_DISBURSEMENTS), 9, personal = true),
 
     /** The account's own cash payments and signed receipts (docs/28). */
-    MY_CASH_PAYMENTS(setOf(AppModule.CASH_PAYMENTS), 10),
+    MY_CASH_PAYMENTS(setOf(AppModule.CASH_PAYMENTS), 10, personal = true),
 
     /** The own leave requests (docs/31): from the profile and the home card. */
-    LEAVE_PLANS(setOf(AppModule.LEAVE_PLANS), 11),
+    LEAVE_PLANS(setOf(AppModule.LEAVE_PLANS), 11, personal = true),
 
     /** Every account; always the last item of the bar. */
     PROFILE(emptySet(), Int.MAX_VALUE),
@@ -51,7 +51,8 @@ object AppShell {
     const val MAX_BOTTOM_BAR_ITEMS = 5
 
     fun layout(modules: Set<AppModule>): ShellLayout {
-        val enabled = AppSection.entries.filter { section -> section.modules.any { it in modules } }
+        val personalData = AppModule.showsPersonalData(modules)
+        val enabled = AppSection.entries.filter { section -> section.modules.any { it in modules } && (personalData || !section.personal) }
         val inBar = enabled.sortedBy { it.priority }.take(MAX_BOTTOM_BAR_ITEMS - 1).toSet()
         return ShellLayout(
             bottomBar = enabled.filter { it in inBar } + AppSection.PROFILE,

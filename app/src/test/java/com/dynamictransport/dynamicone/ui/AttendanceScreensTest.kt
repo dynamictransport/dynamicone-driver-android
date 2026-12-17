@@ -337,5 +337,28 @@ class AttendanceScreensTest {
         composeRule.onAllNodes(hasTestTag("profile_signed_documents")).assertCountEquals(0)
         composeRule.onAllNodes(hasTestTag("profile_more")).assertCountEquals(0)
     }
-}
 
+    @Test
+    fun vehicleTabletProfileOffersNoPayAndNoSignedDocuments() {
+        // docs/34 §5: a driver signed in on the truck's tablet.
+        composeRule.setContent {
+            DynamicOneTheme(darkTheme = false) {
+                ProfileScreen(
+                    state = ProfileUiState(modules = setOf(AppModule.DRIVER, AppModule.VEHICLE_DEVICE), versionName = "1.0"),
+                    onRetryAll = {},
+                    onAcknowledgeFailure = {},
+                    onLogoutRequested = {},
+                    onLogoutConfirmed = {},
+                    onLogoutDismissed = {},
+                    onSimulateOfflineChanged = {},
+                    onResetDemoData = {},
+                    links = emptyList(),
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("profile_change_password").assertIsDisplayed()
+        composeRule.onAllNodes(hasTestTag("profile_payroll")).assertCountEquals(0)
+        composeRule.onAllNodes(hasTestTag("profile_signed_documents")).assertCountEquals(0)
+    }
+}

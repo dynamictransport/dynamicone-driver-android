@@ -358,8 +358,10 @@ private fun MainNavigation(modules: Set<AppModule>) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentSection = backStackEntry?.destination.section()?.takeIf { it in layout.bottomBar }
-    val hrDocuments = AppModule.HR_DOCUMENTS in modules
-    val leavePlans = AppModule.LEAVE_PLANS in modules
+    // docs/34 §5: a vehicle tablet offers nothing that belongs to the person, whatever modules arrive with the marker.
+    val personalData = AppModule.showsPersonalData(modules)
+    val hrDocuments = personalData && AppModule.HR_DOCUMENTS in modules
+    val leavePlans = personalData && AppModule.LEAVE_PLANS in modules
     val unreadMessages = if (driver) rememberUnreadMessages() else 0
     val documentsToSign = if (hrDocuments && AppSection.HR_DOCUMENTS in layout.bottomBar) rememberDocumentsToSign() else 0
 
@@ -456,6 +458,7 @@ private fun MainNavigation(modules: Set<AppModule>) {
                         onOpenTrips = { openSection(AppSection.TRIPS) },
                         onOpenMyDocuments = { openSection(AppSection.MY_DOCUMENTS) },
                         onOpenEarnings = { navController.navigate(PayrollDestination) },
+                        personalData = personalData,
                         onReportIncident = { navController.navigate(ReportIncidentDestination(it)) },
                         onOpenShift = { navController.navigate(ShiftDestination) },
                         onStartShift = { navController.navigate(StartShiftDestination) { launchSingleTop = true } },

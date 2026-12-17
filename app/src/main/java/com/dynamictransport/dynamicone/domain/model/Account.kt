@@ -21,12 +21,21 @@ enum class AppModule(val wireName: String) {
 
     /** The account's own leave requests for the year and the approver's answers (docs/31). */
     LEAVE_PLANS("leavePlans"),
+
+    /**
+     * Not a feature but a marker (docs/34 §5): the session runs on a tablet that stays in the truck. Pay, the
+     * personnel file and everything else that belongs to the person are not offered there; the server refuses them too.
+     */
+    VEHICLE_DEVICE("vehicleDevice"),
     ;
 
     companion object {
         /** Keys of modules this app version does not know are ignored. */
         fun fromWire(keys: Collection<String>?): Set<AppModule> =
             keys.orEmpty().mapNotNullTo(LinkedHashSet()) { key -> entries.firstOrNull { it.wireName == key } }
+
+        /** False on a tablet that stays in the truck ([VEHICLE_DEVICE]): the next driver must not find them. */
+        fun showsPersonalData(modules: Set<AppModule>): Boolean = VEHICLE_DEVICE !in modules
     }
 }
 

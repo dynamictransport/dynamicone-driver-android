@@ -143,9 +143,11 @@ bound to such a device (§4):
   documents, the personnel file (`me/documents…`), HR documents, cash payments, leave plans, the HR photo.
   Vehicle documents, trips, messages, shift and the assigned vehicle stay.
 
-App side (**not implemented yet**): with `vehicleDevice` the app hides "My documents", pay and signed
-documents on the home screen and in the profile. Until then a tablet shows the entries and the server's
-`403` keeps the data away. An app that does not know the marker ignores it (`AppModule.fromWire`).
+App side (implemented): with `vehicleDevice` the app leaves out every personal area of the menu
+(`AppSection.personal`: personnel file, HR documents, cash, leave), the "My files" and "My pay" tiles of the
+home screen, and pay and signed documents in the profile, also when a personal module still arrives next to
+the marker. Trips, messages, vehicle documents and the problem report stay. An app that does not know the
+marker ignores it (`AppModule.fromWire`).
 
 Enforcement is on the server because hiding a menu entry protects nothing.
 

@@ -377,8 +377,8 @@ fun ProfileScreen(
                 Text(stringResource(R.string.profile_account), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.size(8.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Pay and signed documents are Driver API data.
-                    if (driver) {
+                    // Pay and signed documents are Driver API data, and the person's: not on a vehicle tablet (docs/34 §5).
+                    if (driver && AppModule.showsPersonalData(state.modules)) {
                         SecondaryActionButton(
                             text = stringResource(R.string.payroll_title),
                             onClick = onOpenPayroll,
@@ -391,6 +391,8 @@ fun ProfileScreen(
                             icon = Icons.Filled.PictureAsPdf,
                             modifier = Modifier.testTag("profile_signed_documents"),
                         )
+                    }
+                    if (driver) {
                         if (state.restAlarmAvailable) {
                             SecondaryActionButton(
                                 text = stringResource(R.string.rest_alarm_settings_title),

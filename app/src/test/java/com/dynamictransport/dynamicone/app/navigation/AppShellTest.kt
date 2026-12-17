@@ -113,4 +113,22 @@ class AppShellTest {
         assertEquals(setOf(AppModule.OFFICE_ATTENDANCE), AppModule.fromWire(listOf("officeAttendance", "warehouse", "Driver")))
         assertTrue(AppModule.fromWire(null).isEmpty())
     }
+
+    @Test
+    fun `a vehicle tablet offers the truck's work and nothing that belongs to the person`() {
+        // docs/34 §5: the server sends `driver` and the marker; anything personal that still arrives is not shown.
+        val tablet = AppShell.layout(
+            setOf(AppModule.DRIVER, AppModule.VEHICLE_DEVICE, AppModule.HR_DOCUMENTS, AppModule.CASH_PAYMENTS, AppModule.LEAVE_PLANS),
+        )
+        val shown = tablet.bottomBar + tablet.overflow
+
+        assertTrue(AppSection.VEHICLE_DOCUMENTS in shown)
+        assertTrue(AppSection.TRIPS in shown)
+        assertTrue(shown.none { it.personal })
+        assertFalse(AppSection.MY_DOCUMENTS in shown)
+
+        // The same driver on his phone keeps everything.
+        val phone = AppShell.layout(setOf(AppModule.DRIVER, AppModule.HR_DOCUMENTS))
+        assertTrue(AppSection.MY_DOCUMENTS in phone.bottomBar + phone.overflow)
+    }
 }

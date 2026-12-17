@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -71,7 +72,7 @@ class HomeScreenTest {
         primaryAction = primary,
     )
 
-    private fun setHome(state: HomeUiState) {
+    private fun setHome(state: HomeUiState, personalData: Boolean = true) {
         composeRule.setContent {
             DynamicOneTheme(darkTheme = false) {
                 HomeScreen(
@@ -86,9 +87,20 @@ class HomeScreenTest {
                     onRetrySync = {},
                     onMessageShown = {},
                     now = TEST_NOW,
+                    personalData = personalData,
                 )
             }
         }
+    }
+
+    @Test
+    fun vehicleTabletHomeHasNoWayToThePersonsFilesOrPay() {
+        // docs/34 §5: the tablet stays in the truck for the next driver.
+        setHome(homeState(null, null), personalData = false)
+
+        composeRule.onAllNodesWithTag("quick_my_documents").assertCountEquals(0)
+        composeRule.onAllNodesWithText("My pay").assertCountEquals(0)
+        composeRule.onNodeWithTag("quick_report_problem").performScrollTo().assertIsDisplayed()
     }
 
     @Test
