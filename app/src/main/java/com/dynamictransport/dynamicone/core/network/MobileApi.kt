@@ -184,6 +184,40 @@ interface MobileApi {
     /** Withdraws a request that waits for a decision or was sent back. */
     @POST("me/leave-plans/{requestId}/withdraw")
     suspend fun withdrawLeavePlan(@Path("requestId") requestId: String, @Body body: LeavePlanCommandDto): LeavePlanDto
+
+    // --- Workshop stock (docs/34_WORKSHOP_STOCK.md): parts, stock in and out; module `workshopStock`, online only ---
+
+    /** [query]: barcode, part code or a piece of the name; `exact` is the one part that owns the code. At most 60 rows. */
+    @GET("workshop/stock/parts")
+    suspend fun stockParts(@Query("q") query: String?, @Query("low") low: Boolean?): StockPartListDto
+
+    /** `404 part_not_found` when the part does not exist. */
+    @GET("workshop/stock/parts/{partId}")
+    suspend fun stockPart(@Path("partId") partId: String): StockPartDto
+
+    /** 201. `409 barcode_in_use` carries the part that already has the code. */
+    @POST("workshop/stock/parts")
+    suspend fun createStockPart(@Body body: StockNewPartRequestDto): StockSavedDto
+
+    /** Vehicles and trailers by DYNA code or plate; at most 40 rows. */
+    @GET("workshop/stock/targets")
+    suspend fun stockTargets(@Query("q") query: String?): List<StockTargetDto>
+
+    /** The last 50 movements, newest first; of one part with [partId]. Movements taken back are not listed. */
+    @GET("workshop/stock/movements")
+    suspend fun stockMovements(@Query("partId") partId: String?): List<StockMovementDto>
+
+    /** 201. The same `clientRequestId` again does not move stock a second time. */
+    @POST("workshop/stock/receipts")
+    suspend fun receiveStock(@Body body: StockReceiptRequestDto): StockSavedDto
+
+    /** 201. `409 not_enough_stock` carries `available`; the same `clientRequestId` again does not move stock a second time. */
+    @POST("workshop/stock/issues")
+    suspend fun issueStock(@Body body: StockIssueRequestDto): StockSavedDto
+
+    /** 200. Only the own entry of the last 24 hours (`403 undo_not_allowed`). */
+    @POST("workshop/stock/movements/{movementId}/undo")
+    suspend fun undoStockMovement(@Path("movementId") movementId: String): StockSavedDto
 }
 
 @Serializable

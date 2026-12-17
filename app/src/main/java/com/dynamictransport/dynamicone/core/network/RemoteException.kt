@@ -3,6 +3,8 @@ package com.dynamictransport.dynamicone.core.network
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import okhttp3.Headers
 import retrofit2.HttpException
 import retrofit2.Response
@@ -17,6 +19,8 @@ data class ApiProblem(
     val fields: List<String> = emptyList(),
     val errors: List<String> = emptyList(),
     val retryAfterSeconds: Long? = null,
+    /** Endpoint-specific members next to `code` (docs/34 §4: `available`, `part`), unparsed. */
+    val extensions: Map<String, JsonElement> = emptyMap(),
 )
 
 /** Transport-independent remote failures, shared by the real API client and the demo backend. */
@@ -67,6 +71,10 @@ object ApiProblemParser {
             fields = dto?.fields.orEmpty(),
             errors = dto?.errors.orEmpty(),
             retryAfterSeconds = headers["Retry-After"]?.trim()?.toLongOrNull()?.coerceAtLeast(0),
+            extensions = buildMap {
+                dto?.available?.takeIf { it !is JsonNull }?.let { put("available", it) }
+                dto?.part?.takeIf { it !is JsonNull }?.let { put("part", it) }
+            },
         )
     }
 

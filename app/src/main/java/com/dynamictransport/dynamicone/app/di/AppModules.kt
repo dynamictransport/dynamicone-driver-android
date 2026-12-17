@@ -118,6 +118,7 @@ import com.dynamictransport.dynamicone.data.demo.UnavailableDriverTimesRepositor
 import com.dynamictransport.dynamicone.data.demo.UnavailableHrDocumentRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableCashPaymentRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableLeavePlanRepository
+import com.dynamictransport.dynamicone.data.demo.UnavailableWorkshopStockRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableMessageRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableMyDocumentRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailablePayrollRepository
@@ -157,6 +158,7 @@ import com.dynamictransport.dynamicone.data.real.RealDocumentRepository
 import com.dynamictransport.dynamicone.data.real.RealHrDocumentRepository
 import com.dynamictransport.dynamicone.data.real.RealCashPaymentRepository
 import com.dynamictransport.dynamicone.data.real.RealLeavePlanRepository
+import com.dynamictransport.dynamicone.data.real.RealWorkshopStockRepository
 import com.dynamictransport.dynamicone.data.real.RealIncidentRepository
 import com.dynamictransport.dynamicone.data.real.RealMessageRepository
 import com.dynamictransport.dynamicone.data.real.RealMyDocumentRepository
@@ -195,6 +197,7 @@ import com.dynamictransport.dynamicone.domain.repository.DriverTimesRepository
 import com.dynamictransport.dynamicone.domain.repository.HrDocumentRepository
 import com.dynamictransport.dynamicone.domain.repository.CashPaymentRepository
 import com.dynamictransport.dynamicone.domain.repository.LeavePlanRepository
+import com.dynamictransport.dynamicone.domain.repository.WorkshopStockRepository
 import com.dynamictransport.dynamicone.domain.repository.IncidentRepository
 import com.dynamictransport.dynamicone.domain.repository.MessageRepository
 import com.dynamictransport.dynamicone.domain.repository.MyDocumentRepository
@@ -675,6 +678,11 @@ object RepositoryModule {
     @Provides
     fun provideLeavePlanSessionData(real: Provider<RealLeavePlanRepository>): LeavePlanSessionData =
         if (isDemoMode()) LeavePlanSessionData.None else real.get()
+
+    /** Workshop stock comes from the Mobile API only (docs/34); the screen appears with the `workshopStock` module. */
+    @Provides
+    fun provideWorkshopStockRepository(real: Provider<RealWorkshopStockRepository>): WorkshopStockRepository =
+        if (isDemoMode()) UnavailableWorkshopStockRepository else real.get()
 
     /** Personnel and vehicle files come from the Mobile API only; the demo invents none. */
     @Provides
