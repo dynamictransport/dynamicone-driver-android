@@ -23,7 +23,9 @@ Decisions taken by the owner (2026-12-17):
 - Passwords are not stored readable. The office sets a new password and sees it once (§6).
 - Phones and tablets belong to vehicles: every managed device is paired with a vehicle (§9).
 
-Open decision: §9.3 (what a change of the vehicle's driver does to the devices).
+- A change of the vehicle's driver signs the new driver in on the vehicle's devices automatically (§9.3).
+
+Open: §9.4 (tachograph card as a second trigger).
 
 ## 2. The device reports its account (check-in)
 
@@ -212,19 +214,33 @@ pairing by tapping the truck's NFC tag, docs/16.)
 - §3.2 "sessions on other managed vehicle devices" becomes exact: signing a driver in on the devices of one
   vehicle ends his sessions on the devices of every other vehicle.
 
-### 9.3 Following the vehicle's driver (proposed, owner decides)
+### 9.3 Following the vehicle's driver (decided 2026-12-17)
 
-When the planner changes the driver assigned to a vehicle, the server sends to every device of that vehicle:
+When the planner changes the driver assigned to a vehicle, the server sends to every device of that vehicle
+`account.signIn` for the new driver. The phone signs the old driver out first (§3.1), so the phone and the
+tablet in the truck always show the driver the planning shows. Ending the assignment without a successor
+sends `account.signOut`.
 
-- A: `account.signOut` only — the next driver is signed in by the office or signs in himself, or
-- B: `account.signIn` for the new driver (which signs the old one out, §3.1) — the phone and the tablet in
-  the truck always show the driver the planning shows; ending the assignment without a successor sends
-  `account.signOut`.
+On the first day of an approved leave (docs/31) the server sends `account.signOut` to the devices of the
+driver's vehicle.
 
-The same for the first day of an approved leave (docs/31): `account.signOut` on the devices of the driver's
-vehicle.
+A device that is offline gets the command with its next check-in; `account.signIn` is renewed while the
+assignment stands (its 15 minutes are the life of one command, not of the rule). The server never sends a
+sign-in for a driver who is already reported as signed in on that device (§2).
 
-Recommended: B. Nobody has to remember anything, and a wrong assignment is visible at once on the phone.
+### 9.4 Tachograph card (idea of the owner, to be checked)
+
+The driver card in the truck's tachograph says who really drives. If the backend's tachograph source gives
+the card's driver per vehicle in time (minutes, not the 24 h the remote download can lag, docs/16), it
+becomes a second trigger: a card of driver B read in slot 1 of vehicle X → `account.signIn` for B on the
+devices of X, whatever the planning says, and the office sees the mismatch with the assignment (§9.2).
+
+Proposed rules, not decided: the card wins over the planning; a withdrawn card alone signs nobody out
+(drivers take the card out for short stops), only another driver's card or §9.3 does; the co-driver's card
+in slot 2 changes nothing.
+
+First step is a finding, not code: which source reports card insertions, how late, and how a card number
+maps to a DynamicONE driver.
 
 ## 10. Tests on the app side
 
