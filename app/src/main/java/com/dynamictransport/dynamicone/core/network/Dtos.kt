@@ -11,6 +11,8 @@ data class DriverLoginRequestDto(
     val userName: String,
     val password: String,
     val twoFactorCode: String? = null,
+    /** docs/34 §4: lets the server tie the session to the managed device it was opened on. */
+    val installationId: String? = null,
 ) {
     override fun toString(): String = "DriverLoginRequestDto(***)"
 }

@@ -122,6 +122,9 @@ class ApiDeviceManagementGateway @Inject constructor(
                 wallpaperIdApplied = managed.wallpaperIdApplied,
                 location = managed.location?.let { MdmLocationDto(it.lat, it.lon, it.accuracyM, it.at.toString()) },
                 appsHash = managed.appsHash,
+                accountSignedIn = managed.accountSignedIn,
+                accountUserId = managed.accountUserId,
+                accountDisplayName = managed.accountDisplayName,
             ),
         )
     }.toDomain()

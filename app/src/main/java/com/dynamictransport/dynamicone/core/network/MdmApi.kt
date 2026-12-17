@@ -52,6 +52,13 @@ interface MdmApi {
     @POST("beacons")
     suspend fun reportBeacons(@Body body: MdmBeaconReportDto): Response<Unit>
 
+    /**
+     * docs/34 §3.2: the session of an `account.signIn` command, in the shape of `auth/login`. 404 `command_not_found`,
+     * 409 `account_session_used`.
+     */
+    @POST("account-session")
+    suspend fun accountSession(@Body body: MdmAccountSessionRequestDto): DriverTokenResponseDto
+
     /** docs/29 §6.3: the company wallpaper, JPEG or PNG, read as a stream. 404 `wallpaper_not_found`. */
     @Streaming
     @GET("wallpapers/{id}")
@@ -109,10 +116,19 @@ data class MdmCheckInRequestDto(
     val location: MdmLocationDto?,
     // docs/29 §8.1; null on a phone that is not device owner.
     val appsHash: String? = null,
+    // docs/34 §2; null from a build that reports no accounts.
+    val accountSignedIn: Boolean? = null,
+    val accountUserId: String? = null,
+    val accountDisplayName: String? = null,
 ) {
     /** The position stays out of logs. */
     override fun toString(): String = "MdmCheckInRequestDto(appVersionCode=$appVersionCode)"
 }
+
+@Serializable
+data class MdmAccountSessionRequestDto(
+    val commandId: String,
+)
 
 @Serializable
 data class MdmLocationDto(
@@ -235,6 +251,7 @@ object MdmErrorCodes {
     const val COMMAND_NOT_FOUND = "command_not_found"
     const val APP_RELEASE_NOT_FOUND = "app_release_not_found"
     const val WALLPAPER_NOT_FOUND = "wallpaper_not_found"
+    const val ACCOUNT_SESSION_USED = "account_session_used"
 }
 
 /** Path of the MDM endpoints below the Driver API base URL. */

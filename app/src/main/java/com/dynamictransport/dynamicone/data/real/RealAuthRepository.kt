@@ -4,6 +4,7 @@ import com.dynamictransport.dynamicone.core.common.ApplicationScope
 import com.dynamictransport.dynamicone.core.network.DriverErrorCodes
 import com.dynamictransport.dynamicone.core.network.DriverLoginRequestDto
 import com.dynamictransport.dynamicone.core.network.DriverPasswordRequestDto
+import com.dynamictransport.dynamicone.core.network.DriverTokenResponseDto
 import com.dynamictransport.dynamicone.core.network.IdentityErrorCodes
 import com.dynamictransport.dynamicone.core.network.MobileErrorCodes
 import com.dynamictransport.dynamicone.core.network.RemoteException
@@ -13,6 +14,7 @@ import com.dynamictransport.dynamicone.core.push.PushRegistrar
 import com.dynamictransport.dynamicone.core.security.SessionEvent
 import com.dynamictransport.dynamicone.core.security.SessionPreferences
 import com.dynamictransport.dynamicone.core.security.TokenManager
+import com.dynamictransport.dynamicone.core.security.TokenPair
 import com.dynamictransport.dynamicone.domain.model.AssignedVehicleState
 import com.dynamictransport.dynamicone.domain.model.LoginResult
 import com.dynamictransport.dynamicone.domain.model.PasswordChangeResult
@@ -130,7 +132,12 @@ class RealAuthRepository @Inject constructor(
     override suspend fun login(username: String, password: String, twoFactorCode: String?): LoginResult {
         val user = username.trim()
         if (user.isEmpty() || password.isEmpty()) return LoginResult.INVALID_CREDENTIALS
-        val request = DriverLoginRequestDto(user, password, twoFactorCode?.trim()?.takeIf { it.isNotEmpty() })
+        val request = DriverLoginRequestDto(
+            userName = user,
+            password = password,
+            twoFactorCode = twoFactorCode?.trim()?.takeIf { it.isNotEmpty() },
+            installationId = sessionPreferences.installationId(),
+        )
         val tokens = try {
             tracker.call { account.login(request) }.toTokenPair(clock) ?: return LoginResult.FAILED
         } catch (e: CancellationException) {
@@ -139,8 +146,42 @@ class RealAuthRepository @Inject constructor(
             return e.toLoginResult()
         }
 
-        tokenManager.store(tokens)
         sessionPreferences.setLastUsername(user)
+        return openSession(tokens)
+    }
+
+    /**
+     * docs/34 §3.1: the office signs an account in on this managed phone. [fetch] reads the session with the device
+     * credential; no password is typed. Whoever is signed in is signed out first, the way [signOutByOffice] does it.
+     */
+    suspend fun signInByOffice(fetch: suspend () -> DriverTokenResponseDto): LoginResult {
+        val tokens = try {
+            tracker.call { fetch() }.toTokenPair(clock) ?: return LoginResult.FAILED
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RemoteException) {
+            return e.toLoginResult()
+        }
+        signOutByOffice()
+        return openSession(tokens)
+    }
+
+    /**
+     * docs/34 §3.3: the office ends the session on this phone. Like an expired session it keeps the driver's
+     * unconfirmed commands: the same driver sends them after the next sign-in.
+     *
+     * @return false when nobody was signed in.
+     */
+    suspend fun signOutByOffice(): Boolean {
+        if (!tokenManager.hasSession()) return false
+        pushRegistrar.unregister()
+        revokeServerSession()
+        endSession(expired = true)
+        return true
+    }
+
+    private suspend fun openSession(tokens: TokenPair): LoginResult {
+        tokenManager.store(tokens)
         if (tokens.mustChangePassword) {
             state.value = SessionState.PasswordChangeRequired
             return LoginResult.SUCCESS

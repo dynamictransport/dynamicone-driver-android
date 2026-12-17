@@ -1,7 +1,10 @@
 package com.dynamictransport.dynamicone.testing
 
 import android.content.Intent
+import com.dynamictransport.dynamicone.core.mdm.AccountSessionCommands
+import com.dynamictransport.dynamicone.core.mdm.AccountSignInOutcome
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
+import com.dynamictransport.dynamicone.core.mdm.DeviceAccountSource
 import com.dynamictransport.dynamicone.core.mdm.AppUpdater
 import com.dynamictransport.dynamicone.core.mdm.BeaconOutbox
 import com.dynamictransport.dynamicone.core.mdm.BeaconReportScheduler
@@ -271,6 +274,7 @@ class ManagedDeviceHarness(
     val gateway: DeviceManagementGateway = FakeDeviceManagementGateway(),
     val clock: Clock = MutableClock(),
     pushTokens: DevicePushTokenSource = FakeDevicePushTokenSource(),
+    accounts: DeviceAccountSource = DeviceAccountSource.None,
 ) {
     val usage = FakeMobileDataUsage()
     val apps = FakeInstalledApps()
@@ -297,7 +301,7 @@ class ManagedDeviceHarness(
         clock,
         NoOpLogger,
     )
-    val checkIns = DeviceCheckInSender(gateway, FixedDeviceStatusCollector(), pushTokens, state, settings)
+    val checkIns = DeviceCheckInSender(gateway, FixedDeviceStatusCollector(), pushTokens, state, settings, accounts)
 }
 
 
@@ -339,6 +343,25 @@ class FakeRemoteSessionCommands(var outcome: RemoteRequestOutcome = RemoteReques
 
     override suspend fun declineUnanswered(sessionId: String) {
         declinedUnanswered += sessionId
+    }
+}
+
+class FakeAccountSessionCommands(
+    var signInOutcome: AccountSignInOutcome = AccountSignInOutcome.SIGNED_IN,
+    var signedIn: Boolean = true,
+) : AccountSessionCommands {
+    /** Command id and the user id of its payload. */
+    val signIns = mutableListOf<Pair<String, String?>>()
+    var signOuts = 0
+
+    override suspend fun signIn(commandId: String, userId: String?): AccountSignInOutcome {
+        signIns += commandId to userId
+        return signInOutcome
+    }
+
+    override suspend fun signOut(): Boolean {
+        signOuts++
+        return signedIn
     }
 }
 

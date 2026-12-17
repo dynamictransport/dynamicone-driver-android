@@ -785,6 +785,12 @@ abstract class BindingsModule {
     abstract fun bindRemoteSessionCommands(impl: RemoteSessionController): RemoteSessionCommands
 
     @Binds
+    abstract fun bindAccountSessionCommands(impl: com.dynamictransport.dynamicone.data.real.OfficeAccountSessions): com.dynamictransport.dynamicone.core.mdm.AccountSessionCommands
+
+    @Binds
+    abstract fun bindDeviceAccountSource(impl: com.dynamictransport.dynamicone.data.real.OfficeAccountSessions): com.dynamictransport.dynamicone.core.mdm.DeviceAccountSource
+
+    @Binds
     abstract fun bindRemoteSessionNotifier(impl: AndroidRemoteSessionNotifier): RemoteSessionNotifier
 
     @Binds

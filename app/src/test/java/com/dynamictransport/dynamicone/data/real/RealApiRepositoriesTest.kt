@@ -94,7 +94,9 @@ class RealApiRepositoriesTest {
         assertEquals("anna.nowak", h.auth.lastUsername())
         val requests = h.server.drainRequests()
         assertEquals(listOf("POST /api/driver/v1/auth/login", "GET /api/driver/v1/me"), requests.map { it.route })
-        assertEquals("""{"userName":"anna.nowak","password":"secret"}""", requests[0].body.readUtf8())
+        // docs/34 §4: the installation id ties the session to the managed device it was opened on.
+        val installationId = h.sessionPreferences.installationId()
+        assertEquals("""{"userName":"anna.nowak","password":"secret","installationId":"$installationId"}""", requests[0].body.readUtf8())
         assertEquals("Bearer access-1", requests[1].getHeader("Authorization"))
     }
 
@@ -117,7 +119,11 @@ class RealApiRepositoriesTest {
 
         val requests = h.server.drainRequests()
         assertEquals(5, requests.size)
-        assertEquals("""{"userName":"anna.nowak","password":"secret","twoFactorCode":"123456"}""", requests[1].body.readUtf8())
+        val installationId = h.sessionPreferences.installationId()
+        assertEquals(
+            """{"userName":"anna.nowak","password":"secret","twoFactorCode":"123456","installationId":"$installationId"}""",
+            requests[1].body.readUtf8(),
+        )
         assertNull(h.tokenStore.tokens)
     }
 

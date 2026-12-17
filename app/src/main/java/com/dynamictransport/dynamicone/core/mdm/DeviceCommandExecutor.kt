@@ -76,6 +76,7 @@ class DeviceCommandExecutor @Inject constructor(
     private val managed: ManagedDeviceSettings,
     private val checkIns: DeviceCheckInSender,
     private val logger: AppLogger,
+    private val accounts: AccountSessionCommands = AccountSessionCommands.Unavailable,
 ) {
     /** Commands waiting in this process: for the driver (remote session consent) or for the system's installer. */
     private val waiting: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
@@ -143,6 +144,8 @@ class DeviceCommandExecutor @Inject constructor(
             DeviceCommandTypes.REMOTE_SESSION_END -> Outcome.Done(remoteSessionEnd(command))
             DeviceCommandTypes.APP_UPDATE -> appUpdate(command)
             DeviceCommandTypes.LOCATE -> Outcome.Done(locate())
+            DeviceCommandTypes.ACCOUNT_SIGN_IN -> Outcome.Done(accountSignIn(command))
+            DeviceCommandTypes.ACCOUNT_SIGN_OUT -> Outcome.Done(accountSignOut())
             else -> Outcome.Done(DeviceCommandResult.unsupported(DETAIL_UNKNOWN_TYPE))
         }
     } catch (e: CancellationException) {
@@ -247,6 +250,25 @@ class DeviceCommandExecutor @Inject constructor(
     }
 
     /**
+     * docs/34 §3.1: the phone fetches the session itself. A sign-in that did not work is over: the session of a
+     * command is handed out once, so the office sends a new command.
+     */
+    private suspend fun accountSignIn(command: DeviceCommand): DeviceCommandResult {
+        val userId = command.payload["userId"]?.trim()?.takeIf { it.isNotEmpty() }
+        return when (accounts.signIn(command.id, userId)) {
+            AccountSignInOutcome.SIGNED_IN -> DeviceCommandResult.succeeded(DETAIL_SIGNED_IN)
+            AccountSignInOutcome.ALREADY_SIGNED_IN -> DeviceCommandResult.succeeded(DETAIL_ALREADY_SIGNED_IN)
+            AccountSignInOutcome.NO_APP_ACCESS -> DeviceCommandResult.failed(DETAIL_NO_APP_ACCESS)
+            AccountSignInOutcome.OFFLINE -> DeviceCommandResult.failed(DETAIL_OFFLINE)
+            AccountSignInOutcome.FAILED -> DeviceCommandResult.failed(DETAIL_SIGN_IN_FAILED)
+        }
+    }
+
+    /** docs/34 §3.3. */
+    private suspend fun accountSignOut(): DeviceCommandResult =
+        DeviceCommandResult.succeeded(if (accounts.signOut()) DETAIL_SIGNED_OUT else DETAIL_NOT_SIGNED_IN)
+
+    /**
      * The process ended while the command ran: it is not run a second time. An `app.update` ends the process when it
      * works (docs/29 §5.1 step 8): the installed version tells how it went.
      */
@@ -288,6 +310,15 @@ class DeviceCommandExecutor @Inject constructor(
         // docs/29 §6.4
         const val DETAIL_LOCATION_OFF = "location_off"
         const val DETAIL_NO_FIX = "no_fix"
+
+        // docs/34 §3
+        const val DETAIL_SIGNED_IN = "signed_in"
+        const val DETAIL_ALREADY_SIGNED_IN = "already_signed_in"
+        const val DETAIL_NO_APP_ACCESS = "no_app_access"
+        const val DETAIL_OFFLINE = "offline"
+        const val DETAIL_SIGN_IN_FAILED = "sign_in_failed"
+        const val DETAIL_SIGNED_OUT = "signed_out"
+        const val DETAIL_NOT_SIGNED_IN = "not_signed_in"
 
         /** Followed by `aborted`, `blocked`, `conflict`, `incompatible`, `invalid`, `storage`, `failure` or `timeout`. */
         const val DETAIL_INSTALL_FAILED_PREFIX = "install_failed:"

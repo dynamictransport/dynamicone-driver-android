@@ -171,15 +171,25 @@ class DeviceCheckInSender @Inject constructor(
     private val pushTokens: DevicePushTokenSource,
     private val state: DeviceManagementStateStore,
     private val managed: ManagedDeviceSettings,
+    private val accounts: DeviceAccountSource = DeviceAccountSource.None,
 ) {
     /** @throws com.dynamictransport.dynamicone.core.network.RemoteException as the gateway does. */
     suspend fun send(): DeviceCheckIn {
         val report = managed.report()
+        // docs/34 §2: the office sees who uses the app on this phone.
+        val account = accounts.current()
         // Firebase could not answer in time (no network to Google, a refresh in progress): the token is still the
         // one of the last check-in. Sending none would make the server drop it (docs/29 §3.2).
         val pushToken = pushTokens.current()?.also { state.setLastPushToken(it) } ?: state.lastPushToken()
-        val reply = gateway.checkIn(statusCollector.collect(), pushToken, state.policyVersionApplied(), report)
+        val reply = gateway.checkIn(statusCollector.collect(), pushToken, state.policyVersionApplied(), report.withAccount(account))
         managed.onDelivered(report)
         return reply
     }
+
+    private fun DeviceManagedReport.withAccount(account: DeviceAccountReport?): DeviceManagedReport =
+        if (account == null) {
+            this
+        } else {
+            copy(accountSignedIn = account.signedIn, accountUserId = account.userId, accountDisplayName = account.displayName)
+        }
 }

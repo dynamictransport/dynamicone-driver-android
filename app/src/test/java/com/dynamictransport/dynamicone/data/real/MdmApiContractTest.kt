@@ -78,6 +78,23 @@ class MdmApiContractTest {
     private fun RecordedRequest.json(): JsonObject = TEST_JSON.parseToJsonElement(body.readUtf8()).jsonObject
 
     @Test
+    fun `the check-in names the signed-in account and leaves the fields out when the build reports none`() = runBlocking {
+        server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
+        server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
+
+        gateway.checkIn(deviceStatus(), null, null, DeviceManagedReport(accountSignedIn = true, accountUserId = "user-7", accountDisplayName = "Anna Nowak"))
+        gateway.checkIn(deviceStatus(), null, null, DeviceManagedReport.NONE)
+
+        val named = server.takeRequest().json()
+        assertTrue(named.getValue("accountSignedIn").jsonPrimitive.boolean)
+        assertEquals("user-7", named.getValue("accountUserId").jsonPrimitive.content)
+        assertEquals("Anna Nowak", named.getValue("accountDisplayName").jsonPrimitive.content)
+        val silent = server.takeRequest().json()
+        assertFalse("accountSignedIn" in silent)
+        assertFalse("accountUserId" in silent)
+    }
+
+    @Test
     fun `enrolment sends the code and the device facts without any credential`() = runBlocking {
         server.enqueue(jsonResponse("""{"deviceId":"$TEST_DEVICE_ID","deviceSecret":"$TEST_DEVICE_SECRET","checkInSeconds":900}"""))
 

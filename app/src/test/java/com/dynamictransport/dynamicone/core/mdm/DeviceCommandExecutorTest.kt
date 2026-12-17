@@ -1,5 +1,6 @@
 package com.dynamictransport.dynamicone.core.mdm
 
+import com.dynamictransport.dynamicone.testing.FakeAccountSessionCommands
 import com.dynamictransport.dynamicone.core.network.RemoteException
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
 import com.dynamictransport.dynamicone.domain.model.DeviceLocation
@@ -32,12 +33,55 @@ class DeviceCommandExecutorTest {
     private val policy = FakeDevicePolicyController()
     private val alerts = FakeDeviceAlerts()
     private val remoteSessions = FakeRemoteSessionCommands()
+    private val accounts = FakeAccountSessionCommands()
     private val managed = ManagedDeviceHarness(DeviceManagementStateStore(dataStore), policy, gateway, clock)
 
     /** A new instance is the app after a restart: only the stored ids survive. */
     private fun executor(): DeviceCommandExecutor {
         val ledger = DeviceCommandLedger(dataStore, clock)
-        return DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), policy, alerts, remoteSessions, appUpdater(ledger, gateway), managed.settings, managed.checkIns, NoOpLogger)
+        return DeviceCommandExecutor(ledger, DeviceCommandReporter(ledger, gateway), policy, alerts, remoteSessions, appUpdater(ledger, gateway), managed.settings, managed.checkIns, NoOpLogger, accounts)
+    }
+
+    @Test
+    fun `the office signs an account in and the result names what happened`() = runBlocking {
+        val executor = executor()
+        val outcomes = listOf(
+            AccountSignInOutcome.SIGNED_IN to (DeviceCommandStatus.SUCCEEDED to "signed_in"),
+            AccountSignInOutcome.ALREADY_SIGNED_IN to (DeviceCommandStatus.SUCCEEDED to "already_signed_in"),
+            AccountSignInOutcome.NO_APP_ACCESS to (DeviceCommandStatus.FAILED to "no_app_access"),
+            AccountSignInOutcome.OFFLINE to (DeviceCommandStatus.FAILED to "offline"),
+            AccountSignInOutcome.FAILED to (DeviceCommandStatus.FAILED to "sign_in_failed"),
+        )
+        outcomes.forEachIndexed { index, (outcome, expected) ->
+            accounts.signInOutcome = outcome
+            executor.execute(listOf(command("in-$index", DeviceCommandTypes.ACCOUNT_SIGN_IN, mapOf("userId" to " user-7 "))))
+            assertEquals(DeviceCommandResult(expected.first, expected.second), result("in-$index"))
+        }
+        // The command id is what the phone exchanges for the session; the user id only spares a needless sign-in.
+        assertEquals("in-0" to "user-7", accounts.signIns.first())
+    }
+
+    @Test
+    fun `a sign-in command that comes back is not run a second time`() = runBlocking {
+        val signIn = command("in-1", DeviceCommandTypes.ACCOUNT_SIGN_IN, mapOf("userId" to "user-7"))
+
+        executor().execute(listOf(signIn))
+        executor().execute(listOf(signIn))
+
+        assertEquals(1, accounts.signIns.size)
+    }
+
+    @Test
+    fun `the office signs the account out, also when nobody is signed in`() = runBlocking {
+        val executor = executor()
+
+        executor.execute(listOf(command("out-1", DeviceCommandTypes.ACCOUNT_SIGN_OUT)))
+        accounts.signedIn = false
+        executor.execute(listOf(command("out-2", DeviceCommandTypes.ACCOUNT_SIGN_OUT)))
+
+        assertEquals(DeviceCommandResult.succeeded("signed_out"), result("out-1"))
+        assertEquals(DeviceCommandResult.succeeded("not_signed_in"), result("out-2"))
+        assertEquals(2, accounts.signOuts)
     }
 
     private fun result(id: String): DeviceCommandResult = gateway.results.last { it.first == id }.second

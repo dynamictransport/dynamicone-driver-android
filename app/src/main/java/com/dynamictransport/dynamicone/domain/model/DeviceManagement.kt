@@ -105,6 +105,10 @@ data class DeviceManagedReport(
     val location: DeviceLocation? = null,
     /** docs/29 §8.1: fingerprint of the app list; the server asks for the list when it does not know it. */
     val appsHash: String? = null,
+    /** docs/34 §2: whether an account is signed in to the app; null from a build that reports no accounts. */
+    val accountSignedIn: Boolean? = null,
+    val accountUserId: String? = null,
+    val accountDisplayName: String? = null,
 ) {
     companion object {
         val NONE = DeviceManagedReport()
@@ -158,6 +162,10 @@ object DeviceCommandTypes {
 
     /** docs/29 §6.4. */
     const val LOCATE = "locate"
+
+    /** docs/34 §3. */
+    const val ACCOUNT_SIGN_IN = "account.signIn"
+    const val ACCOUNT_SIGN_OUT = "account.signOut"
 }
 
 data class DeviceEnrollment(val credential: DeviceCredential, val checkInSeconds: Long?)
