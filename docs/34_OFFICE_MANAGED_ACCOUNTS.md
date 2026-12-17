@@ -20,8 +20,10 @@ Decisions taken by the owner (2026-12-17):
   when the account enabled one, and MFA management excludes driver-app-only accounts.)
 - Planners manage driver accounts only, and only on devices used by drivers (`driver-phones.use`).
 - Tablets show vehicle documents only.
+- Passwords are not stored readable. The office sets a new password and sees it once (§6).
+- Phones and tablets belong to vehicles: every managed device is paired with a vehicle (§9).
 
-Open decision: §6 (how the office gets a driver's password).
+Open decision: §9.3 (what a change of the vehicle's driver does to the devices).
 
 ## 2. The device reports its account (check-in)
 
@@ -145,11 +147,9 @@ documents on the home screen and in the profile. Until then a tablet shows the e
 
 Enforcement is on the server because hiding a menu entry protects nothing.
 
-## 6. Passwords (open decision)
+## 6. Passwords (decided 2026-12-17: reset, never readable)
 
-Asked for: the office can see a driver's password and pass it on.
-
-Recommended instead, and nearly all of it exists (`administration/driver-accounts`, `POST
+Nearly all of it exists (`administration/driver-accounts`, `POST
 {employeeId}/password`): the office **sets a new password** and sees it once. Passwords stay Identity
 hashes; nothing readable is stored.
 
@@ -165,9 +165,6 @@ Additions to the existing reset:
   minimum of the password change stays),
 - after the reset the page offers "Send by WhatsApp" (§7),
 - every reset is audited.
-
-If the owner still wants stored, readable passwords, it needs its own contract: encrypted at rest with a key
-outside the database, shown only after re-authentication of the office user, every view audited.
 
 ## 7. Phone number of a device and WhatsApp
 
@@ -188,15 +185,48 @@ Driver phones (planner) and Device management (admin), per device:
 
 - signed-in account (name, since when, last check-in), or "nobody signed in",
 - **Sign out** → `account.signOut`,
+- the vehicle of the device (§9),
 - **Sign in a driver** → pick a driver (the driver assigned to the device's vehicle first) → `account.signIn`,
 - phone number, **Send by WhatsApp**,
 - command result as for every command.
 
-Automatic sign-out (when the planner assigns another driver to the vehicle, or when a leave starts) is a
-server rule on top of `account.signOut`. It needs a link between device and vehicle, which `ManagedDevice`
-does not have today. Not part of this phase.
+## 9. Devices belong to vehicles
 
-## 9. Tests on the app side
+### 9.1 Pairing
+
+`ManagedDevice.VehicleId` (nullable, fleet vehicle). The office sets it on the device's page; a vehicle
+normally has one phone and one tablet, more are allowed. Both device lists show the vehicle's DYNA code and
+plate and can be filtered by it; the vehicle's page lists its devices with the signed-in account.
+
+A device without a vehicle (spare phone, office tablet) behaves as before: everything of §2–§8 works, only
+§9.2 and §9.3 do not apply.
+
+The app needs nothing for the pairing: it is office master data. (Possible later: the driver confirms the
+pairing by tapping the truck's NFC tag, docs/16.)
+
+### 9.2 What the pairing gives at once
+
+- **Sign in a driver** proposes the driver currently assigned to the device's vehicle.
+- A mismatch is shown: the account signed in on the device is not the driver assigned to its vehicle
+  (the driver who left did not sign out, or a colleague uses the phone).
+- §3.2 "sessions on other managed vehicle devices" becomes exact: signing a driver in on the devices of one
+  vehicle ends his sessions on the devices of every other vehicle.
+
+### 9.3 Following the vehicle's driver (proposed, owner decides)
+
+When the planner changes the driver assigned to a vehicle, the server sends to every device of that vehicle:
+
+- A: `account.signOut` only — the next driver is signed in by the office or signs in himself, or
+- B: `account.signIn` for the new driver (which signs the old one out, §3.1) — the phone and the tablet in
+  the truck always show the driver the planning shows; ending the assignment without a successor sends
+  `account.signOut`.
+
+The same for the first day of an approved leave (docs/31): `account.signOut` on the devices of the driver's
+vehicle.
+
+Recommended: B. Nobody has to remember anything, and a wrong assignment is visible at once on the phone.
+
+## 10. Tests on the app side
 
 `OfficeAccountSessionsTest`, `DeviceCommandExecutorTest`, `MdmApiContractTest`, `RealApiRepositoriesTest`:
 sign-in with the device credential and no password, the already signed-in account is left alone, another
