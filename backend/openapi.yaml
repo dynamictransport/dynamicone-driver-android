@@ -321,6 +321,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/MdmProblem'
 
+  /mdm/beacons:
+    post:
+      tags: [DeviceManagement]
+      operationId: postDeviceBeacons
+      description: >-
+        Trailer tags (Teltonika EYE) heard in one listening window, with the phone's position then
+        (docs/29 §9). Sent only while the check-in policy says `beaconScan`.
+      security: [{ deviceAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MdmBeaconReport'
+      responses:
+        '204':
+          description: Recorded
+        '400':
+          description: validation_failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/MdmProblem'
+
   /mdm/remote-sessions/{sessionId}/decline:
     post:
       tags: [DeviceManagement]
@@ -644,6 +668,38 @@ components:
         blockUsbFileTransfer: { type: boolean }
         blockSafeBoot: { type: boolean }
         blockAddUser: { type: boolean }
+        beaconScan:
+          type: boolean
+          description: Listen for the Bluetooth tags on trailers (docs/29 §9). Missing = false.
+
+    MdmBeaconReport:
+      type: object
+      required: [sightings]
+      properties:
+        position:
+          type: object
+          nullable: true
+          required: [lat, lon, at]
+          properties:
+            lat: { type: number }
+            lon: { type: number }
+            accuracyM: { type: number, nullable: true }
+            speedKmh: { type: number, nullable: true }
+            at: { type: string, format: date-time }
+        sightings:
+          type: array
+          maxItems: 60
+          items:
+            type: object
+            required: [mac, rssi, at]
+            properties:
+              mac: { type: string, example: '7C:D9:F4:16:CB:4F' }
+              rssi: { type: integer, description: dBm }
+              at: { type: string, format: date-time }
+              data:
+                type: string
+                nullable: true
+                description: Advertisement and scan response as hex, at most 62 bytes.
 
     MdmCommand:
       type: object

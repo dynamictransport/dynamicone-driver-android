@@ -417,3 +417,50 @@ app itself, every home screen app (`CATEGORY_HOME`), the default dialer and `com
 Only apps whose hidden state differs are touched. The packages hidden now are stored on the phone
 (they outlive the enrolment) so they can be shown again. On retirement (`401 device_not_enrolled`)
 every hidden app is shown again. A newly installed app is hidden at the next check-in.
+
+## 9. Trailer tags (agreed 2026-12-17, app 0.8.0)
+
+Teltonika EYE Beacon and EYE Sensor tags sit on the trailer chassis. They have no GPS: they only
+advertise over Bluetooth. A managed phone or tablet in the cab hears them and tells the office,
+with its own position; the office reads the packet and decides what it means. Server side:
+`docs/95_TrailerBeacons.md` in the DynamicONE repository.
+
+### 9.1 Policy
+
+`policy.beaconScan` (boolean, missing = false), evaluated at every check-in like §6. True: a
+**device owner** grants itself the location permissions of §6.4 and, on Android 12+, `BLUETOOTH_SCAN`,
+turns the phone's location setting on (Android gives no scan results without these) and starts
+listening. This does not share the phone's position: that stays with `trackLocation`. False, or the device is retired: the scan stops and what
+was heard but not sent is dropped. A phone that is not device owner never listens. The value is
+stored, so the scan is started again when the app's process starts after a restart of the phone.
+
+Listening is the system's scanner with a `PendingIntent` (`SCAN_MODE_BALANCED`): it runs while the
+app's process is gone and the screen is off, and needs no foreground service or notification.
+Three filters name what a Teltonika tag can send: manufacturer data of Teltonika (`0x089A`, EYE
+Sensor), the Eddystone service (`0xFEAA`, the tags' default) and iBeacon. Of what matches, only a
+Teltonika tag is kept: address block `7C:D9:F4`, or Teltonika manufacturer data in the packet.
+A phone with Bluetooth switched off hears nothing; the app does not switch it on.
+
+### 9.2 `POST mdm/beacons` (device credential)
+
+```json
+{
+  "position": { "lat": 52.1935, "lon": 20.93887, "accuracyM": 8.0, "speedKmh": 43.2, "at": "2026-12-17T10:15:30Z" },
+  "sightings": [
+    { "mac": "7C:D9:F4:16:CB:4F", "rssi": -58, "at": "2026-12-17T10:15:28Z", "data": "0201061AFF4C00…" }
+  ]
+}
+```
+
+`204`. `400 validation_failed` for more than 60 sightings or a malformed one.
+
+- One report is one listening window. 30 seconds after the first tag is heard, the newest hearing
+  of each tag (at most 60 tags) goes into one report; tags heard while a report waits join it.
+- `position`: only while `trackLocation` (§6.4) is on. A fresh fix is read for it (8 seconds at
+  most), otherwise the last known one; `speedKmh` when the fix has a speed. Null without a fix.
+- `data`: the scan record (advertisement, then scan response) as upper-case hex, cut after its
+  last complete field, at most 62 bytes; null when empty. The phone does not interpret it.
+- The report is written to a file before it is sent, with the position of the hearing. Without
+  network it waits there (the newest 300 reports are kept) and goes out, oldest first, with the next
+  hearing or check-in. A report the server refuses is dropped so it cannot block the others.
+- While a tag stays near, this is a report every 30 to 45 seconds.

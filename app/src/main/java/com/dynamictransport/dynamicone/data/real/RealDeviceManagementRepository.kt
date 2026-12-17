@@ -14,6 +14,9 @@ import com.dynamictransport.dynamicone.core.mdm.DeviceStatusCollector
 import com.dynamictransport.dynamicone.core.mdm.ManagedDeviceSettings
 import com.dynamictransport.dynamicone.core.network.MdmApi
 import com.dynamictransport.dynamicone.core.network.MdmAppsReportDto
+import com.dynamictransport.dynamicone.core.network.MdmBeaconPositionDto
+import com.dynamictransport.dynamicone.core.network.MdmBeaconReportDto
+import com.dynamictransport.dynamicone.core.network.MdmBeaconSightingDto
 import com.dynamictransport.dynamicone.core.network.MdmReportedAppDto
 import com.dynamictransport.dynamicone.core.network.MdmCheckInRequestDto
 import com.dynamictransport.dynamicone.core.network.MdmCheckInResponseDto
@@ -26,6 +29,7 @@ import com.dynamictransport.dynamicone.core.network.RemoteException
 import com.dynamictransport.dynamicone.core.network.apiCall
 import com.dynamictransport.dynamicone.core.network.requireSuccess
 import com.dynamictransport.dynamicone.core.security.SessionPreferences
+import com.dynamictransport.dynamicone.domain.model.BeaconReport
 import com.dynamictransport.dynamicone.domain.model.CheckInResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCheckIn
 import com.dynamictransport.dynamicone.domain.model.DeviceCommand
@@ -140,6 +144,14 @@ class ApiDeviceManagementGateway @Inject constructor(
         apiCall { api.reportApps(body).requireSuccess() }
     }
 
+    override suspend fun reportBeacons(report: BeaconReport) {
+        val body = MdmBeaconReportDto(
+            position = report.position?.let { MdmBeaconPositionDto(it.lat, it.lon, it.accuracyM, it.speedKmh, it.at.toString()) },
+            sightings = report.sightings.map { MdmBeaconSightingDto(it.mac, it.rssi, it.at.toString(), it.data) },
+        )
+        apiCall { api.reportBeacons(body).requireSuccess() }
+    }
+
     override suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long) =
         download(target, maxBytes) { api.downloadAppRelease(releaseId) }
 
@@ -195,6 +207,7 @@ class ApiDeviceManagementGateway @Inject constructor(
                     visiblePackages = dto.appControl?.let { control ->
                         control.visiblePackages.orEmpty().map { it.trim() }.filterTo(mutableSetOf()) { it.isNotEmpty() }
                     },
+                    beaconScan = dto.beaconScan,
                 )
             }
         },

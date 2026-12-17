@@ -40,6 +40,17 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!--
+      Device management (docs/29 §9): a managed phone listens for the Bluetooth tags on trailers while the office's
+      policy says so. The device owner grants the scan permission to itself; nobody else is ever asked.
+    -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
     <!-- Device management (docs/29 §6.3): the company wallpaper on a managed phone. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
@@ -52,6 +63,10 @@
     <!-- READ_PHONE_STATE (serial number of a managed device) must not make telephony a requirement: tablets have none. -->
     <uses-feature
         android:name="android.hardware.telephony"
+        android:required="false" />
+    <!-- Listening for trailer tags (managed phones only) must not make Bluetooth a requirement. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
         android:required="false" />
     <!-- The location permissions (managed phones only) must not make a GPS receiver a requirement either. -->
     <uses-feature
@@ -158,6 +173,11 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
+
+        <!-- Trailer tags the system's Bluetooth scanner heard (docs/29 §9.2). -->
+        <receiver
+            android:name=".core.mdm.BeaconScanReceiver"
+            android:exported="false" />
 
         <!-- "Stop" on the office's ring notification (docs/29 §3.4). -->
         <receiver

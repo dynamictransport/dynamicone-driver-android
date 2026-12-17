@@ -127,6 +127,7 @@ class DeviceManagementStartup @Inject constructor(
     private val state: DeviceManagementStateStore,
     private val alerts: DeviceAlerts,
     private val remoteSessionNotifier: RemoteSessionNotifier,
+    private val beacons: TrailerBeaconScanning,
     private val clock: Clock,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -140,6 +141,8 @@ class DeviceManagementStartup @Inject constructor(
         }
         scope.launch {
             if (!repository.isEnrolled()) return@launch
+            // docs/29 §9.1: the system forgets the scan with a restart of the phone.
+            beacons.resume()
             // A process the periodic check-in itself started needs no second check-in.
             delay(APP_START_DELAY_MILLIS)
             val last = state.lastCheckInAt.first()

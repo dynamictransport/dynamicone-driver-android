@@ -63,6 +63,8 @@ data class DevicePolicy(
      * (and the protected ones) stay visible among the apps with a home-screen icon.
      */
     val visiblePackages: Set<String>? = null,
+    /** docs/29 §9.1: listen for the Bluetooth tags on trailers. */
+    val beaconScan: Boolean = false,
 )
 
 /** An app with a home-screen icon, as reported to the office (docs/29 §8.2). */
@@ -79,8 +81,17 @@ class PhoneApp(
 /** The company wallpaper (docs/29 §6.3). [sha256] is 64 hex digits, lower case. */
 data class DeviceWallpaper(val id: String, val sha256: String, val sizeBytes: Long)
 
-/** A position of the phone (docs/29 §6.4, §6.5). */
-data class DeviceLocation(val lat: Double, val lon: Double, val accuracyM: Double?, val at: Instant)
+/** A position of the phone (docs/29 §6.4, §6.5). [speedKmh] is known for a fix read while moving; only trailer tags use it (§9). */
+data class DeviceLocation(val lat: Double, val lon: Double, val accuracyM: Double?, val at: Instant, val speedKmh: Double? = null)
+
+/** A trailer tag the phone heard (docs/29 §9.2). [data] is the raw advertisement and scan response as hex. */
+data class BeaconSighting(val mac: String, val rssi: Int, val at: Instant, val data: String?)
+
+/** Where the phone was while it listened. */
+data class BeaconPosition(val lat: Double, val lon: Double, val accuracyM: Double?, val speedKmh: Double?, val at: Instant)
+
+/** One listening window: the tags heard and the phone's position then. */
+data class BeaconReport(val position: BeaconPosition?, val sightings: List<BeaconSighting>)
 
 /**
  * The check-in fields of docs/29 §6.5. Everything is null on a phone that is not device owner: it reports nothing

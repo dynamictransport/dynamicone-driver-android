@@ -170,6 +170,7 @@ class AndroidDeviceLocationSource @Inject constructor(
         // One decimal is more than any phone knows.
         accuracyM = if (hasAccuracy()) (accuracy * 10.0).roundToLong() / 10.0 else null,
         at = Instant.ofEpochMilli(time).truncatedTo(ChronoUnit.SECONDS),
+        speedKmh = if (hasSpeed()) (speed * 3.6 * 10.0).roundToLong() / 10.0 else null,
     )
 
     private companion object {

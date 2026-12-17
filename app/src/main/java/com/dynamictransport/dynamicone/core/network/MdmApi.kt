@@ -48,6 +48,10 @@ interface MdmApi {
     @POST("apps")
     suspend fun reportApps(@Body body: MdmAppsReportDto): Response<Unit>
 
+    /** docs/29 §9.2: 204. */
+    @POST("beacons")
+    suspend fun reportBeacons(@Body body: MdmBeaconReportDto): Response<Unit>
+
     /** docs/29 §6.3: the company wallpaper, JPEG or PNG, read as a stream. 404 `wallpaper_not_found`. */
     @Streaming
     @GET("wallpapers/{id}")
@@ -148,6 +152,35 @@ data class MdmReportedAppDto(
 )
 
 @Serializable
+data class MdmBeaconReportDto(
+    val position: MdmBeaconPositionDto?,
+    val sightings: List<MdmBeaconSightingDto>,
+) {
+    /** The position stays out of logs. */
+    override fun toString(): String = "MdmBeaconReportDto(sightings=${sightings.size})"
+}
+
+@Serializable
+data class MdmBeaconPositionDto(
+    val lat: Double,
+    val lon: Double,
+    val accuracyM: Double?,
+    val speedKmh: Double?,
+    val at: String,
+) {
+    override fun toString(): String = "MdmBeaconPositionDto"
+}
+
+@Serializable
+data class MdmBeaconSightingDto(
+    val mac: String,
+    val rssi: Int,
+    val at: String,
+    /** Advertisement and scan response as hex. */
+    val data: String?,
+)
+
+@Serializable
 data class MdmAppControlDto(
     val visiblePackages: List<String>? = null,
 )
@@ -171,6 +204,8 @@ data class MdmPolicyDto(
     val wallpaper: MdmWallpaperDto? = null,
     // docs/29 §8; null = app control off.
     val appControl: MdmAppControlDto? = null,
+    // docs/29 §9.1; an older server sends none.
+    val beaconScan: Boolean = false,
 )
 
 @Serializable

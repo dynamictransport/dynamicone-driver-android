@@ -3,6 +3,12 @@ package com.dynamictransport.dynamicone.testing
 import android.content.Intent
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.AppUpdater
+import com.dynamictransport.dynamicone.core.mdm.BeaconOutbox
+import com.dynamictransport.dynamicone.core.mdm.BeaconReportScheduler
+import com.dynamictransport.dynamicone.core.mdm.BeaconReporter
+import com.dynamictransport.dynamicone.core.mdm.BeaconScanner
+import com.dynamictransport.dynamicone.core.mdm.BeaconSightingBuffer
+import com.dynamictransport.dynamicone.core.mdm.TrailerBeaconScanning
 import com.dynamictransport.dynamicone.core.common.AppDirectories
 import com.dynamictransport.dynamicone.core.mdm.CatalogApp
 import com.dynamictransport.dynamicone.core.mdm.DeviceAlerts
@@ -32,6 +38,7 @@ import com.dynamictransport.dynamicone.core.remote.RemoteControlAccess
 import com.dynamictransport.dynamicone.core.remote.RemoteSessionNotifier
 import com.dynamictransport.dynamicone.core.remote.ScreenStreamLauncher
 import com.dynamictransport.dynamicone.core.security.CryptoBox
+import com.dynamictransport.dynamicone.domain.model.BeaconReport
 import com.dynamictransport.dynamicone.domain.model.CheckInResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCheckIn
 import com.dynamictransport.dynamicone.domain.model.DeviceCommand
@@ -227,6 +234,36 @@ class FakeDeviceLocationSource(
     }
 }
 
+class FakeBeaconScanner(var works: Boolean = true) : BeaconScanner {
+    var starts = 0
+    var stops = 0
+    var listening = false
+
+    override fun ensureStarted(): Boolean {
+        starts++
+        listening = works
+        return works
+    }
+
+    override fun stop() {
+        stops++
+        listening = false
+    }
+}
+
+class FakeBeaconReportScheduler : BeaconReportScheduler {
+    var requests = 0
+    var cancels = 0
+
+    override fun requestReport() {
+        requests++
+    }
+
+    override fun cancel() {
+        cancels++
+    }
+}
+
 /** docs/29 §6 without Android: the settings of a managed phone and the check-in that reports them. */
 class ManagedDeviceHarness(
     val state: DeviceManagementStateStore,
@@ -242,6 +279,12 @@ class ManagedDeviceHarness(
     val catalog = FakePhoneAppCatalog()
     val appControl = DeviceAppControl(controller, state, catalog, NoOpLogger)
     val cacheDir: File = Files.createTempDirectory("managed-device-test").toFile().apply { deleteOnExit() }
+    val beaconScanner = FakeBeaconScanner()
+    val beaconScheduler = FakeBeaconReportScheduler()
+    val beaconBuffer = BeaconSightingBuffer()
+    val beaconOutbox = BeaconOutbox(AppDirectories(cacheDir, cacheDir), TEST_JSON, NoOpLogger)
+    val beacons = TrailerBeaconScanning(controller, beaconScanner, beaconScheduler, beaconBuffer, beaconOutbox, state, NoOpLogger)
+    val beaconReporter = BeaconReporter(beaconBuffer, beaconOutbox, location, state, gateway, NoOpLogger)
     val settings = ManagedDeviceSettings(
         controller,
         state,
@@ -250,6 +293,7 @@ class ManagedDeviceHarness(
         DeviceWallpaperSync(gateway, wallpaperSetter, controller, state, AppDirectories(cacheDir, cacheDir), NoOpLogger, Dispatchers.Unconfined),
         DeviceLocator(location, clock),
         appControl,
+        beacons,
         clock,
         NoOpLogger,
     )
@@ -396,6 +440,16 @@ class FakeDeviceManagementGateway : DeviceManagementGateway {
         calls += "apps"
         appsFailure?.let { throw it }
         appReports += hash to apps
+    }
+
+    /** Every report of trailer tags that arrived (docs/29 §9.2). */
+    val beaconReports = mutableListOf<BeaconReport>()
+    var beaconFailure: RemoteException? = null
+
+    override suspend fun reportBeacons(report: BeaconReport) {
+        calls += "beacons"
+        beaconFailure?.let { throw it }
+        beaconReports += report
     }
 }
 

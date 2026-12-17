@@ -27,6 +27,7 @@ class ManagedDeviceSettings @Inject constructor(
     private val wallpaper: DeviceWallpaperSync,
     private val locator: DeviceLocator,
     private val appControl: DeviceAppControl,
+    private val beacons: TrailerBeaconScanning,
     private val clock: Clock,
     private val logger: AppLogger,
 ) {
@@ -72,6 +73,8 @@ class ManagedDeviceSettings @Inject constructor(
         applyMobileData(policy)
         wallpaper.sync(policy.wallpaper, policy.blockWallpaperChange)
         if (policy.trackLocation) prepareLocation() else locator.forget()
+        // docs/29 §9.1.
+        beacons.apply(policy.beaconScan)
         return appsChanged
     }
 
@@ -79,6 +82,7 @@ class ManagedDeviceSettings @Inject constructor(
     suspend fun clear() {
         locator.forget()
         appControl.clear()
+        beacons.clear()
         if (!controller.isDeviceOwner || !controller.canRestrictMeteredData) return
         if (state.meteredDataDisabledPackages().isEmpty() && !state.mobileDataRestricted()) return
         if (guarded("metered_data") { controller.setMeteredDataDisabledPackages(emptyList()) }) state.setMobileData(restricted = false, disabledPackages = emptyList())

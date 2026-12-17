@@ -162,6 +162,13 @@ class DeviceManagementStateStore @Inject constructor(
         }
     }
 
+    /** `beaconScan` of the last policy the phone holds (docs/29 §9.1): the scan is started again after a restart. */
+    suspend fun beaconScan(): Boolean = dataStore.data.first()[BEACON_SCAN] ?: false
+
+    suspend fun setBeaconScan(enabled: Boolean) {
+        if (beaconScan() != enabled) dataStore.edit { it[BEACON_SCAN] = enabled }
+    }
+
     /**
      * The apps kept off mobile data by the last call that worked (docs/29 §6.2): the system is told again only when
      * the list changes. It describes the phone, not the enrolment, and outlives [clearEnrolment].
@@ -204,6 +211,7 @@ class DeviceManagementStateStore @Inject constructor(
             it.remove(POLICY_VERSION)
             it.remove(DATA_PERIOD_START)
             it.remove(TRACK_LOCATION)
+            it.remove(BEACON_SCAN)
             it.remove(LAST_PUSH_TOKEN)
         }
     }
@@ -218,6 +226,7 @@ class DeviceManagementStateStore @Inject constructor(
         private val ACCOUNT_PUSH_ACTIVE = booleanPreferencesKey("account_push_active")
         private val DATA_PERIOD_START = stringPreferencesKey("data_period_start")
         private val TRACK_LOCATION = booleanPreferencesKey("track_location")
+        private val BEACON_SCAN = booleanPreferencesKey("beacon_scan")
         private val METERED_PACKAGES = stringPreferencesKey("metered_data_disabled_packages")
         private val MOBILE_DATA_RESTRICTED = booleanPreferencesKey("mobile_data_restricted")
         private val LAST_PUSH_TOKEN = stringPreferencesKey("last_push_token")

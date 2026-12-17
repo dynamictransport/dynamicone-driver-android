@@ -1,5 +1,6 @@
 package com.dynamictransport.dynamicone.domain.repository
 
+import com.dynamictransport.dynamicone.domain.model.BeaconReport
 import com.dynamictransport.dynamicone.domain.model.CheckInResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCheckIn
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
@@ -63,4 +64,7 @@ interface DeviceManagementGateway {
 
     /** docs/29 §8.2: the phone's apps with a home-screen icon, under the fingerprint the check-in sends. */
     suspend fun reportApps(hash: String, apps: List<PhoneApp>)
+
+    /** docs/29 §9.2: the trailer tags heard in one listening window. */
+    suspend fun reportBeacons(report: BeaconReport)
 }

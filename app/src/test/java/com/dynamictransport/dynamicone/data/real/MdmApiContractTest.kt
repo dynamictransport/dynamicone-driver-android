@@ -5,6 +5,9 @@ import com.dynamictransport.dynamicone.core.network.MdmApi
 import com.dynamictransport.dynamicone.core.network.MdmErrorCodes
 import com.dynamictransport.dynamicone.core.network.MdmHttpClients
 import com.dynamictransport.dynamicone.core.network.RemoteException
+import com.dynamictransport.dynamicone.domain.model.BeaconPosition
+import com.dynamictransport.dynamicone.domain.model.BeaconReport
+import com.dynamictransport.dynamicone.domain.model.BeaconSighting
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandTypes
 import com.dynamictransport.dynamicone.domain.model.DeviceCredential
@@ -22,6 +25,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
@@ -244,6 +248,53 @@ class MdmApiContractTest {
             policy.wallpaper,
         )
         assertEquals(DeviceCommandTypes.LOCATE, reply.commands.single().type)
+    }
+
+    @Test
+    fun `the trailer tags heard go to mdm beacons with the position of the hearing`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(204))
+        server.enqueue(MockResponse().setResponseCode(204))
+        val heardAt = Instant.parse("2026-12-17T10:15:28Z")
+
+        gateway.reportBeacons(
+            BeaconReport(
+                BeaconPosition(52.1935, 20.93887, 8.0, 43.2, Instant.parse("2026-12-17T10:15:30Z")),
+                listOf(BeaconSighting("7C:D9:F4:16:CB:4F", -58, heardAt, "0201060C094D50315F31323334353637")),
+            ),
+        )
+        gateway.reportBeacons(BeaconReport(null, listOf(BeaconSighting("7C:D9:F4:0B:B6:96", -91, heardAt, null))))
+
+        val request = server.takeRequest()
+        assertEquals("/api/driver/v1/mdm/beacons", request.path)
+        assertEquals("POST", request.method)
+        assertTrue(request.getHeader("Authorization")!!.startsWith("Device "))
+        val body = request.json()
+        val position = body.getValue("position").jsonObject
+        assertEquals(52.1935, position.getValue("lat").jsonPrimitive.double, 0.0)
+        assertEquals(20.93887, position.getValue("lon").jsonPrimitive.double, 0.0)
+        assertEquals(8.0, position.getValue("accuracyM").jsonPrimitive.double, 0.0)
+        assertEquals(43.2, position.getValue("speedKmh").jsonPrimitive.double, 0.0)
+        assertEquals("2026-12-17T10:15:30Z", position.getValue("at").jsonPrimitive.content)
+        val sighting = body.getValue("sightings").jsonArray.single().jsonObject
+        assertEquals("7C:D9:F4:16:CB:4F", sighting.getValue("mac").jsonPrimitive.content)
+        assertEquals(-58, sighting.getValue("rssi").jsonPrimitive.int)
+        assertEquals("2026-12-17T10:15:28Z", sighting.getValue("at").jsonPrimitive.content)
+        assertEquals("0201060C094D50315F31323334353637", sighting.getValue("data").jsonPrimitive.content)
+
+        // A phone the office does not track sends no position.
+        val bare = server.takeRequest().json()
+        assertFalse(bare["position"] is JsonObject)
+        assertEquals(1, bare.getValue("sightings").jsonArray.size)
+    }
+
+    @Test
+    fun `the policy says whether the phone listens for trailer tags`() = runBlocking {
+        server.enqueue(jsonResponse("""{"checkInSeconds": 900, "policy": {"version": 4, "beaconScan": true}}"""))
+        server.enqueue(jsonResponse("""{"checkInSeconds": 900, "policy": {"version": 4}}"""))
+
+        assertTrue(gateway.checkIn(deviceStatus(), null, null).policy!!.beaconScan)
+        // An older server knows nothing of it: the phone does not listen.
+        assertFalse(gateway.checkIn(deviceStatus(), null, null).policy!!.beaconScan)
     }
 
     @Test
