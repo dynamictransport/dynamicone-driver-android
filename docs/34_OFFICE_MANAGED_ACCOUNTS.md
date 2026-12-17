@@ -238,8 +238,15 @@ devices of X, the office sees a suggestion on the device and vehicle pages: "Car
 sign B in?" One click sends `account.signIn`. The co-driver's card in slot 2 and a withdrawn card suggest
 nothing.
 
-First step is a finding, not code: which source reports card insertions, how late (the remote download can
-lag 24 h, docs/16), and how a card number maps to a DynamicONE driver.
+Finding (backend code read, 2026-12-17; not checked against live data): the backend holds no card event,
+no slot and no card number, and takes no DDD or remote download. The only source is Webfleet: one "driver"
+per vehicle, read every 5 minutes and treated as current for 15. It maps to a DynamicONE driver through
+`DriverProfile.WebfleetDriverId`, which the office links by hand (Fleet → Webfleet driver matching).
+
+So today the suggestion can only read "Webfleet says B drives X — sign B in?", 5–15 minutes late and only
+for drivers the office has linked. A real "card in slot 1" needs slot and card data from Webfleet, a place
+to store it, and a card number on the driver. The owner decides whether the approximate suggestion is
+enough; nothing of §9.4 is built.
 
 ## 10. Tests on the app side
 
