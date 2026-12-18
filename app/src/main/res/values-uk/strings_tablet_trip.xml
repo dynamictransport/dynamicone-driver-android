@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trip screen of the tablet in the truck: view and navigation only. -->
+    <string name="tablet_trip_start_navigation">Почати навігацію</string>
+    <string name="tablet_trip_phone_hint">Фото та завершення зупинки виконуються на телефоні.</string>
+</resources>

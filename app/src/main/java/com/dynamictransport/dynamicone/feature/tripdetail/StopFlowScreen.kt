@@ -77,6 +77,7 @@ import com.dynamictransport.dynamicone.core.design.component.SectionCard
 import com.dynamictransport.dynamicone.core.design.component.StatusBadge
 import com.dynamictransport.dynamicone.core.design.component.StatusBanner
 import com.dynamictransport.dynamicone.core.design.component.StatusTone
+import com.dynamictransport.dynamicone.core.design.layout.isVehicleTablet
 import com.dynamictransport.dynamicone.core.design.layout.readableWidth
 import com.dynamictransport.dynamicone.core.design.theme.Dimens
 import com.dynamictransport.dynamicone.core.design.theme.DriverTheme
@@ -127,6 +128,28 @@ fun TripRoute(
     viewModel: StopFlowViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // The tablet in the truck only shows the trip and starts the navigation; every step stays on the phone.
+    if (isVehicleTablet()) {
+        val context = LocalContext.current
+        val tarLabel = stringResource(R.string.tar_title)
+        LifecycleResumeEffect(viewModel) {
+            viewModel.onResume()
+            onPauseOrDispose { viewModel.onPause() }
+        }
+        TabletTripScreen(
+            state = state,
+            onBack = onBack,
+            onOpenNavigation = { point, label ->
+                if (!NavigationLinks.open(context, point, label)) viewModel.showMessage(R.string.navigation_unavailable)
+            },
+            onCopyTar = { code ->
+                if (TextClipboard.copy(context, tarLabel, code) && !CoordinateClipboard.systemConfirmsCopy) viewModel.showMessage(R.string.tar_copied)
+            },
+            onRetry = viewModel::onRetry,
+            onMessageShown = viewModel::onMessageShown,
+        )
+        return
+    }
     if (state.classic) {
         TripDetailRoute(
             onBack = onBack,
@@ -437,7 +460,7 @@ private fun StopFlowContent(
 
 /** Container and vehicle: what the driver checks against the paper in their hand. */
 @Composable
-private fun TripFacts(trip: Trip) {
+internal fun TripFacts(trip: Trip) {
     val containers = trip.containers.mapNotNull { it.number }.ifEmpty { listOfNotNull(trip.containerNo) }
     val vehicle = listOfNotNull(vehicleLabel(trip.vehicleCompanyCode, trip.vehiclePlate), trip.trailerPlate).joinToString(" / ")
     if (containers.isEmpty() && vehicle.isEmpty()) return
@@ -672,7 +695,7 @@ private fun CompactStopCard(
 }
 
 @Composable
-private fun StopNumber(sequence: Int, phase: StopPhase) {
+internal fun StopNumber(sequence: Int, phase: StopPhase) {
     val colors = DriverTheme.colors
     val (background, content) = when (phase) {
         StopPhase.DONE -> colors.action to colors.onAction

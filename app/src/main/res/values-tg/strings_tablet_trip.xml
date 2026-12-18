@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trip screen of the tablet in the truck: view and navigation only. -->
+    <string name="tablet_trip_start_navigation">Оғози навигатсия</string>
+    <string name="tablet_trip_phone_hint">Аксҳо ва анҷоми истгоҳ дар телефон иҷро мешаванд.</string>
+</resources>
