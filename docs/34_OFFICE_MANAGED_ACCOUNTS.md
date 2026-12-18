@@ -1,8 +1,9 @@
 # 34 — Office-managed accounts on vehicle phones and tablets
 
 Status: proposed 2026-12-17. App side implemented on `feature/office-managed-sessions` (not released).
-Backend: §2–§9.3 built in dynamictransport/DynamicONE#1160 (open 2026-12-17, not merged, migration
-`20261217180743_OfficeManagedAccounts` not applied; backend doc `docs/97_OfficeManagedAccounts.md`). The
+Backend: §2–§9.3 built in dynamictransport/DynamicONE#1160, merged and live in production since
+2026-12-18 (`ba26642`, migration `20261217180743_OfficeManagedAccounts` applied; backend doc
+`docs/97_OfficeManagedAccounts.md`). Not yet tried with a real phone or in the office pages. The
 lines marked "backend #1160" below are what that PR does, as its author reported it.
 
 ## 1. Purpose
