@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.AccountBalanceWallet
@@ -91,6 +92,9 @@ import com.dynamictransport.dynamicone.feature.leaveplans.LeavePlanEditMode
 import com.dynamictransport.dynamicone.feature.leaveplans.LeavePlanEditorRoute
 import com.dynamictransport.dynamicone.feature.leaveplans.LeavePlanHomeBanner
 import com.dynamictransport.dynamicone.feature.leaveplans.LeavePlansRoute
+import com.dynamictransport.dynamicone.feature.stock.StockListRoute
+import com.dynamictransport.dynamicone.feature.stock.StockMoveRoute
+import com.dynamictransport.dynamicone.feature.stock.StockNewPartRoute
 import com.dynamictransport.dynamicone.feature.documents.DocumentsRoute
 import com.dynamictransport.dynamicone.feature.documents.scan.DocumentScanRoute
 import com.dynamictransport.dynamicone.feature.documents.scan.SCAN_RESULT_KEY
@@ -195,6 +199,18 @@ data object MyCashPaymentsDestination
 @Serializable
 data object LeavePlansDestination
 
+/** Workshop stock (docs/34): the parts list with search and barcode scan. */
+@Serializable
+data object WorkshopStockDestination
+
+/** Stock in or out for one part, with its latest movements. */
+@Serializable
+data class StockMoveDestination(val partId: String)
+
+/** Registers a part; [barcode] is a scanned code no part carries yet. */
+@Serializable
+data class StockNewPartDestination(val barcode: String? = null)
+
 /** Enters one leave range; [mode] is a [LeavePlanEditMode] name, [requestId] the request answered or changed. */
 @Serializable
 data class LeavePlanEditorDestination(val mode: String, val requestId: String? = null)
@@ -269,6 +285,7 @@ private val AppSection.destination: Any
         AppSection.CASH_DISBURSEMENTS -> CashDisbursementsDestination
         AppSection.MY_CASH_PAYMENTS -> MyCashPaymentsDestination
         AppSection.LEAVE_PLANS -> LeavePlansDestination
+        AppSection.WORKSHOP_STOCK -> WorkshopStockDestination
         AppSection.PROFILE -> ProfileDestination
     }
 
@@ -287,6 +304,7 @@ private val AppSection.label: Int
         AppSection.CASH_DISBURSEMENTS -> R.string.nav_cash_disbursements
         AppSection.MY_CASH_PAYMENTS -> R.string.nav_my_cash_payments
         AppSection.LEAVE_PLANS -> R.string.nav_leave_plans
+        AppSection.WORKSHOP_STOCK -> R.string.nav_stock
         AppSection.PROFILE -> R.string.nav_profile
     }
 
@@ -299,6 +317,7 @@ private val AppSection.linkLabel: Int
         AppSection.CASH_DISBURSEMENTS -> R.string.cash_disbursements_title
         AppSection.MY_CASH_PAYMENTS -> R.string.my_cash_payments_title
         AppSection.LEAVE_PLANS -> R.string.leave_plans_title
+        AppSection.WORKSHOP_STOCK -> R.string.stock_title
         else -> label
     }
 
@@ -316,6 +335,7 @@ private val AppSection.icon: ImageVector
         AppSection.CASH_DISBURSEMENTS -> Icons.Filled.Payments
         AppSection.MY_CASH_PAYMENTS -> Icons.Filled.AccountBalanceWallet
         AppSection.LEAVE_PLANS -> Icons.Filled.EditCalendar
+        AppSection.WORKSHOP_STOCK -> Icons.Filled.Inventory2
         AppSection.PROFILE -> Icons.Filled.Person
     }
 
@@ -548,6 +568,30 @@ private fun MainNavigation(modules: Set<AppModule>) {
                         onClose = { navController.popBackStack() },
                     )
                 }
+                // Workshop stock (docs/34): the list, one part's stock in/out, and a new part. Online only.
+                composable<WorkshopStockDestination> {
+                    StockListRoute(
+                        onBack = backUnlessInBar(AppSection.WORKSHOP_STOCK),
+                        onOpenPart = { partId -> navController.navigate(StockMoveDestination(partId)) { launchSingleTop = true } },
+                        onNewPart = { barcode -> navController.navigate(StockNewPartDestination(barcode)) { launchSingleTop = true } },
+                    )
+                }
+                composable<StockMoveDestination> { entry ->
+                    StockMoveRoute(partId = entry.toRoute<StockMoveDestination>().partId, onClose = { navController.popBackStack() })
+                }
+                composable<StockNewPartDestination> { entry ->
+                    StockNewPartRoute(
+                        initialBarcode = entry.toRoute<StockNewPartDestination>().barcode,
+                        onClose = { navController.popBackStack() },
+                        // The scanned code already belongs to a part: that part opens in place of the form.
+                        onOpenPart = { partId ->
+                            navController.navigate(StockMoveDestination(partId)) {
+                                popUpTo<StockNewPartDestination> { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        },
+                    )
+                }
                 composable<DocumentViewerDestination> { entry ->
                     DocumentViewerRoute(title = entry.toRoute<DocumentViewerDestination>().title, onBack = { navController.popBackStack() })
                 }
@@ -768,6 +812,7 @@ private fun NavDestination?.section(): AppSection? {
         hierarchy.any { it.hasRoute<CashDisbursementsDestination>() } -> AppSection.CASH_DISBURSEMENTS
         hierarchy.any { it.hasRoute<MyCashPaymentsDestination>() } -> AppSection.MY_CASH_PAYMENTS
         hierarchy.any { it.hasRoute<LeavePlansDestination>() } -> AppSection.LEAVE_PLANS
+        hierarchy.any { it.hasRoute<WorkshopStockDestination>() } -> AppSection.WORKSHOP_STOCK
         hierarchy.any { it.hasRoute<ProfileDestination>() } -> AppSection.PROFILE
         else -> null
     }

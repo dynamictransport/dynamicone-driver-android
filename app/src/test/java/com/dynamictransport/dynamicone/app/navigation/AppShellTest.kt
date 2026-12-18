@@ -109,6 +109,29 @@ class AppShellTest {
     }
 
     @Test
+    fun `workshop stock comes only from its module and sits in the bar without pushing a driver's daily area out`() {
+        assertEquals(setOf(AppModule.WORKSHOP_STOCK), AppModule.fromWire(listOf("workshopStock")))
+
+        // A technician with only the stock module opens the stock list first.
+        val technician = AppShell.layout(setOf(AppModule.WORKSHOP_STOCK))
+        assertEquals(listOf(AppSection.WORKSHOP_STOCK, PROFILE), technician.bottomBar)
+        assertEquals(AppSection.WORKSHOP_STOCK, technician.start)
+        // With office attendance and the other personnel modules stock keeps its place right after attendance.
+        val office = AppShell.layout(
+            setOf(AppModule.OFFICE_ATTENDANCE, AppModule.WORKSHOP_STOCK, AppModule.HR_DOCUMENTS, AppModule.LEAVE_PLANS, AppModule.CASH_PAYMENTS),
+        )
+        assertEquals(listOf(ATTENDANCE, AppSection.WORKSHOP_STOCK, ATTENDANCE_RECORDS, HR_DOCUMENTS, PROFILE), office.bottomBar)
+        assertEquals(ATTENDANCE, office.start)
+        // A driver keeps the four daily areas; stock is reached from the profile.
+        val driver = AppShell.layout(setOf(AppModule.DRIVER, AppModule.WORKSHOP_STOCK))
+        assertEquals(listOf(HOME, TRIPS, DOCUMENTS, MESSAGES, PROFILE), driver.bottomBar)
+        assertTrue(AppSection.WORKSHOP_STOCK in driver.overflow)
+        // No module, no entry.
+        val plain = AppShell.layout(setOf(AppModule.OFFICE_ATTENDANCE, AppModule.LEAVE_PLANS))
+        assertFalse(AppSection.WORKSHOP_STOCK in plain.bottomBar + plain.overflow)
+    }
+
+    @Test
     fun `module keys of newer app versions are ignored`() {
         assertEquals(setOf(AppModule.OFFICE_ATTENDANCE), AppModule.fromWire(listOf("officeAttendance", "warehouse", "Driver")))
         assertTrue(AppModule.fromWire(null).isEmpty())

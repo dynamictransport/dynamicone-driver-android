@@ -74,6 +74,17 @@ import java.time.Instant
 import java.time.YearMonth
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import com.dynamictransport.dynamicone.domain.model.NewStockPart
+import com.dynamictransport.dynamicone.domain.model.StockDestination
+import com.dynamictransport.dynamicone.domain.model.StockFailure
+import com.dynamictransport.dynamicone.domain.model.StockMovement
+import com.dynamictransport.dynamicone.domain.model.StockPart
+import com.dynamictransport.dynamicone.domain.model.StockPartList
+import com.dynamictransport.dynamicone.domain.model.StockResult
+import com.dynamictransport.dynamicone.domain.model.StockSaved
+import com.dynamictransport.dynamicone.domain.model.StockTarget
+import com.dynamictransport.dynamicone.domain.repository.WorkshopStockRepository
+import java.math.BigDecimal
 
 // Driver API features the in-app demo backend does not simulate. The demo shows them as unavailable
 // instead of inventing trip plans, pay, personnel documents or conversations.
@@ -246,3 +257,24 @@ object UnavailableLeavePlanRepository : LeavePlanRepository {
     override suspend fun dismissFailed(commandId: String) = Unit
     override suspend fun sendPending(): Boolean = true
 }
+
+/** Workshop stock comes only from the Mobile API (docs/34); the demo invents no parts and no stock. */
+object UnavailableWorkshopStockRepository : WorkshopStockRepository {
+    private val notSupported = StockResult.Failure(StockFailure.NotSupported)
+
+    override suspend fun searchParts(query: String, lowOnly: Boolean): StockResult<StockPartList> = notSupported
+    override suspend fun part(partId: String): StockResult<StockPart> = notSupported
+    override suspend fun targets(query: String): StockResult<List<StockTarget>> = notSupported
+    override suspend fun movements(partId: String?): StockResult<List<StockMovement>> = notSupported
+    override suspend fun createPart(part: NewStockPart): StockResult<StockSaved> = notSupported
+    override suspend fun receive(partId: String, quantity: BigDecimal, note: String?, clientRequestId: String): StockResult<StockSaved> = notSupported
+    override suspend fun issue(
+        partId: String,
+        quantity: BigDecimal,
+        destination: StockDestination,
+        note: String?,
+        clientRequestId: String,
+    ): StockResult<StockSaved> = notSupported
+    override suspend fun undo(movementId: String): StockResult<StockSaved> = notSupported
+}
+

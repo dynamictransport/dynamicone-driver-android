@@ -21,6 +21,9 @@ enum class AppModule(val wireName: String) {
 
     /** The account's own leave requests for the year and the approver's answers (docs/31). */
     LEAVE_PLANS("leavePlans"),
+
+    /** The workshop's parts: stock in, stock out to a vehicle, a trailer or the workshop (docs/34). */
+    WORKSHOP_STOCK("workshopStock"),
     ;
 
     companion object {
