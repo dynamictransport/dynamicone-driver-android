@@ -632,3 +632,57 @@ Kullanıcı kararı: şoför için *Belgelerim*'deki belge geçmişi kafa karı�
 - **S3 — Haritada göster:** araç konumu satırı yalnızca yer adı (ya da koordinat) ve konumun yaşını yazar; düğme, harita
   uygulamasına geçiş ve metni kaldırıldı (V12'nin düğme kısmının yerini alır). Duraklardaki navigasyon düğmeleri aynen
   durur.
+
+## Atölye stoku (17.12.2026)
+
+Sözleşme: `docs/34_WORKSHOP_STOCK.md`. Backend dalı `feature/workshop-stock-simple` (DynamicONE, henüz yayında değil);
+kaynak `docs/api/Mobile-Stock-Claude-Handoff.tr.md` ve `MobileStockApiController` (çelişkide controller esas alındı).
+Kullanıcı kararı: ekranlar **çok basit** olacak; iş emri, fiyat, tedarikçi, raf sorulmaz.
+
+- **K1 — Modül ve menü:** Ekran yalnızca `me.modules` içinde `workshopStock` gelince vardır (`AppSection.WORKSHOP_STOCK`).
+  Kimin teknisyen olduğu sunucudadır; uygulama rol kararı vermez. `403 workshop_stock_access_required` gelirse liste ve
+  formlar *erişim kaldırıldı* durumuna geçer (izin planlamadaki gibi).
+- **K2 — Menüdeki yeri (varsayım):** Stok teknisyenin günlük ekranıdır, bu yüzden alt çubukta mesainin hemen yanında yer
+  alır (öncelik 4, DOCUMENTS ile eşit; eşitlikte önce tanımlanan DOCUMENTS kazanır). Şoför modülü de olan hesapta dört
+  günlük alan yerinde kalır, stok profil menüsünden açılır. Yalnızca stok modülü olan hesap doğrudan stok listesiyle açılır.
+- **K3 — Yalnızca çevrimiçi (kullanıcı kararı):** Stok hareketleri telefonda kuyruğa alınmaz, çünkü stok çıkışı canlı
+  stoğa karşı denetlenir. Yeni Room tablosu, liste önbelleği ve WorkManager işi yoktur; `CLAUDE.md` §4'ün bilinçli
+  istisnasıdır (dorse onayı gibi). Bağlantı yoksa açık bir mesaj gösterilir ve form olduğu gibi kalır.
+- **K4 — Tekrar gönderim:** Giriş/çıkış her kaydetme için bir `clientRequestId` (UUID) taşır. Yanıt alınamayan kayıt
+  başarılı gösterilmez; **aynı form** yeniden gönderilince aynı kimlik gider, sunucu bir kez sayar. Form değişirse
+  (yön, miktar, hedef, not) ya da sunucu kesin ret verirse (ör. `not_enough_stock`) sonraki deneme yeni kimlik alır.
+  *Kaydet* yanıt beklerken ikinci dokunuş yok sayılır.
+- **K5 — Üç ekran:** (1) Liste: arama kutusu, tek birincil aksiyon *Barkod okut*, ikincil *Yeni parça*; satırda ad, kod,
+  stok + birim, *Azaldı* / *Bitti* rozeti (ikon + yazı + renk). (2) Parça: Stok girişi / Stok çıkışı seçimi, büyük − / +
+  ve elle yazılabilen miktar, çıkışta *Nereye gidiyor?*, isteğe bağlı not, tek *Kaydet*, altında son hareketler.
+  (3) Yeni parça: ad (zorunlu), barkod (okut ya da yaz), birim, stoktaki miktar. El kitabındaki ayrı "Parça" ve
+  "Stok girişi / Stok çıkışı" ekranları tek ekranda birleştirildi (daha az adım).
+- **K6 — Varsayılan yön (varsayım):** Parça ekranı *Stok çıkışı* ile açılır (atölyede günlük iş parça vermektir); stokta
+  hiç yoksa *Stok girişi* ile açılır. Çıkışta hedef seçilmeden *Kaydet* etkin olmaz, yanlış dokunuş kayıt üretmez.
+- **K7 — Nereye gidiyor?:** İlk satır tek dokunuşla *Atölye sarfı*; altında Dyna kodu veya plaka ile arama (en az 2
+  karakter). Araç satırı "Dyna kod · plaka" ve o an atanmış şoförün adını ya da *Şoför atanmamış* yazısını gösterir;
+  dorse satırı *Dorse* diye etiketlenir. Seçim sonradan *Değiştir* ile değiştirilir.
+- **K8 — Barkod:** Mevcut CameraX kurulumu + `ImageAnalysis` + ZXing core (`com.google.zxing:core` 3.5.3, saf Java).
+  ML Kit / Google Play Services yok (belge tarayıcıdaki S7 duruşu); çözümleme internetsizdir. Biçimler: QR, EAN-13,
+  EAN-8, Code 128, Code 39. Telefon dik tutulduğunda çizgi kodlar karede yan durduğu için her kare bir de 90° çevrilerek
+  denenir. Kamera izni yalnızca *Barkod okut*'a basılınca istenir; verilmezse elle yazma çalışır.
+- **K9 — Okutulan kod:** Sunucunun `exact` alanı doluysa parça ekranı doğrudan açılır; `null` ise "Bu barkod kayıtlı
+  değil" ve *Yeni parça olarak kaydet* (barkod dolu gelir). Arama başarısız olduysa (bağlantı yok) kod "kayıtlı değil"
+  sayılmaz. `409 barcode_in_use` gelirse o parça adıyla gösterilir ve *Parçayı aç* önerilir.
+- **K10 — Kayıt sonrası:** Form kapanır, liste sunucunun döndürdüğü yeni stokla "Kaydedildi. {parça}: stokta {miktar}"
+  bildirimini gösterir; bildirimde *Geri al* vardır. Ayrıca parça ekranındaki son hareketlerde `canUndo` olan satırlarda
+  *Geri al* (onay sorar). Stok telefonda hesaplanmaz, her zaman sunucunun yanıtı gösterilir; `not_enough_stock` gelince
+  "Mevcut: {available}" yazılır ve form durur.
+- **K11 — Miktar ve birim:** Sıfırdan büyük, en çok 100000, en çok 3 ondalık; virgül ya da nokta kabul edilir, − / +
+  tam adımdır ve 1'in altına inmez. Yeni parçada miktar boş bırakılabilir (0). Birimler çevrilir (`pcs` → adet,
+  `set` → takım, `l` → litre, `kg`, `m` → metre); bilinmeyen birim sunucunun yazdığı gibi gösterilir.
+- **K12 — Gizlilik, dil, doğrulama:** DTO `toString`'leri şoför/teknisyen adını ve notu yazmaz; loglara kişisel veri
+  yazılmaz. Metinler 10 dilde (`strings_stock.xml`); yeni 6 dilin çevirileri taslaktır (D4). JVM testleri: MockWebServer
+  repository (arama, hedefler, hareketler, giriş/çıkış gövdeleri, çevrimdışı + aynı kimlikle tekrar, `409
+  not_enough_stock`, `409 barcode_in_use`, `403`, geri alma, eski sunucu 404), ViewModel (çift dokunma, çevrimdışı form
+  korunur, kimlik tekrar kullanımı, miktar kuralları, okutma, erişim kaldırıldı, geri alma), ZXing çözücü (5 biçim, yan
+  duran kod), `AppShell`, Compose ekran testleri (`StockScreensTest`; `STOCK_QA_DIR` ortam değişkeni verilirse ekran
+  görüntülerini de yazar). Kamera ile gerçek barkod okuma ve gerçek sunucuda uçtan uca deneme backend yayına çıkınca
+  cihazda yapılmalıdır.
+- **Açık noktalar (backend):** `docs/34` §7: `POST /parts` idempotent değil (barkodsuz parça çift oluşabilir); yeni parça
+  yanıtında `movementId` hep `null`.

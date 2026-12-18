@@ -27,6 +27,9 @@ enum class AppModule(val wireName: String) {
      * personnel file and everything else that belongs to the person are not offered there; the server refuses them too.
      */
     VEHICLE_DEVICE("vehicleDevice"),
+
+    /** The workshop's parts: stock in, stock out to a vehicle, a trailer or the workshop (docs/34). */
+    WORKSHOP_STOCK("workshopStock"),
     ;
 
     companion object {

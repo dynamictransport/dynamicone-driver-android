@@ -1,6 +1,7 @@
 package com.dynamictransport.dynamicone.core.network
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 // Wire models of the DynamicONE Driver App API v1 (OpenAPI document "driver-v1",
 // https://localhost:7167/swagger/driver-v1/swagger.json, backend TH-2026-0432).
@@ -184,6 +185,9 @@ data class ProblemDetailsDto(
     val traceId: String? = null,
     val fields: List<String>? = null,
     val errors: List<String>? = null,
+    /** Workshop stock extensions (docs/34 §4), kept raw so another endpoint's `part` can never break the parsing. */
+    val available: JsonElement? = null,
+    val part: JsonElement? = null,
 )
 
 /** Case-sensitive names accepted by POST trips/{tripId}/statuses. Numeric values are rejected. */

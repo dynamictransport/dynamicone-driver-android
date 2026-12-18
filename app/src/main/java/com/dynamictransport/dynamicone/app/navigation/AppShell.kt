@@ -13,6 +13,13 @@ enum class AppSection(val modules: Set<AppModule>, val priority: Int, val person
     DOCUMENTS(setOf(AppModule.DRIVER), 4),
     MESSAGES(setOf(AppModule.DRIVER), 3),
     ATTENDANCE(setOf(AppModule.OFFICE_ATTENDANCE), 1),
+
+    /**
+     * Workshop stock (docs/34): the technician's daily screen, so it gets a place in the bar right after attendance.
+     * It shares its priority with DOCUMENTS, which is declared first and wins the tie: a driver's four daily areas
+     * are never pushed out.
+     */
+    WORKSHOP_STOCK(setOf(AppModule.WORKSHOP_STOCK), 4),
     ATTENDANCE_RECORDS(setOf(AppModule.OFFICE_ATTENDANCE), 5),
 
     /** Personnel documents to sign (docs/17): in the office bar, from the profile and the home card for drivers. */

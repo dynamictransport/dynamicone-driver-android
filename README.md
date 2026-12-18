@@ -66,6 +66,15 @@ Backend sözleşmesi ve Codex görevi: [docs/17_HR_DOCUMENT_SIGNING.md](docs/17_
 
 Backend sözleşmesi: [docs/28_EMPLOYEE_CASH_PAYMENTS.md](docs/28_EMPLOYEE_CASH_PAYMENTS.md) (canlı, 27.10.2026). Yetki kullanıcı adına göre kodlanmaz; ekranlar `me.modules` ile açılır.
 
+**Atölye stoku modülü (`workshopStock`)** — atölye teknisyeni için:
+
+- *Stok*: parça adı veya koduyla arama, büyük *Barkod okut* düğmesi (telefon kamerası; QR, EAN-13/EAN-8, Code 128, Code 39), parça satırında stok ve *Azaldı* / *Bitti* rozeti, *Yeni parça*
+- Parçaya dokununca tek ekranda *Stok girişi* / *Stok çıkışı*, büyük − / + ile miktar, çıkışta *Nereye gidiyor?* (*Atölye sarfı* ya da Dyna kodu / plaka ile araç veya dorse; araç satırında o an atanmış şoför), isteğe bağlı not, *Kaydet*
+- Okutulan barkod kayıtlı değilse *Yeni parça olarak kaydet* (barkod dolu gelir); kayıttan sonra listede yeni stok ve *Geri al*
+- Yalnızca çevrimiçi: stok sunucuda denetlenir, hareket telefonda kuyruğa alınmaz; bağlantı yoksa form korunur ve aynı `clientRequestId` ile tekrar gönderilir (çift kayıt oluşmaz)
+
+Backend sözleşmesi: [docs/34_WORKSHOP_STOCK.md](docs/34_WORKSHOP_STOCK.md) (backend henüz yayında değil). Ekranlar sunucu `me.modules` içinde `workshopStock` gönderince açılır; barkod ZXing ile telefonda çözülür, ML Kit / Google Play Services gerekmez (`ASSUMPTIONS.md` K1–K12).
+
 ## İlk platform
 
 - Android

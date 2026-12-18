@@ -17,6 +17,8 @@ work = "2.11.2"
 datastore = "1.2.1"
 exifinterface = "1.4.1"
 camerax = "1.6.2"
+# Barcode decoding for workshop stock: pure Java, offline, no Play Services (ASSUMPTIONS "Atölye stok").
+zxing = "3.5.3"
 kotlinxSerialization = "1.11.0"
 kotlinxCoroutines = "1.11.0"
 retrofit = "3.0.0"
@@ -72,6 +74,7 @@ androidx-camera-core = { group = "androidx.camera", name = "camera-core", versio
 androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }

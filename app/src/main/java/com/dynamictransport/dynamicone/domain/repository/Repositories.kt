@@ -35,6 +35,7 @@ import com.dynamictransport.dynamicone.domain.model.LocalPunch
 import com.dynamictransport.dynamicone.domain.model.LocalShiftCommand
 import com.dynamictransport.dynamicone.domain.model.LoginResult
 import com.dynamictransport.dynamicone.domain.model.MonthlyPayroll
+import com.dynamictransport.dynamicone.domain.model.NewStockPart
 import com.dynamictransport.dynamicone.domain.model.PasswordChangeResult
 import com.dynamictransport.dynamicone.domain.model.PendingTripAction
 import com.dynamictransport.dynamicone.domain.model.PersonnelDocumentHistory
@@ -51,6 +52,13 @@ import com.dynamictransport.dynamicone.domain.model.SnapshotDecision
 import com.dynamictransport.dynamicone.domain.model.SnapshotFailure
 import com.dynamictransport.dynamicone.domain.model.SnapshotOutcome
 import com.dynamictransport.dynamicone.domain.model.SnapshotRequest
+import com.dynamictransport.dynamicone.domain.model.StockDestination
+import com.dynamictransport.dynamicone.domain.model.StockMovement
+import com.dynamictransport.dynamicone.domain.model.StockPart
+import com.dynamictransport.dynamicone.domain.model.StockPartList
+import com.dynamictransport.dynamicone.domain.model.StockResult
+import com.dynamictransport.dynamicone.domain.model.StockSaved
+import com.dynamictransport.dynamicone.domain.model.StockTarget
 import com.dynamictransport.dynamicone.domain.model.SyncOverview
 import com.dynamictransport.dynamicone.domain.model.Trip
 import com.dynamictransport.dynamicone.domain.model.TripActionRecord
@@ -70,6 +78,7 @@ import com.dynamictransport.dynamicone.domain.rules.RestAlarmSettings
 import com.dynamictransport.dynamicone.domain.scan.ScanMode
 import com.dynamictransport.dynamicone.domain.scan.ScanOutcome
 import java.io.File
+import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
 import java.time.YearMonth
@@ -628,4 +637,37 @@ interface LeavePlanRepository {
 
     /** Sends every waiting command with its own command id. False: some must be tried again later. */
     suspend fun sendPending(): Boolean
+}
+
+/**
+ * Workshop stock (docs/34_WORKSHOP_STOCK.md): the technician finds a part, takes stock in and gives it out. Online
+ * only: a stock-out is checked against the live stock, so nothing is queued or cached on the phone. Every call
+ * answers with what the server said; a failed send is never shown as saved.
+ */
+interface WorkshopStockRepository {
+    /** [query]: barcode, part code or a piece of the name; blank lists the first parts. */
+    suspend fun searchParts(query: String, lowOnly: Boolean = false): StockResult<StockPartList>
+
+    suspend fun part(partId: String): StockResult<StockPart>
+
+    /** Vehicles and trailers by DYNA code or plate. */
+    suspend fun targets(query: String): StockResult<List<StockTarget>>
+
+    /** The latest movements, of one part with [partId]. */
+    suspend fun movements(partId: String?): StockResult<List<StockMovement>>
+
+    suspend fun createPart(part: NewStockPart): StockResult<StockSaved>
+
+    /** [clientRequestId] is made once per save; a retry with the same id counts once on the server. */
+    suspend fun receive(partId: String, quantity: BigDecimal, note: String?, clientRequestId: String): StockResult<StockSaved>
+
+    suspend fun issue(
+        partId: String,
+        quantity: BigDecimal,
+        destination: StockDestination,
+        note: String?,
+        clientRequestId: String,
+    ): StockResult<StockSaved>
+
+    suspend fun undo(movementId: String): StockResult<StockSaved>
 }
