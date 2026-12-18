@@ -27,6 +27,13 @@ fun screenLayout(): ScreenLayout =
 fun isWideScreen(): Boolean = screenLayout() == ScreenLayout.WIDE
 
 /**
+ * The tablet mounted in the truck (smallest side of 600 dp or more, the same threshold as `DeviceProfile`). It shows
+ * the trip and starts the navigation; photos and steps of a trip are taken on the phone.
+ */
+@Composable
+fun isVehicleTablet(): Boolean = LocalConfiguration.current.smallestScreenWidthDp >= WIDE_SCREEN_MIN_WIDTH_DP
+
+/**
  * Which way a screen may turn. Phones are used in the hand and stay upright, so an accidental turn never
  * rearranges the screen; tablets (smallest side of 600 dp or more) turn freely, mounted landscape in the truck.
  */

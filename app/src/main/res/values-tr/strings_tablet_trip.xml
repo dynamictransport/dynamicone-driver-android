@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trip screen of the tablet in the truck: view and navigation only. -->
+    <string name="tablet_trip_start_navigation">Navigasyonu başlat</string>
+    <string name="tablet_trip_phone_hint">Evrak yükleme ve durak tamamlama telefondan yapılır.</string>
+</resources>
