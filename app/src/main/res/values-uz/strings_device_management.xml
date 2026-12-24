@@ -51,4 +51,9 @@
     <string name="remote_session_stop">To‘xtatish</string>
     <string name="remote_control_service_label">DynamicONE masofaviy yordam</string>
     <string name="remote_control_service_description">Ofis sizga yordam berayotganda bu kompaniya telefoniga teginish, surish va yozish imkonini beradi. Faqat siz rozi bo‘lgan ekranni ko‘rsatish seansida ishlaydi va boshqa paytda hech narsani o‘qimaydi.</string>
+    <string name="mdm_provisioning_title">Bu telefon sozlanmoqda</string>
+    <string name="mdm_provisioning_working">Telefon ofisga ulanmoqda. Iltimos, kuting.</string>
+    <string name="mdm_provisioning_enrolled">Tayyor. Bu telefonni ofis boshqaradi.</string>
+    <string name="mdm_provisioning_later">Ofisdan hali javob yo‘q. Telefon o‘zi qayta urinadi.</string>
+    <string name="mdm_provisioning_by_hand">Sozlash tugadi. Telefonni ulash uchun ofisdan kod so‘rang.</string>
 </resources>

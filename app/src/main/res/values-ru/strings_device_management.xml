@@ -52,4 +52,9 @@
     <string name="remote_session_stop">Стоп</string>
     <string name="remote_control_service_label">DynamicONE удалённая помощь</string>
     <string name="remote_control_service_description">Позволяет офису нажимать, проводить по экрану и печатать на этом телефоне компании, когда вам помогают. Работает только во время показа экрана, на который вы согласились, и в остальное время ничего не читает.</string>
+    <string name="mdm_provisioning_title">Настройка телефона</string>
+    <string name="mdm_provisioning_working">Телефон подключается к офису. Подождите.</string>
+    <string name="mdm_provisioning_enrolled">Готово. Этим телефоном управляет офис.</string>
+    <string name="mdm_provisioning_later">Офис пока не ответил. Телефон сам повторит попытку.</string>
+    <string name="mdm_provisioning_by_hand">Настройка завершена. Попросите у офиса код, чтобы подключить телефон.</string>
 </resources>

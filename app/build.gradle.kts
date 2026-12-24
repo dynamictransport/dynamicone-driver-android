@@ -74,8 +74,8 @@ android {
         applicationId = dynamicOneApplicationId
         minSdk = 26
         targetSdk = 37
-        versionCode = 27
-        versionName = "0.10.1"
+        versionCode = 28
+        versionName = "0.11.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "PUSH_CONFIGURED", pushConfigured.toString())

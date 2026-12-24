@@ -128,6 +128,7 @@ class DeviceManagementStartup @Inject constructor(
     private val alerts: DeviceAlerts,
     private val remoteSessionNotifier: RemoteSessionNotifier,
     private val beacons: TrailerBeaconScanning,
+    private val provisioning: ProvisioningEnrollment,
     private val clock: Clock,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -140,6 +141,8 @@ class DeviceManagementStartup @Inject constructor(
             }
         }
         scope.launch {
+            // docs/29 §10: a QR set-up whose enrolment did not get through yet.
+            provisioning.enroll()
             if (!repository.isEnrolled()) return@launch
             // docs/29 §9.1: the system forgets the scan with a restart of the phone.
             beacons.resume()

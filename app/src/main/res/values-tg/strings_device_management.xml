@@ -52,4 +52,9 @@
     <string name="remote_session_stop">Қатъ</string>
     <string name="remote_control_service_label">Кӯмаки фосилавии DynamicONE</string>
     <string name="remote_control_service_description">Ба офис имкон медиҳад, ки ҳангоми кӯмак ба шумо дар ин телефони ширкат ламс кунад, ҳаракат диҳад ва нависад. Танҳо дар давоми сеанси намоиши экран, ки шумо қабул кардед, кор мекунад ва дар дигар вақт ҳеҷ чизро намехонад.</string>
+    <string name="mdm_provisioning_title">Ин телефон танзим мешавад</string>
+    <string name="mdm_provisioning_working">Телефон ба офис пайваст мешавад. Лутфан интизор шавед.</string>
+    <string name="mdm_provisioning_enrolled">Тайёр. Ин телефонро офис идора мекунад.</string>
+    <string name="mdm_provisioning_later">Аз офис ҳоло ҷавоб нест. Телефон худаш дубора кӯшиш мекунад.</string>
+    <string name="mdm_provisioning_by_hand">Танзим анҷом ёфт. Барои пайваст кардани телефон аз офис код пурсед.</string>
 </resources>

@@ -367,7 +367,7 @@ is null when tracking is off or no position is known.
 
 ## 7. Not in this phase
 
-QR provisioning of a factory-reset phone, a location track, kiosk mode, password reset. The test phone is made device owner with
+A location track, kiosk mode, password reset. QR set-up is §10. Over a cable the test phone is made device owner with
 `adb shell dpm set-device-owner com.dynamictransport.dynamicone/.core.mdm.DeviceOwnerReceiver`.
 
 ## 8. App control (agreed 2026-12-08, app 0.5.0)
@@ -464,3 +464,55 @@ A phone with Bluetooth switched off hears nothing; the app does not switch it on
   network it waits there (the newest 300 reports are kept) and goes out, oldest first, with the next
   hearing or check-in. A report the server refuses is dropped so it cannot block the others.
 - While a tag stays near, this is a report every 30 to 45 seconds.
+
+## 10. QR set-up of a factory-reset phone (agreed 2026-12-24, app 0.11.0)
+
+A reset phone is prepared without a cable and without adb. On the first screen of Android's set-up six taps
+open a QR reader; the office shows the code on DynamicONE's QR set-up page (server:
+`docs/91_DeviceManagement.md`, "QR set-up of a factory-reset phone"). Android joins the Wi-Fi from the code,
+downloads this app, checks the file's SHA-256, installs it and makes it device owner.
+
+### 10.1 What the app does
+
+`core/mdm/ProvisioningActivity` is opened by the system only (`BIND_DEVICE_ADMIN`), twice:
+
+1. `android.app.action.GET_PROVISIONING_MODE` → `RESULT_OK` with `EXTRA_PROVISIONING_MODE =
+   PROVISIONING_MODE_FULLY_MANAGED_DEVICE`; the admin extras bundle is handed on unchanged.
+2. `android.app.action.ADMIN_POLICY_COMPLIANCE` → the app is device owner now. It reads `enrollmentCode` from
+   `EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE`, stores it and enrols with it (§3.1, the same call as a typed
+   code). It shows one screen, "Setting up this phone", tries for at most 45 seconds and ends with `RESULT_OK`.
+
+Both actions must be in the manifest: Android 12+ refuses a device owner app without them and wipes the phone.
+Every path answers `RESULT_OK`, also when the enrolment failed: anything else makes Android reset the phone
+again. `ACTION_PROFILE_PROVISIONING_COMPLETE` is not sent in this flow and is not used.
+
+### 10.2 When the enrolment does not get through
+
+The code stays in the device management file (`PendingEnrollmentStore`). `ProvisioningEnrollWorker` tries
+again when there is a network (30 seconds linear back-off), and so does every start of the app. The code is
+dropped when the server refuses it (`404`/`400`) or when it is older than 60 minutes; the phone is then
+enrolled with a typed code as before. A phone that is enrolled already only forgets the code.
+
+### 10.3 The QR code (written by the server)
+
+| key (`android.app.extra.` …) | value |
+|---|---|
+| `PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME` | `com.dynamictransport.dynamicone/com.dynamictransport.dynamicone.core.mdm.DeviceOwnerReceiver`; the class must not move |
+| `PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION` | the APK on the DynamicONE server, no credential |
+| `PROVISIONING_DEVICE_ADMIN_PACKAGE_CHECKSUM` | SHA-256 of the APK file, URL-safe base64 |
+| `PROVISIONING_LEAVE_ALL_SYSTEM_APPS_ENABLED` | `true` |
+| `PROVISIONING_WIFI_SSID` / `_WIFI_PASSWORD` / `_WIFI_SECURITY_TYPE` | optional |
+| `PROVISIONING_ADMIN_EXTRAS_BUNDLE` | `{ "enrollmentCode": "K7Q2-M9XD" }` (`ProvisioningExtras.ENROLLMENT_CODE`) |
+
+The APK must be built with `gradlew assembleDebug` (or a signed release): a build installed from Android
+Studio's Run button is test-only and the set-up refuses it. The signing key decides which later updates the
+phone accepts (§5.3), as with a cable install.
+
+### 10.4 What stays manual
+
+The accessibility service of §4.2. A device owner cannot switch it on for itself: `setSecureSetting` accepts
+`DEFAULT_INPUT_METHOD`, `SKIP_FIRST_USE_HINTS`, `INSTALL_NON_MARKET_APPS` and `LOCATION_MODE` only,
+`setPermissionGrantState` grants runtime permissions only, and `WRITE_SECURE_SETTINGS` is given by adb alone.
+After a QR set-up it is turned on once by hand: Settings > Accessibility > DynamicONE remote help. The app's
+device management screen has the button that opens that settings page. Everything else of the cable set-up
+(device owner, the owner's own runtime permissions, enrolment) needs no hands.

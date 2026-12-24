@@ -52,4 +52,9 @@
     <string name="remote_session_stop">Stop</string>
     <string name="remote_control_service_label">DynamicONE zdalna pomoc</string>
     <string name="remote_control_service_description">Pozwala biuru dotykać, przesuwać i pisać na tym firmowym telefonie, gdy Ci pomaga. Działa tylko podczas podglądu ekranu, na który się zgodzisz, i poza nim niczego nie odczytuje.</string>
+    <string name="mdm_provisioning_title">Konfigurowanie telefonu</string>
+    <string name="mdm_provisioning_working">Telefon łączy się z biurem. Proszę czekać.</string>
+    <string name="mdm_provisioning_enrolled">Gotowe. Tym telefonem zarządza biuro.</string>
+    <string name="mdm_provisioning_later">Biuro jeszcze nie odpowiedziało. Telefon sam spróbuje ponownie.</string>
+    <string name="mdm_provisioning_by_hand">Konfiguracja zakończona. Poproś biuro o kod, aby połączyć telefon.</string>
 </resources>

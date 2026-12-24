@@ -174,6 +174,27 @@
             </intent-filter>
         </receiver>
 
+        <!--
+          Set-up of a factory-reset phone from the office's QR code (docs/29 §10). Android 12+ refuses a device owner
+          app without both actions. Only the system's set-up can open it.
+        -->
+        <activity
+            android:name=".core.mdm.ProvisioningActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:taskAffinity=""
+            android:theme="@style/Theme.DynamicOne">
+            <intent-filter>
+                <action android:name="android.app.action.GET_PROVISIONING_MODE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.app.action.ADMIN_POLICY_COMPLIANCE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- Trailer tags the system's Bluetooth scanner heard (docs/29 §9.2). -->
         <receiver
             android:name=".core.mdm.BeaconScanReceiver"

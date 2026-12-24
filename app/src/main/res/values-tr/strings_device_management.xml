@@ -52,4 +52,9 @@
     <string name="remote_session_stop">Durdur</string>
     <string name="remote_control_service_label">DynamicONE uzaktan yardım</string>
     <string name="remote_control_service_description">Ofis sana yardım ederken bu şirket telefonuna dokunabilmesini, kaydırabilmesini ve yazabilmesini sağlar. Yalnızca senin kabul ettiğin ekran paylaşımı sırasında çalışır, başka zaman hiçbir şey okumaz.</string>
+    <string name="mdm_provisioning_title">Bu telefon kuruluyor</string>
+    <string name="mdm_provisioning_working">Telefon ofise kaydediliyor. Lütfen bekleyin.</string>
+    <string name="mdm_provisioning_enrolled">Tamam. Bu telefonu ofis yönetiyor.</string>
+    <string name="mdm_provisioning_later">Ofisten henüz yanıt yok. Telefon kendiliğinden denemeye devam eder.</string>
+    <string name="mdm_provisioning_by_hand">Kurulum bitti. Telefonu bağlamak için ofisten kod isteyin.</string>
 </resources>

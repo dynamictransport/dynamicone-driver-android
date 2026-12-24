@@ -52,4 +52,9 @@
     <string name="remote_session_stop">Stop</string>
     <string name="remote_control_service_label">DynamicONE remote help</string>
     <string name="remote_control_service_description">Lets the office tap, swipe and type on this company phone while it helps you. It works only during a screen sharing session you accepted and reads nothing at any other time.</string>
+    <string name="mdm_provisioning_title">Setting up this phone</string>
+    <string name="mdm_provisioning_working">Connecting the phone to the office. Please wait.</string>
+    <string name="mdm_provisioning_enrolled">Done. The office manages this phone.</string>
+    <string name="mdm_provisioning_later">No answer from the office yet. The phone keeps trying by itself.</string>
+    <string name="mdm_provisioning_by_hand">Set-up is done. Ask the office for a code to connect this phone.</string>
 </resources>

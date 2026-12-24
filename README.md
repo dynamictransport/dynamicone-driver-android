@@ -219,7 +219,12 @@ Uygulamada SQL bağlantısı, storage anahtarı, JWT imza anahtarı veya başka 
 Şirket telefonları DynamicONE'dan yönetilir ([docs/29_DEVICE_MANAGEMENT.md](docs/29_DEVICE_MANAGEMENT.md), ASSUMPTIONS C1–C16).
 `app.deviceManagement=false` özelliği derlemeden çıkarır; demo modunda her zaman kapalıdır.
 
-Test telefonunu device owner yapmak (bir kez, USB hata ayıklama açıkken):
+**Kablosuz kurulum (0.11.0, QR):** sıfırlanmış telefonun ilk ekranına 6 kez dokunun ve DynamicONE'daki *QR ile kur* sayfasının
+kodunu okutun. Telefon uygulamayı kendisi indirir, device owner olur ve kod yazmadan ofise kaydolur; elle yalnızca uzaktan dokunma
+servisi açılır (Ayarlar → Erişilebilirlik → DynamicONE uzaktan yardım). Ayrıntı: docs/29 §10. APK `gradlew.bat assembleDebug` ile
+üretilmiş olmalı (Android Studio'nun Run düğmesiyle kurulan derleme test-only'dir, kurulum reddeder).
+
+Kabloyla, test telefonunu device owner yapmak (bir kez, USB hata ayıklama açıkken):
 
 1. Telefonda **hiç hesap olmamalı** (Ayarlar → Hesaplar: Google dahil hepsini kaldırın) ve başka device owner / iş profili
    bulunmamalı; Intune kaldırılmış olmalı. Aksi halde `dpm` "already several accounts on the device" hatası verir.

@@ -242,7 +242,9 @@ import com.dynamictransport.dynamicone.core.mdm.MobileDataUsage
 import com.dynamictransport.dynamicone.core.mdm.PhoneAppCatalog
 import com.dynamictransport.dynamicone.core.mdm.RemoteSessionCommands
 import com.dynamictransport.dynamicone.core.mdm.WorkManagerBeaconReportScheduler
+import com.dynamictransport.dynamicone.core.mdm.ProvisioningEnrollScheduler
 import com.dynamictransport.dynamicone.core.mdm.WorkManagerDeviceCheckInScheduler
+import com.dynamictransport.dynamicone.core.mdm.WorkManagerProvisioningEnrollScheduler
 import com.dynamictransport.dynamicone.core.network.MDM_PATH
 import com.dynamictransport.dynamicone.core.network.MdmApi
 import com.dynamictransport.dynamicone.core.network.MdmHttpClients
@@ -782,6 +784,9 @@ abstract class BindingsModule {
 
     @Binds
     abstract fun bindDeviceCheckInScheduler(impl: WorkManagerDeviceCheckInScheduler): DeviceCheckInScheduler
+
+    @Binds
+    abstract fun bindProvisioningEnrollScheduler(impl: WorkManagerProvisioningEnrollScheduler): ProvisioningEnrollScheduler
 
     @Binds
     abstract fun bindBeaconScanner(impl: AndroidBeaconScanner): BeaconScanner

@@ -51,4 +51,9 @@
     <string name="remote_session_stop">Dayandır</string>
     <string name="remote_control_service_label">DynamicONE uzaqdan kömək</string>
     <string name="remote_control_service_description">Ofis sənə kömək edərkən bu şirkət telefonunda toxunmağa, sürüşdürməyə və yazmağa imkan verir. Yalnız sənin qəbul etdiyin ekran paylaşımı sessiyası zamanı işləyir və başqa vaxt heç nə oxumur.</string>
+    <string name="mdm_provisioning_title">Bu telefon qurulur</string>
+    <string name="mdm_provisioning_working">Telefon ofisə qoşulur. Zəhmət olmasa gözləyin.</string>
+    <string name="mdm_provisioning_enrolled">Hazırdır. Bu telefonu ofis idarə edir.</string>
+    <string name="mdm_provisioning_later">Ofisdən hələ cavab yoxdur. Telefon özü yenidən cəhd edəcək.</string>
+    <string name="mdm_provisioning_by_hand">Quraşdırma bitdi. Telefonu qoşmaq üçün ofisdən kod istəyin.</string>
 </resources>
