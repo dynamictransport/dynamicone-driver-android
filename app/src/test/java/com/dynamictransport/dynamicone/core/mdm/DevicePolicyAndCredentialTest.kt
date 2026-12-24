@@ -46,6 +46,7 @@ class DevicePolicyAndCredentialTest {
                 DeviceRestriction.SAFE_BOOT to true,
                 DeviceRestriction.ADD_USER to true,
                 DeviceRestriction.DATA_ROAMING to false,
+                DeviceRestriction.INSTALL_APPS to false,
             ),
             controller.restrictions,
         )
@@ -61,6 +62,58 @@ class DevicePolicyAndCredentialTest {
         assertEquals(false, controller.restrictions[DeviceRestriction.FACTORY_RESET])
         assertEquals(true, controller.restrictions[DeviceRestriction.USB_FILE_TRANSFER])
         assertEquals(4, state.policyVersionApplied())
+    }
+
+    @Test
+    fun `blockAppInstall forbids every installation and a policy without it allows them again`() = runBlocking {
+        assertTrue(applier.apply(policy.copy(version = 4, blockAppInstall = true)))
+        assertEquals(true, controller.restrictions[DeviceRestriction.INSTALL_APPS])
+        // Unknown sources is a restriction of its own and stays as the policy says.
+        assertEquals(true, controller.restrictions[DeviceRestriction.UNKNOWN_SOURCES])
+
+        assertTrue(applier.apply(policy.copy(version = 5)))
+        assertEquals(false, controller.restrictions[DeviceRestriction.INSTALL_APPS])
+        assertEquals(5, state.policyVersionApplied())
+    }
+
+    @Test
+    fun `the install block is lifted for the app's own update and comes back when it is over`() {
+        val block = AppInstallBlock(controller, NoOpLogger)
+        block.apply(true)
+
+        block.beginOwnUpdate()
+        assertEquals(false, controller.restrictions[DeviceRestriction.INSTALL_APPS])
+        // A check-in while the installer works does not put it back.
+        assertTrue(block.apply(true))
+        assertEquals(false, controller.restrictions[DeviceRestriction.INSTALL_APPS])
+
+        block.endOwnUpdate()
+        assertEquals(true, controller.restrictions[DeviceRestriction.INSTALL_APPS])
+    }
+
+    @Test
+    fun `an update on a phone without the install block does not switch it on`() {
+        val block = AppInstallBlock(controller, NoOpLogger)
+        block.apply(false)
+
+        block.beginOwnUpdate()
+        block.endOwnUpdate()
+        // Ending an update that never began changes nothing either.
+        block.endOwnUpdate()
+
+        assertEquals(false, controller.restrictions[DeviceRestriction.INSTALL_APPS])
+    }
+
+    @Test
+    fun `the office lifting the block during an update keeps it lifted afterwards`() {
+        val block = AppInstallBlock(controller, NoOpLogger)
+        block.apply(true)
+        block.beginOwnUpdate()
+
+        block.apply(false)
+        block.endOwnUpdate()
+
+        assertEquals(false, controller.restrictions[DeviceRestriction.INSTALL_APPS])
     }
 
     @Test
@@ -105,6 +158,8 @@ class DevicePolicyAndCredentialTest {
                 "no_factory_reset", "no_install_unknown_sources", "no_usb_file_transfer", "no_safe_boot", "no_add_user",
                 // docs/29 §6.1
                 "no_data_roaming", "no_set_wallpaper",
+                // docs/29 §10
+                "no_install_apps",
             ),
             DeviceRestriction.entries.map { it.key },
         )

@@ -686,3 +686,22 @@ Kullanıcı kararı: ekranlar **çok basit** olacak; iş emri, fiyat, tedarikçi
   cihazda yapılmalıdır.
 - **Açık noktalar (backend):** `docs/34` §7: `POST /parts` idempotent değil (barkodsuz parça çift oluşabilir); yeni parça
   yanıtında `movementId` hep `null`.
+
+## Kurulum yasağı: şoför telefonuna hiçbir program yüklenemesin (24.12.2026)
+
+Kullanıcı isteği: şoför telefonlarında Google Play Store dahil hiçbir yerden program yüklenemesin.
+
+- **Y1 — Yöntem:** Yeni politika alanı `blockAppInstall` (docs/29 §10) → Android `DISALLOW_INSTALL_APPS`. Yalnızca
+  cihaz sahibi (yönetime alınmış) telefonlarda geçerlidir. Mağazaları gizlemek (docs/29 §8) ayrı bir şeydir ve
+  kalır: gizleme şoförün ne gördüğünü, bu alan telefona neyin gelebileceğini belirler.
+- **Y2 — Sözleşme öneridir:** Alan backend'de yok; `backend/openapi.yaml` içinde "PROPOSED" diye işaretlidir. Sunucu
+  alanı göndermeden hiçbir telefonda bir şey değişmez (eksik alan = `false`).
+- **Y3 — Kendi güncellememiz:** Android bu kısıtı cihaz sahibine de uygular. Uygulama kendi güncellemesini kurmadan
+  hemen önce kısıtı kaldırır; kurulum başarısız olursa ya da 5 dakikada yanıt gelmezse aynı süreçte, başarılı olursa
+  yeni sürümün ilk check-in'inde geri koyar. Kurulum sürerken gelen check-in kısıtı geri koymaz.
+- **Y4 — Bilinen sonuç (kullanıcıya bildirildi):** Yasak açıkken telefondaki diğer uygulamalar da güncellenmez
+  (TomTom, WhatsApp, tarayıcı, WebView, Google Play hizmetleri). Güncelleme için ofis yasağı o telefonda geçici
+  kapatır. Varsayım: bunun için ayrı bir "bakım penceresi" özelliği istenmedi, yapılmadı.
+- **Y5 — Doğrulama:** Yalnızca JVM testleri (`DevicePolicyAndCredentialTest`, `AppUpdateTest`,
+  `DeviceManagementRepositoryTest`, `MdmApiContractTest`). Cihazda denenmedi: sunucu alanı göndermeden uçtan uca
+  denenemez. Sürüm numarası artırılmadı (0.11.0 / 28, QR kurulum çalışmasında kullanılıyor).

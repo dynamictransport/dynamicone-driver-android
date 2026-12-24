@@ -32,6 +32,9 @@ enum class DeviceRestriction(val key: String) {
 
     /** Not set with the others: it follows the company wallpaper ([DeviceWallpaperSync], docs/29 §6.3). */
     SET_WALLPAPER(UserManager.DISALLOW_SET_WALLPAPER),
+
+    /** Not set with the others: it is lifted while the app installs its own update ([AppInstallBlock], docs/29 §10). */
+    INSTALL_APPS(UserManager.DISALLOW_INSTALL_APPS),
 }
 
 /** `DevicePolicyManager` behind an interface. Every call may throw `SecurityException` when the app lacks the role. */
@@ -122,12 +125,71 @@ class AndroidDevicePolicyController @Inject constructor(
     override fun isApplicationHidden(packageName: String): Boolean = manager.isApplicationHidden(admin, packageName)
 }
 
+/**
+ * `blockAppInstall` (docs/29 §10): nothing can be installed on the phone, whatever the source. Android holds the
+ * device owner to the restriction too, so it is lifted while the app installs its own update (§5.1) and put back
+ * when the installer answered. A successful update replaces the process and this memory with it: the check-in the
+ * new version sends puts the restriction back, like every check-in does.
+ */
+@Singleton
+class AppInstallBlock @Inject constructor(
+    private val controller: DevicePolicyController,
+    private val logger: AppLogger,
+) {
+    private val lock = Any()
+
+    /** What the last policy of this process asked for. */
+    private var wanted = false
+    private var ownUpdateRunning = false
+
+    /** @return false when the phone refused. */
+    fun apply(blocked: Boolean): Boolean = synchronized(lock) {
+        wanted = blocked
+        set(blocked && !ownUpdateRunning)
+    }
+
+    /** Right before the app hands its own update to the installer; device owner only. */
+    fun beginOwnUpdate() {
+        synchronized(lock) {
+            ownUpdateRunning = true
+            set(false)
+        }
+    }
+
+    /** The installer answered, or the update ended without it. Nothing happens when no update was running. */
+    fun endOwnUpdate() {
+        synchronized(lock) {
+            if (!ownUpdateRunning) return
+            ownUpdateRunning = false
+            if (wanted) set(true)
+        }
+    }
+
+    /** The device was retired; the restriction itself is lifted with the others. */
+    fun forget() {
+        synchronized(lock) {
+            wanted = false
+            ownUpdateRunning = false
+        }
+    }
+
+    private fun set(blocked: Boolean): Boolean = try {
+        controller.setRestriction(DeviceRestriction.INSTALL_APPS, blocked)
+        true
+    } catch (e: RuntimeException) {
+        // SecurityException (role lost meanwhile) or a vendor's refusal: reported, never fatal.
+        logger.warn("device policy ${DeviceRestriction.INSTALL_APPS.name}", e)
+        false
+    }
+}
+
 /** Applies the server's policy and lifts it again when the device is retired (docs/29 §2, §3.5). */
 @Singleton
 class DevicePolicyApplier @Inject constructor(
     private val controller: DevicePolicyController,
     private val state: DeviceManagementStateStore,
     private val logger: AppLogger,
+    private val installBlock: AppInstallBlock = AppInstallBlock(controller, logger),
 ) {
     /**
      * A device owner holds the permissions the office's commands need without the driver's tap: notifications
@@ -150,13 +212,14 @@ class DevicePolicyApplier @Inject constructor(
         if (!controller.isDeviceOwner) return false
         val applied = restrictions(policy).map { (restriction, blocked) ->
             guarded(restriction.name) { controller.setRestriction(restriction, blocked) }
-        }.all { it }
+        }.all { it } and installBlock.apply(policy.blockAppInstall)
         if (applied) state.setPolicyVersionApplied(policy.version)
         return applied
     }
 
     fun clear() {
         if (!controller.isDeviceOwner) return
+        installBlock.forget()
         DeviceRestriction.entries.forEach { restriction -> guarded(restriction.name) { controller.setRestriction(restriction, false) } }
         guarded("uninstall_block") { controller.setUninstallBlocked(false) }
     }

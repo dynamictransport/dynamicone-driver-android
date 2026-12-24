@@ -211,6 +211,7 @@ class ApiDeviceManagementGateway @Inject constructor(
                         control.visiblePackages.orEmpty().map { it.trim() }.filterTo(mutableSetOf()) { it.isNotEmpty() }
                     },
                     beaconScan = dto.beaconScan,
+                    blockAppInstall = dto.blockAppInstall,
                 )
             }
         },

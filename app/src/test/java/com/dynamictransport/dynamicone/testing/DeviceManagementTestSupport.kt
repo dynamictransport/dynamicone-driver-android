@@ -3,6 +3,7 @@ package com.dynamictransport.dynamicone.testing
 import android.content.Intent
 import com.dynamictransport.dynamicone.core.mdm.AccountSessionCommands
 import com.dynamictransport.dynamicone.core.mdm.AccountSignInOutcome
+import com.dynamictransport.dynamicone.core.mdm.AppInstallBlock
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.DeviceAccountSource
 import com.dynamictransport.dynamicone.core.mdm.AppUpdater
@@ -488,7 +489,11 @@ class FakeAppUpdateInstaller(
     val abandoned = mutableListOf<Int>()
     var installFailure: Exception? = null
 
+    /** Runs when the installer is asked, before it answers or fails: what the phone looked like at that moment. */
+    var onInstall: () -> Unit = {}
+
     override fun install(commandId: String, apk: File): Int {
+        onInstall()
         installFailure?.let { throw it }
         installs += commandId to apk.readBytes()
         return SESSION_ID
@@ -509,7 +514,8 @@ fun appUpdater(
     installer: AppUpdateInstaller = FakeAppUpdateInstaller(),
     scheduler: DeviceCheckInScheduler = FakeDeviceCheckInScheduler(),
     scope: CoroutineScope = CoroutineScope(Job()),
-) = AppUpdater(installer, gateway, ledger, DeviceCommandReporter(ledger, gateway), scheduler, NoOpLogger, scope, Dispatchers.Unconfined)
+    installBlock: AppInstallBlock = AppInstallBlock(FakeDevicePolicyController(), NoOpLogger),
+) = AppUpdater(installer, gateway, ledger, DeviceCommandReporter(ledger, gateway), scheduler, installBlock, NoOpLogger, scope, Dispatchers.Unconfined)
 
 class FakeDevicePushTokenSource(var token: String? = "fcm-token-1") : DevicePushTokenSource {
     override suspend fun current(): String? = token

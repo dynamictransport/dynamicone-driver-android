@@ -65,6 +65,8 @@ data class DevicePolicy(
     val visiblePackages: Set<String>? = null,
     /** docs/29 §9.1: listen for the Bluetooth tags on trailers. */
     val beaconScan: Boolean = false,
+    /** docs/29 §10: nothing can be installed, whatever the source; the app's own update is the exception. */
+    val blockAppInstall: Boolean = false,
 )
 
 /** An app with a home-screen icon, as reported to the office (docs/29 §8.2). */

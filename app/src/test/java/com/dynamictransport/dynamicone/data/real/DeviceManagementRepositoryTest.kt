@@ -1,5 +1,7 @@
 package com.dynamictransport.dynamicone.data.real
 
+import com.dynamictransport.dynamicone.core.mdm.AppInstallAnswer
+import com.dynamictransport.dynamicone.core.mdm.AppInstallBlock
 import com.dynamictransport.dynamicone.core.mdm.DeviceCommandExecutor
 import com.dynamictransport.dynamicone.core.mdm.DeviceCommandLedger
 import com.dynamictransport.dynamicone.core.mdm.DeviceCommandReporter
@@ -13,12 +15,14 @@ import com.dynamictransport.dynamicone.core.network.RemoteException
 import com.dynamictransport.dynamicone.core.security.SessionPreferences
 import com.dynamictransport.dynamicone.domain.model.CheckInResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCheckIn
+import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandTypes
 import com.dynamictransport.dynamicone.domain.model.DeviceCredential
 import com.dynamictransport.dynamicone.domain.model.DeviceLocation
 import com.dynamictransport.dynamicone.domain.model.DevicePolicy
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
 import com.dynamictransport.dynamicone.testing.FakeAppInfo
+import com.dynamictransport.dynamicone.testing.FakeAppUpdateInstaller
 import com.dynamictransport.dynamicone.testing.FakeDeviceAlerts
 import com.dynamictransport.dynamicone.testing.FakeDeviceCheckInScheduler
 import com.dynamictransport.dynamicone.testing.FakeDeviceManagementGateway
@@ -63,6 +67,11 @@ class DeviceManagementRepositoryTest {
 
     private val policy = DevicePolicy(3, blockFactoryReset = true, blockUnknownSources = true, blockUsbFileTransfer = false, blockSafeBoot = true, blockAddUser = true)
 
+    // One of each per process, as Hilt gives them: the policy and the update share the install block (docs/29 §10).
+    private val installBlock = AppInstallBlock(controller, NoOpLogger)
+    private val installer = FakeAppUpdateInstaller()
+    private val updater = appUpdater(ledger, gateway, installer, scheduler, installBlock = installBlock)
+
     private fun repository(appInfo: FakeAppInfo = FakeAppInfo(isDeviceManagementEnabled = true)) = RealDeviceManagementRepository(
         gateway = gateway,
         credentials = credentials,
@@ -70,9 +79,9 @@ class DeviceManagementRepositoryTest {
         ledger = ledger,
         sessionPreferences = sessionPreferences,
         statusCollector = FixedDeviceStatusCollector(),
-        policyApplier = DevicePolicyApplier(controller, state, NoOpLogger),
+        policyApplier = DevicePolicyApplier(controller, state, NoOpLogger, installBlock),
         executor = DeviceCommandExecutor(
-            ledger, DeviceCommandReporter(ledger, gateway), controller, alerts, FakeRemoteSessionCommands(), appUpdater(ledger, gateway),
+            ledger, DeviceCommandReporter(ledger, gateway), controller, alerts, FakeRemoteSessionCommands(), updater,
             managed.settings, managed.checkIns, NoOpLogger,
         ),
         checkIns = managed.checkIns,
@@ -150,6 +159,43 @@ class DeviceManagementRepositoryTest {
 
         repository.checkIn()
         assertEquals(3, gateway.lastPolicyVersionApplied)
+    }
+
+    @Test
+    fun `a phone that may install nothing still installs its own update, and the block is back when it failed`() = runBlocking {
+        val repository = enrolled()
+        val blocked = policy.copy(blockAppInstall = true)
+        val apk = ByteArray(2_000) { (it % 97).toByte() }
+        val sha256 = java.security.MessageDigest.getInstance("SHA-256").digest(apk).joinToString("") { "%02x".format(it) }
+        val update = command(
+            "u-1",
+            DeviceCommandTypes.APP_UPDATE,
+            mapOf("releaseId" to "0b0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61", "versionCode" to "5", "sizeBytes" to apk.size.toString(), "sha256" to sha256),
+        )
+        gateway.downloadBytes = apk
+        val atInstall = mutableListOf<Boolean?>()
+        installer.onInstall = { atInstall += controller.restrictions[DeviceRestriction.INSTALL_APPS] }
+
+        gateway.checkIns += DeviceCheckIn(900, blocked, emptyList())
+        repository.checkIn()
+        assertEquals(true, controller.restrictions[DeviceRestriction.INSTALL_APPS])
+        assertEquals(3, state.policyVersionApplied())
+
+        gateway.checkIns.clear()
+        gateway.checkIns += DeviceCheckIn(900, blocked, listOf(update))
+        repository.checkIn()
+        assertEquals(listOf<Boolean?>(false), atInstall)
+
+        // The installer still works: a check-in with the same policy leaves the phone open for it.
+        gateway.checkIns.clear()
+        gateway.checkIns += DeviceCheckIn(900, blocked, listOf(update))
+        repository.checkIn()
+        assertEquals(false, controller.restrictions[DeviceRestriction.INSTALL_APPS])
+        assertEquals(1, installer.installs.size)
+
+        updater.onInstallerAnswer("u-1", AppInstallAnswer.INVALID, FakeAppUpdateInstaller.SESSION_ID)
+        assertEquals(true, controller.restrictions[DeviceRestriction.INSTALL_APPS])
+        assertEquals(DeviceCommandResult.failed("install_failed:invalid"), gateway.results.last().second)
     }
 
     @Test

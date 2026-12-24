@@ -671,6 +671,11 @@ components:
         beaconScan:
           type: boolean
           description: Listen for the Bluetooth tags on trailers (docs/29 §9). Missing = false.
+        blockAppInstall:
+          type: boolean
+          description: >-
+            PROPOSED (docs/29 §10), not sent by the backend yet. Nothing can be installed on the phone, whatever the
+            source (DISALLOW_INSTALL_APPS); the app lifts it for its own app.update. Missing = false.
 
     MdmBeaconReport:
       type: object

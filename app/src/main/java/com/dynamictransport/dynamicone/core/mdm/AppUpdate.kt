@@ -131,6 +131,7 @@ class AppUpdater @Inject constructor(
     private val ledger: DeviceCommandLedger,
     private val reporter: DeviceCommandReporter,
     private val scheduler: DeviceCheckInScheduler,
+    private val installBlock: AppInstallBlock,
     private val logger: AppLogger,
     @param:ApplicationScope private val scope: CoroutineScope,
     @param:IoDispatcher private val io: CoroutineDispatcher,
@@ -186,6 +187,8 @@ class AppUpdater @Inject constructor(
             if (file.length() != request.sizeBytes || sha256Hex(file) != request.sha256) {
                 return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_CHECKSUM_MISMATCH)
             }
+            // docs/29 §10: the install block holds the device owner too. It comes back when this update is released.
+            installBlock.beginOwnUpdate()
             val session = try {
                 installer.install(commandId, file)
             } catch (e: IOException) {
@@ -260,13 +263,16 @@ class AppUpdater @Inject constructor(
     }
 
     /** @return true when [commandId] was the running update. */
-    private fun release(commandId: String): Boolean = synchronized(lock) {
-        if (active != commandId) return false
-        active = null
-        sessionId = null
-        timeout?.cancel()
-        timeout = null
-        true
+    private fun release(commandId: String): Boolean {
+        synchronized(lock) {
+            if (active != commandId) return false
+            active = null
+            sessionId = null
+            timeout?.cancel()
+            timeout = null
+        }
+        installBlock.endOwnUpdate()
+        return true
     }
 
     private fun abandon(session: Int) {
