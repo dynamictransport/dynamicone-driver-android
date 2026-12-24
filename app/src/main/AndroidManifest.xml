@@ -53,6 +53,8 @@
         android:maxSdkVersion="30" />
     <!-- Device management (docs/29 §6.3): the company wallpaper on a managed phone. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Device management (docs/29 §11): the office removes an app; a device owner is not asked to confirm. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -187,6 +189,11 @@
         <!-- The system installer's answer to an app update from DynamicONE (docs/29 §5.1). -->
         <receiver
             android:name=".core.mdm.AppUpdateStatusReceiver"
+            android:exported="false" />
+
+        <!-- The system's answer to removing an app the office chose (docs/29 §11). -->
+        <receiver
+            android:name=".core.mdm.AppUninstallStatusReceiver"
             android:exported="false" />
 
         <!-- After an update a managed phone checks in at once (docs/29 §5.1); a system broadcast. -->

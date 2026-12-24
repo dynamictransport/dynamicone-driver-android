@@ -705,3 +705,17 @@ Kullanıcı isteği: şoför telefonlarında Google Play Store dahil hiçbir yer
 - **Y5 — Doğrulama:** Yalnızca JVM testleri (`DevicePolicyAndCredentialTest`, `AppUpdateTest`,
   `DeviceManagementRepositoryTest`, `MdmApiContractTest`). Cihazda denenmedi: sunucu alanı göndermeden uçtan uca
   denenemez. Sürüm numarası artırılmadı (0.11.0 / 28, QR kurulum çalışmasında kullanılıyor).
+
+## Uygulamayı uzaktan silme (24.12.2026)
+
+Kullanıcı isteği: cihaz yönetiminden, telefondaki istenen bir uygulama silinebilsin.
+
+- **U1 — Yöntem:** Yeni komut `app.uninstall` (docs/29 §11), yükte paket adı. Cihaz sahibi şoföre sormadan kaldırır;
+  uygulamanın telefondaki verisi de gider. Sözleşme öneridir, backend'de komut ve "Kaldır" düğmesi henüz yok.
+- **U2 — Silinmeyenler (varsayım):** DynamicONE'ın kendisi, ana ekran uygulaması, telefon (arama) uygulaması ve
+  sistem arayüzü hiçbir zaman silinmez (`protected`). Fabrikadan gelen uygulamaları Android sildirmez
+  (`system_app`); onlar için gizleme (docs/29 §8) kullanılır.
+- **U3 — Onay:** Telefonda onay sorulmaz. Yanlış dokunmaya karşı onay, ofisteki düğmede olmalıdır (docs/29 §11.3);
+  silinen veri geri gelmez.
+- **U4 — Doğrulama:** Yalnızca JVM testleri (`AppUninstallTest`): çift komut, cihaz sahibi değil, bozuk yük, korunan
+  ve sistem uygulaması, gizli uygulama, sistemin hata yanıtları, zaman aşımı, yeniden başlatma. Cihazda denenmedi.

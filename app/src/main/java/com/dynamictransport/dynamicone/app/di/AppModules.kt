@@ -216,6 +216,7 @@ import com.dynamictransport.dynamicone.domain.repository.VehicleDocumentReposito
 import com.dynamictransport.dynamicone.domain.repository.VehiclePositionRepository
 import com.dynamictransport.dynamicone.domain.repository.ViewedFileCleaner
 import com.dynamictransport.dynamicone.domain.repository.WakeUpCallRepository
+import com.dynamictransport.dynamicone.core.mdm.AndroidAppRemover
 import com.dynamictransport.dynamicone.core.mdm.AndroidAppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceAlerts
 import com.dynamictransport.dynamicone.core.mdm.AndroidBeaconScanner
@@ -226,6 +227,7 @@ import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceWallpaperSetter
 import com.dynamictransport.dynamicone.core.mdm.AndroidInstalledApps
 import com.dynamictransport.dynamicone.core.mdm.AndroidMobileDataUsage
 import com.dynamictransport.dynamicone.core.mdm.AndroidPhoneAppCatalog
+import com.dynamictransport.dynamicone.core.mdm.AppRemover
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.DeviceAlerts
 import com.dynamictransport.dynamicone.core.mdm.BeaconReportScheduler
@@ -764,6 +766,9 @@ abstract class BindingsModule {
 
     @Binds
     abstract fun bindAppUpdateInstaller(impl: AndroidAppUpdateInstaller): AppUpdateInstaller
+
+    @Binds
+    abstract fun bindAppRemover(impl: AndroidAppRemover): AppRemover
 
     @Binds
     abstract fun bindMobileDataUsage(impl: AndroidMobileDataUsage): MobileDataUsage

@@ -162,6 +162,9 @@ object DeviceCommandTypes {
     /** docs/29 §5.1. */
     const val APP_UPDATE = "app.update"
 
+    /** docs/29 §11. */
+    const val APP_UNINSTALL = "app.uninstall"
+
     /** docs/29 §6.4. */
     const val LOCATE = "locate"
 

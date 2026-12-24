@@ -522,3 +522,61 @@ The app side is covered by JVM tests only. To check on a managed phone once the 
 field: Play and Galaxy Store refuse an installation; `app.update` still installs and the
 restriction is back afterwards (`adb shell dumpsys device_policy`, user restrictions of the
 device owner); whether Play still updates its own components while the restriction is set.
+
+## 11. Removing an app (proposed 2026-12-24; the app side is built, the backend is not)
+
+The office removes one app from a managed phone, with its data. This is the counterpart of §8:
+hiding keeps the app and its data, removing does not, and a removed app does not come back by
+itself. Together with §10 the driver cannot install it again.
+
+### 11.1 Command `app.uninstall` (needs device owner)
+
+Payload:
+
+```json
+{ "packageName": "com.whatsapp" }
+```
+
+Device action, in this order:
+
+1. Not device owner → `unsupported` / `not_device_owner`.
+2. Missing or malformed `packageName` (not a dotted Java package name, longer than 255
+   characters) → `failed` / `invalid_payload`.
+3. A protected app of §8.3 (the app itself, a home screen app, the default dialer,
+   `com.android.systemui`) → `failed` / `protected`.
+4. Not on the phone → `succeeded` / `not_installed`. The phone sees the apps of the list of §8.2
+   (those with a launcher activity); a package outside that list also answers `not_installed`.
+5. An app that came with the phone (`FLAG_SYSTEM`, also when it was updated since) → `failed` /
+   `system_app`. Android does not remove those; hide them with §8.
+6. An app hidden by §8 is shown first, then `PackageInstaller.uninstall(packageName, sender)` with
+   a `PendingIntent` to an unexported receiver. A device owner is not asked to confirm. The command
+   waits for the answer, 60 seconds at most:
+   - success → `succeeded` / `uninstalled`;
+   - failure → `failed` / `uninstall_failed:{reason}` where reason is one of `aborted`, `blocked`
+     (also a prompt for the driver), `conflict`, `failure`;
+   - no answer → `failed` / `uninstall_failed:timeout`.
+
+Like `app.update`, the command does not run inside the check-in a push started (§3.6): that
+check-in asks for the worker's check-in, which runs it. A process that ended during the wait
+answers at the next check-in from what the phone shows: the package is gone → `succeeded` /
+`uninstalled`, otherwise `failed` / `interrupted`. Nothing is removed a second time.
+
+### 11.2 What the office sees
+
+The finished command is followed by a check-in (§3.2) whose `appsHash` no longer contains the app,
+so the server asks for the list (`reportApps`) and the app disappears from the device page.
+
+### 11.3 Backend work
+
+- Command type `app.uninstall` with `packageName`; the command lives for 24 hours like
+  `app.update`.
+- A "Remove" button per app on the device page, only for apps with `system: false` and
+  `protected: false` in the list of §8.2, behind a confirmation that names the app and says its
+  data on the phone is lost.
+- No new endpoint, no new check-in field.
+
+### 11.4 Not verified on a device
+
+JVM tests only. To check on a managed phone once the server sends the command: an installed app
+and an app hidden by §8 are both removed without a prompt; a preinstalled app answers
+`system_app`.
