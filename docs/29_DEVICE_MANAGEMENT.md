@@ -464,3 +464,119 @@ A phone with Bluetooth switched off hears nothing; the app does not switch it on
   network it waits there (the newest 300 reports are kept) and goes out, oldest first, with the next
   hearing or check-in. A report the server refuses is dropped so it cannot block the others.
 - While a tag stays near, this is a report every 30 to 45 seconds.
+
+## 10. App install block (proposed 2026-12-24; the app side is built, the backend is not)
+
+The office can forbid every installation on a managed phone: Google Play, Galaxy Store, an APK from
+the browser or a file, `adb install`. Device owner only; a phone that is not device owner ignores
+the field.
+
+### 10.1 New policy field (check-in response, `policy`)
+
+```json
+{ "blockAppInstall": true }
+```
+
+Missing (an older server) = false. Device action: `DISALLOW_INSTALL_APPS` through
+`addUserRestriction` / `clearUserRestriction`, set with the restrictions of §3.5 at every check-in
+and counted for `policyVersionApplied` like them. On retirement it is lifted with the others.
+
+`blockUnknownSources` (§3.5) stays a field of its own: it covers only APKs from outside a store.
+App control (§8) stays too: it decides what the driver sees, this field decides what can arrive.
+
+### 10.2 What the restriction also stops
+
+Android applies it to every installer on the phone, updates included:
+
+- Apps already on the phone are no longer updated by Play or Galaxy Store (TomTom, WhatsApp, the
+  browser, Android System WebView, Google Play services). To update them the office switches
+  `blockAppInstall` off for that phone, waits for the updates and switches it on again.
+- The device owner itself is held to it: a `PackageInstaller` session is refused while the
+  restriction is set.
+
+### 10.3 The app's own update (§5.1)
+
+Step 7 of §5.1 becomes: clear `DISALLOW_INSTALL_APPS`, then create and commit the session. The
+restriction is put back
+
+- when the installer answered a failure, when the 5 minute wait ended or when the session could not
+  be created, in the same process;
+- after a successful install by the first check-in of the new version (`MY_PACKAGE_REPLACED` asks
+  for one at once), because the install replaced the process.
+
+While the installer works, a check-in does not put the restriction back. During that time, seconds
+on a normal install and 5 minutes at most, other installations are possible; unknown sources stay
+blocked by §3.5. A process that died during the wait leaves the phone open until its next check-in
+(15 minutes at most).
+
+### 10.4 Backend work
+
+- `MdmPolicy.blockAppInstall` (boolean) in the check-in response, per device or in the fleet's
+  default policy like the other restrictions; a change raises `policy.version`.
+- A switch on the device page (DeviceManagement) and in the default policy.
+- No new endpoint, no new check-in request field.
+
+### 10.5 Not verified on a device
+
+The app side is covered by JVM tests only. To check on a managed phone once the server sends the
+field: Play and Galaxy Store refuse an installation; `app.update` still installs and the
+restriction is back afterwards (`adb shell dumpsys device_policy`, user restrictions of the
+device owner); whether Play still updates its own components while the restriction is set.
+
+## 11. Removing an app (proposed 2026-12-24; the app side is built, the backend is not)
+
+The office removes one app from a managed phone, with its data. This is the counterpart of §8:
+hiding keeps the app and its data, removing does not, and a removed app does not come back by
+itself. Together with §10 the driver cannot install it again.
+
+### 11.1 Command `app.uninstall` (needs device owner)
+
+Payload:
+
+```json
+{ "packageName": "com.whatsapp" }
+```
+
+Device action, in this order:
+
+1. Not device owner → `unsupported` / `not_device_owner`.
+2. Missing or malformed `packageName` (not a dotted Java package name, longer than 255
+   characters) → `failed` / `invalid_payload`.
+3. A protected app of §8.3 (the app itself, a home screen app, the default dialer,
+   `com.android.systemui`) → `failed` / `protected`.
+4. Not on the phone → `succeeded` / `not_installed`. The phone sees the apps of the list of §8.2
+   (those with a launcher activity); a package outside that list also answers `not_installed`.
+5. An app that came with the phone (`FLAG_SYSTEM`, also when it was updated since) → `failed` /
+   `system_app`. Android does not remove those; hide them with §8.
+6. An app hidden by §8 is shown first, then `PackageInstaller.uninstall(packageName, sender)` with
+   a `PendingIntent` to an unexported receiver. A device owner is not asked to confirm. The command
+   waits for the answer, 60 seconds at most:
+   - success → `succeeded` / `uninstalled`;
+   - failure → `failed` / `uninstall_failed:{reason}` where reason is one of `aborted`, `blocked`
+     (also a prompt for the driver), `conflict`, `failure`;
+   - no answer → `failed` / `uninstall_failed:timeout`.
+
+Like `app.update`, the command does not run inside the check-in a push started (§3.6): that
+check-in asks for the worker's check-in, which runs it. A process that ended during the wait
+answers at the next check-in from what the phone shows: the package is gone → `succeeded` /
+`uninstalled`, otherwise `failed` / `interrupted`. Nothing is removed a second time.
+
+### 11.2 What the office sees
+
+The finished command is followed by a check-in (§3.2) whose `appsHash` no longer contains the app,
+so the server asks for the list (`reportApps`) and the app disappears from the device page.
+
+### 11.3 Backend work
+
+- Command type `app.uninstall` with `packageName`; the command lives for 24 hours like
+  `app.update`.
+- A "Remove" button per app on the device page, only for apps with `system: false` and
+  `protected: false` in the list of §8.2, behind a confirmation that names the app and says its
+  data on the phone is lost.
+- No new endpoint, no new check-in field.
+
+### 11.4 Not verified on a device
+
+JVM tests only. To check on a managed phone once the server sends the command: an installed app
+and an app hidden by §8 are both removed without a prompt; a preinstalled app answers
+`system_app`.

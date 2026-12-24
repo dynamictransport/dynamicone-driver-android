@@ -3,6 +3,10 @@ package com.dynamictransport.dynamicone.testing
 import android.content.Intent
 import com.dynamictransport.dynamicone.core.mdm.AccountSessionCommands
 import com.dynamictransport.dynamicone.core.mdm.AccountSignInOutcome
+import com.dynamictransport.dynamicone.core.mdm.AppInstallBlock
+import com.dynamictransport.dynamicone.core.mdm.AppRemovalState
+import com.dynamictransport.dynamicone.core.mdm.AppRemover
+import com.dynamictransport.dynamicone.core.mdm.AppUninstaller
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.DeviceAccountSource
 import com.dynamictransport.dynamicone.core.mdm.AppUpdater
@@ -488,7 +492,11 @@ class FakeAppUpdateInstaller(
     val abandoned = mutableListOf<Int>()
     var installFailure: Exception? = null
 
+    /** Runs when the installer is asked, before it answers or fails: what the phone looked like at that moment. */
+    var onInstall: () -> Unit = {}
+
     override fun install(commandId: String, apk: File): Int {
+        onInstall()
         installFailure?.let { throw it }
         installs += commandId to apk.readBytes()
         return SESSION_ID
@@ -509,7 +517,34 @@ fun appUpdater(
     installer: AppUpdateInstaller = FakeAppUpdateInstaller(),
     scheduler: DeviceCheckInScheduler = FakeDeviceCheckInScheduler(),
     scope: CoroutineScope = CoroutineScope(Job()),
-) = AppUpdater(installer, gateway, ledger, DeviceCommandReporter(ledger, gateway), scheduler, NoOpLogger, scope, Dispatchers.Unconfined)
+    installBlock: AppInstallBlock = AppInstallBlock(FakeDevicePolicyController(), NoOpLogger),
+) = AppUpdater(installer, gateway, ledger, DeviceCommandReporter(ledger, gateway), scheduler, installBlock, NoOpLogger, scope, Dispatchers.Unconfined)
+
+/** Stands in for the system's uninstaller: remembers what it was asked; the test plays the answer. */
+class FakeAppRemover(
+    val states: MutableMap<String, AppRemovalState> = mutableMapOf(),
+) : AppRemover {
+    /** Command id and package, in order. */
+    val uninstalls = mutableListOf<Pair<String, String>>()
+    var failure: RuntimeException? = null
+
+    /** Runs when the system is asked: a test answers from here. */
+    var onUninstall: (commandId: String, packageName: String) -> Unit = { _, _ -> }
+
+    override fun state(packageName: String): AppRemovalState = states[packageName] ?: AppRemovalState.NOT_INSTALLED
+
+    override fun uninstall(commandId: String, packageName: String) {
+        failure?.let { throw it }
+        uninstalls += commandId to packageName
+        onUninstall(commandId, packageName)
+    }
+}
+
+fun appUninstaller(
+    controller: DevicePolicyController = FakeDevicePolicyController(),
+    remover: AppRemover = FakeAppRemover(),
+    catalog: PhoneAppCatalog = FakePhoneAppCatalog(),
+) = AppUninstaller(remover, catalog, controller, NoOpLogger)
 
 class FakeDevicePushTokenSource(var token: String? = "fcm-token-1") : DevicePushTokenSource {
     override suspend fun current(): String? = token

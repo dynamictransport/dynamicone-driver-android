@@ -73,6 +73,7 @@ class DeviceCommandExecutor @Inject constructor(
     private val alerts: DeviceAlerts,
     private val remoteSessions: RemoteSessionCommands,
     private val appUpdates: AppUpdater,
+    private val appUninstalls: AppUninstaller,
     private val managed: ManagedDeviceSettings,
     private val checkIns: DeviceCheckInSender,
     private val logger: AppLogger,
@@ -143,6 +144,7 @@ class DeviceCommandExecutor @Inject constructor(
             DeviceCommandTypes.REMOTE_SESSION_REQUEST -> remoteSessionRequest(command)
             DeviceCommandTypes.REMOTE_SESSION_END -> Outcome.Done(remoteSessionEnd(command))
             DeviceCommandTypes.APP_UPDATE -> appUpdate(command)
+            DeviceCommandTypes.APP_UNINSTALL -> Outcome.Done(appUninstall(command))
             DeviceCommandTypes.LOCATE -> Outcome.Done(locate())
             DeviceCommandTypes.ACCOUNT_SIGN_IN -> Outcome.Done(accountSignIn(command))
             DeviceCommandTypes.ACCOUNT_SIGN_OUT -> Outcome.Done(accountSignOut())
@@ -233,6 +235,12 @@ class DeviceCommandExecutor @Inject constructor(
         return appUpdates.update(command)?.let { Outcome.Done(it) } ?: Outcome.Deferred
     }
 
+    /** docs/29 §11.1: the device owner role first, then the payload and the system's answer, which the command waits for. */
+    private suspend fun appUninstall(command: DeviceCommand): DeviceCommandResult {
+        if (!policy.isDeviceOwner) return DeviceCommandResult.unsupported(DETAIL_NOT_DEVICE_OWNER)
+        return appUninstalls.uninstall(command)
+    }
+
     /**
      * docs/29 §6.4: a new fix, a check-in that carries it, then the result: the office reads the position as soon
      * as it sees `succeeded`.
@@ -278,12 +286,13 @@ class DeviceCommandExecutor @Inject constructor(
             DeviceCommandResult.succeeded(DETAIL_TIMEOUT)
         }
         DeviceCommandTypes.APP_UPDATE -> appUpdates.afterRestart(command)
+        DeviceCommandTypes.APP_UNINSTALL -> appUninstalls.afterRestart(command)
         else -> DeviceCommandResult.failed(DETAIL_INTERRUPTED)
     }
 
     companion object {
-        /** Commands that download: minutes on a slow network. */
-        val LONG_RUNNING = setOf(DeviceCommandTypes.APP_UPDATE)
+        /** Commands that do not fit a push's seconds: a download, or waiting for the system to remove an app. */
+        val LONG_RUNNING = setOf(DeviceCommandTypes.APP_UPDATE, DeviceCommandTypes.APP_UNINSTALL)
 
         const val DEFAULT_RING_SECONDS = 60
         const val MIN_RING_SECONDS = 5
