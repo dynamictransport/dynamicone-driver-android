@@ -749,3 +749,15 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
   PR #8'in kullandığı numaralarda kaldı.
 - **T8 — Doğrulama:** Yalnızca JVM testleri. Cihazda hiçbiri denenmedi (sunucu henüz göndermiyor); denenecekler
   docs/29 §13.6'da. Sürüm 0.12.0 (29); cihazlara yayınlanmadı.
+- **T9 — Telefonda kalacak uygulamalar (kullanıcı kararı, 25.12.2026):** "telefonda aktif görünecek olanlar whatsapp
+  conroo, passify, dynamicone, kamera, aramalar, map, mesajlar, kişiler, fotoğraflar yeterli". Paket adları
+  üreticiye göre değiştiği için (kamera, telefon, mesajlar, kişiler, fotoğraflar) listeye elle paket adı yazılmadı:
+  ofis, her telefonun bildirdiği uygulama listesinden bu on uygulamayı "görünür" işaretler; `apps.removeUnlisted`
+  bu listeyi korur. Varsayım: kullanıcının saymadığı ama telefonun çalışması için gereken uygulamalar (ana ekran,
+  Ayarlar, klavye, Sistem arayüzü, Play Hizmetleri) zaten silinemeyen sistem uygulamalarıdır; uygulama bunları
+  "korumalı" sayar ya da yalnızca gizlenebilir. Ayarlar'ın gizlenip gizlenmeyeceği kullanıcıya sorulacak.
+- **T10 — Conroo ve Passify yalnız Google Play'de (kullanıcı bilgisi, 25.12.2026):** `app.install` yalnızca tek
+  dosyalı APK kurar. Play bu uygulamaları bölünmüş paket olarak dağıtıyorsa bu yol yetmez; hangisi olduğu
+  doğrulanmadı, bu yüzden "kurulur" denmedi. Seçenekler: (a) uygulamaya bölünmüş paket kurulumu eklemek
+  (parçalar ofisin elindeki bir telefondan alınır), (b) tek dosyalı APK'yı üreticiden istemek, (c) bu iki uygulama
+  için kurulum engelini kapatıp Play'den elle kurmak. Karar kullanıcıda.
