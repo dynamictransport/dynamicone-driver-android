@@ -67,6 +67,8 @@ data class DevicePolicy(
     val beaconScan: Boolean = false,
     /** docs/29 §10: nothing can be installed, whatever the source; the app's own update is the exception. */
     val blockAppInstall: Boolean = false,
+    /** docs/29 §14: no hotspot and no USB or Bluetooth internet sharing. */
+    val blockTethering: Boolean = false,
     /** docs/29 §13.3. Null: the office asks for no set-up steps on this phone. */
     val setup: DeviceSetup? = null,
     /**
