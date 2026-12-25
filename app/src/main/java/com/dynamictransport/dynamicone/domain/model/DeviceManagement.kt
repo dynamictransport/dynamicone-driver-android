@@ -69,7 +69,24 @@ data class DevicePolicy(
     val blockAppInstall: Boolean = false,
     /** docs/29 §13.3. Null: the office asks for no set-up steps on this phone. */
     val setup: DeviceSetup? = null,
+    /**
+     * docs/29 §13.6: the office's default contacts. Null: the office does not manage contacts and the phone's are left
+     * alone; an empty list removes the ones the app wrote earlier.
+     */
+    val contacts: List<DeviceContact>? = null,
 )
+
+/** One default contact (docs/29 §13.6). Personal data: never logged. */
+data class DeviceContact(val id: String, val name: String, val phone: String) {
+    override fun toString(): String = "DeviceContact(id=$id)"
+
+    companion object {
+        const val MAX_CONTACTS = 50
+        const val MAX_ID_LENGTH = 64
+        const val MAX_NAME_LENGTH = 100
+        const val MAX_PHONE_LENGTH = 30
+    }
+}
 
 /**
  * The steps of a phone's set-up that need a person (docs/29 §13.3): the Google account the office expects on the

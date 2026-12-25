@@ -232,6 +232,23 @@ class DeviceManagementStateStore @Inject constructor(
         dataStore.edit { it[GOOGLE_ACCOUNT_ADDED] = accountName }
     }
 
+    /**
+     * The default contacts this app wrote to the phone (docs/29 §13.6): server id, row id, fingerprint. No name and no
+     * number. It describes the phone and outlives [clearEnrolment]; retiring empties it by removing the contacts.
+     */
+    suspend fun managedContacts(): List<ManagedContact> = dataStore.data.first()[MANAGED_CONTACTS].orEmpty().lines().mapNotNull { line ->
+        val parts = line.split(CONTACT_SEPARATOR)
+        if (parts.size != 3) return@mapNotNull null
+        ManagedContact(parts[0], parts[1].toLongOrNull() ?: return@mapNotNull null, parts[2].toIntOrNull() ?: return@mapNotNull null)
+    }
+
+    suspend fun setManagedContacts(contacts: List<ManagedContact>) {
+        dataStore.edit { prefs ->
+            if (contacts.isEmpty()) prefs.remove(MANAGED_CONTACTS)
+            else prefs[MANAGED_CONTACTS] = contacts.joinToString("\n") { "${it.id}$CONTACT_SEPARATOR${it.rawContactId}$CONTACT_SEPARATOR${it.fingerprint}" }
+        }
+    }
+
     /** The device was retired: nothing of the old enrolment is kept. */
     suspend fun clearEnrolment() {
         dataStore.edit {
@@ -266,7 +283,9 @@ class DeviceManagementStateStore @Inject constructor(
         private val SETUP_GOOGLE_ACCOUNT = stringPreferencesKey("setup_google_account")
         private val SETUP_APPS = stringPreferencesKey("setup_apps")
         private val GOOGLE_ACCOUNT_ADDED = stringPreferencesKey("google_account_added")
+        private val MANAGED_CONTACTS = stringPreferencesKey("managed_contacts")
         private const val PACKAGE_SEPARATOR = "\n"
+        private const val CONTACT_SEPARATOR = "\t"
     }
 }
 

@@ -233,7 +233,19 @@ data class MdmPolicyDto(
     val blockAppInstall: Boolean = false,
     // docs/29 §13.3; null = no set-up steps.
     val setup: MdmSetupDto? = null,
+    // docs/29 §13.6; null = the office does not manage contacts.
+    val contacts: List<MdmContactDto>? = null,
 )
+
+@Serializable
+data class MdmContactDto(
+    val id: String? = null,
+    val name: String? = null,
+    val phone: String? = null,
+) {
+    /** Names and numbers stay out of logs. */
+    override fun toString(): String = "MdmContactDto(id=$id)"
+}
 
 @Serializable
 data class MdmSetupDto(

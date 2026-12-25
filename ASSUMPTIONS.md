@@ -748,7 +748,7 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
 - **T7 — Bölüm numarası:** docs/29'da QR kurulum §12 oldu; §10 (kurulum engeli) ve §11 (kaldırma) backend'in ve
   PR #8'in kullandığı numaralarda kaldı.
 - **T8 — Doğrulama:** Yalnızca JVM testleri. Cihazda hiçbiri denenmedi (sunucu henüz göndermiyor); denenecekler
-  docs/29 §13.6'da. Sürüm 0.12.0 (29); cihazlara yayınlanmadı.
+  docs/29 §13.7'de. Sürüm 0.12.0 (29); cihazlara yayınlanmadı.
 - **T9 — Telefonda kalacak uygulamalar (kullanıcı kararı, 25.12.2026):** "telefonda aktif görünecek olanlar whatsapp
   conroo, passify, dynamicone, kamera, aramalar, map, mesajlar, kişiler, fotoğraflar yeterli". Paket adları
   üreticiye göre değiştiği için (kamera, telefon, mesajlar, kişiler, fotoğraflar) listeye elle paket adı yazılmadı:
@@ -767,3 +767,9 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
   yazarsa o geçerli olur. Araçsız telefonda hesap beklenmez. Şifre hiçbir yerde saklanmaz ve istenmez; hesabı
   telefonda bir kişi ekler. Bilinen kısıt: bu hesaplar eklenirken telefonda ekran kilidi ister (24.12.2026,
   DYNA16); kilidi de ekleyen kişi kurar, uygulama kurmaz.
+- **T12 — Varsayılan kişiler (kullanıcı isteği, 25.12.2026):** "default olarak bazı telefon numaralarını
+  kaydedebilirsek süper olur". Numaralar koda gömülmedi ve uydurulmadı: liste ofis sayfasından yönetilecek
+  (`policy.contacts`, docs/29 §13.6, sunucu tarafı öneri). Uygulama yalnız kendi yazdığı kişilere dokunur; şoförün
+  kişilerini okumaz. Kişiler hesaba değil telefonun kendi rehberine yazılır (Google hesabı eklenmeden de dursun,
+  hesaba yüklenmesin diye). Tek liste tüm telefon ve tabletler için; araca özel liste istenmedi. Sürüm 0.13.0 (30).
+  Cihazda denenmedi.

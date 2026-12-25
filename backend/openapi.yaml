@@ -714,6 +714,20 @@ components:
               maxItems: 20
               items: { type: string }
               description: Packages a person opens once to finish them (a number to confirm, a sign-in).
+        contacts:
+          type: array
+          nullable: true
+          maxItems: 50
+          description: >-
+            PROPOSED (docs/29 §13.6), not sent by the backend yet. The office's default contacts, the whole list.
+            Missing or null = contacts are not managed; an empty list removes the ones the app wrote.
+          items:
+            type: object
+            required: [id, name, phone]
+            properties:
+              id: { type: string, maxLength: 64 }
+              name: { type: string, maxLength: 100 }
+              phone: { type: string, maxLength: 30 }
 
     MdmBeaconReport:
       type: object

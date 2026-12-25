@@ -219,6 +219,8 @@ import com.dynamictransport.dynamicone.domain.repository.WakeUpCallRepository
 import com.dynamictransport.dynamicone.core.mdm.AndroidAppPackageInstaller
 import com.dynamictransport.dynamicone.core.mdm.AndroidAppRemover
 import com.dynamictransport.dynamicone.core.mdm.AndroidGoogleAccountAdder
+import com.dynamictransport.dynamicone.core.mdm.AndroidPhoneContactBook
+import com.dynamictransport.dynamicone.core.mdm.PhoneContactBook
 import com.dynamictransport.dynamicone.core.mdm.AppPackageInstaller
 import com.dynamictransport.dynamicone.core.mdm.GoogleAccountAdder
 import com.dynamictransport.dynamicone.core.mdm.AndroidAppUpdateInstaller
@@ -781,6 +783,9 @@ abstract class BindingsModule {
 
     @Binds
     abstract fun bindGoogleAccountAdder(impl: AndroidGoogleAccountAdder): GoogleAccountAdder
+
+    @Binds
+    abstract fun bindPhoneContactBook(impl: AndroidPhoneContactBook): PhoneContactBook
 
     @Binds
     abstract fun bindMobileDataUsage(impl: AndroidMobileDataUsage): MobileDataUsage

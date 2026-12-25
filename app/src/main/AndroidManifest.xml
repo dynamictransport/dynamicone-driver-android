@@ -55,6 +55,9 @@
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Device management (docs/29 §11): the office removes an app; a device owner is not asked to confirm. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- docs/29 §13.6: the office's default contacts on a managed phone. Granted by the device owner itself, never asked from the driver. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" />
 
     <uses-feature
         android:name="android.hardware.camera"

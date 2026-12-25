@@ -6,6 +6,8 @@ import com.dynamictransport.dynamicone.core.mdm.AccountSessionCommands
 import com.dynamictransport.dynamicone.core.mdm.AccountSignInOutcome
 import com.dynamictransport.dynamicone.core.mdm.AppInstallBlock
 import com.dynamictransport.dynamicone.core.mdm.AppInstaller
+import com.dynamictransport.dynamicone.core.mdm.DefaultContactsSync
+import com.dynamictransport.dynamicone.core.mdm.PhoneContactBook
 import com.dynamictransport.dynamicone.core.mdm.AppPackageInstaller
 import com.dynamictransport.dynamicone.core.mdm.GoogleAccountAdder
 import com.dynamictransport.dynamicone.core.mdm.AppRemovalState
@@ -298,6 +300,8 @@ class ManagedDeviceHarness(
     val beaconOutbox = BeaconOutbox(AppDirectories(cacheDir, cacheDir), TEST_JSON, NoOpLogger)
     val beacons = TrailerBeaconScanning(controller, beaconScanner, beaconScheduler, beaconBuffer, beaconOutbox, state, NoOpLogger)
     val beaconReporter = BeaconReporter(beaconBuffer, beaconOutbox, location, state, gateway, NoOpLogger)
+    val contactBook = FakePhoneContactBook()
+    val contacts = DefaultContactsSync(controller, contactBook, state, NoOpLogger)
     val settings = ManagedDeviceSettings(
         controller,
         state,
@@ -307,6 +311,7 @@ class ManagedDeviceHarness(
         DeviceLocator(location, clock),
         appControl,
         beacons,
+        contacts,
         clock,
         NoOpLogger,
     )
@@ -691,3 +696,28 @@ class FakeScreenStreamLauncher : ScreenStreamLauncher {
 
 fun command(id: String, type: String, payload: Map<String, String> = emptyMap(), expiresAt: Instant? = TEST_NOW.plusSeconds(3_600)) =
     DeviceCommand(id, type, payload, expiresAt)
+
+/** A contact list in memory; [refuse] makes the phone turn every new contact down, [failure] makes every call throw. */
+class FakePhoneContactBook : PhoneContactBook {
+    /** Row id to name and number, the driver's own contacts included. */
+    val rows = mutableMapOf<Long, Pair<String, String>>()
+    var refuse = false
+    var failure: RuntimeException? = null
+    private var nextId = 100L
+
+    override fun add(name: String, phone: String): Long? {
+        failure?.let { throw it }
+        if (refuse) return null
+        return nextId++.also { rows[it] = name to phone }
+    }
+
+    override fun exists(rawContactId: Long): Boolean {
+        failure?.let { throw it }
+        return rawContactId in rows
+    }
+
+    override fun remove(rawContactId: Long) {
+        failure?.let { throw it }
+        rows.remove(rawContactId)
+    }
+}

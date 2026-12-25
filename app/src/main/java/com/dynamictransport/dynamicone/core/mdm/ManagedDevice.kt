@@ -28,6 +28,7 @@ class ManagedDeviceSettings @Inject constructor(
     private val locator: DeviceLocator,
     private val appControl: DeviceAppControl,
     private val beacons: TrailerBeaconScanning,
+    private val contacts: DefaultContactsSync,
     private val clock: Clock,
     private val logger: AppLogger,
 ) {
@@ -75,6 +76,8 @@ class ManagedDeviceSettings @Inject constructor(
         if (policy.trackLocation) prepareLocation() else locator.forget()
         // docs/29 §9.1.
         beacons.apply(policy.beaconScan)
+        // docs/29 §13.6.
+        contacts.apply(policy.contacts)
         return appsChanged
     }
 
@@ -83,6 +86,7 @@ class ManagedDeviceSettings @Inject constructor(
         locator.forget()
         appControl.clear()
         beacons.clear()
+        contacts.clear()
         if (!controller.isDeviceOwner || !controller.canRestrictMeteredData) return
         if (state.meteredDataDisabledPackages().isEmpty() && !state.mobileDataRestricted()) return
         if (guarded("metered_data") { controller.setMeteredDataDisabledPackages(emptyList()) }) state.setMobileData(restricted = false, disabledPackages = emptyList())

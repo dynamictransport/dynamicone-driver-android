@@ -18,6 +18,7 @@ import com.dynamictransport.dynamicone.core.network.MdmBeaconPositionDto
 import com.dynamictransport.dynamicone.core.network.MdmBeaconReportDto
 import com.dynamictransport.dynamicone.core.network.MdmBeaconSightingDto
 import com.dynamictransport.dynamicone.core.network.MdmReportedAppDto
+import com.dynamictransport.dynamicone.core.network.MdmContactDto
 import com.dynamictransport.dynamicone.core.network.MdmSetupDto
 import com.dynamictransport.dynamicone.core.network.MdmCheckInRequestDto
 import com.dynamictransport.dynamicone.core.network.MdmCheckInResponseDto
@@ -40,6 +41,7 @@ import com.dynamictransport.dynamicone.domain.model.DeviceEnrollment
 import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
 import com.dynamictransport.dynamicone.domain.model.DeviceWallpaper
 import com.dynamictransport.dynamicone.domain.model.DevicePolicy
+import com.dynamictransport.dynamicone.domain.model.DeviceContact
 import com.dynamictransport.dynamicone.domain.model.DeviceSetup
 import com.dynamictransport.dynamicone.domain.model.PhoneSetup
 import com.dynamictransport.dynamicone.domain.model.DeviceStatus
@@ -220,6 +222,7 @@ class ApiDeviceManagementGateway @Inject constructor(
                     beaconScan = dto.beaconScan,
                     blockAppInstall = dto.blockAppInstall,
                     setup = dto.setup?.toDomain(),
+                    contacts = dto.contacts?.toContacts(),
                 )
             }
         },
@@ -245,6 +248,14 @@ class ApiDeviceManagementGateway @Inject constructor(
         return if (account == null && packages.isEmpty()) null else DeviceSetup(account, packages)
     }
 
+    /** docs/29 §13.6: an entry without an id, a name or a number that can be dialled is left out. */
+    private fun List<MdmContactDto>.toContacts(): List<DeviceContact> = mapNotNull { dto ->
+        val id = dto.id?.trim()?.takeIf { it.isNotEmpty() && it.length <= DeviceContact.MAX_ID_LENGTH } ?: return@mapNotNull null
+        val name = dto.name?.trim()?.takeIf { it.isNotEmpty() && it.length <= DeviceContact.MAX_NAME_LENGTH } ?: return@mapNotNull null
+        val phone = dto.phone?.trim()?.takeIf { CONTACT_PHONE.matches(it) } ?: return@mapNotNull null
+        DeviceContact(id, name, phone)
+    }.distinctBy { it.id }.take(DeviceContact.MAX_CONTACTS)
+
     /** The payloads of docs/29 §3.4 are flat: texts and numbers. Nested values are not part of the contract. */
     private fun JsonObject?.plainValues(): Map<String, String> = this.orEmpty()
         .filterValues { it is JsonPrimitive && it !is JsonNull }
@@ -254,6 +265,8 @@ class ApiDeviceManagementGateway @Inject constructor(
         /** The id becomes a part of the download path: nothing but a uuid is accepted. */
         val WALLPAPER_ID = Regex("[0-9a-fA-F]{8}-?([0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12}")
         val SHA_256 = Regex("[0-9a-fA-F]{64}")
+        /** docs/29 §13.6: digits with an optional leading +, and the blanks, dashes and brackets people type between them. */
+        val CONTACT_PHONE = Regex("\\+?[0-9][0-9 ()/-]{2,28}")
         val PACKAGE_NAME = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
     }
 }

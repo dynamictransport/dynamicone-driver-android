@@ -799,7 +799,31 @@ later. Whether the named apps are installed the office already sees in the list 
 - New endpoint §13.4. Schema: a table for the other apps, the profile, two columns on the device (expected and
   added account). A production migration needs the owner's approval.
 
-### 13.6 Not verified on a device
+### 13.6 Default contacts: `policy.contacts` (proposed 2026-12-25, app 0.13.0)
+
+Owner request: the office's phone numbers are in the phone's contacts without anybody typing them.
+
+```json
+"policy": { "contacts": [ { "id": "6f1c…", "name": "Dynamic Transport Office", "phone": "+48 61 000 00 00" } ] }
+```
+
+- `contacts` missing or `null`: the office does not manage contacts; the phone's are left alone. An array, also an
+  empty one, is the whole list: at most 50 entries, `id` up to 64 characters (stable per contact), `name` up to
+  100, `phone` a number that can be dialled (`+`, digits, blanks, `-`, `/`, brackets; up to 30 characters). An
+  entry that breaks a rule is left out, the rest is used.
+- Device owner only: the app grants itself `READ_CONTACTS` and `WRITE_CONTACTS`; a phone without the role does
+  nothing and the driver is never asked.
+- The app writes each contact to the phone's own contact storage (no account), so it is there with or without a
+  Google account and is not uploaded to one. It remembers the row it wrote per `id`.
+- At every check-in the list is brought in line: a new entry is added, a changed one rewritten, one taken off the
+  list removed, one the driver deleted put back. Only rows the app wrote are ever touched; the driver's own
+  contacts are not read, changed or removed. Retiring the device removes the app's contacts.
+- Names and numbers are personal data: not logged by the app, and the server keeps them out of audit details.
+- Nothing is reported back; the office sees no "applied" state (possible later with a list version).
+- Backend work: one list for all phones and tablets, edited on `/DeviceManagement` (name + number, add / remove),
+  sent as `policy.contacts`; changing it wakes the phones. One new table; production migration needs approval.
+
+### 13.7 Not verified on a device
 
 JVM tests only (`AppInstallTest`, `AppUninstallTest`, `MdmApiContractTest`, `DeviceManagementRepositoryTest`,
 `DeviceManagementViewModelTest`, `DeviceManagementScreensTest`). Nothing of this section ran on a phone: the
@@ -807,6 +831,8 @@ server sends none of it yet. To check on a managed phone once it does:
 
 - `app.install` of a real WhatsApp APK installs without a prompt, also with §10 and `blockUnknownSources` on;
 - `apps.removeUnlisted` on a vendor's phone (Hammer, Samsung): which preloaded apps count as removable;
+- default contacts (§13.6): the silent permission grant, where a vendor's contacts app files an account-less
+  contact (Samsung keeps a "Phone" storage of its own), and whether it shows in the dialler;
 - the "Add Google account" button opens Google's screens from the app on a device-owner phone and returns the
   account's name; Google Play then works with that account while §10 is off;
 - a Google Workspace account asks for a screen lock before it can be used (seen 2026-12-24); a plain Gmail

@@ -529,6 +529,27 @@ class MdmApiContractTest {
     }
 
     @Test
+    fun `the policy carries the default contacts, and an older server manages none`() = runBlocking {
+        server.enqueue(
+            jsonResponse(
+                """{"checkInSeconds": 900, "policy": {"version": 5, "contacts": [
+                    {"id": "c1", "name": " Office ", "phone": "+48 600 100 200"},
+                    {"id": "c1", "name": "Twice", "phone": "+48600100201"},
+                    {"id": "c2", "name": "No number", "phone": "call me"},
+                    {"id": "", "name": "No id", "phone": "+48600100202"},
+                    {"id": "c3", "name": "", "phone": "+48600100203"}]}}""",
+            ),
+        )
+        server.enqueue(jsonResponse("""{"checkInSeconds": 900, "policy": {"version": 5, "contacts": []}}"""))
+        server.enqueue(jsonResponse("""{"checkInSeconds": 900, "policy": {"version": 5}}"""))
+
+        val contacts = gateway.checkIn(deviceStatus(), null, null).policy!!.contacts!!
+        assertEquals(listOf(Triple("c1", "Office", "+48 600 100 200")), contacts.map { Triple(it.id, it.name, it.phone) })
+        assertEquals(emptyList<Any>(), gateway.checkIn(deviceStatus(), null, null).policy!!.contacts)
+        assertNull(gateway.checkIn(deviceStatus(), null, null).policy!!.contacts)
+    }
+
+    @Test
     fun `the check-in names the Google account that was added on the phone and leaves the field out before`() = runBlocking {
         server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
         server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
