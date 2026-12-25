@@ -761,3 +761,9 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
   doğrulanmadı, bu yüzden "kurulur" denmedi. Seçenekler: (a) uygulamaya bölünmüş paket kurulumu eklemek
   (parçalar ofisin elindeki bir telefondan alınır), (b) tek dosyalı APK'yı üreticiden istemek, (c) bu iki uygulama
   için kurulum engelini kapatıp Play'den elle kurmak. Karar kullanıcıda.
+- **T11 — Telefonların Google hesabı (kullanıcı bilgisi, 25.12.2026):** her aracın bir Google Workspace hesabı var:
+  `<araç kodu>_<plaka>@dynamictransport.pl`, küçük harf (ör. `dyna16_pz2c166@…`). Sunucu beklenen hesabı elle
+  listeden değil, telefonun eşlendiği aracın kodu ve plakasından türetir; ofis cihaz sayfasında başka bir hesap
+  yazarsa o geçerli olur. Araçsız telefonda hesap beklenmez. Şifre hiçbir yerde saklanmaz ve istenmez; hesabı
+  telefonda bir kişi ekler. Bilinen kısıt: bu hesaplar eklenirken telefonda ekran kilidi ister (24.12.2026,
+  DYNA16); kilidi de ekleyen kişi kurar, uygulama kurmaz.
