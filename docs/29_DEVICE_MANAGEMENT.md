@@ -636,7 +636,7 @@ After a QR set-up it is turned on once by hand: Settings > Accessibility > Dynam
 device management screen has the button that opens that settings page. Everything else of the cable set-up
 (device owner, the owner's own runtime permissions, enrolment) needs no hands.
 
-## 13. Phone set-up after enrolment (proposed 2026-12-25, app 0.12.0; the app side is built, the backend is not)
+## 13. Phone set-up after enrolment (2026-12-25, app 0.12.0; backend built in DynamicONE PR #1172, `docs/91_DeviceManagement.md` "Phone set-up")
 
 After a phone is taken into management (§3.1, §12) somebody still prepared it by hand: a Google account,
 WhatsApp, Conroo and Passify, and removing what does not belong on it. This section is what of that the phone
@@ -744,7 +744,7 @@ New policy field (check-in response, `policy`), `null` or missing = no steps:
 
 ```json
 "setup": {
-  "googleAccount": "dyna16.dynamictransport@gmail.com",
+  "googleAccount": "dyna16_pz2c166@dynamictransport.pl",
   "apps": ["com.whatsapp", "de.example.conroo"]
 }
 ```
@@ -780,26 +780,26 @@ later. Whether the named apps are installed the office already sees in the list 
 `200` with the APK as `application/vnd.android.package-archive` and `Content-Length`, as §5.2. `404`
 `app_package_not_found` when the upload was removed, `401` `device_not_enrolled` as everywhere.
 
-### 13.5 Backend work (not built; `docs/91_DeviceManagement.md` has no section for it yet)
+### 13.5 What the backend does (DynamicONE PR #1172, `docs/91_DeviceManagement.md` "Phone set-up")
 
-- **Other apps** (table and page next to *App versions*): upload of an APK that is **not**
-  `com.dynamictransport.dynamicone`; the server reads package name, version code and name, size and SHA-256
-  as it does for app builds, stores the file in the same blob store and lists it. One row per package and
-  version code; an older upload can be removed.
-- **`app.install`** from the device page ("Install" next to an uploaded app) and for all phones of a kind; the
-  command lives for 24 hours like `app.update`.
-- **`apps.removeUnlisted`** from the device page behind a confirmation that says the removed apps' data is
-  lost; `keepPackages` is the device's visible apps (§8) plus the uploaded other apps.
-- **Set-up profile**: per device kind, the other apps to install, whether unlisted apps are removed, and the
-  apps of `policy.setup.apps`; per device, the expected Google account (`policy.setup.googleAccount`). At a
-  phone's first check-in after enrolment the server queues the profile's `app.install` commands and, when the
-  profile says so, `apps.removeUnlisted`. The device page shows the set-up as a list: each app with its
-  command's result, and "Google account: {googleAccountAdded}" or "not added yet".
-- **Check-in**: store `googleAccountAdded`; send `policy.setup`.
-- New endpoint §13.4. Schema: a table for the other apps, the profile, two columns on the device (expected and
-  added account). A production migration needs the owner's approval.
+- **Other apps**: `/DeviceManagement` → *Other apps*: upload of an APK that is not the driver app, with the name
+  the office gives it. Stored with the app builds (same table and blob store) but never offered as an update.
+  *Install at set-up* marks a package.
+- **`app.install`** from the device page (*Install on this device*, *Run the set-up again*), 24 hours like
+  `app.update`. A phone gets the *install at set-up* apps by itself, once, at its first check-in as device owner
+  after it was enrolled; phones enrolled before this are left alone.
+- **`apps.removeUnlisted`** only from the device page, behind a confirmation that lists what goes, and only while
+  app control (§8) is on. `keepPackages` = the device's visible apps + every uploaded other app + the driver app.
+  It is never sent by itself.
+- **`policy.setup.googleAccount`**: what the office typed on the device page, else the account of the device's
+  truck, `{company code}_{plate}@dynamictransport.pl` in lower case (every truck has such a Google Workspace
+  account; they ask for a screen lock when added). No truck and nothing typed = `null`.
+- **`policy.setup.apps`**: the *install at set-up* packages plus every app on the shared driver-device list (§8)
+  that does not come with the phone, so an app installed by hand from Play (Conroo, Passify) is a step too.
+- **Check-in**: `googleAccountAdded` is stored and shown on the device page.
+- Endpoint §13.4. Uploaded other apps are always part of `policy.appControl.visiblePackages`.
 
-### 13.6 Default contacts: `policy.contacts` (proposed 2026-12-25, app 0.13.0)
+### 13.6 Default contacts: `policy.contacts` (2026-12-25, app 0.13.0; backend in DynamicONE PR #1172)
 
 Owner request: the office's phone numbers are in the phone's contacts without anybody typing them.
 
@@ -820,14 +820,15 @@ Owner request: the office's phone numbers are in the phone's contacts without an
   contacts are not read, changed or removed. Retiring the device removes the app's contacts.
 - Names and numbers are personal data: not logged by the app, and the server keeps them out of audit details.
 - Nothing is reported back; the office sees no "applied" state (possible later with a list version).
-- Backend work: one list for all phones and tablets, edited on `/DeviceManagement` (name + number, add / remove),
-  sent as `policy.contacts`; changing it wakes the phones. One new table; production migration needs approval.
+- Backend: one list for all phones and tablets, edited on `/DeviceManagement` → *Default contacts* (name + number,
+  add / remove), sent as `policy.contacts` at every check-in (`null` for a wall screen or PC); changing it wakes
+  the phones. The number starts with a digit or `+`.
 
 ### 13.7 Not verified on a device
 
 JVM tests only (`AppInstallTest`, `AppUninstallTest`, `MdmApiContractTest`, `DeviceManagementRepositoryTest`,
 `DeviceManagementViewModelTest`, `DeviceManagementScreensTest`). Nothing of this section ran on a phone: the
-server sends none of it yet. To check on a managed phone once it does:
+backend was not live when the app side was written. To check on a managed phone:
 
 - `app.install` of a real WhatsApp APK installs without a prompt, also with §10 and `blockUnknownSources` on;
 - `apps.removeUnlisted` on a vendor's phone (Hammer, Samsung): which preloaded apps count as removable;

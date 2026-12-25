@@ -324,7 +324,7 @@ paths:
   /mdm/app-packages/{packageId}/download:
     get:
       summary: >-
-        PROPOSED (docs/29 §13.4), not built in the backend yet. The APK of another app the office uploaded, for
+        docs/29 §13.4 (backend: DynamicONE PR #1172). The APK of another app the office uploaded, for
         the app.install command. Device credential.
       parameters:
         - { name: packageId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -665,7 +665,7 @@ components:
           type: string
           nullable: true
           description: >-
-            PROPOSED (docs/29 §13.3), not read by the backend yet. The name of the Google account that was added
+            docs/29 §13.3 (backend: DynamicONE PR #1172). The name of the Google account that was added
             with the app's set-up step; left out until then.
 
     MdmCheckInResponse:
@@ -702,7 +702,7 @@ components:
           type: object
           nullable: true
           description: >-
-            PROPOSED (docs/29 §13.3), not sent by the backend yet. The set-up steps a person does on the phone.
+            docs/29 §13.3 (backend: DynamicONE PR #1172). The set-up steps a person does on the phone.
             Missing or null = none.
           properties:
             googleAccount:
@@ -719,7 +719,7 @@ components:
           nullable: true
           maxItems: 50
           description: >-
-            PROPOSED (docs/29 §13.6), not sent by the backend yet. The office's default contacts, the whole list.
+            docs/29 §13.6 (backend: DynamicONE PR #1172). The office's default contacts, the whole list.
             Missing or null = contacts are not managed; an empty list removes the ones the app wrote.
           items:
             type: object
@@ -772,7 +772,7 @@ components:
           description: >-
             ring {seconds}; message {title, body}; remoteSession.request {sessionId, requestedBy, expiresAt};
             remoteSession.end {sessionId}. PROPOSED (docs/29 §11), not sent by the backend yet: app.uninstall
-            {packageName}. PROPOSED (docs/29 §13), not sent by the backend yet: app.install {packageId,
+            {packageName}. docs/29 §13 (backend: DynamicONE PR #1172): app.install {packageId,
             packageName, versionCode, versionName, sizeBytes, sha256}; apps.removeUnlisted {keepPackages:
             comma-separated package names}.
           additionalProperties: true
