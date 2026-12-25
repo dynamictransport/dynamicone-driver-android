@@ -222,6 +222,8 @@ data class MdmPolicyDto(
     val appControl: MdmAppControlDto? = null,
     // docs/29 §9.1; an older server sends none.
     val beaconScan: Boolean = false,
+    // docs/29 §10; an older server sends none.
+    val blockAppInstall: Boolean = false,
 )
 
 @Serializable

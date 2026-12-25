@@ -221,7 +221,7 @@ Uygulamada SQL bağlantısı, storage anahtarı, JWT imza anahtarı veya başka 
 
 **Kablosuz kurulum (0.11.0, QR):** sıfırlanmış telefonun ilk ekranına 6 kez dokunun ve DynamicONE'daki *QR ile kur* sayfasının
 kodunu okutun. Telefon uygulamayı kendisi indirir, device owner olur ve kod yazmadan ofise kaydolur; elle yalnızca uzaktan dokunma
-servisi açılır (Ayarlar → Erişilebilirlik → DynamicONE uzaktan yardım). Ayrıntı: docs/29 §10. APK `gradlew.bat assembleDebug` ile
+servisi açılır (Ayarlar → Erişilebilirlik → DynamicONE uzaktan yardım). Ayrıntı: docs/29 §12. APK `gradlew.bat assembleDebug` ile
 üretilmiş olmalı (Android Studio'nun Run düğmesiyle kurulan derleme test-only'dir, kurulum reddeder).
 
 Kabloyla, test telefonunu device owner yapmak (bir kez, USB hata ayıklama açıkken):

@@ -141,7 +141,7 @@ class DeviceManagementStartup @Inject constructor(
             }
         }
         scope.launch {
-            // docs/29 §10: a QR set-up whose enrolment did not get through yet.
+            // docs/29 §12: a QR set-up whose enrolment did not get through yet.
             provisioning.enroll()
             if (!repository.isEnrolled()) return@launch
             // docs/29 §9.1: the system forgets the scan with a restart of the phone.

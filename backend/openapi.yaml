@@ -671,6 +671,11 @@ components:
         beaconScan:
           type: boolean
           description: Listen for the Bluetooth tags on trailers (docs/29 §9). Missing = false.
+        blockAppInstall:
+          type: boolean
+          description: >-
+            PROPOSED (docs/29 §10), not sent by the backend yet. Nothing can be installed on the phone, whatever the
+            source (DISALLOW_INSTALL_APPS); the app lifts it for its own app.update. Missing = false.
 
     MdmBeaconReport:
       type: object
@@ -714,7 +719,8 @@ components:
           type: object
           description: >-
             ring {seconds}; message {title, body}; remoteSession.request {sessionId, requestedBy, expiresAt};
-            remoteSession.end {sessionId}.
+            remoteSession.end {sessionId}. PROPOSED (docs/29 §11), not sent by the backend yet: app.uninstall
+            {packageName}.
           additionalProperties: true
         expiresAt: { type: string, format: date-time, nullable: true }
 

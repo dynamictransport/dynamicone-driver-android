@@ -36,7 +36,7 @@ import com.dynamictransport.dynamicone.core.design.theme.Dimens
 import com.dynamictransport.dynamicone.core.mdm.ProvisioningState
 
 /**
- * The one screen of the app during a set-up from the office's QR code (docs/29 §10): the phone is being enrolled.
+ * The one screen of the app during a set-up from the office's QR code (docs/29 §12): the phone is being enrolled.
  * Nothing to press; the set-up wizard goes on by itself.
  */
 @Composable

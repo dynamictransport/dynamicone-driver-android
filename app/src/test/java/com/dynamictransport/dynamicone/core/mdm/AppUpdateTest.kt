@@ -15,6 +15,7 @@ import com.dynamictransport.dynamicone.testing.InMemoryPreferencesDataStore
 import com.dynamictransport.dynamicone.testing.ManagedDeviceHarness
 import com.dynamictransport.dynamicone.testing.MutableClock
 import com.dynamictransport.dynamicone.testing.NoOpLogger
+import com.dynamictransport.dynamicone.testing.appUninstaller
 import com.dynamictransport.dynamicone.testing.appUpdater
 import com.dynamictransport.dynamicone.testing.command
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,6 +48,9 @@ class AppUpdateTest {
     private val installer = FakeAppUpdateInstaller(installedVersionCode = 4)
     private val scheduler = FakeDeviceCheckInScheduler()
 
+    /** One per process in the app; kept across [phone] here so a test can play the policy of the check-in. */
+    private val installBlock = AppInstallBlock(policy, NoOpLogger)
+
     /** Invented bytes standing in for the APK. */
     private val apk = ByteArray(5_000) { (it % 251).toByte() }
 
@@ -55,10 +59,10 @@ class AppUpdateTest {
     /** A new instance is the app after a restart: only the stored ids survive. */
     private fun TestScope.phone(): Phone {
         val ledger = DeviceCommandLedger(dataStore, clock)
-        val updater = appUpdater(ledger, gateway, installer, scheduler, backgroundScope)
+        val updater = appUpdater(ledger, gateway, installer, scheduler, backgroundScope, installBlock)
         val managed = ManagedDeviceHarness(DeviceManagementStateStore(dataStore), policy, gateway, clock)
         val executor = DeviceCommandExecutor(
-            ledger, DeviceCommandReporter(ledger, gateway), policy, FakeDeviceAlerts(), FakeRemoteSessionCommands(), updater,
+            ledger, DeviceCommandReporter(ledger, gateway), policy, FakeDeviceAlerts(), FakeRemoteSessionCommands(), updater, appUninstaller(),
             managed.settings, managed.checkIns, NoOpLogger,
         )
         return Phone(executor, updater)
@@ -417,6 +421,74 @@ class AppUpdateTest {
         // An answer for a command this phone never started is ignored.
         restarted.updater.onInstallerAnswer("c-unknown", AppInstallAnswer.SUCCESS, null)
         assertNull(gateway.results.firstOrNull { it.first == "c-unknown" })
+    }
+
+    private fun installsBlocked(): Boolean? = policy.restrictions[DeviceRestriction.INSTALL_APPS]
+
+    @Test
+    fun `the install block is lifted only while the installer has the update and is back after its answer`() = runTest {
+        gateway.downloadBytes = apk
+        installBlock.apply(true)
+        val atInstall = mutableListOf<Boolean?>()
+        installer.onInstall = { atInstall += installsBlocked() }
+        val phone = phone()
+
+        phone.executor.execute(listOf(update()))
+
+        assertEquals(listOf<Boolean?>(false), atInstall)
+        assertEquals(false, installsBlocked())
+        // The policy of a check-in during the wait: still the office's wish, not in force yet.
+        installBlock.apply(true)
+        assertEquals(false, installsBlocked())
+
+        phone.updater.onInstallerAnswer("c-1", AppInstallAnswer.CONFLICT, FakeAppUpdateInstaller.SESSION_ID)
+
+        assertEquals(true, installsBlocked())
+    }
+
+    @Test
+    fun `the install block is back after a timeout and after a session the installer refused`() = runTest {
+        gateway.downloadBytes = apk
+        installBlock.apply(true)
+        val phone = phone()
+
+        phone.executor.execute(listOf(update("c-1")))
+        assertEquals(false, installsBlocked())
+        advanceTimeBy(AppUpdater.INSTALL_TIMEOUT_MILLIS + 1)
+        runCurrent()
+        assertEquals(installFailed("timeout"), result("c-1"))
+        assertEquals(true, installsBlocked())
+
+        installer.installFailure = SecurityException("refused")
+        phone.executor.execute(listOf(update("c-2")))
+        assertEquals(installFailed("failure"), result("c-2"))
+        assertEquals(true, installsBlocked())
+    }
+
+    @Test
+    fun `an update that fails before the installer never lifts the install block`() = runTest {
+        gateway.downloadBytes = apk
+        gateway.downloadFailure = RemoteException.Offline()
+        installBlock.apply(true)
+        policy.failure = IllegalStateException("the restriction must not be touched")
+
+        phone().executor.execute(listOf(update()))
+
+        assertEquals(DeviceCommandResult.failed("download_failed"), result("c-1"))
+        assertEquals(true, installsBlocked())
+    }
+
+    @Test
+    fun `after the update replaced the process the first policy puts the install block back`() = runTest {
+        gateway.downloadBytes = apk
+        installBlock.apply(true)
+        phone().executor.execute(listOf(update()))
+        assertEquals(false, installsBlocked())
+
+        // The new version's process knows nothing of the update; its check-in brings the policy.
+        AppInstallBlock(policy, NoOpLogger).apply(true)
+
+        assertEquals(true, installsBlocked())
     }
 
     private companion object {

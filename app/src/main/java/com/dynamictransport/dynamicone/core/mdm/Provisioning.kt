@@ -36,7 +36,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * What the office's QR code hands to the app while Android sets the phone up (docs/29 §10): the admin extras bundle
+ * What the office's QR code hands to the app while Android sets the phone up (docs/29 §12): the admin extras bundle
  * of the provisioning intent.
  */
 object ProvisioningExtras {
@@ -113,7 +113,7 @@ enum class ProvisioningEnrollOutcome {
 }
 
 /**
- * Enrols a phone that was set up with the office's QR code (docs/29 §10), without anybody typing the code. The same
+ * Enrols a phone that was set up with the office's QR code (docs/29 §12), without anybody typing the code. The same
  * enrolment as by hand; only where the code comes from differs.
  */
 @Singleton

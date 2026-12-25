@@ -367,7 +367,7 @@ is null when tracking is off or no position is known.
 
 ## 7. Not in this phase
 
-A location track, kiosk mode, password reset. QR set-up is §10. Over a cable the test phone is made device owner with
+A location track, kiosk mode, password reset. QR set-up is §12. Over a cable the test phone is made device owner with
 `adb shell dpm set-device-owner com.dynamictransport.dynamicone/.core.mdm.DeviceOwnerReceiver`.
 
 ## 8. App control (agreed 2026-12-08, app 0.5.0)
@@ -465,14 +465,130 @@ A phone with Bluetooth switched off hears nothing; the app does not switch it on
   hearing or check-in. A report the server refuses is dropped so it cannot block the others.
 - While a tag stays near, this is a report every 30 to 45 seconds.
 
-## 10. QR set-up of a factory-reset phone (agreed 2026-12-24, app 0.11.0)
+## 10. App install block (proposed 2026-12-24; the app side is built, the backend is not)
+
+The office can forbid every installation on a managed phone: Google Play, Galaxy Store, an APK from
+the browser or a file, `adb install`. Device owner only; a phone that is not device owner ignores
+the field.
+
+### 10.1 New policy field (check-in response, `policy`)
+
+```json
+{ "blockAppInstall": true }
+```
+
+Missing (an older server) = false. Device action: `DISALLOW_INSTALL_APPS` through
+`addUserRestriction` / `clearUserRestriction`, set with the restrictions of §3.5 at every check-in
+and counted for `policyVersionApplied` like them. On retirement it is lifted with the others.
+
+`blockUnknownSources` (§3.5) stays a field of its own: it covers only APKs from outside a store.
+App control (§8) stays too: it decides what the driver sees, this field decides what can arrive.
+
+### 10.2 What the restriction also stops
+
+Android applies it to every installer on the phone, updates included:
+
+- Apps already on the phone are no longer updated by Play or Galaxy Store (TomTom, WhatsApp, the
+  browser, Android System WebView, Google Play services). To update them the office switches
+  `blockAppInstall` off for that phone, waits for the updates and switches it on again.
+- The device owner itself is held to it: a `PackageInstaller` session is refused while the
+  restriction is set.
+
+### 10.3 The app's own update (§5.1)
+
+Step 7 of §5.1 becomes: clear `DISALLOW_INSTALL_APPS`, then create and commit the session. The
+restriction is put back
+
+- when the installer answered a failure, when the 5 minute wait ended or when the session could not
+  be created, in the same process;
+- after a successful install by the first check-in of the new version (`MY_PACKAGE_REPLACED` asks
+  for one at once), because the install replaced the process.
+
+While the installer works, a check-in does not put the restriction back. During that time, seconds
+on a normal install and 5 minutes at most, other installations are possible; unknown sources stay
+blocked by §3.5. A process that died during the wait leaves the phone open until its next check-in
+(15 minutes at most).
+
+### 10.4 Backend work
+
+- `MdmPolicy.blockAppInstall` (boolean) in the check-in response, per device or in the fleet's
+  default policy like the other restrictions; a change raises `policy.version`.
+- A switch on the device page (DeviceManagement) and in the default policy.
+- No new endpoint, no new check-in request field.
+
+### 10.5 Not verified on a device
+
+The app side is covered by JVM tests only. To check on a managed phone once the server sends the
+field: Play and Galaxy Store refuse an installation; `app.update` still installs and the
+restriction is back afterwards (`adb shell dumpsys device_policy`, user restrictions of the
+device owner); whether Play still updates its own components while the restriction is set.
+
+## 11. Removing an app (proposed 2026-12-24; the app side is built, the backend is not)
+
+The office removes one app from a managed phone, with its data. This is the counterpart of §8:
+hiding keeps the app and its data, removing does not, and a removed app does not come back by
+itself. Together with §10 the driver cannot install it again.
+
+### 11.1 Command `app.uninstall` (needs device owner)
+
+Payload:
+
+```json
+{ "packageName": "com.whatsapp" }
+```
+
+Device action, in this order:
+
+1. Not device owner → `unsupported` / `not_device_owner`.
+2. Missing or malformed `packageName` (not a dotted Java package name, longer than 255
+   characters) → `failed` / `invalid_payload`.
+3. A protected app of §8.3 (the app itself, a home screen app, the default dialer,
+   `com.android.systemui`) → `failed` / `protected`.
+4. Not on the phone → `succeeded` / `not_installed`. The phone sees the apps of the list of §8.2
+   (those with a launcher activity); a package outside that list also answers `not_installed`.
+5. An app that came with the phone (`FLAG_SYSTEM`, also when it was updated since) → `failed` /
+   `system_app`. Android does not remove those; hide them with §8.
+6. An app hidden by §8 is shown first, then `PackageInstaller.uninstall(packageName, sender)` with
+   a `PendingIntent` to an unexported receiver. A device owner is not asked to confirm. The command
+   waits for the answer, 60 seconds at most:
+   - success → `succeeded` / `uninstalled`;
+   - failure → `failed` / `uninstall_failed:{reason}` where reason is one of `aborted`, `blocked`
+     (also a prompt for the driver), `conflict`, `failure`;
+   - no answer → `failed` / `uninstall_failed:timeout`.
+
+Like `app.update`, the command does not run inside the check-in a push started (§3.6): that
+check-in asks for the worker's check-in, which runs it. A process that ended during the wait
+answers at the next check-in from what the phone shows: the package is gone → `succeeded` /
+`uninstalled`, otherwise `failed` / `interrupted`. Nothing is removed a second time.
+
+### 11.2 What the office sees
+
+The finished command is followed by a check-in (§3.2) whose `appsHash` no longer contains the app,
+so the server asks for the list (`reportApps`) and the app disappears from the device page.
+
+### 11.3 Backend work
+
+- Command type `app.uninstall` with `packageName`; the command lives for 24 hours like
+  `app.update`.
+- A "Remove" button per app on the device page, only for apps with `system: false` and
+  `protected: false` in the list of §8.2, behind a confirmation that names the app and says its
+  data on the phone is lost.
+- No new endpoint, no new check-in field.
+
+### 11.4 Not verified on a device
+
+JVM tests only. To check on a managed phone once the server sends the command: an installed app
+and an app hidden by §8 are both removed without a prompt; a preinstalled app answers
+`system_app`.
+
+## 12. QR set-up of a factory-reset phone (agreed 2026-12-24, app 0.11.0)
 
 A reset phone is prepared without a cable and without adb. On the first screen of Android's set-up six taps
 open a QR reader; the office shows the code on DynamicONE's QR set-up page (server:
 `docs/91_DeviceManagement.md`, "QR set-up of a factory-reset phone"). Android joins the Wi-Fi from the code,
 downloads this app, checks the file's SHA-256, installs it and makes it device owner.
 
-### 10.1 What the app does
+### 12.1 What the app does
 
 `core/mdm/ProvisioningActivity` is opened by the system only (`BIND_DEVICE_ADMIN`), twice:
 
@@ -486,14 +602,14 @@ Both actions must be in the manifest: Android 12+ refuses a device owner app wit
 Every path answers `RESULT_OK`, also when the enrolment failed: anything else makes Android reset the phone
 again. `ACTION_PROFILE_PROVISIONING_COMPLETE` is not sent in this flow and is not used.
 
-### 10.2 When the enrolment does not get through
+### 12.2 When the enrolment does not get through
 
 The code stays in the device management file (`PendingEnrollmentStore`). `ProvisioningEnrollWorker` tries
 again when there is a network (30 seconds linear back-off), and so does every start of the app. The code is
 dropped when the server refuses it (`404`/`400`) or when it is older than 60 minutes; the phone is then
 enrolled with a typed code as before. A phone that is enrolled already only forgets the code.
 
-### 10.3 The QR code (written by the server)
+### 12.3 The QR code (written by the server)
 
 | key (`android.app.extra.` …) | value |
 |---|---|
@@ -508,7 +624,7 @@ The APK must be built with `gradlew assembleDebug` (or a signed release): a buil
 Studio's Run button is test-only and the set-up refuses it. The signing key decides which later updates the
 phone accepts (§5.3), as with a cable install.
 
-### 10.4 What stays manual
+### 12.4 What stays manual
 
 The accessibility service of §4.2. A device owner cannot switch it on for itself: `setSecureSetting` accepts
 `DEFAULT_INPUT_METHOD`, `SKIP_FIRST_USE_HINTS`, `INSTALL_NON_MARKET_APPS` and `LOCATION_MODE` only,

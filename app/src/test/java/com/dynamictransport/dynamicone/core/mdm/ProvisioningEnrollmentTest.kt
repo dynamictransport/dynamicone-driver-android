@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
 
-/** docs/29 §10: a phone set up with the office's QR code enrols itself with the code the QR code carried. */
+/** docs/29 §12: a phone set up with the office's QR code enrols itself with the code the QR code carried. */
 class ProvisioningEnrollmentTest {
 
     private val store = PendingEnrollmentStore(InMemoryPreferencesDataStore())

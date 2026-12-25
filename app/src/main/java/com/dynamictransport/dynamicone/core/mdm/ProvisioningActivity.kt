@@ -20,7 +20,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /**
- * Android's set-up of a factory-reset phone from the office's QR code (docs/29 §10). The system opens this activity
+ * Android's set-up of a factory-reset phone from the office's QR code (docs/29 §12). The system opens this activity
  * twice, and nobody else can (`BIND_DEVICE_ADMIN`):
  *
  * 1. `GET_PROVISIONING_MODE`: the app answers "fully managed device" and hands the QR code's extras on.
