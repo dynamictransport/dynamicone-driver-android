@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.LockReset
 import androidx.compose.material.icons.filled.PhonelinkSetup
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.SyncProblem
@@ -242,7 +241,6 @@ fun ProfileRoute(
     links: List<ProfileLink>,
     onOpenLink: (String) -> Unit,
     onOpenPayroll: () -> Unit,
-    onOpenSignedDocuments: () -> Unit,
     onOpenChangePassword: () -> Unit,
     onOpenRestAlarm: () -> Unit = {},
     onOpenDeviceManagement: () -> Unit = {},
@@ -258,7 +256,6 @@ fun ProfileRoute(
         links = links,
         onOpenLink = onOpenLink,
         onOpenPayroll = onOpenPayroll,
-        onOpenSignedDocuments = onOpenSignedDocuments,
         onOpenChangePassword = onOpenChangePassword,
         onOpenRestAlarm = onOpenRestAlarm,
         onOpenDeviceManagement = onOpenDeviceManagement,
@@ -286,7 +283,6 @@ fun ProfileScreen(
     onSimulateOfflineChanged: (Boolean) -> Unit,
     onResetDemoData: () -> Unit,
     onOpenPayroll: () -> Unit = {},
-    onOpenSignedDocuments: () -> Unit = {},
     onOpenChangePassword: () -> Unit = {},
     links: List<ProfileLink> = emptyList(),
     onOpenLink: (String) -> Unit = {},
@@ -377,19 +373,14 @@ fun ProfileScreen(
                 Text(stringResource(R.string.profile_account), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.size(8.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Pay and signed documents are Driver API data, and the person's: not on a vehicle tablet (docs/34 §5).
+                    // Pay is Driver API data, and the person's: not on a vehicle tablet (docs/34 §5).
+                    // Signed documents have no entry here for now (owner decision, 2026-12-25); the screen stays.
                     if (driver && AppModule.showsPersonalData(state.modules)) {
                         SecondaryActionButton(
                             text = stringResource(R.string.payroll_title),
                             onClick = onOpenPayroll,
                             icon = Icons.Filled.Payments,
                             modifier = Modifier.testTag("profile_payroll"),
-                        )
-                        SecondaryActionButton(
-                            text = stringResource(R.string.signed_documents_title),
-                            onClick = onOpenSignedDocuments,
-                            icon = Icons.Filled.PictureAsPdf,
-                            modifier = Modifier.testTag("profile_signed_documents"),
                         )
                     }
                     if (driver) {
