@@ -509,4 +509,56 @@ class MdmApiContractTest {
             assertNull(server.takeRequest().getHeader("Authorization"))
         }
     }
+
+    @Test
+    fun `the policy carries the set-up steps, and an older server or an empty set-up asks for none`() = runBlocking {
+        server.enqueue(
+            jsonResponse(
+                """{"checkInSeconds": 900, "policy": {"version": 5, "setup": {"googleAccount": " dyna16.dynamic@example.com ",
+                    "apps": ["com.whatsapp", "not a package", "com.whatsapp", "de.example.conroo"]}}}""",
+            ),
+        )
+        server.enqueue(jsonResponse("""{"checkInSeconds": 900, "policy": {"version": 5, "setup": {"googleAccount": "", "apps": []}}}"""))
+        server.enqueue(jsonResponse("""{"checkInSeconds": 900, "policy": {"version": 5}}"""))
+
+        val setup = gateway.checkIn(deviceStatus(), null, null).policy!!.setup!!
+        assertEquals("dyna16.dynamic@example.com", setup.googleAccount)
+        assertEquals(listOf("com.whatsapp", "de.example.conroo"), setup.apps)
+        assertNull(gateway.checkIn(deviceStatus(), null, null).policy!!.setup)
+        assertNull(gateway.checkIn(deviceStatus(), null, null).policy!!.setup)
+    }
+
+    @Test
+    fun `the check-in names the Google account that was added on the phone and leaves the field out before`() = runBlocking {
+        server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
+        server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
+
+        gateway.checkIn(deviceStatus(), null, null, DeviceManagedReport(googleAccountAdded = "dyna16.dynamic@example.com"))
+        gateway.checkIn(deviceStatus(), null, null, DeviceManagedReport.NONE)
+
+        assertEquals("dyna16.dynamic@example.com", server.takeRequest().json().getValue("googleAccountAdded").jsonPrimitive.content)
+        assertFalse("googleAccountAdded" in server.takeRequest().json())
+    }
+
+    @Test
+    fun `another app is downloaded from app-packages as a stream with the device credential`() = runBlocking {
+        val apk = ByteArray(120_000) { (it % 251).toByte() }
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/vnd.android.package-archive").setBody(Buffer().write(apk)))
+        server.enqueue(problemResponse(404, MdmErrorCodes.APP_PACKAGE_NOT_FOUND))
+        val target = File.createTempFile("package", ".apk").apply { deleteOnExit() }
+
+        gateway.downloadAppPackage("3d5e7a90-1b2c-4d3e-8f40-51a6b7c8d9e0", target, maxBytes = apk.size + 1L)
+
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/api/driver/v1/mdm/app-packages/3d5e7a90-1b2c-4d3e-8f40-51a6b7c8d9e0/download", request.requestUrl?.encodedPath)
+        assertEquals("Device 6f1d2c3b4a594e6f8a7b9c0d1e2f3a4b.$TEST_DEVICE_SECRET", request.getHeader("Authorization"))
+        assertArrayEquals(apk, target.readBytes())
+        try {
+            gateway.downloadAppPackage("3d5e7a90-1b2c-4d3e-8f40-51a6b7c8d9e0", target, maxBytes = 100)
+            fail("expected NotFound")
+        } catch (e: RemoteException.NotFound) {
+            assertEquals("app_package_not_found", e.problem?.code)
+        }
+    }
 }

@@ -719,3 +719,33 @@ Kullanıcı isteği: cihaz yönetiminden, telefondaki istenen bir uygulama silin
   silinen veri geri gelmez.
 - **U4 — Doğrulama:** Yalnızca JVM testleri (`AppUninstallTest`): çift komut, cihaz sahibi değil, bozuk yük, korunan
   ve sistem uygulaması, gizli uygulama, sistemin hata yanıtları, zaman aşımı, yeniden başlatma. Cihazda denenmedi.
+
+## Telefon kurulumunun otomatikleştirilmesi (25.12.2026)
+
+Kullanıcı isteği: telefon kurulumunda Gmail hesabı ekleme, WhatsApp, Conroo ve Passify kurulumu, diğer
+uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backend'de hiçbiri yok).
+
+- **T1 — Neyin otomatik olduğu:** Uygulama kurulumu (`app.install`) ve liste dışı uygulamaların kaldırılması
+  (`apps.removeUnlisted`) elle dokunmadan yapılır. Google hesabı ve WhatsApp numara doğrulaması otomatik
+  OLAMAZ: Android hiçbir uygulamaya (cihaz sahibi dahil) şifreyle hesap ekletmez; şifreyi sunucuda/uygulamada
+  taşımak `CLAUDE.md` §8'e aykırıdır; SMS kodu WhatsApp'ın kendi ekranında girilir. Bunlar için uygulama adımı
+  gösterir, ekranı açar ve sonucu ofise bildirir.
+- **T2 — Uygulama adı koda gömülmedi:** Paket adları ve listeler ofisten gelir. Conroo ve Passify'nin paket
+  adları ve APK dosyalarının nereden alınacağı bilinmiyor; uydurulmadı, teslim raporunda kullanıcıya soruldu.
+- **T3 — APK kaynağı (varsayım):** Managed Google Play kullanılmıyor (kendi cihaz sahibi uygulamamız, EMM kaydı
+  yok). Öneri: ofisin APK yüklediği "diğer uygulamalar" listesi. Yalnızca tek dosyalı APK kurulabilir; yalnızca
+  Google Play'de bölünmüş paket olarak yayınlanan uygulama için dosyayı üreticisinden istemek gerekir. APK'yı
+  dağıtma hakkı ofisin sorumluluğundadır.
+- **T4 — Kaldırma bir komuttur, politika değil (varsayım):** Liste dışını silmek veri kaybettirir; her
+  check-in'de kendiliğinden çalışan bir politika, ofisteki tek bir liste hatasıyla bütün telefonlarda WhatsApp
+  verisini silebilirdi. Bu yüzden tek seferlik komut; liste boş ya da bozuksa hiçbir şey silinmez. DynamicONE,
+  ana ekran, telefon uygulaması ve fabrikadan gelenler silinmez (fabrikadan gelenler docs/29 §8 ile gizlenir).
+- **T5 — Google hesabı bildirimi:** Yalnızca uygulamadaki "Google hesabı ekle" düğmesiyle eklenen hesabın adı
+  bilinir ve ofise gider. Ayarlardan eklenen ya da sonradan silinen hesabı uygulama göremez (bunun için rehber
+  izni gerekirdi; istenmedi, eklenmedi). Hesap adı loglara yazılmaz.
+- **T6 — Kurulum engeli:** `app.install` sırasında `blockAppInstall` (docs/29 §10) kendi güncellememizde olduğu
+  gibi geçici kaldırılır, kurulum bitince geri konur; aynı anda iki kurulum varsa sonuncusu bitince.
+- **T7 — Bölüm numarası:** docs/29'da QR kurulum §12 oldu; §10 (kurulum engeli) ve §11 (kaldırma) backend'in ve
+  PR #8'in kullandığı numaralarda kaldı.
+- **T8 — Doğrulama:** Yalnızca JVM testleri. Cihazda hiçbiri denenmedi (sunucu henüz göndermiyor); denenecekler
+  docs/29 §13.6'da. Sürüm 0.12.0 (29); cihazlara yayınlanmadı.

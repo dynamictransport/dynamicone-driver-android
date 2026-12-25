@@ -57,4 +57,14 @@
     <string name="mdm_provisioning_enrolled">Даяр. Бул телефонду кеңсе башкарат.</string>
     <string name="mdm_provisioning_later">Кеңседен азырынча жооп жок. Телефон өзү кайра аракет кылат.</string>
     <string name="mdm_provisioning_by_hand">Жөндөө бүттү. Телефонду туташтыруу үчүн кеңседен код сураңыз.</string>
+    <string name="mdm_setup_title">Телефонду жөндөө</string>
+    <string name="mdm_setup_google">Google аккаунту</string>
+    <string name="mdm_setup_google_added">%1$s ушул телефондо бар.</string>
+    <string name="mdm_setup_google_expected">Бул телефонго %1$s аккаунтун кошуңуз.</string>
+    <string name="mdm_setup_google_missing">Азырынча кошула элек.</string>
+    <string name="mdm_setup_google_hint">Сырсөз телефондун өз экранында жазылат. DynamicONE сырсөздү көрбөйт жана сактабайт.</string>
+    <string name="mdm_setup_google_add">Google аккаунтун кошуу</string>
+    <string name="mdm_setup_app_installed">Орнотулду. Жөндөөнү бүтүрүү үчүн бир жолу ачыңыз.</string>
+    <string name="mdm_setup_app_missing">Азырынча телефондо жок. Кеңсе жөнөтөт.</string>
+    <string name="mdm_setup_app_open">%1$s колдонмосун ачуу</string>
 </resources>

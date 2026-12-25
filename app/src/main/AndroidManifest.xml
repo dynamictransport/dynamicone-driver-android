@@ -217,6 +217,11 @@
             android:name=".core.mdm.AppUninstallStatusReceiver"
             android:exported="false" />
 
+        <!-- The system installer's answer to another app the office sent (docs/29 §13.1). -->
+        <receiver
+            android:name=".core.mdm.AppInstallStatusReceiver"
+            android:exported="false" />
+
         <!-- After an update a managed phone checks in at once (docs/29 §5.1); a system broadcast. -->
         <receiver
             android:name=".core.mdm.AppUpdatedReceiver"

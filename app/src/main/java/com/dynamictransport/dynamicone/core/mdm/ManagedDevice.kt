@@ -181,7 +181,9 @@ class DeviceCheckInSender @Inject constructor(
         // Firebase could not answer in time (no network to Google, a refresh in progress): the token is still the
         // one of the last check-in. Sending none would make the server drop it (docs/29 §3.2).
         val pushToken = pushTokens.current()?.also { state.setLastPushToken(it) } ?: state.lastPushToken()
-        val reply = gateway.checkIn(statusCollector.collect(), pushToken, state.policyVersionApplied(), report.withAccount(account))
+        // docs/29 §13.3: sent by every enrolled phone, device owner or not.
+        val sent = report.withAccount(account).copy(googleAccountAdded = state.googleAccountAdded())
+        val reply = gateway.checkIn(statusCollector.collect(), pushToken, state.policyVersionApplied(), sent)
         managed.onDelivered(report)
         return reply
     }

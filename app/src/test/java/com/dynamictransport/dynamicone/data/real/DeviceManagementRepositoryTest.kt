@@ -20,6 +20,8 @@ import com.dynamictransport.dynamicone.domain.model.DeviceCommandTypes
 import com.dynamictransport.dynamicone.domain.model.DeviceCredential
 import com.dynamictransport.dynamicone.domain.model.DeviceLocation
 import com.dynamictransport.dynamicone.domain.model.DevicePolicy
+import com.dynamictransport.dynamicone.domain.model.DeviceSetup
+import com.dynamictransport.dynamicone.domain.model.PhoneSetup
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
 import com.dynamictransport.dynamicone.testing.FakeAppInfo
 import com.dynamictransport.dynamicone.testing.FakeAppUpdateInstaller
@@ -38,6 +40,7 @@ import com.dynamictransport.dynamicone.testing.TEST_DEVICE_ID
 import com.dynamictransport.dynamicone.testing.TEST_DEVICE_SECRET
 import com.dynamictransport.dynamicone.testing.TEST_NOW
 import com.dynamictransport.dynamicone.testing.XorCryptoBox
+import com.dynamictransport.dynamicone.testing.appInstaller
 import com.dynamictransport.dynamicone.testing.appUninstaller
 import com.dynamictransport.dynamicone.testing.appUpdater
 import com.dynamictransport.dynamicone.testing.command
@@ -82,7 +85,7 @@ class DeviceManagementRepositoryTest {
         statusCollector = FixedDeviceStatusCollector(),
         policyApplier = DevicePolicyApplier(controller, state, NoOpLogger, installBlock),
         executor = DeviceCommandExecutor(
-            ledger, DeviceCommandReporter(ledger, gateway), controller, alerts, FakeRemoteSessionCommands(), updater, appUninstaller(),
+            ledger, DeviceCommandReporter(ledger, gateway), controller, alerts, FakeRemoteSessionCommands(), updater, appUninstaller(), appInstaller(),
             managed.settings, managed.checkIns, NoOpLogger,
         ),
         checkIns = managed.checkIns,
@@ -396,5 +399,54 @@ class DeviceManagementRepositoryTest {
             assertEquals(CheckInResult.NOT_ENROLLED, repository.checkIn())
         }
         assertTrue(gateway.calls.isEmpty())
+    }
+
+    @Test
+    fun `the set-up steps of the policy are kept for the screen and the added Google account goes to the office`() = runBlocking {
+        val repository = enrolled()
+        assertNull(repository.setup.first())
+        gateway.checkIns += DeviceCheckIn(900, policy.copy(setup = DeviceSetup("dyna16.dynamic@example.com", listOf("com.whatsapp"))), emptyList())
+
+        repository.checkIn()
+
+        assertEquals(PhoneSetup("dyna16.dynamic@example.com", null, listOf("com.whatsapp")), repository.setup.first())
+        assertNull(gateway.managedReports.last().googleAccountAdded)
+
+        repository.onGoogleAccountAdded(" dyna16.dynamic@example.com ")
+
+        // The office hears of it with a check-in of its own, not a quarter of an hour later.
+        assertEquals(1, scheduler.requests)
+        assertEquals("dyna16.dynamic@example.com", repository.setup.first()?.addedGoogleAccount)
+        repository.checkIn()
+        assertEquals("dyna16.dynamic@example.com", gateway.managedReports.last().googleAccountAdded)
+    }
+
+    @Test
+    fun `a policy without set-up steps takes them off the screen, and the added account survives a restart`() = runBlocking {
+        val repository = enrolled()
+        gateway.checkIns += DeviceCheckIn(900, policy.copy(setup = DeviceSetup(null, listOf("com.whatsapp"))), emptyList())
+        repository.checkIn()
+        repository.onGoogleAccountAdded("dyna16.dynamic@example.com")
+        // The office has not asked for an account, but one was added here: the step still shows it.
+        assertEquals(PhoneSetup(null, "dyna16.dynamic@example.com", listOf("com.whatsapp")), repository.setup.first())
+
+        gateway.checkIns.clear()
+        gateway.checkIns += DeviceCheckIn(900, policy, emptyList())
+        repository.checkIn()
+
+        assertNull(repository.setup.first())
+        // A new process reads the same file.
+        assertEquals("dyna16.dynamic@example.com", DeviceManagementStateStore(deviceStore).googleAccountAdded())
+    }
+
+    @Test
+    fun `an empty account name is not an account, and a phone in the demo keeps nothing`() = runBlocking {
+        val repository = enrolled()
+        repository.onGoogleAccountAdded("   ")
+        assertNull(state.googleAccountAdded())
+
+        repository(FakeAppInfo(isDemoMode = true, isDeviceManagementEnabled = true)).onGoogleAccountAdded("dyna16.dynamic@example.com")
+        assertNull(state.googleAccountAdded())
+        assertEquals(0, scheduler.requests)
     }
 }

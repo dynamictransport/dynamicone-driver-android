@@ -317,48 +317,53 @@ class AndroidAppUpdateInstaller @Inject constructor(
 
     /** docs/29 §5.1 step 7. A device owner's session installs without a prompt. */
     override fun install(commandId: String, apk: File): Int {
-        val packageInstaller = context.packageManager.packageInstaller
-        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-            setAppPackageName(context.packageName)
-            setSize(apk.length())
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-        }
-        val sessionId = packageInstaller.createSession(params)
-        try {
-            packageInstaller.openSession(sessionId).use { session ->
-                session.openWrite(SESSION_ENTRY_NAME, 0, apk.length()).use { output ->
-                    apk.inputStream().use { it.copyTo(output) }
-                    session.fsync(output)
-                }
-                val intent = Intent(context, AppUpdateStatusReceiver::class.java)
-                    .setAction(ACTION_APP_UPDATE_STATUS)
-                    .putExtra(EXTRA_COMMAND_ID, commandId)
-                // The installer fills in its status extras: the intent must stay mutable on Android 12+.
-                val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
-                session.commit(PendingIntent.getBroadcast(context, sessionId, intent, flags).intentSender)
-            }
-        } catch (e: IOException) {
-            abandonQuietly(sessionId)
-            throw e
-        } catch (e: RuntimeException) {
-            abandonQuietly(sessionId)
-            throw e
-        }
-        return sessionId
+        val intent = Intent(context, AppUpdateStatusReceiver::class.java)
+            .setAction(ACTION_APP_UPDATE_STATUS)
+            .putExtra(EXTRA_COMMAND_ID, commandId)
+        return commitApkSession(context, context.packageName, apk, intent)
     }
 
     override fun abandon(sessionId: Int) = context.packageManager.packageInstaller.abandonSession(sessionId)
-
-    private fun abandonQuietly(sessionId: Int) {
-        runCatching { abandon(sessionId) }
-    }
 
     companion object {
         const val ACTION_APP_UPDATE_STATUS = "com.dynamictransport.dynamicone.action.APP_UPDATE_STATUS"
         const val EXTRA_COMMAND_ID = "commandId"
         private const val DOWNLOAD_DIRECTORY = "app-update"
-        private const val SESSION_ENTRY_NAME = "base.apk"
     }
+}
+
+/**
+ * Hands [apk] to the system's installer as the whole of [packageName] and commits; the installer refuses a file of
+ * another package. A device owner's session installs without a prompt. The answer goes to [statusReceiver].
+ * @return the session id.
+ * @throws IOException when the session cannot be created or written.
+ */
+internal fun commitApkSession(context: Context, packageName: String, apk: File, statusReceiver: Intent): Int {
+    val packageInstaller = context.packageManager.packageInstaller
+    val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+        setAppPackageName(packageName)
+        setSize(apk.length())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+    }
+    val sessionId = packageInstaller.createSession(params)
+    try {
+        packageInstaller.openSession(sessionId).use { session ->
+            session.openWrite("base.apk", 0, apk.length()).use { output ->
+                apk.inputStream().use { it.copyTo(output) }
+                session.fsync(output)
+            }
+            // The installer fills in its status extras: the intent must stay mutable on Android 12+.
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
+            session.commit(PendingIntent.getBroadcast(context, sessionId, statusReceiver, flags).intentSender)
+        }
+    } catch (e: IOException) {
+        runCatching { packageInstaller.abandonSession(sessionId) }
+        throw e
+    } catch (e: RuntimeException) {
+        runCatching { packageInstaller.abandonSession(sessionId) }
+        throw e
+    }
+    return sessionId
 }
 
 /** The system installer's answer to an `app.update` session (docs/29 §5.1 step 8); not exported. */

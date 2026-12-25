@@ -67,6 +67,27 @@ data class DevicePolicy(
     val beaconScan: Boolean = false,
     /** docs/29 §10: nothing can be installed, whatever the source; the app's own update is the exception. */
     val blockAppInstall: Boolean = false,
+    /** docs/29 §13.3. Null: the office asks for no set-up steps on this phone. */
+    val setup: DeviceSetup? = null,
+)
+
+/**
+ * The steps of a phone's set-up that need a person (docs/29 §13.3): the Google account the office expects on the
+ * phone, and the apps somebody has to open once to finish them (a phone number to confirm, a sign-in).
+ */
+data class DeviceSetup(val googleAccount: String?, val apps: List<String>) {
+    companion object {
+        const val MAX_APPS = 20
+        const val MAX_ACCOUNT_LENGTH = 254
+    }
+}
+
+/** The set-up steps as the phone holds them: what the office asked for and what was done on this phone. */
+data class PhoneSetup(
+    val expectedGoogleAccount: String?,
+    /** The account that was added with the app's own button; null when none was, or it was added elsewhere. */
+    val addedGoogleAccount: String?,
+    val apps: List<String>,
 )
 
 /** An app with a home-screen icon, as reported to the office (docs/29 §8.2). */
@@ -111,6 +132,8 @@ data class DeviceManagedReport(
     val accountSignedIn: Boolean? = null,
     val accountUserId: String? = null,
     val accountDisplayName: String? = null,
+    /** docs/29 §13.3: the Google account that was added with the app's set-up step; null when none was. */
+    val googleAccountAdded: String? = null,
 ) {
     companion object {
         val NONE = DeviceManagedReport()
@@ -164,6 +187,12 @@ object DeviceCommandTypes {
 
     /** docs/29 §11. */
     const val APP_UNINSTALL = "app.uninstall"
+
+    /** docs/29 §13.1. */
+    const val APP_INSTALL = "app.install"
+
+    /** docs/29 §13.2. */
+    const val APPS_REMOVE_UNLISTED = "apps.removeUnlisted"
 
     /** docs/29 §6.4. */
     const val LOCATE = "locate"

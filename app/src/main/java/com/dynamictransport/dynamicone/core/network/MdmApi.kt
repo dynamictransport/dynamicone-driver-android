@@ -44,6 +44,11 @@ interface MdmApi {
     @GET("app-releases/{releaseId}/download")
     suspend fun downloadAppRelease(@Path("releaseId") releaseId: String): Response<ResponseBody>
 
+    /** docs/29 §13.1: the APK of another app, like an app release. 404 `app_package_not_found`. */
+    @Streaming
+    @GET("app-packages/{packageId}/download")
+    suspend fun downloadAppPackage(@Path("packageId") packageId: String): Response<ResponseBody>
+
     /** docs/29 §8.2: 204. */
     @POST("apps")
     suspend fun reportApps(@Body body: MdmAppsReportDto): Response<Unit>
@@ -120,8 +125,10 @@ data class MdmCheckInRequestDto(
     val accountSignedIn: Boolean? = null,
     val accountUserId: String? = null,
     val accountDisplayName: String? = null,
+    // docs/29 §13.3; null until an account was added with the app's set-up step.
+    val googleAccountAdded: String? = null,
 ) {
-    /** The position stays out of logs. */
+    /** The position and the account name stay out of logs. */
     override fun toString(): String = "MdmCheckInRequestDto(appVersionCode=$appVersionCode)"
 }
 
@@ -224,7 +231,18 @@ data class MdmPolicyDto(
     val beaconScan: Boolean = false,
     // docs/29 §10; an older server sends none.
     val blockAppInstall: Boolean = false,
+    // docs/29 §13.3; null = no set-up steps.
+    val setup: MdmSetupDto? = null,
 )
+
+@Serializable
+data class MdmSetupDto(
+    val googleAccount: String? = null,
+    val apps: List<String>? = null,
+) {
+    /** The account name stays out of logs. */
+    override fun toString(): String = "MdmSetupDto(apps=${apps?.size ?: 0})"
+}
 
 @Serializable
 data class MdmWallpaperDto(
@@ -252,6 +270,7 @@ object MdmErrorCodes {
     const val ENROLLMENT_CODE_INVALID = "enrollment_code_invalid"
     const val COMMAND_NOT_FOUND = "command_not_found"
     const val APP_RELEASE_NOT_FOUND = "app_release_not_found"
+    const val APP_PACKAGE_NOT_FOUND = "app_package_not_found"
     const val WALLPAPER_NOT_FOUND = "wallpaper_not_found"
     const val ACCOUNT_SESSION_USED = "account_session_used"
 }

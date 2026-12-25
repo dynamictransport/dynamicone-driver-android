@@ -57,4 +57,14 @@
     <string name="mdm_provisioning_enrolled">Тайёр. Ин телефонро офис идора мекунад.</string>
     <string name="mdm_provisioning_later">Аз офис ҳоло ҷавоб нест. Телефон худаш дубора кӯшиш мекунад.</string>
     <string name="mdm_provisioning_by_hand">Танзим анҷом ёфт. Барои пайваст кардани телефон аз офис код пурсед.</string>
+    <string name="mdm_setup_title">Танзими телефон</string>
+    <string name="mdm_setup_google">Ҳисоби Google</string>
+    <string name="mdm_setup_google_added">%1$s дар ин телефон ҳаст.</string>
+    <string name="mdm_setup_google_expected">Ба ин телефон ҳисоби %1$s-ро илова кунед.</string>
+    <string name="mdm_setup_google_missing">Ҳанӯз илова нашудааст.</string>
+    <string name="mdm_setup_google_hint">Парол дар экрани худи телефон навишта мешавад. DynamicONE паролро намебинад ва нигоҳ намедорад.</string>
+    <string name="mdm_setup_google_add">Иловаи ҳисоби Google</string>
+    <string name="mdm_setup_app_installed">Насб шуд. Барои анҷоми танзим як бор кушоед.</string>
+    <string name="mdm_setup_app_missing">Ҳанӯз дар телефон нест. Офис мефиристад.</string>
+    <string name="mdm_setup_app_open">Кушодани %1$s</string>
 </resources>

@@ -56,4 +56,14 @@
     <string name="mdm_provisioning_enrolled">Tayyor. Bu telefonni ofis boshqaradi.</string>
     <string name="mdm_provisioning_later">Ofisdan hali javob yo‘q. Telefon o‘zi qayta urinadi.</string>
     <string name="mdm_provisioning_by_hand">Sozlash tugadi. Telefonni ulash uchun ofisdan kod so‘rang.</string>
+    <string name="mdm_setup_title">Telefonni sozlash</string>
+    <string name="mdm_setup_google">Google hisobi</string>
+    <string name="mdm_setup_google_added">%1$s shu telefonda bor.</string>
+    <string name="mdm_setup_google_expected">Bu telefonga %1$s hisobini qo‘shing.</string>
+    <string name="mdm_setup_google_missing">Hali qo‘shilmagan.</string>
+    <string name="mdm_setup_google_hint">Parol telefonning o‘z ekranida yoziladi. DynamicONE parolni ko‘rmaydi va saqlamaydi.</string>
+    <string name="mdm_setup_google_add">Google hisobini qo‘shish</string>
+    <string name="mdm_setup_app_installed">O‘rnatilgan. Sozlashni tugatish uchun bir marta oching.</string>
+    <string name="mdm_setup_app_missing">Hali telefonda yo‘q. Ofis yuboradi.</string>
+    <string name="mdm_setup_app_open">%1$s ilovasini ochish</string>
 </resources>

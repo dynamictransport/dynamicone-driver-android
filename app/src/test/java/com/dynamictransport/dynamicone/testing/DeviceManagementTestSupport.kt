@@ -1,9 +1,13 @@
 package com.dynamictransport.dynamicone.testing
 
+import android.app.Activity
 import android.content.Intent
 import com.dynamictransport.dynamicone.core.mdm.AccountSessionCommands
 import com.dynamictransport.dynamicone.core.mdm.AccountSignInOutcome
 import com.dynamictransport.dynamicone.core.mdm.AppInstallBlock
+import com.dynamictransport.dynamicone.core.mdm.AppInstaller
+import com.dynamictransport.dynamicone.core.mdm.AppPackageInstaller
+import com.dynamictransport.dynamicone.core.mdm.GoogleAccountAdder
 import com.dynamictransport.dynamicone.core.mdm.AppRemovalState
 import com.dynamictransport.dynamicone.core.mdm.AppRemover
 import com.dynamictransport.dynamicone.core.mdm.AppUninstaller
@@ -56,6 +60,7 @@ import com.dynamictransport.dynamicone.domain.model.DeviceLocation
 import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
 import com.dynamictransport.dynamicone.domain.model.DeviceStatus
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
+import com.dynamictransport.dynamicone.domain.model.PhoneSetup
 import com.dynamictransport.dynamicone.domain.model.RemoteSessionRequest
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementGateway
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementRepository
@@ -450,6 +455,15 @@ class FakeDeviceManagementGateway : DeviceManagementGateway {
         target.writeBytes(downloadBytes.copyOf(minOf(downloadBytes.size.toLong(), maxBytes).toInt()))
     }
 
+    /** What the server sends as the APK of another app (docs/29 §13.1), by package id; an unknown id is a 404. */
+    val appPackages = mutableMapOf<String, ByteArray>()
+
+    override suspend fun downloadAppPackage(packageId: String, target: File, maxBytes: Long) {
+        calls += "package:$packageId"
+        val bytes = appPackages[packageId] ?: throw RemoteException.NotFound()
+        target.writeBytes(bytes.copyOf(minOf(bytes.size.toLong(), maxBytes).toInt()))
+    }
+
     /** What the server sends for each wallpaper id (docs/29 §6.3); an unknown id is a 404. */
     val wallpapers = mutableMapOf<String, ByteArray>()
 
@@ -520,6 +534,57 @@ fun appUpdater(
     installBlock: AppInstallBlock = AppInstallBlock(FakeDevicePolicyController(), NoOpLogger),
 ) = AppUpdater(installer, gateway, ledger, DeviceCommandReporter(ledger, gateway), scheduler, installBlock, NoOpLogger, scope, Dispatchers.Unconfined)
 
+/** Stands in for `PackageInstaller` with other apps: remembers what it was given; the test plays the system's answer. */
+class FakeAppPackageInstaller(
+    /** Package and version of the apps on the phone. */
+    val installed: MutableMap<String, Long> = mutableMapOf(),
+    override var freeBytes: Long = 1L shl 30,
+) : AppPackageInstaller {
+    override val downloadDirectory: File = Files.createTempDirectory("app-package-test").toFile().apply { deleteOnExit() }
+
+    /** Command id, package and the bytes of the file at the moment of the hand-over. */
+    val installs = mutableListOf<Triple<String, String, ByteArray>>()
+    val abandoned = mutableListOf<Int>()
+    var installFailure: Exception? = null
+
+    /** Runs when the installer is asked: a test answers from here. */
+    var onInstall: (commandId: String, packageName: String) -> Unit = { _, _ -> }
+
+    override fun installedVersionCode(packageName: String): Long? = installed[packageName]
+
+    override fun install(commandId: String, packageName: String, apk: File): Int {
+        installFailure?.let { throw it }
+        installs += Triple(commandId, packageName, apk.readBytes())
+        onInstall(commandId, packageName)
+        return SESSION_ID
+    }
+
+    override fun abandon(sessionId: Int) {
+        abandoned += sessionId
+    }
+
+    companion object {
+        const val SESSION_ID = 11
+    }
+}
+
+fun appInstaller(
+    gateway: DeviceManagementGateway = FakeDeviceManagementGateway(),
+    installer: AppPackageInstaller = FakeAppPackageInstaller(),
+    catalog: PhoneAppCatalog = FakePhoneAppCatalog(),
+    installBlock: AppInstallBlock = AppInstallBlock(FakeDevicePolicyController(), NoOpLogger),
+) = AppInstaller(installer, gateway, catalog, installBlock, NoOpLogger, Dispatchers.Unconfined)
+
+/** Stands in for the system's "add a Google account" screens: [accountName] is what the person added, or null. */
+class FakeGoogleAccountAdder(var accountName: String? = null) : GoogleAccountAdder {
+    var asked = 0
+
+    override suspend fun add(activity: Activity): String? {
+        asked++
+        return accountName
+    }
+}
+
 /** Stands in for the system's uninstaller: remembers what it was asked; the test plays the answer. */
 class FakeAppRemover(
     val states: MutableMap<String, AppRemovalState> = mutableMapOf(),
@@ -564,6 +629,14 @@ class FakeDeviceManagementRepository : DeviceManagementRepository {
     override val enrolled = MutableStateFlow(false)
     override val lastCheckInAt = MutableStateFlow<Instant?>(null)
     override val locationShared = MutableStateFlow(false)
+    override val setup = MutableStateFlow<PhoneSetup?>(null)
+    val googleAccountsAdded = mutableListOf<String>()
+
+    override suspend fun onGoogleAccountAdded(accountName: String) {
+        googleAccountsAdded += accountName
+        setup.value = setup.value?.copy(addedGoogleAccount = accountName)
+    }
+
     var enrollResult = EnrollResult.ENROLLED
     var checkInResult = CheckInResult.DONE
     val codes = mutableListOf<String>()

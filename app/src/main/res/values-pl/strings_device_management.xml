@@ -57,4 +57,14 @@
     <string name="mdm_provisioning_enrolled">Gotowe. Tym telefonem zarządza biuro.</string>
     <string name="mdm_provisioning_later">Biuro jeszcze nie odpowiedziało. Telefon sam spróbuje ponownie.</string>
     <string name="mdm_provisioning_by_hand">Konfiguracja zakończona. Poproś biuro o kod, aby połączyć telefon.</string>
+    <string name="mdm_setup_title">Konfiguracja telefonu</string>
+    <string name="mdm_setup_google">Konto Google</string>
+    <string name="mdm_setup_google_added">%1$s jest na tym telefonie.</string>
+    <string name="mdm_setup_google_expected">Dodaj konto %1$s do tego telefonu.</string>
+    <string name="mdm_setup_google_missing">Jeszcze nie dodano.</string>
+    <string name="mdm_setup_google_hint">Hasło wpisuje się na ekranie telefonu. DynamicONE go nie widzi i nie zapisuje.</string>
+    <string name="mdm_setup_google_add">Dodaj konto Google</string>
+    <string name="mdm_setup_app_installed">Zainstalowano. Otwórz raz, aby dokończyć konfigurację.</string>
+    <string name="mdm_setup_app_missing">Jeszcze nie ma jej na telefonie. Biuro ją wyśle.</string>
+    <string name="mdm_setup_app_open">Otwórz %1$s</string>
 </resources>

@@ -57,4 +57,14 @@
     <string name="mdm_provisioning_enrolled">Гатова. Гэтым тэлефонам кіруе офіс.</string>
     <string name="mdm_provisioning_later">Офіс яшчэ не адказаў. Тэлефон сам паўторыць спробу.</string>
     <string name="mdm_provisioning_by_hand">Наладжванне завершана. Папрасіце ў офісе код, каб падключыць тэлефон.</string>
+    <string name="mdm_setup_title">Наладка тэлефона</string>
+    <string name="mdm_setup_google">Уліковы запіс Google</string>
+    <string name="mdm_setup_google_added">%1$s ёсць на гэтым тэлефоне.</string>
+    <string name="mdm_setup_google_expected">Дадайце ўліковы запіс %1$s на гэты тэлефон.</string>
+    <string name="mdm_setup_google_missing">Яшчэ не дададзены.</string>
+    <string name="mdm_setup_google_hint">Пароль уводзіцца на экране самога тэлефона. DynamicONE яго не бачыць і не захоўвае.</string>
+    <string name="mdm_setup_google_add">Дадаць уліковы запіс Google</string>
+    <string name="mdm_setup_app_installed">Усталявана. Адкрыйце адзін раз, каб скончыць наладку.</string>
+    <string name="mdm_setup_app_missing">На тэлефоне пакуль няма. Офіс дашле яго.</string>
+    <string name="mdm_setup_app_open">Адкрыць %1$s</string>
 </resources>

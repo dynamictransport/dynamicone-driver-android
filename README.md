@@ -224,6 +224,11 @@ kodunu okutun. Telefon uygulamayı kendisi indirir, device owner olur ve kod yaz
 servisi açılır (Ayarlar → Erişilebilirlik → DynamicONE uzaktan yardım). Ayrıntı: docs/29 §12. APK `gradlew.bat assembleDebug` ile
 üretilmiş olmalı (Android Studio'nun Run düğmesiyle kurulan derleme test-only'dir, kurulum reddeder).
 
+**Kurulum sonrası hazırlık (0.12.0, öneri — backend henüz göndermiyor):** ofisin yüklediği diğer uygulamalar (WhatsApp vb.)
+`app.install` komutuyla sessizce kurulur, izinli listede olmayanlar `apps.removeUnlisted` ile kaldırılır. Google hesabının
+şifresi ve WhatsApp numara doğrulaması elle yapılır: Cihaz yönetimi ekranındaki *Telefon kurulumu* kartı adımı gösterir ve
+ekranı açar. Ayrıntı: docs/29 §13.
+
 Kabloyla, test telefonunu device owner yapmak (bir kez, USB hata ayıklama açıkken):
 
 1. Telefonda **hiç hesap olmamalı** (Ayarlar → Hesaplar: Google dahil hepsini kaldırın) ve başka device owner / iş profili

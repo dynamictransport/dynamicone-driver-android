@@ -2,9 +2,13 @@ package com.dynamictransport.dynamicone.feature.mdm
 
 import com.dynamictransport.dynamicone.R
 import com.dynamictransport.dynamicone.domain.model.CheckInResult
+import com.dynamictransport.dynamicone.core.mdm.CatalogApp
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
+import com.dynamictransport.dynamicone.domain.model.PhoneSetup
 import com.dynamictransport.dynamicone.testing.FakeDeviceManagementRepository
 import com.dynamictransport.dynamicone.testing.FakeDevicePolicyController
+import com.dynamictransport.dynamicone.testing.FakeGoogleAccountAdder
+import com.dynamictransport.dynamicone.testing.FakePhoneAppCatalog
 import com.dynamictransport.dynamicone.testing.FakeRemoteControlAccess
 import com.dynamictransport.dynamicone.testing.MainDispatcherRule
 import com.dynamictransport.dynamicone.testing.TEST_NOW
@@ -25,8 +29,10 @@ class DeviceManagementViewModelTest {
     private val repository = FakeDeviceManagementRepository()
     private val policy = FakeDevicePolicyController(isDeviceOwner = false)
     private val remoteControl = FakeRemoteControlAccess()
+    private val catalog = FakePhoneAppCatalog()
+    private val googleAccounts = FakeGoogleAccountAdder()
 
-    private fun viewModel() = DeviceManagementViewModel(repository, policy, remoteControl)
+    private fun viewModel() = DeviceManagementViewModel(repository, policy, remoteControl, catalog, googleAccounts)
 
     @Test
     fun `a phone that is not enrolled offers the code and enrols only with a complete one`() = runTest {
@@ -133,5 +139,57 @@ class DeviceManagementViewModelTest {
         repository.checkInResult = CheckInResult.OFFLINE
         viewModel.onCheckInNow()
         assertEquals(R.string.mdm_error_offline, viewModel.uiState.value.error)
+    }
+
+    @Test
+    fun `the set-up steps show what the office expects and which of the apps are on the phone`() = runTest {
+        repository.enrolled.value = true
+        repository.setup.value = PhoneSetup("dyna16.dynamic@example.com", null, listOf("com.whatsapp", "de.example.conroo"))
+        val viewModel = viewModel()
+        keepCollecting(viewModel.uiState)
+
+        val setup = viewModel.uiState.value.setup!!
+        assertEquals("dyna16.dynamic@example.com", setup.expectedGoogleAccount)
+        assertNull(setup.addedGoogleAccount)
+        assertEquals(
+            listOf(SetupAppUi("com.whatsapp", "WhatsApp", installed = true), SetupAppUi("de.example.conroo", "de.example.conroo", installed = false)),
+            setup.apps,
+        )
+
+        // The office's command installed it meanwhile: the screen sees it when it is looked at again.
+        catalog.apps = catalog.apps + CatalogApp("de.example.conroo", "Conroo", false)
+        viewModel.refresh()
+        assertEquals(SetupAppUi("de.example.conroo", "Conroo", installed = true), viewModel.uiState.value.setup!!.apps[1])
+    }
+
+    @Test
+    fun `a phone that is not enrolled or has no steps shows no set-up`() = runTest {
+        repository.setup.value = PhoneSetup("dyna16.dynamic@example.com", null, emptyList())
+        val viewModel = viewModel()
+        keepCollecting(viewModel.uiState)
+        assertNull(viewModel.uiState.value.setup)
+
+        repository.enrolled.value = true
+        assertTrue(viewModel.uiState.value.setup!!.hasGoogleStep)
+        repository.setup.value = null
+        assertNull(viewModel.uiState.value.setup)
+    }
+
+    @Test
+    fun `the added Google account is handed to the office once, and a closed screen adds nothing`() = runTest {
+        repository.enrolled.value = true
+        repository.setup.value = PhoneSetup("dyna16.dynamic@example.com", null, emptyList())
+        val viewModel = viewModel()
+        keepCollecting(viewModel.uiState)
+
+        // The person closed Google's screens without adding an account.
+        viewModel.onAddGoogleAccount { null }
+        assertTrue(repository.googleAccountsAdded.isEmpty())
+        assertNull(viewModel.uiState.value.setup!!.addedGoogleAccount)
+
+        viewModel.onAddGoogleAccount { "dyna16.dynamic@example.com" }
+        assertEquals(listOf("dyna16.dynamic@example.com"), repository.googleAccountsAdded)
+        assertEquals("dyna16.dynamic@example.com", viewModel.uiState.value.setup!!.addedGoogleAccount)
+        assertFalse(viewModel.uiState.value.busy)
     }
 }

@@ -56,4 +56,14 @@
     <string name="mdm_provisioning_enrolled">Hazırdır. Bu telefonu ofis idarə edir.</string>
     <string name="mdm_provisioning_later">Ofisdən hələ cavab yoxdur. Telefon özü yenidən cəhd edəcək.</string>
     <string name="mdm_provisioning_by_hand">Quraşdırma bitdi. Telefonu qoşmaq üçün ofisdən kod istəyin.</string>
+    <string name="mdm_setup_title">Telefonun quraşdırılması</string>
+    <string name="mdm_setup_google">Google hesabı</string>
+    <string name="mdm_setup_google_added">%1$s bu telefondadır.</string>
+    <string name="mdm_setup_google_expected">Bu telefona %1$s hesabını əlavə edin.</string>
+    <string name="mdm_setup_google_missing">Hələ əlavə edilməyib.</string>
+    <string name="mdm_setup_google_hint">Parol telefonun öz ekranında yazılır. DynamicONE parolu görmür və saxlamır.</string>
+    <string name="mdm_setup_google_add">Google hesabı əlavə et</string>
+    <string name="mdm_setup_app_installed">Quraşdırılıb. Quraşdırmanı bitirmək üçün bir dəfə açın.</string>
+    <string name="mdm_setup_app_missing">Hələ telefonda yoxdur. Ofis göndərəcək.</string>
+    <string name="mdm_setup_app_open">%1$s tətbiqini aç</string>
 </resources>

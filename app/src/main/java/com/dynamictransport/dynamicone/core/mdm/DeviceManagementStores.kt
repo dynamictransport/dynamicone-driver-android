@@ -12,6 +12,8 @@ import com.dynamictransport.dynamicone.core.security.CryptoBox
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandStatus
 import com.dynamictransport.dynamicone.domain.model.DeviceCredential
+import com.dynamictransport.dynamicone.domain.model.DeviceSetup
+import com.dynamictransport.dynamicone.domain.model.PhoneSetup
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -203,9 +205,38 @@ class DeviceManagementStateStore @Inject constructor(
         dataStore.edit { it[HIDDEN_PACKAGES] = packages.sorted().joinToString(PACKAGE_SEPARATOR) }
     }
 
+    /**
+     * The set-up steps of the last policy (docs/29 §13.3) with what was done on this phone; null when the office asks
+     * for none.
+     */
+    val setup: Flow<PhoneSetup?> = dataStore.data.map { prefs ->
+        val expected = prefs[SETUP_GOOGLE_ACCOUNT]
+        val apps = prefs[SETUP_APPS]?.split(PACKAGE_SEPARATOR)?.filter { it.isNotEmpty() }.orEmpty()
+        if (expected == null && apps.isEmpty()) null else PhoneSetup(expected, prefs[GOOGLE_ACCOUNT_ADDED], apps)
+    }.distinctUntilChanged()
+
+    suspend fun setSetup(setup: DeviceSetup?) {
+        dataStore.edit {
+            if (setup?.googleAccount == null) it.remove(SETUP_GOOGLE_ACCOUNT) else it[SETUP_GOOGLE_ACCOUNT] = setup.googleAccount
+            if (setup == null || setup.apps.isEmpty()) it.remove(SETUP_APPS) else it[SETUP_APPS] = setup.apps.joinToString(PACKAGE_SEPARATOR)
+        }
+    }
+
+    /**
+     * The Google account added with the app's set-up step (docs/29 §13.3). It describes the phone, not the enrolment,
+     * and outlives [clearEnrolment]. An account name, never a password; never logged.
+     */
+    suspend fun googleAccountAdded(): String? = dataStore.data.first()[GOOGLE_ACCOUNT_ADDED]
+
+    suspend fun setGoogleAccountAdded(accountName: String) {
+        dataStore.edit { it[GOOGLE_ACCOUNT_ADDED] = accountName }
+    }
+
     /** The device was retired: nothing of the old enrolment is kept. */
     suspend fun clearEnrolment() {
         dataStore.edit {
+            it.remove(SETUP_GOOGLE_ACCOUNT)
+            it.remove(SETUP_APPS)
             it.remove(LAST_CHECK_IN)
             it.remove(CHECK_IN_SECONDS)
             it.remove(POLICY_VERSION)
@@ -232,6 +263,9 @@ class DeviceManagementStateStore @Inject constructor(
         private val LAST_PUSH_TOKEN = stringPreferencesKey("last_push_token")
         private val WALLPAPER_ID = stringPreferencesKey("wallpaper_id_applied")
         private val HIDDEN_PACKAGES = stringPreferencesKey("hidden_packages")
+        private val SETUP_GOOGLE_ACCOUNT = stringPreferencesKey("setup_google_account")
+        private val SETUP_APPS = stringPreferencesKey("setup_apps")
+        private val GOOGLE_ACCOUNT_ADDED = stringPreferencesKey("google_account_added")
         private const val PACKAGE_SEPARATOR = "\n"
     }
 }

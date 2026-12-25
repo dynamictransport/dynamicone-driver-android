@@ -64,18 +64,7 @@ class AppUninstaller @Inject constructor(
             AppRemovalState.SYSTEM -> return DeviceCommandResult.failed(DETAIL_SYSTEM_APP)
             AppRemovalState.REMOVABLE -> Unit
         }
-        // An app that app control hid (docs/29 §8) is shown first: the system removes what is installed for the user.
-        // When the removal fails, the next check-in hides it again.
-        if (controller.isApplicationHidden(packageName)) controller.setApplicationHidden(packageName, false)
-        val answer = CompletableDeferred<AppInstallAnswer>()
-        pending[command.id] = answer
-        val answered = try {
-            remover.uninstall(command.id, packageName)
-            withTimeoutOrNull(UNINSTALL_TIMEOUT_MILLIS) { answer.await() }
-        } finally {
-            pending.remove(command.id)
-        }
-        logger.event("app_uninstall_answer", mapOf("answer" to (answered?.name ?: DeviceCommandExecutor.DETAIL_TIMEOUT)))
+        val answered = remove(command.id, packageName)
         return when (answered) {
             AppInstallAnswer.SUCCESS -> DeviceCommandResult.succeeded(DETAIL_UNINSTALLED)
             null -> uninstallFailed(DeviceCommandExecutor.DETAIL_TIMEOUT)
@@ -83,9 +72,65 @@ class AppUninstaller @Inject constructor(
         }
     }
 
-    /** The system answered; an answer nobody waits for (the process restarted, the wait timed out) is dropped. */
-    fun onAnswer(commandId: String, answer: AppInstallAnswer) {
-        pending[commandId]?.complete(answer)
+    /**
+     * `apps.removeUnlisted` (docs/29 §13.2): every app with a home-screen icon that did not come with the phone and
+     * is not on the office's list is removed, with its data. Never this app, the home screen or the dialer. The
+     * caller has checked the device owner role.
+     */
+    suspend fun removeUnlisted(command: DeviceCommand): DeviceCommandResult {
+        val keep = keepPackages(command) ?: return DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_INVALID_PAYLOAD)
+        val spared = keep + catalog.protectedPackages() + catalog.ownPackage
+        // Apps that app control hid are listed too: an app the office no longer wants is removed, not kept hidden.
+        val unlisted = catalog.launcherApps(emptySet())
+            .map { it.packageName }
+            .filter { it !in spared && remover.state(it) == AppRemovalState.REMOVABLE }
+            .distinct()
+            .sorted()
+        var removed = 0
+        val failed = mutableListOf<String>()
+        for (packageName in unlisted) {
+            // The token tells the answers of one command apart: the system answers per app.
+            if (remove("${command.id}:$packageName", packageName) == AppInstallAnswer.SUCCESS) removed++ else failed += packageName
+        }
+        val detail = DETAIL_REMOVED_PREFIX + removed
+        return if (failed.isEmpty()) {
+            DeviceCommandResult.succeeded(detail)
+        } else {
+            DeviceCommandResult.failed(detail + DETAIL_FAILED_SEPARATOR + failed.joinToString(","))
+        }
+    }
+
+    /** @return the system's answer, or null when it did not answer in time. */
+    private suspend fun remove(token: String, packageName: String): AppInstallAnswer? {
+        // An app that app control hid (docs/29 §8) is shown first: the system removes what is installed for the user.
+        // When the removal fails, the next check-in hides it again.
+        if (controller.isApplicationHidden(packageName)) controller.setApplicationHidden(packageName, false)
+        val answer = CompletableDeferred<AppInstallAnswer>()
+        pending[token] = answer
+        val answered = try {
+            remover.uninstall(token, packageName)
+            withTimeoutOrNull(UNINSTALL_TIMEOUT_MILLIS) { answer.await() }
+        } finally {
+            pending.remove(token)
+        }
+        logger.event("app_uninstall_answer", mapOf("answer" to (answered?.name ?: DeviceCommandExecutor.DETAIL_TIMEOUT)))
+        return answered
+    }
+
+    /** The office's list; null when it is missing, empty or holds something that cannot be a package name. */
+    private fun keepPackages(command: DeviceCommand): Set<String>? {
+        val names = command.payload["keepPackages"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: return null
+        if (names.isEmpty() || names.size > MAX_KEEP_PACKAGES) return null
+        if (names.any { it.length > MAX_PACKAGE_NAME_LENGTH || !PACKAGE_NAME.matches(it) }) return null
+        return names.toSet()
+    }
+
+    /**
+     * The system answered; an answer nobody waits for (the process restarted, the wait timed out) is dropped.
+     * [token] is what [AppRemover.uninstall] was given.
+     */
+    fun onAnswer(token: String, answer: AppInstallAnswer) {
+        pending[token]?.complete(answer)
     }
 
     /** The process ended while the system worked: the phone itself tells whether the app is gone. */
@@ -115,6 +160,11 @@ class AppUninstaller @Inject constructor(
         /** Followed by `aborted`, `blocked`, `conflict`, `failure` or `timeout`. */
         const val DETAIL_UNINSTALL_FAILED_PREFIX = "uninstall_failed:"
 
+        /** docs/29 §13.2: followed by the number of apps removed; a failed command adds `;failed:` and their packages. */
+        const val DETAIL_REMOVED_PREFIX = "removed:"
+        const val DETAIL_FAILED_SEPARATOR = ";failed:"
+
+        const val MAX_KEEP_PACKAGES = 200
         private const val MAX_PACKAGE_NAME_LENGTH = 255
         private val PACKAGE_NAME = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
     }

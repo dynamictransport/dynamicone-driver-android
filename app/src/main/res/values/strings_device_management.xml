@@ -57,4 +57,14 @@
     <string name="mdm_provisioning_enrolled">Done. The office manages this phone.</string>
     <string name="mdm_provisioning_later">No answer from the office yet. The phone keeps trying by itself.</string>
     <string name="mdm_provisioning_by_hand">Set-up is done. Ask the office for a code to connect this phone.</string>
+    <string name="mdm_setup_title">Phone set-up</string>
+    <string name="mdm_setup_google">Google account</string>
+    <string name="mdm_setup_google_added">%1$s is on this phone.</string>
+    <string name="mdm_setup_google_expected">Add %1$s to this phone.</string>
+    <string name="mdm_setup_google_missing">Not added yet.</string>
+    <string name="mdm_setup_google_hint">The password is typed on the phone\'s own screen. DynamicONE never sees or stores it.</string>
+    <string name="mdm_setup_google_add">Add Google account</string>
+    <string name="mdm_setup_app_installed">Installed. Open it once to finish its set-up.</string>
+    <string name="mdm_setup_app_missing">Not on the phone yet. The office sends it.</string>
+    <string name="mdm_setup_app_open">Open %1$s</string>
 </resources>

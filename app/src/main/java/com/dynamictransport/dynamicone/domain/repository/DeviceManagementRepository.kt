@@ -9,6 +9,7 @@ import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
 import com.dynamictransport.dynamicone.domain.model.DeviceStatus
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
 import com.dynamictransport.dynamicone.domain.model.PhoneApp
+import com.dynamictransport.dynamicone.domain.model.PhoneSetup
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 import java.time.Instant
@@ -24,6 +25,12 @@ interface DeviceManagementRepository {
 
     /** True while the office's policy tells this phone to send its position (docs/29 §6.4); the driver is told. */
     val locationShared: Flow<Boolean>
+
+    /** The set-up steps the office asks for on this phone (docs/29 §13.3); null when there are none. */
+    val setup: Flow<PhoneSetup?>
+
+    /** A Google account was added with the app's set-up step: the next check-in tells the office (docs/29 §13.3). */
+    suspend fun onGoogleAccountAdded(accountName: String)
 
     suspend fun isEnrolled(): Boolean
 
@@ -58,6 +65,9 @@ interface DeviceManagementGateway {
      * [maxBytes]. The caller owns the file, also when the call fails.
      */
     suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long)
+
+    /** docs/29 §13.1: the APK of another app from the office's list, streamed into [target] like an app release. */
+    suspend fun downloadAppPackage(packageId: String, target: File, maxBytes: Long)
 
     /** docs/29 §6.3: the wallpaper image [wallpaperId], streamed into [target] like an app release. */
     suspend fun downloadWallpaper(wallpaperId: String, target: File, maxBytes: Long)
