@@ -86,12 +86,49 @@ class OfficeAccountSessionsTest {
     }
 
     @Test
-    fun `the account that is already signed in is left alone`() = runBlocking {
+    fun `the account that is already signed in is left alone while its session works`() = runBlocking {
         h.signIn("driver-1")
         h.auth.restoreSession()
+        h.routes.on("GET", "/me") { jsonResponse(DriverApiJson.PROFILE) }
 
         assertEquals(AccountSignInOutcome.ALREADY_SIGNED_IN, sessions.signIn("cmd-7", "driver-1"))
 
+        assertEquals("refresh-1", h.tokenStore.tokens?.refreshToken)
+        assertTrue(h.server.drainRequests().none { it.route.endsWith("/mdm/account-session") })
+    }
+
+    @Test
+    fun `a session the server ended is replaced although the same account looks signed in`() = runBlocking {
+        h.signIn("driver-1")
+        h.auth.restoreSession()
+        h.commandDao.insert(h.storedCommand("cmd-1"))
+        // The driver was signed in on another vehicle's devices, or his password was reset: this phone has not noticed.
+        var ended = true
+        h.routes.on("GET", "/me") { if (ended) problemResponse(401, "invalid_token") else jsonResponse(DriverApiJson.PROFILE) }
+        h.routes.on("POST", "/auth/refresh") { problemResponse(401, "invalid_refresh_token") }
+        h.routes.on("POST", "/mdm/account-session") {
+            ended = false
+            jsonResponse(DriverApiJson.tokens(access = "access-office", refresh = "refresh-office"))
+        }
+
+        assertEquals(AccountSignInOutcome.SIGNED_IN, sessions.signIn("cmd-7", "driver-1"))
+
+        assertEquals(SessionState.LoggedIn("driver-1"), h.auth.sessionState.value)
+        assertEquals("refresh-office", h.tokenStore.tokens?.refreshToken)
+        // What the driver had not sent yet is still his.
+        assertEquals(listOf("cmd-1"), h.commandDao.all.map { it.commandId })
+        assertEquals(DeviceAccountReport(signedIn = true, userId = "driver-1", displayName = "Anna Nowak"), sessions.current())
+    }
+
+    @Test
+    fun `a server that cannot be asked leaves the session alone and the command unanswered`() = runBlocking {
+        h.signIn("driver-1")
+        h.auth.restoreSession()
+        h.routes.on("GET", "/me") { MockResponse().setResponseCode(503) }
+
+        assertEquals(AccountSignInOutcome.OFFLINE, sessions.signIn("cmd-7", "driver-1"))
+
+        assertEquals(SessionState.LoggedIn("driver-1"), h.auth.sessionState.value)
         assertEquals("refresh-1", h.tokenStore.tokens?.refreshToken)
         assertTrue(h.server.drainRequests().none { it.route.endsWith("/mdm/account-session") })
     }
