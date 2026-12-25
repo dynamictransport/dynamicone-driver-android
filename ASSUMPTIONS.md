@@ -764,7 +764,11 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
   dosyalı APK kurar. Play bu uygulamaları bölünmüş paket olarak dağıtıyorsa bu yol yetmez; hangisi olduğu
   doğrulanmadı, bu yüzden "kurulur" denmedi. Seçenekler: (a) uygulamaya bölünmüş paket kurulumu eklemek
   (parçalar ofisin elindeki bir telefondan alınır), (b) tek dosyalı APK'yı üreticiden istemek, (c) bu iki uygulama
-  için kurulum engelini kapatıp Play'den elle kurmak. Karar kullanıcıda.
+  için kurulum engelini kapatıp Play'den elle kurmak. Kullanıcı kararı (25.12.2026): "Conroo ve Passify'yi
+  Play'den elle kuralım" — (c). Sonuçları: bu ikisi için `app.install` kullanılmaz; kurulum engeli (§10) bu
+  ikisi kurulduktan sonra açılır, açıkken Play onları güncellemez; Play Store kurulum bitince gizlenir. Kurulum
+  kartında "henüz telefonda yok" metni artık "ofis gönderir" demiyor. Kartın bu iki uygulamayı da listelemesi
+  için sunucunun elle kurulan uygulamaları da `policy.setup.apps` içinde göndermesi gerekir (backend işinde).
 - **T11 — Telefonların Google hesabı (kullanıcı bilgisi, 25.12.2026):** her aracın bir Google Workspace hesabı var:
   `<araç kodu>_<plaka>@dynamictransport.pl`, küçük harf (ör. `dyna16_pz2c166@…`). Sunucu beklenen hesabı elle
   listeden değil, telefonun eşlendiği aracın kodu ve plakasından türetir; ofis cihaz sayfasında başka bir hesap

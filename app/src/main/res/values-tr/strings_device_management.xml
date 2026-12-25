@@ -65,6 +65,6 @@
     <string name="mdm_setup_google_hint">Şifre telefonun kendi ekranında yazılır. DynamicONE şifreyi görmez ve saklamaz.</string>
     <string name="mdm_setup_google_add">Google hesabı ekle</string>
     <string name="mdm_setup_app_installed">Kuruldu. Kurulumunu bitirmek için bir kez açın.</string>
-    <string name="mdm_setup_app_missing">Henüz telefonda yok. Ofis gönderir.</string>
+    <string name="mdm_setup_app_missing">Henüz telefonda yok.</string>
     <string name="mdm_setup_app_open">%1$s uygulamasını aç</string>
 </resources>

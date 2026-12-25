@@ -65,6 +65,6 @@
     <string name="mdm_setup_google_hint">The password is typed on the phone\'s own screen. DynamicONE never sees or stores it.</string>
     <string name="mdm_setup_google_add">Add Google account</string>
     <string name="mdm_setup_app_installed">Installed. Open it once to finish its set-up.</string>
-    <string name="mdm_setup_app_missing">Not on the phone yet. The office sends it.</string>
+    <string name="mdm_setup_app_missing">Not on the phone yet.</string>
     <string name="mdm_setup_app_open">Open %1$s</string>
 </resources>

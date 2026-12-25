@@ -64,6 +64,6 @@
     <string name="mdm_setup_google_hint">Parol telefonun öz ekranında yazılır. DynamicONE parolu görmür və saxlamır.</string>
     <string name="mdm_setup_google_add">Google hesabı əlavə et</string>
     <string name="mdm_setup_app_installed">Quraşdırılıb. Quraşdırmanı bitirmək üçün bir dəfə açın.</string>
-    <string name="mdm_setup_app_missing">Hələ telefonda yoxdur. Ofis göndərəcək.</string>
+    <string name="mdm_setup_app_missing">Hələ telefonda yoxdur.</string>
     <string name="mdm_setup_app_open">%1$s tətbiqini aç</string>
 </resources>

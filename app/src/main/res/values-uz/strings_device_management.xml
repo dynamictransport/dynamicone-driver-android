@@ -64,6 +64,6 @@
     <string name="mdm_setup_google_hint">Parol telefonning o‘z ekranida yoziladi. DynamicONE parolni ko‘rmaydi va saqlamaydi.</string>
     <string name="mdm_setup_google_add">Google hisobini qo‘shish</string>
     <string name="mdm_setup_app_installed">O‘rnatilgan. Sozlashni tugatish uchun bir marta oching.</string>
-    <string name="mdm_setup_app_missing">Hali telefonda yo‘q. Ofis yuboradi.</string>
+    <string name="mdm_setup_app_missing">Hali telefonda yo‘q.</string>
     <string name="mdm_setup_app_open">%1$s ilovasini ochish</string>
 </resources>

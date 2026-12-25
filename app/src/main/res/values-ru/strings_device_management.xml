@@ -65,6 +65,6 @@
     <string name="mdm_setup_google_hint">Пароль вводится на экране самого телефона. DynamicONE его не видит и не хранит.</string>
     <string name="mdm_setup_google_add">Добавить аккаунт Google</string>
     <string name="mdm_setup_app_installed">Установлено. Откройте один раз, чтобы закончить настройку.</string>
-    <string name="mdm_setup_app_missing">На телефоне пока нет. Офис отправит его.</string>
+    <string name="mdm_setup_app_missing">На телефоне пока нет.</string>
     <string name="mdm_setup_app_open">Открыть %1$s</string>
 </resources>

@@ -65,6 +65,6 @@
     <string name="mdm_setup_google_hint">Hasło wpisuje się na ekranie telefonu. DynamicONE go nie widzi i nie zapisuje.</string>
     <string name="mdm_setup_google_add">Dodaj konto Google</string>
     <string name="mdm_setup_app_installed">Zainstalowano. Otwórz raz, aby dokończyć konfigurację.</string>
-    <string name="mdm_setup_app_missing">Jeszcze nie ma jej na telefonie. Biuro ją wyśle.</string>
+    <string name="mdm_setup_app_missing">Jeszcze nie ma jej na telefonie.</string>
     <string name="mdm_setup_app_open">Otwórz %1$s</string>
 </resources>

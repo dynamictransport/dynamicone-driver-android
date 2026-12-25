@@ -65,6 +65,6 @@
     <string name="mdm_setup_google_hint">Сырсөз телефондун өз экранында жазылат. DynamicONE сырсөздү көрбөйт жана сактабайт.</string>
     <string name="mdm_setup_google_add">Google аккаунтун кошуу</string>
     <string name="mdm_setup_app_installed">Орнотулду. Жөндөөнү бүтүрүү үчүн бир жолу ачыңыз.</string>
-    <string name="mdm_setup_app_missing">Азырынча телефондо жок. Кеңсе жөнөтөт.</string>
+    <string name="mdm_setup_app_missing">Азырынча телефондо жок.</string>
     <string name="mdm_setup_app_open">%1$s колдонмосун ачуу</string>
 </resources>

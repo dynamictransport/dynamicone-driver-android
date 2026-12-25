@@ -65,6 +65,6 @@
     <string name="mdm_setup_google_hint">Парол дар экрани худи телефон навишта мешавад. DynamicONE паролро намебинад ва нигоҳ намедорад.</string>
     <string name="mdm_setup_google_add">Иловаи ҳисоби Google</string>
     <string name="mdm_setup_app_installed">Насб шуд. Барои анҷоми танзим як бор кушоед.</string>
-    <string name="mdm_setup_app_missing">Ҳанӯз дар телефон нест. Офис мефиристад.</string>
+    <string name="mdm_setup_app_missing">Ҳанӯз дар телефон нест.</string>
     <string name="mdm_setup_app_open">Кушодани %1$s</string>
 </resources>
