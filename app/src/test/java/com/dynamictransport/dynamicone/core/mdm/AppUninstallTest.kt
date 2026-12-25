@@ -14,6 +14,7 @@ import com.dynamictransport.dynamicone.testing.InMemoryPreferencesDataStore
 import com.dynamictransport.dynamicone.testing.ManagedDeviceHarness
 import com.dynamictransport.dynamicone.testing.MutableClock
 import com.dynamictransport.dynamicone.testing.NoOpLogger
+import com.dynamictransport.dynamicone.testing.appInstaller
 import com.dynamictransport.dynamicone.testing.appUninstaller
 import com.dynamictransport.dynamicone.testing.appUpdater
 import com.dynamictransport.dynamicone.testing.command
@@ -53,7 +54,7 @@ class AppUninstallTest {
         val managed = ManagedDeviceHarness(DeviceManagementStateStore(dataStore), policy, gateway, clock)
         val executor = DeviceCommandExecutor(
             ledger, DeviceCommandReporter(ledger, gateway), policy, FakeDeviceAlerts(), FakeRemoteSessionCommands(),
-            appUpdater(ledger, gateway, scheduler = scheduler), uninstaller, managed.settings, managed.checkIns, NoOpLogger,
+            appUpdater(ledger, gateway, scheduler = scheduler), uninstaller, appInstaller(), managed.settings, managed.checkIns, NoOpLogger,
         )
         return Phone(executor, uninstaller)
     }
@@ -241,6 +242,85 @@ class AppUninstallTest {
         assertEquals(DeviceCommandResult.succeeded("uninstalled"), result("c-1"))
         assertEquals(DeviceCommandResult.failed("interrupted"), result("c-2"))
         assertFalse(remover.uninstalls.any { it.first == "c-2" })
+    }
+
+    private fun removeUnlisted(id: String = "r-1", keep: String? = "com.whatsapp"): DeviceCommand =
+        command(id, DeviceCommandTypes.APPS_REMOVE_UNLISTED, listOfNotNull(keep?.let { "keepPackages" to it }).toMap())
+
+    /** A phone with two apps somebody installed (DKV, WhatsApp) and two that came with it (dialer, YouTube). */
+    private fun usedPhone(): Phone {
+        remover.states["de.dkv.app"] = AppRemovalState.REMOVABLE
+        return phone().apply { systemAnswers(AppInstallAnswer.SUCCESS) }
+    }
+
+    @Test
+    fun `every installed app that is not on the office's list is removed, and nothing that came with the phone`() = runTest {
+        val phone = usedPhone()
+
+        assertEquals(1, phone.executor.execute(listOf(removeUnlisted())))
+
+        assertEquals(listOf("de.dkv.app"), remover.uninstalls.map { it.second })
+        assertEquals(DeviceCommandResult.succeeded("removed:1"), result("r-1"))
+    }
+
+    @Test
+    fun `the app itself, the dialer and the home screen stay even when the list leaves them out`() = runTest {
+        // A dialer somebody installed is removable for the system, but the phone must stay reachable.
+        remover.states["com.google.android.dialer"] = AppRemovalState.REMOVABLE
+        val phone = usedPhone()
+
+        phone.executor.execute(listOf(removeUnlisted(keep = "de.dkv.app")))
+
+        assertEquals(listOf(WHATSAPP), remover.uninstalls.map { it.second })
+        assertEquals(DeviceCommandResult.succeeded("removed:1"), result("r-1"))
+    }
+
+    @Test
+    fun `a list that is missing, empty or malformed removes nothing - a mistake must not empty the phone`() = runTest {
+        val phone = usedPhone()
+
+        phone.executor.execute(listOf(removeUnlisted("r-1", keep = null), removeUnlisted("r-2", keep = " , "), removeUnlisted("r-3", keep = "com.whatsapp,not a package")))
+
+        listOf("r-1", "r-2", "r-3").forEach { assertEquals(DeviceCommandResult.failed("invalid_payload"), result(it)) }
+        assertTrue(remover.uninstalls.isEmpty())
+    }
+
+    @Test
+    fun `an app the system refuses to remove is named and the others are still removed`() = runTest {
+        remover.states["de.dkv.app"] = AppRemovalState.REMOVABLE
+        remover.states["com.example.game"] = AppRemovalState.REMOVABLE
+        catalog.apps = catalog.apps + CatalogApp("com.example.game", "Game", false)
+        val phone = phone()
+        remover.onUninstall = { token, packageName ->
+            phone.uninstaller.onAnswer(token, if (packageName == "com.example.game") AppInstallAnswer.BLOCKED else AppInstallAnswer.SUCCESS)
+        }
+
+        phone.executor.execute(listOf(removeUnlisted()))
+
+        assertEquals(listOf("com.example.game", "de.dkv.app"), remover.uninstalls.map { it.second })
+        assertEquals(DeviceCommandResult.failed("removed:1;failed:com.example.game"), result("r-1"))
+    }
+
+    @Test
+    fun `a phone with nothing to remove answers removed 0, and the command arriving twice removes once`() = runTest {
+        val phone = usedPhone()
+
+        phone.executor.execute(listOf(removeUnlisted(keep = "com.whatsapp, de.dkv.app")))
+        assertEquals(DeviceCommandResult.succeeded("removed:0"), result("r-1"))
+
+        phone.executor.execute(listOf(removeUnlisted("r-2")))
+        phone.executor.execute(listOf(removeUnlisted("r-2")))
+        assertEquals(1, remover.uninstalls.size)
+    }
+
+    @Test
+    fun `without device owner nothing is removed`() = runTest {
+        policy.isDeviceOwner = false
+
+        usedPhone().executor.execute(listOf(removeUnlisted()))
+
+        assertEquals(DeviceCommandResult.unsupported("not_device_owner"), result("r-1"))
+        assertTrue(remover.uninstalls.isEmpty())
     }
 
     private companion object {

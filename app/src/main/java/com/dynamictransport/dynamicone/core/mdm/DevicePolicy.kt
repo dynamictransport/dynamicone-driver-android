@@ -129,7 +129,8 @@ class AndroidDevicePolicyController @Inject constructor(
  * `blockAppInstall` (docs/29 §10): nothing can be installed on the phone, whatever the source. Android holds the
  * device owner to the restriction too, so it is lifted while the app installs its own update (§5.1) and put back
  * when the installer answered. A successful update replaces the process and this memory with it: the check-in the
- * new version sends puts the restriction back, like every check-in does.
+ * new version sends puts the restriction back, like every check-in does. The same holds while the app installs
+ * another app the office sent (`app.install`, §13.1): the restriction is back when the last installation ended.
  */
 @Singleton
 class AppInstallBlock @Inject constructor(
@@ -140,28 +141,30 @@ class AppInstallBlock @Inject constructor(
 
     /** What the last policy of this process asked for. */
     private var wanted = false
-    private var ownUpdateRunning = false
+
+    /** The installations of the app's own that run now: its update and the apps the office sent. */
+    private var ownInstalls = 0
 
     /** @return false when the phone refused. */
     fun apply(blocked: Boolean): Boolean = synchronized(lock) {
         wanted = blocked
-        set(blocked && !ownUpdateRunning)
+        set(blocked && ownInstalls == 0)
     }
 
-    /** Right before the app hands its own update to the installer; device owner only. */
+    /** Right before the app hands a package to the installer; device owner only. */
     fun beginOwnUpdate() {
         synchronized(lock) {
-            ownUpdateRunning = true
+            ownInstalls++
             set(false)
         }
     }
 
-    /** The installer answered, or the update ended without it. Nothing happens when no update was running. */
+    /** The installer answered, or the installation ended without it. Nothing happens when none was running. */
     fun endOwnUpdate() {
         synchronized(lock) {
-            if (!ownUpdateRunning) return
-            ownUpdateRunning = false
-            if (wanted) set(true)
+            if (ownInstalls == 0) return
+            ownInstalls--
+            if (wanted && ownInstalls == 0) set(true)
         }
     }
 
@@ -169,7 +172,7 @@ class AppInstallBlock @Inject constructor(
     fun forget() {
         synchronized(lock) {
             wanted = false
-            ownUpdateRunning = false
+            ownInstalls = 0
         }
     }
 

@@ -1,7 +1,9 @@
 package com.dynamictransport.dynamicone.feature.mdm
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.provider.Settings
 import androidx.annotation.StringRes
@@ -21,6 +23,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PhonelinkSetup
@@ -57,10 +61,13 @@ import com.dynamictransport.dynamicone.core.design.layout.readableWidth
 import com.dynamictransport.dynamicone.core.design.theme.Dimens
 import com.dynamictransport.dynamicone.core.design.theme.DriverTheme
 import com.dynamictransport.dynamicone.core.mdm.DevicePolicyController
+import com.dynamictransport.dynamicone.core.mdm.GoogleAccountAdder
+import com.dynamictransport.dynamicone.core.mdm.PhoneAppCatalog
 import com.dynamictransport.dynamicone.core.remote.RemoteControlAccess
 import com.dynamictransport.dynamicone.domain.model.CheckInResult
 import com.dynamictransport.dynamicone.domain.model.EnrollResult
 import com.dynamictransport.dynamicone.domain.model.EnrollmentCode
+import com.dynamictransport.dynamicone.domain.model.PhoneSetup
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementRepository
 import com.dynamictransport.dynamicone.feature.common.DriverFormats
 import com.dynamictransport.dynamicone.feature.common.PRIMARY_ACTION_TAG
@@ -76,6 +83,19 @@ import kotlinx.coroutines.flow.update
 import java.time.Instant
 import javax.inject.Inject
 
+/** An app of the set-up that a person opens once to finish it (docs/29 §13.3). */
+data class SetupAppUi(val packageName: String, val label: String, val installed: Boolean)
+
+/** The set-up steps that need a person (docs/29 §13.3). */
+data class PhoneSetupUi(
+    val expectedGoogleAccount: String?,
+    val addedGoogleAccount: String?,
+    val apps: List<SetupAppUi>,
+) {
+    /** The Google step is shown when the office expects an account or one was added here. */
+    val hasGoogleStep: Boolean get() = expectedGoogleAccount != null || addedGoogleAccount != null
+}
+
 data class DeviceManagementUiState(
     val enrolled: Boolean = false,
     val deviceOwner: Boolean = false,
@@ -83,6 +103,8 @@ data class DeviceManagementUiState(
     val lastCheckInAt: Instant? = null,
     /** The office's policy has the phone send its position (docs/29 §6.4): the driver is told. */
     val locationShared: Boolean = false,
+    /** Null: the office asks for no set-up steps, or the phone is not enrolled. */
+    val setup: PhoneSetupUi? = null,
     val code: String = "",
     val busy: Boolean = false,
     @param:StringRes val error: Int? = null,
@@ -97,20 +119,27 @@ class DeviceManagementViewModel @Inject constructor(
     private val repository: DeviceManagementRepository,
     private val policy: DevicePolicyController,
     private val remoteControl: RemoteControlAccess,
+    private val catalog: PhoneAppCatalog,
+    private val googleAccounts: GoogleAccountAdder,
 ) : ViewModel() {
 
     private data class Form(val code: String = "", @param:StringRes val error: Int? = null)
 
-    private data class Facts(val deviceOwner: Boolean = false, val accessibilityEnabled: Boolean = false)
+    private data class Facts(
+        val deviceOwner: Boolean = false,
+        val accessibilityEnabled: Boolean = false,
+        /** The apps with a home-screen icon on the phone, by package, with their names. */
+        val installedApps: Map<String, String> = emptyMap(),
+    )
 
     private val form = MutableStateFlow(Form())
     private val facts = MutableStateFlow(readFacts())
     private val singleFlight = SingleFlight()
 
-    private data class Office(val enrolled: Boolean, val lastCheckInAt: Instant?, val locationShared: Boolean)
+    private data class Office(val enrolled: Boolean, val lastCheckInAt: Instant?, val locationShared: Boolean, val setup: PhoneSetup?)
 
     val uiState: StateFlow<DeviceManagementUiState> = combine(
-        combine(repository.enrolled, repository.lastCheckInAt, repository.locationShared, ::Office),
+        combine(repository.enrolled, repository.lastCheckInAt, repository.locationShared, repository.setup, ::Office),
         form,
         facts,
         singleFlight.busy,
@@ -122,6 +151,13 @@ class DeviceManagementViewModel @Inject constructor(
             lastCheckInAt = office.lastCheckInAt,
             // Only a device owner sends its position, whatever the stored policy says.
             locationShared = office.enrolled && facts.deviceOwner && office.locationShared,
+            setup = office.setup?.takeIf { office.enrolled }?.let { setup ->
+                PhoneSetupUi(
+                    expectedGoogleAccount = setup.expectedGoogleAccount,
+                    addedGoogleAccount = setup.addedGoogleAccount,
+                    apps = setup.apps.map { SetupAppUi(it, facts.installedApps[it] ?: it, installed = it in facts.installedApps) },
+                )
+            },
             code = form.code,
             busy = busy,
             error = form.error,
@@ -171,12 +207,32 @@ class DeviceManagementViewModel @Inject constructor(
         return enabled
     }
 
+    /**
+     * The Google account step (docs/29 §13.3). [add] opens the system's screens with the adder it is given and returns
+     * the name of the added account; the password is typed there and never reaches the app.
+     */
+    fun onAddGoogleAccount(add: suspend (GoogleAccountAdder) -> String?) {
+        singleFlight.launch(viewModelScope) {
+            add(googleAccounts)?.let { repository.onGoogleAccountAdded(it) }
+            refresh()
+        }
+    }
+
     /** Back from the system settings: read what is switched on now. */
     fun refresh() {
         facts.value = readFacts()
     }
 
-    private fun readFacts() = Facts(deviceOwner = policy.isDeviceOwner, accessibilityEnabled = remoteControl.isEnabled)
+    private fun readFacts() = Facts(
+        deviceOwner = policy.isDeviceOwner,
+        accessibilityEnabled = remoteControl.isEnabled,
+        installedApps = try {
+            catalog.launcherApps(emptySet()).associate { it.packageName to it.label.trim().ifEmpty { it.packageName } }
+        } catch (_: RuntimeException) {
+            // A vendor's package manager that refuses: the steps are shown as not installed yet.
+            emptyMap()
+        },
+    )
 
     private companion object {
         const val MAX_CODE_INPUT = 12
@@ -198,7 +254,25 @@ fun DeviceManagementRoute(onBack: () -> Unit, viewModel: DeviceManagementViewMod
         onEnrol = viewModel::onEnrol,
         onCheckInNow = viewModel::onCheckInNow,
         onEnableAccessibility = { if (!viewModel.onEnableAccessibility()) openAccessibilitySettings(context) },
+        onAddGoogleAccount = { context.findActivity()?.let { activity -> viewModel.onAddGoogleAccount { it.add(activity) } } },
+        onOpenApp = { openApp(context, it) },
     )
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+/** docs/29 §13.3: the app's own first screen, where its set-up is finished by hand. */
+private fun openApp(context: Context, packageName: String) {
+    val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return
+    try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: ActivityNotFoundException) {
+        // Removed or hidden meanwhile: the row is right again after the next look.
+    }
 }
 
 private fun openAccessibilitySettings(context: Context) {
@@ -217,6 +291,8 @@ fun DeviceManagementScreen(
     onEnrol: () -> Unit,
     onCheckInNow: () -> Unit,
     onEnableAccessibility: () -> Unit,
+    onAddGoogleAccount: () -> Unit = {},
+    onOpenApp: (String) -> Unit = {},
 ) {
     val locale = currentLocale()
     Scaffold(
@@ -327,6 +403,7 @@ fun DeviceManagementScreen(
                     modifier = Modifier.testTag("mdm_check_in_now"),
                 )
             }
+            state.setup?.let { setup -> PhoneSetupCard(setup, busy = state.busy, onAddGoogleAccount = onAddGoogleAccount, onOpenApp = onOpenApp) }
             if (!state.accessibilityEnabled) {
                 SectionCard(modifier = Modifier.testTag("mdm_accessibility_card")) {
                     Text(stringResource(R.string.mdm_accessibility_title), style = MaterialTheme.typography.titleMedium)
@@ -339,6 +416,57 @@ fun DeviceManagementScreen(
                         modifier = Modifier.testTag("mdm_accessibility_open"),
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The steps of the phone's set-up that need a person (docs/29 §13.3). The apps come by themselves; the Google
+ * account's password and an app's own sign-in are typed by hand.
+ */
+@Composable
+private fun PhoneSetupCard(setup: PhoneSetupUi, busy: Boolean, onAddGoogleAccount: () -> Unit, onOpenApp: (String) -> Unit) {
+    SectionCard(modifier = Modifier.testTag("mdm_setup")) {
+        Text(stringResource(R.string.mdm_setup_title), style = MaterialTheme.typography.titleMedium)
+        if (setup.hasGoogleStep) {
+            val added = setup.addedGoogleAccount
+            StateRow(
+                label = stringResource(R.string.mdm_setup_google),
+                value = when {
+                    added != null -> stringResource(R.string.mdm_setup_google_added, added)
+                    setup.expectedGoogleAccount != null -> stringResource(R.string.mdm_setup_google_expected, setup.expectedGoogleAccount)
+                    else -> stringResource(R.string.mdm_setup_google_missing)
+                },
+                ok = added != null,
+                tag = "mdm_setup_google",
+            )
+            if (added == null) {
+                Text(stringResource(R.string.mdm_setup_google_hint), style = MaterialTheme.typography.bodyMedium, color = DriverTheme.colors.muted)
+                Spacer(Modifier.size(8.dp))
+                SecondaryActionButton(
+                    text = stringResource(R.string.mdm_setup_google_add),
+                    onClick = onAddGoogleAccount,
+                    icon = Icons.Filled.AccountCircle,
+                    enabled = !busy,
+                    modifier = Modifier.testTag("mdm_setup_google_add"),
+                )
+            }
+        }
+        setup.apps.forEach { app ->
+            StateRow(
+                label = app.label,
+                value = stringResource(if (app.installed) R.string.mdm_setup_app_installed else R.string.mdm_setup_app_missing),
+                ok = app.installed,
+                tag = "mdm_setup_app_${app.packageName}",
+            )
+            if (app.installed) {
+                SecondaryActionButton(
+                    text = stringResource(R.string.mdm_setup_app_open, app.label),
+                    onClick = { onOpenApp(app.packageName) },
+                    icon = Icons.AutoMirrored.Filled.OpenInNew,
+                    modifier = Modifier.testTag("mdm_setup_open_${app.packageName}"),
+                )
             }
         }
     }

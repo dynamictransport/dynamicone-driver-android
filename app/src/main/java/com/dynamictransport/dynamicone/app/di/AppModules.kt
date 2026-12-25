@@ -216,7 +216,13 @@ import com.dynamictransport.dynamicone.domain.repository.VehicleDocumentReposito
 import com.dynamictransport.dynamicone.domain.repository.VehiclePositionRepository
 import com.dynamictransport.dynamicone.domain.repository.ViewedFileCleaner
 import com.dynamictransport.dynamicone.domain.repository.WakeUpCallRepository
+import com.dynamictransport.dynamicone.core.mdm.AndroidAppPackageInstaller
 import com.dynamictransport.dynamicone.core.mdm.AndroidAppRemover
+import com.dynamictransport.dynamicone.core.mdm.AndroidGoogleAccountAdder
+import com.dynamictransport.dynamicone.core.mdm.AndroidPhoneContactBook
+import com.dynamictransport.dynamicone.core.mdm.PhoneContactBook
+import com.dynamictransport.dynamicone.core.mdm.AppPackageInstaller
+import com.dynamictransport.dynamicone.core.mdm.GoogleAccountAdder
 import com.dynamictransport.dynamicone.core.mdm.AndroidAppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceAlerts
 import com.dynamictransport.dynamicone.core.mdm.AndroidBeaconScanner
@@ -244,7 +250,9 @@ import com.dynamictransport.dynamicone.core.mdm.MobileDataUsage
 import com.dynamictransport.dynamicone.core.mdm.PhoneAppCatalog
 import com.dynamictransport.dynamicone.core.mdm.RemoteSessionCommands
 import com.dynamictransport.dynamicone.core.mdm.WorkManagerBeaconReportScheduler
+import com.dynamictransport.dynamicone.core.mdm.ProvisioningEnrollScheduler
 import com.dynamictransport.dynamicone.core.mdm.WorkManagerDeviceCheckInScheduler
+import com.dynamictransport.dynamicone.core.mdm.WorkManagerProvisioningEnrollScheduler
 import com.dynamictransport.dynamicone.core.network.MDM_PATH
 import com.dynamictransport.dynamicone.core.network.MdmApi
 import com.dynamictransport.dynamicone.core.network.MdmHttpClients
@@ -771,6 +779,15 @@ abstract class BindingsModule {
     abstract fun bindAppRemover(impl: AndroidAppRemover): AppRemover
 
     @Binds
+    abstract fun bindAppPackageInstaller(impl: AndroidAppPackageInstaller): AppPackageInstaller
+
+    @Binds
+    abstract fun bindGoogleAccountAdder(impl: AndroidGoogleAccountAdder): GoogleAccountAdder
+
+    @Binds
+    abstract fun bindPhoneContactBook(impl: AndroidPhoneContactBook): PhoneContactBook
+
+    @Binds
     abstract fun bindMobileDataUsage(impl: AndroidMobileDataUsage): MobileDataUsage
 
     @Binds
@@ -787,6 +804,9 @@ abstract class BindingsModule {
 
     @Binds
     abstract fun bindDeviceCheckInScheduler(impl: WorkManagerDeviceCheckInScheduler): DeviceCheckInScheduler
+
+    @Binds
+    abstract fun bindProvisioningEnrollScheduler(impl: WorkManagerProvisioningEnrollScheduler): ProvisioningEnrollScheduler
 
     @Binds
     abstract fun bindBeaconScanner(impl: AndroidBeaconScanner): BeaconScanner

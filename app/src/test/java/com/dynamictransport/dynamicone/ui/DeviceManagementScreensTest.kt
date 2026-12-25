@@ -24,6 +24,8 @@ import com.dynamictransport.dynamicone.feature.auth.LoginUiState
 import com.dynamictransport.dynamicone.feature.common.PRIMARY_ACTION_TAG
 import com.dynamictransport.dynamicone.feature.mdm.DeviceManagementScreen
 import com.dynamictransport.dynamicone.feature.mdm.DeviceManagementUiState
+import com.dynamictransport.dynamicone.feature.mdm.PhoneSetupUi
+import com.dynamictransport.dynamicone.feature.mdm.SetupAppUi
 import com.dynamictransport.dynamicone.feature.mdm.RemoteSessionConsentScreen
 import com.dynamictransport.dynamicone.testing.TEST_NOW
 import org.junit.Assert.assertEquals
@@ -52,6 +54,8 @@ class DeviceManagementScreensTest {
                     onEnrol = { events += "enrol" },
                     onCheckInNow = { events += "check-in" },
                     onEnableAccessibility = { events += "accessibility" },
+                    onAddGoogleAccount = { events += "google" },
+                    onOpenApp = { events += "open:$it" },
                 )
             }
         }
@@ -173,5 +177,54 @@ class DeviceManagementScreensTest {
         available = false
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("login_device_management").assertDoesNotExist()
+    }
+
+    @Test
+    fun theSetUpStepsNameTheAccountAndOfferOnlyWhatAPersonHasToDo() {
+        show(
+            DeviceManagementUiState(
+                enrolled = true,
+                deviceOwner = true,
+                accessibilityEnabled = true,
+                lastCheckInAt = TEST_NOW,
+                setup = PhoneSetupUi(
+                    expectedGoogleAccount = "dyna16.dynamic@example.com",
+                    addedGoogleAccount = null,
+                    apps = listOf(SetupAppUi("com.whatsapp", "WhatsApp", installed = true), SetupAppUi("de.example.conroo", "de.example.conroo", installed = false)),
+                ),
+            ),
+        )
+
+        composeRule.onNodeWithText("Add dyna16.dynamic@example.com to this phone.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("mdm_setup_google_add").performScrollTo().assertHeightIsAtLeast(56.dp).performClick()
+        composeRule.onNodeWithTag("mdm_setup_open_com.whatsapp").performScrollTo().performClick()
+        // An app that is not on the phone yet has nothing to open.
+        composeRule.onNodeWithTag("mdm_setup_app_de.example.conroo").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("mdm_setup_open_de.example.conroo").assertDoesNotExist()
+
+        assertEquals(listOf("google", "open:com.whatsapp"), events)
+    }
+
+    @Test
+    fun anAddedGoogleAccountIsShownAsDoneAndWithoutStepsThereIsNoSetUpCard() {
+        var state by mutableStateOf(
+            DeviceManagementUiState(
+                enrolled = true,
+                accessibilityEnabled = true,
+                setup = PhoneSetupUi("dyna16.dynamic@example.com", "dyna16.dynamic@example.com", emptyList()),
+            ),
+        )
+        composeRule.setContent {
+            DynamicOneTheme(darkTheme = false) {
+                DeviceManagementScreen(state = state, onBack = {}, onCodeChanged = {}, onEnrol = {}, onCheckInNow = {}, onEnableAccessibility = {})
+            }
+        }
+
+        composeRule.onNodeWithText("dyna16.dynamic@example.com is on this phone.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("mdm_setup_google_add").assertDoesNotExist()
+
+        state = state.copy(setup = null)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("mdm_setup").assertDoesNotExist()
     }
 }

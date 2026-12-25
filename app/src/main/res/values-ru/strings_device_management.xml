@@ -52,4 +52,19 @@
     <string name="remote_session_stop">Стоп</string>
     <string name="remote_control_service_label">DynamicONE удалённая помощь</string>
     <string name="remote_control_service_description">Позволяет офису нажимать, проводить по экрану и печатать на этом телефоне компании, когда вам помогают. Работает только во время показа экрана, на который вы согласились, и в остальное время ничего не читает.</string>
+    <string name="mdm_provisioning_title">Настройка телефона</string>
+    <string name="mdm_provisioning_working">Телефон подключается к офису. Подождите.</string>
+    <string name="mdm_provisioning_enrolled">Готово. Этим телефоном управляет офис.</string>
+    <string name="mdm_provisioning_later">Офис пока не ответил. Телефон сам повторит попытку.</string>
+    <string name="mdm_provisioning_by_hand">Настройка завершена. Попросите у офиса код, чтобы подключить телефон.</string>
+    <string name="mdm_setup_title">Настройка телефона</string>
+    <string name="mdm_setup_google">Аккаунт Google</string>
+    <string name="mdm_setup_google_added">%1$s есть на этом телефоне.</string>
+    <string name="mdm_setup_google_expected">Добавьте аккаунт %1$s на этот телефон.</string>
+    <string name="mdm_setup_google_missing">Ещё не добавлен.</string>
+    <string name="mdm_setup_google_hint">Пароль вводится на экране самого телефона. DynamicONE его не видит и не хранит.</string>
+    <string name="mdm_setup_google_add">Добавить аккаунт Google</string>
+    <string name="mdm_setup_app_installed">Установлено. Откройте один раз, чтобы закончить настройку.</string>
+    <string name="mdm_setup_app_missing">На телефоне пока нет.</string>
+    <string name="mdm_setup_app_open">Открыть %1$s</string>
 </resources>

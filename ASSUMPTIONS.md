@@ -719,3 +719,65 @@ Kullanıcı isteği: cihaz yönetiminden, telefondaki istenen bir uygulama silin
   silinen veri geri gelmez.
 - **U4 — Doğrulama:** Yalnızca JVM testleri (`AppUninstallTest`): çift komut, cihaz sahibi değil, bozuk yük, korunan
   ve sistem uygulaması, gizli uygulama, sistemin hata yanıtları, zaman aşımı, yeniden başlatma. Cihazda denenmedi.
+
+## Telefon kurulumunun otomatikleştirilmesi (25.12.2026)
+
+Kullanıcı isteği: telefon kurulumunda Gmail hesabı ekleme, WhatsApp, Conroo ve Passify kurulumu, diğer
+uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backend'de hiçbiri yok).
+
+- **T1 — Neyin otomatik olduğu:** Uygulama kurulumu (`app.install`) ve liste dışı uygulamaların kaldırılması
+  (`apps.removeUnlisted`) elle dokunmadan yapılır. Google hesabı ve WhatsApp numara doğrulaması otomatik
+  OLAMAZ: Android hiçbir uygulamaya (cihaz sahibi dahil) şifreyle hesap ekletmez; şifreyi sunucuda/uygulamada
+  taşımak `CLAUDE.md` §8'e aykırıdır; SMS kodu WhatsApp'ın kendi ekranında girilir. Bunlar için uygulama adımı
+  gösterir, ekranı açar ve sonucu ofise bildirir.
+- **T2 — Uygulama adı koda gömülmedi:** Paket adları ve listeler ofisten gelir. Conroo ve Passify'nin paket
+  adları ve APK dosyalarının nereden alınacağı bilinmiyor; uydurulmadı, teslim raporunda kullanıcıya soruldu.
+- **T3 — APK kaynağı (varsayım):** Managed Google Play kullanılmıyor (kendi cihaz sahibi uygulamamız, EMM kaydı
+  yok). Öneri: ofisin APK yüklediği "diğer uygulamalar" listesi. Yalnızca tek dosyalı APK kurulabilir; yalnızca
+  Google Play'de bölünmüş paket olarak yayınlanan uygulama için dosyayı üreticisinden istemek gerekir. APK'yı
+  dağıtma hakkı ofisin sorumluluğundadır.
+- **T4 — Kaldırma bir komuttur, politika değil (varsayım):** Liste dışını silmek veri kaybettirir; her
+  check-in'de kendiliğinden çalışan bir politika, ofisteki tek bir liste hatasıyla bütün telefonlarda WhatsApp
+  verisini silebilirdi. Bu yüzden tek seferlik komut; liste boş ya da bozuksa hiçbir şey silinmez. DynamicONE,
+  ana ekran, telefon uygulaması ve fabrikadan gelenler silinmez (fabrikadan gelenler docs/29 §8 ile gizlenir).
+- **T5 — Google hesabı bildirimi:** Yalnızca uygulamadaki "Google hesabı ekle" düğmesiyle eklenen hesabın adı
+  bilinir ve ofise gider. Ayarlardan eklenen ya da sonradan silinen hesabı uygulama göremez (bunun için rehber
+  izni gerekirdi; istenmedi, eklenmedi). Hesap adı loglara yazılmaz.
+- **T6 — Kurulum engeli:** `app.install` sırasında `blockAppInstall` (docs/29 §10) kendi güncellememizde olduğu
+  gibi geçici kaldırılır, kurulum bitince geri konur; aynı anda iki kurulum varsa sonuncusu bitince.
+- **T7 — Bölüm numarası:** docs/29'da QR kurulum §12 oldu; §10 (kurulum engeli) ve §11 (kaldırma) backend'in ve
+  PR #8'in kullandığı numaralarda kaldı.
+- **T8 — Doğrulama:** Yalnızca JVM testleri. Cihazda hiçbiri denenmedi (sunucu henüz göndermiyor); denenecekler
+  docs/29 §13.7'de. Sürüm 0.12.0 (29); cihazlara yayınlanmadı.
+- **T9 — Telefonda kalacak uygulamalar (kullanıcı kararı, 25.12.2026):** "telefonda aktif görünecek olanlar whatsapp
+  conroo, passify, dynamicone, kamera, aramalar, map, mesajlar, kişiler, fotoğraflar yeterli". Paket adları
+  üreticiye göre değiştiği için (kamera, telefon, mesajlar, kişiler, fotoğraflar) listeye elle paket adı yazılmadı:
+  ofis, her telefonun bildirdiği uygulama listesinden bu on uygulamayı "görünür" işaretler; `apps.removeUnlisted`
+  bu listeyi korur. Varsayım: kullanıcının saymadığı ama telefonun çalışması için gereken uygulamalar (ana ekran,
+  Ayarlar, klavye, Sistem arayüzü, Play Hizmetleri) zaten silinemeyen sistem uygulamalarıdır; uygulama bunları
+  "korumalı" sayar ya da yalnızca gizlenebilir. Kullanıcı kararı (25.12.2026): "Ayarlar uygulaması gizlensin".
+  Kod değişikliği gerekmedi: Ayarlar korumalı listede değil, ofis onu görünür işaretlemezse uygulama denetimi
+  gizler. Sıra önemli: Wi-Fi, Google hesabı ve ekran kilidi Ayarlar ekranlarını kullanır; bunlar bittikten sonra
+  gizlenmeli, sonradan gerekirse ofis geçici olarak açar. Android'in Ayarlar'ı gizlemeyi her üreticide kabul
+  ettiği ve hızlı ayarlar panelinin nasıl davrandığı cihazda doğrulanmadı.
+- **T10 — Conroo ve Passify yalnız Google Play'de (kullanıcı bilgisi, 25.12.2026):** `app.install` yalnızca tek
+  dosyalı APK kurar. Play bu uygulamaları bölünmüş paket olarak dağıtıyorsa bu yol yetmez; hangisi olduğu
+  doğrulanmadı, bu yüzden "kurulur" denmedi. Seçenekler: (a) uygulamaya bölünmüş paket kurulumu eklemek
+  (parçalar ofisin elindeki bir telefondan alınır), (b) tek dosyalı APK'yı üreticiden istemek, (c) bu iki uygulama
+  için kurulum engelini kapatıp Play'den elle kurmak. Kullanıcı kararı (25.12.2026): "Conroo ve Passify'yi
+  Play'den elle kuralım" — (c). Sonuçları: bu ikisi için `app.install` kullanılmaz; kurulum engeli (§10) bu
+  ikisi kurulduktan sonra açılır, açıkken Play onları güncellemez; Play Store kurulum bitince gizlenir. Kurulum
+  kartında "henüz telefonda yok" metni artık "ofis gönderir" demiyor. Kartın bu iki uygulamayı da listelemesi
+  için sunucunun elle kurulan uygulamaları da `policy.setup.apps` içinde göndermesi gerekir (backend işinde).
+- **T11 — Telefonların Google hesabı (kullanıcı bilgisi, 25.12.2026):** her aracın bir Google Workspace hesabı var:
+  `<araç kodu>_<plaka>@dynamictransport.pl`, küçük harf (ör. `dyna16_pz2c166@…`). Sunucu beklenen hesabı elle
+  listeden değil, telefonun eşlendiği aracın kodu ve plakasından türetir; ofis cihaz sayfasında başka bir hesap
+  yazarsa o geçerli olur. Araçsız telefonda hesap beklenmez. Şifre hiçbir yerde saklanmaz ve istenmez; hesabı
+  telefonda bir kişi ekler. Bilinen kısıt: bu hesaplar eklenirken telefonda ekran kilidi ister (24.12.2026,
+  DYNA16); kilidi de ekleyen kişi kurar, uygulama kurmaz.
+- **T12 — Varsayılan kişiler (kullanıcı isteği, 25.12.2026):** "default olarak bazı telefon numaralarını
+  kaydedebilirsek süper olur". Numaralar koda gömülmedi ve uydurulmadı: liste ofis sayfasından yönetilecek
+  (`policy.contacts`, docs/29 §13.6, sunucu tarafı öneri). Uygulama yalnız kendi yazdığı kişilere dokunur; şoförün
+  kişilerini okumaz. Kişiler hesaba değil telefonun kendi rehberine yazılır (Google hesabı eklenmeden de dursun,
+  hesaba yüklenmesin diye). Kullanıcı onayladı (25.12.2026): "Kişileri ofis sayfasından biz gireriz". Tek liste tüm telefon ve tabletler için; araca özel liste istenmedi. Sürüm 0.13.0 (30).
+  Cihazda denenmedi.

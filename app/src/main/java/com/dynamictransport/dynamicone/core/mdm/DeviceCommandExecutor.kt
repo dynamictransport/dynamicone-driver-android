@@ -74,6 +74,7 @@ class DeviceCommandExecutor @Inject constructor(
     private val remoteSessions: RemoteSessionCommands,
     private val appUpdates: AppUpdater,
     private val appUninstalls: AppUninstaller,
+    private val appInstalls: AppInstaller,
     private val managed: ManagedDeviceSettings,
     private val checkIns: DeviceCheckInSender,
     private val logger: AppLogger,
@@ -145,6 +146,8 @@ class DeviceCommandExecutor @Inject constructor(
             DeviceCommandTypes.REMOTE_SESSION_END -> Outcome.Done(remoteSessionEnd(command))
             DeviceCommandTypes.APP_UPDATE -> appUpdate(command)
             DeviceCommandTypes.APP_UNINSTALL -> Outcome.Done(appUninstall(command))
+            DeviceCommandTypes.APP_INSTALL -> Outcome.Done(appInstall(command))
+            DeviceCommandTypes.APPS_REMOVE_UNLISTED -> Outcome.Done(removeUnlistedApps(command))
             DeviceCommandTypes.LOCATE -> Outcome.Done(locate())
             DeviceCommandTypes.ACCOUNT_SIGN_IN -> Outcome.Done(accountSignIn(command))
             DeviceCommandTypes.ACCOUNT_SIGN_OUT -> Outcome.Done(accountSignOut())
@@ -241,6 +244,18 @@ class DeviceCommandExecutor @Inject constructor(
         return appUninstalls.uninstall(command)
     }
 
+    /** docs/29 §13.1: the device owner role first, then the payload, the download and the installer's answer. */
+    private suspend fun appInstall(command: DeviceCommand): DeviceCommandResult {
+        if (!policy.isDeviceOwner) return DeviceCommandResult.unsupported(DETAIL_NOT_DEVICE_OWNER)
+        return appInstalls.install(command)
+    }
+
+    /** docs/29 §13.2: the device owner role first, then the office's list and one removal after the other. */
+    private suspend fun removeUnlistedApps(command: DeviceCommand): DeviceCommandResult {
+        if (!policy.isDeviceOwner) return DeviceCommandResult.unsupported(DETAIL_NOT_DEVICE_OWNER)
+        return appUninstalls.removeUnlisted(command)
+    }
+
     /**
      * docs/29 §6.4: a new fix, a check-in that carries it, then the result: the office reads the position as soon
      * as it sees `succeeded`.
@@ -287,12 +302,18 @@ class DeviceCommandExecutor @Inject constructor(
         }
         DeviceCommandTypes.APP_UPDATE -> appUpdates.afterRestart(command)
         DeviceCommandTypes.APP_UNINSTALL -> appUninstalls.afterRestart(command)
+        DeviceCommandTypes.APP_INSTALL -> appInstalls.afterRestart(command)
         else -> DeviceCommandResult.failed(DETAIL_INTERRUPTED)
     }
 
     companion object {
-        /** Commands that do not fit a push's seconds: a download, or waiting for the system to remove an app. */
-        val LONG_RUNNING = setOf(DeviceCommandTypes.APP_UPDATE, DeviceCommandTypes.APP_UNINSTALL)
+        /** Commands that do not fit a push's seconds: a download, or waiting for the system to install or remove an app. */
+        val LONG_RUNNING = setOf(
+            DeviceCommandTypes.APP_UPDATE,
+            DeviceCommandTypes.APP_UNINSTALL,
+            DeviceCommandTypes.APP_INSTALL,
+            DeviceCommandTypes.APPS_REMOVE_UNLISTED,
+        )
 
         const val DEFAULT_RING_SECONDS = 60
         const val MIN_RING_SECONDS = 5

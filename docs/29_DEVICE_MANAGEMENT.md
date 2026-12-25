@@ -140,6 +140,9 @@ A command is returned until its result is posted or it expires. Execute each `id
 
 Answer `unsupported` for an unknown type or when the device-owner requirement is not met.
 
+Later sections add commands: `app.update` (§5.1), `locate` (§6.4), `app.uninstall` (§11.1), `app.install` (§13.1)
+and `apps.removeUnlisted` (§13.2).
+
 ### 3.5 Policy
 
 Applied only when the app is device owner, through `addUserRestriction` /
@@ -367,7 +370,7 @@ is null when tracking is off or no position is known.
 
 ## 7. Not in this phase
 
-QR provisioning of a factory-reset phone, a location track, kiosk mode, password reset. The test phone is made device owner with
+A location track, kiosk mode, password reset. QR set-up is §12. Over a cable the test phone is made device owner with
 `adb shell dpm set-device-owner com.dynamictransport.dynamicone/.core.mdm.DeviceOwnerReceiver`.
 
 ## 8. App control (agreed 2026-12-08, app 0.5.0)
@@ -580,3 +583,258 @@ so the server asks for the list (`reportApps`) and the app disappears from the d
 JVM tests only. To check on a managed phone once the server sends the command: an installed app
 and an app hidden by §8 are both removed without a prompt; a preinstalled app answers
 `system_app`.
+
+## 12. QR set-up of a factory-reset phone (agreed 2026-12-24, app 0.11.0)
+
+A reset phone is prepared without a cable and without adb. On the first screen of Android's set-up six taps
+open a QR reader; the office shows the code on DynamicONE's QR set-up page (server:
+`docs/91_DeviceManagement.md`, "QR set-up of a factory-reset phone"). Android joins the Wi-Fi from the code,
+downloads this app, checks the file's SHA-256, installs it and makes it device owner.
+
+### 12.1 What the app does
+
+`core/mdm/ProvisioningActivity` is opened by the system only (`BIND_DEVICE_ADMIN`), twice:
+
+1. `android.app.action.GET_PROVISIONING_MODE` → `RESULT_OK` with `EXTRA_PROVISIONING_MODE =
+   PROVISIONING_MODE_FULLY_MANAGED_DEVICE`; the admin extras bundle is handed on unchanged.
+2. `android.app.action.ADMIN_POLICY_COMPLIANCE` → the app is device owner now. It reads `enrollmentCode` from
+   `EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE`, stores it and enrols with it (§3.1, the same call as a typed
+   code). It shows one screen, "Setting up this phone", tries for at most 45 seconds and ends with `RESULT_OK`.
+
+Both actions must be in the manifest: Android 12+ refuses a device owner app without them and wipes the phone.
+Every path answers `RESULT_OK`, also when the enrolment failed: anything else makes Android reset the phone
+again. `ACTION_PROFILE_PROVISIONING_COMPLETE` is not sent in this flow and is not used.
+
+### 12.2 When the enrolment does not get through
+
+The code stays in the device management file (`PendingEnrollmentStore`). `ProvisioningEnrollWorker` tries
+again when there is a network (30 seconds linear back-off), and so does every start of the app. The code is
+dropped when the server refuses it (`404`/`400`) or when it is older than 60 minutes; the phone is then
+enrolled with a typed code as before. A phone that is enrolled already only forgets the code.
+
+### 12.3 The QR code (written by the server)
+
+| key (`android.app.extra.` …) | value |
+|---|---|
+| `PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME` | `com.dynamictransport.dynamicone/com.dynamictransport.dynamicone.core.mdm.DeviceOwnerReceiver`; the class must not move |
+| `PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION` | the APK on the DynamicONE server, no credential |
+| `PROVISIONING_DEVICE_ADMIN_PACKAGE_CHECKSUM` | SHA-256 of the APK file, URL-safe base64 |
+| `PROVISIONING_LEAVE_ALL_SYSTEM_APPS_ENABLED` | `true` |
+| `PROVISIONING_WIFI_SSID` / `_WIFI_PASSWORD` / `_WIFI_SECURITY_TYPE` | optional |
+| `PROVISIONING_ADMIN_EXTRAS_BUNDLE` | `{ "enrollmentCode": "K7Q2-M9XD" }` (`ProvisioningExtras.ENROLLMENT_CODE`) |
+
+The APK must be built with `gradlew assembleDebug` (or a signed release): a build installed from Android
+Studio's Run button is test-only and the set-up refuses it. The signing key decides which later updates the
+phone accepts (§5.3), as with a cable install.
+
+### 12.4 What stays manual
+
+The accessibility service of §4.2. A device owner cannot switch it on for itself: `setSecureSetting` accepts
+`DEFAULT_INPUT_METHOD`, `SKIP_FIRST_USE_HINTS`, `INSTALL_NON_MARKET_APPS` and `LOCATION_MODE` only,
+`setPermissionGrantState` grants runtime permissions only, and `WRITE_SECURE_SETTINGS` is given by adb alone.
+After a QR set-up it is turned on once by hand: Settings > Accessibility > DynamicONE remote help. The app's
+device management screen has the button that opens that settings page. Everything else of the cable set-up
+(device owner, the owner's own runtime permissions, enrolment) needs no hands.
+
+## 13. Phone set-up after enrolment (2026-12-25, app 0.12.0; backend built in DynamicONE PR #1172, `docs/91_DeviceManagement.md` "Phone set-up")
+
+After a phone is taken into management (§3.1, §12) somebody still prepared it by hand: a Google account,
+WhatsApp, Conroo and Passify, and removing what does not belong on it. This section is what of that the phone
+does by itself, and what a person still does:
+
+| step | who does it | how |
+|---|---|---|
+| installing WhatsApp, Conroo, Passify, … | the phone, no hands | `app.install` (§13.1), one command per app |
+| removing apps that do not belong on the phone | the phone, no hands | `apps.removeUnlisted` (§13.2); apps that came with the phone are hidden by §8 |
+| Google account | a person types the password; the app opens the screen, names the account and tells the office | §13.3 |
+| WhatsApp number, sign-in to Conroo / Passify | a person; the app shows the step and opens the app | §13.3 |
+
+**What Android does not allow, for any app, device owner included:** adding a Google account with its password
+without a person (there is no API for it, and a password must not travel through the server or the app:
+`CLAUDE.md` §8), and confirming a WhatsApp number (the SMS code is typed in WhatsApp itself).
+
+Nothing in this section names an app: packages and lists come from the office.
+
+### 13.1 Command `app.install` (needs device owner)
+
+Another app's APK, uploaded by the office, is installed without a prompt. Managed Google Play is not used: the
+app is a device owner of its own, without an EMM registration.
+
+Payload:
+
+```json
+{
+  "packageId": "3d5e7a90-1b2c-4d3e-8f40-51a6b7c8d9e0",
+  "packageName": "com.whatsapp",
+  "versionCode": 250,
+  "versionName": "2.26.50.7",
+  "sizeBytes": 98214400,
+  "sha256": "64 hex digits"
+}
+```
+
+Device action, in this order:
+
+1. Not device owner → `unsupported` / `not_device_owner`.
+2. A missing or malformed field (`packageId` not a uuid, `packageName` not a dotted Java package name,
+   `versionCode` or `sizeBytes` not positive, `sha256` not 64 hex digits) → `failed` / `invalid_payload`.
+   `versionName` is for people; the phone does not read it.
+3. `packageName` is the app itself → `failed` / `protected`. Its own update is `app.update` (§5.1).
+4. The package is on the phone in `versionCode` or newer → `succeeded` / `already_installed`. Nothing is
+   downloaded.
+5. Less free space than twice `sizeBytes` plus 50 MB → `failed` / `no_space`.
+6. `GET mdm/app-packages/{packageId}/download` (§13.4) into the app's cache → on any failure `failed` /
+   `download_failed`.
+7. The file is not `sizeBytes` long or its SHA-256 is not `sha256` → `failed` / `checksum_mismatch`.
+8. The install block of §10 is lifted, the file goes to `PackageInstaller` as a full install of `packageName`
+   (the installer refuses a file of another package), and the command waits for the answer, 5 minutes at most:
+   - success → `succeeded` / `installed`;
+   - failure → `failed` / `install_failed:{reason}` with the reasons of §5.1 (`aborted`, `blocked`, `conflict`,
+     `incompatible`, `invalid`, `storage`, `failure`); a prompt for the driver counts as `blocked` and its
+     session is dropped;
+   - no answer → `failed` / `install_failed:timeout`, the session is dropped.
+   The install block is back when the installation ended, whatever its outcome. The downloaded file is deleted.
+
+Like `app.update`, the command does not run inside the check-in a push started (§3.6). A process that ended
+during the wait answers at the next check-in from what the phone shows: the package is there in `versionCode`
+or newer → `succeeded` / `installed`, otherwise `failed` / `interrupted`. Nothing is installed twice; the
+office sends a new command to try again.
+
+Limits the office has to know:
+
+- One APK file per app. An app that its maker ships only as split packages (`.apks`, `.xapk`, an "app bundle"
+  export) cannot be installed this way.
+- An update of such an app is a new upload and a new command: with §10 on, Google Play updates nothing.
+- An installed app that is not in the list of §8 (`visiblePackages`) is hidden by the next check-in: add it to
+  the visible apps first.
+- The office must have the right to hand the APK out. WhatsApp offers its APK on its own website; for an app
+  that is published in Google Play only, its maker has to be asked for the file.
+
+### 13.2 Command `apps.removeUnlisted` (needs device owner)
+
+Every app with a home-screen icon that did not come with the phone and is not on the office's list is removed,
+with its data.
+
+Payload (a flat text, like every payload of §3.4):
+
+```json
+{ "keepPackages": "com.whatsapp,de.example.conroo,com.tomtom.gplay.navapp.gofleet" }
+```
+
+Device action:
+
+1. Not device owner → `unsupported` / `not_device_owner`.
+2. `keepPackages` missing, empty, longer than 200 names or holding something that is not a package name →
+   `failed` / `invalid_payload`. A mistake in the list never empties a phone.
+3. Among the apps of the list of §8.2, every one that is removable (§11.1 step 5: not `FLAG_SYSTEM`), not in
+   `keepPackages` and not protected (§8.3: the app itself, home screen, dialer, system UI) is removed as in
+   §11.1 step 6, one after the other, each waiting 60 seconds at most.
+4. All removed → `succeeded` / `removed:{n}` (`removed:0` when there was nothing to remove). Otherwise `failed` /
+   `removed:{n};failed:{package},{package}` — the apps that are still there.
+
+It runs like `app.uninstall` (not inside a push's check-in). A process that ended meanwhile answers `failed` /
+`interrupted`; sending the command again is harmless, it removes what is still there.
+
+Apps that came with the phone cannot be removed by anybody. They are hidden with §8: the set-up of a phone is
+`appControl.visiblePackages` (hide) plus this command (remove) with the same list.
+
+### 13.3 The steps a person does: `policy.setup`
+
+New policy field (check-in response, `policy`), `null` or missing = no steps:
+
+```json
+"setup": {
+  "googleAccount": "dyna16_pz2c166@dynamictransport.pl",
+  "apps": ["com.whatsapp", "de.example.conroo"]
+}
+```
+
+| field | meaning |
+|---|---|
+| `googleAccount` | the account the office expects on this phone, `null` for none. A name only, never a password. |
+| `apps` | packages a person opens once to finish them (a number to confirm, a sign-in); at most 20 |
+
+The app keeps the field of the last policy and shows a card "Phone set-up" on its device management screen
+(the screen that also has the accessibility step of §12.4), device owner or not:
+
+- **Google account.** The card names the expected account and has the button "Add Google account". It opens
+  the system's own screens (`AccountManager.addAccount("com.google", …)`); the password is typed there and never
+  reaches the app. When the screens close with an account, the app stores its name and the card shows it as
+  done.
+- **Apps.** One row per package: "Installed. Open it once…" with a button that opens the app, or "Not on the
+  phone yet. The office sends it." The app does not know whether a WhatsApp number was confirmed.
+
+New check-in request field:
+
+| field | type | meaning |
+|---|---|---|
+| `googleAccountAdded` | string, nullable | the name of the Google account that was added with the card's button; `null` (left out) until then |
+
+The app checks in right after an account was added. What the field does **not** say: an account added in the
+phone's settings, not with the card's button, is unknown to the app (Android shows other apps' accounts to no
+app without the contacts permission, which this app does not ask for), and so is an account that was removed
+later. Whether the named apps are installed the office already sees in the list of §8.2.
+
+### 13.4 `GET mdm/app-packages/{packageId}/download` (device credential)
+
+`200` with the APK as `application/vnd.android.package-archive` and `Content-Length`, as §5.2. `404`
+`app_package_not_found` when the upload was removed, `401` `device_not_enrolled` as everywhere.
+
+### 13.5 What the backend does (DynamicONE PR #1172, `docs/91_DeviceManagement.md` "Phone set-up")
+
+- **Other apps**: `/DeviceManagement` → *Other apps*: upload of an APK that is not the driver app, with the name
+  the office gives it. Stored with the app builds (same table and blob store) but never offered as an update.
+  *Install at set-up* marks a package.
+- **`app.install`** from the device page (*Install on this device*, *Run the set-up again*), 24 hours like
+  `app.update`. A phone gets the *install at set-up* apps by itself, once, at its first check-in as device owner
+  after it was enrolled; phones enrolled before this are left alone.
+- **`apps.removeUnlisted`** only from the device page, behind a confirmation that lists what goes, and only while
+  app control (§8) is on. `keepPackages` = the device's visible apps + every uploaded other app + the driver app.
+  It is never sent by itself.
+- **`policy.setup.googleAccount`**: what the office typed on the device page, else the account of the device's
+  truck, `{company code}_{plate}@dynamictransport.pl` in lower case (every truck has such a Google Workspace
+  account; they ask for a screen lock when added). No truck and nothing typed = `null`.
+- **`policy.setup.apps`**: the *install at set-up* packages plus every app on the shared driver-device list (§8)
+  that does not come with the phone, so an app installed by hand from Play (Conroo, Passify) is a step too.
+- **Check-in**: `googleAccountAdded` is stored and shown on the device page.
+- Endpoint §13.4. Uploaded other apps are always part of `policy.appControl.visiblePackages`.
+
+### 13.6 Default contacts: `policy.contacts` (2026-12-25, app 0.13.0; backend in DynamicONE PR #1172)
+
+Owner request: the office's phone numbers are in the phone's contacts without anybody typing them.
+
+```json
+"policy": { "contacts": [ { "id": "6f1c…", "name": "Dynamic Transport Office", "phone": "+48 61 000 00 00" } ] }
+```
+
+- `contacts` missing or `null`: the office does not manage contacts; the phone's are left alone. An array, also an
+  empty one, is the whole list: at most 50 entries, `id` up to 64 characters (stable per contact), `name` up to
+  100, `phone` a number that can be dialled (`+`, digits, blanks, `-`, `/`, brackets; up to 30 characters). An
+  entry that breaks a rule is left out, the rest is used.
+- Device owner only: the app grants itself `READ_CONTACTS` and `WRITE_CONTACTS`; a phone without the role does
+  nothing and the driver is never asked.
+- The app writes each contact to the phone's own contact storage (no account), so it is there with or without a
+  Google account and is not uploaded to one. It remembers the row it wrote per `id`.
+- At every check-in the list is brought in line: a new entry is added, a changed one rewritten, one taken off the
+  list removed, one the driver deleted put back. Only rows the app wrote are ever touched; the driver's own
+  contacts are not read, changed or removed. Retiring the device removes the app's contacts.
+- Names and numbers are personal data: not logged by the app, and the server keeps them out of audit details.
+- Nothing is reported back; the office sees no "applied" state (possible later with a list version).
+- Backend: one list for all phones and tablets, edited on `/DeviceManagement` → *Default contacts* (name + number,
+  add / remove), sent as `policy.contacts` at every check-in (`null` for a wall screen or PC); changing it wakes
+  the phones. The number starts with a digit or `+`.
+
+### 13.7 Not verified on a device
+
+JVM tests only (`AppInstallTest`, `AppUninstallTest`, `MdmApiContractTest`, `DeviceManagementRepositoryTest`,
+`DeviceManagementViewModelTest`, `DeviceManagementScreensTest`). Nothing of this section ran on a phone: the
+backend was not live when the app side was written. To check on a managed phone:
+
+- `app.install` of a real WhatsApp APK installs without a prompt, also with §10 and `blockUnknownSources` on;
+- `apps.removeUnlisted` on a vendor's phone (Hammer, Samsung): which preloaded apps count as removable;
+- default contacts (§13.6): the silent permission grant, where a vendor's contacts app files an account-less
+  contact (Samsung keeps a "Phone" storage of its own), and whether it shows in the dialler;
+- the "Add Google account" button opens Google's screens from the app on a device-owner phone and returns the
+  account's name; Google Play then works with that account while §10 is off;
+- a Google Workspace account asks for a screen lock before it can be used (seen 2026-12-24); a plain Gmail
+  account was not tried.

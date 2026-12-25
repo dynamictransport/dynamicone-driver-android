@@ -321,6 +321,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/MdmProblem'
 
+  /mdm/app-packages/{packageId}/download:
+    get:
+      summary: >-
+        docs/29 §13.4 (backend: DynamicONE PR #1172). The APK of another app the office uploaded, for
+        the app.install command. Device credential.
+      parameters:
+        - { name: packageId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The APK, with Content-Length.
+          content:
+            application/vnd.android.package-archive:
+              schema: { type: string, format: binary }
+        '401': { description: device_not_enrolled }
+        '404': { description: app_package_not_found }
+
   /mdm/beacons:
     post:
       tags: [DeviceManagement]
@@ -645,6 +661,12 @@ components:
         pushToken: { type: string, nullable: true }
         locale: { type: string }
         policyVersionApplied: { type: integer, nullable: true }
+        googleAccountAdded:
+          type: string
+          nullable: true
+          description: >-
+            docs/29 §13.3 (backend: DynamicONE PR #1172). The name of the Google account that was added
+            with the app's set-up step; left out until then.
 
     MdmCheckInResponse:
       type: object
@@ -676,6 +698,36 @@ components:
           description: >-
             PROPOSED (docs/29 §10), not sent by the backend yet. Nothing can be installed on the phone, whatever the
             source (DISALLOW_INSTALL_APPS); the app lifts it for its own app.update. Missing = false.
+        setup:
+          type: object
+          nullable: true
+          description: >-
+            docs/29 §13.3 (backend: DynamicONE PR #1172). The set-up steps a person does on the phone.
+            Missing or null = none.
+          properties:
+            googleAccount:
+              type: string
+              nullable: true
+              description: The Google account the office expects on this phone. A name only, never a password.
+            apps:
+              type: array
+              maxItems: 20
+              items: { type: string }
+              description: Packages a person opens once to finish them (a number to confirm, a sign-in).
+        contacts:
+          type: array
+          nullable: true
+          maxItems: 50
+          description: >-
+            docs/29 §13.6 (backend: DynamicONE PR #1172). The office's default contacts, the whole list.
+            Missing or null = contacts are not managed; an empty list removes the ones the app wrote.
+          items:
+            type: object
+            required: [id, name, phone]
+            properties:
+              id: { type: string, maxLength: 64 }
+              name: { type: string, maxLength: 100 }
+              phone: { type: string, maxLength: 30 }
 
     MdmBeaconReport:
       type: object
@@ -720,7 +772,9 @@ components:
           description: >-
             ring {seconds}; message {title, body}; remoteSession.request {sessionId, requestedBy, expiresAt};
             remoteSession.end {sessionId}. PROPOSED (docs/29 §11), not sent by the backend yet: app.uninstall
-            {packageName}.
+            {packageName}. docs/29 §13 (backend: DynamicONE PR #1172): app.install {packageId,
+            packageName, versionCode, versionName, sizeBytes, sha256}; apps.removeUnlisted {keepPackages:
+            comma-separated package names}.
           additionalProperties: true
         expiresAt: { type: string, format: date-time, nullable: true }
 
