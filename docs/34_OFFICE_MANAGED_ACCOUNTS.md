@@ -52,6 +52,10 @@ them; the server then keeps showing what it derives from the push registration, 
 A check-in follows every finished command (docs/29 §3.2), so the office sees the new state seconds after a
 sign-in or sign-out command.
 
+Since 0.13.2 a check-in also follows every change of the signed-in account on the phone itself (the driver
+signs in or out, the session ends): the office does not show the previous account until the next periodic
+check-in.
+
 ## 3. Commands
 
 Both are sent like every other command (check-in response, `device.command` push). Neither needs device
@@ -69,7 +73,11 @@ The command lives for 15 minutes. No password and no token is ever put into a co
 
 Device action:
 
-1. The account `userId` is already signed in → `succeeded` / `already_signed_in`. Nothing else happens.
+1. The account `userId` is already signed in → the phone asks the server whether that session still works
+   (`GET me`). It works → `succeeded` / `already_signed_in`, nothing else happens. The server cannot be
+   asked → `failed` / `offline`. The session ended on the server (the driver was signed in on another
+   vehicle's devices, his password was reset) → the phone closes it, keeping what the driver has not sent
+   yet, and goes on with step 2. Since 0.13.2; older apps answer `already_signed_in` without asking.
 2. `POST mdm/account-session` (§3.2) with the command's id.
 3. A refusal or a network error → the session on the phone stays as it was; `failed` / `offline` (no
    network, 5xx) or `failed` / `sign_in_failed` (anything else).
