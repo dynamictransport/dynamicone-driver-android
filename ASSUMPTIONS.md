@@ -771,5 +771,5 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
   kaydedebilirsek süper olur". Numaralar koda gömülmedi ve uydurulmadı: liste ofis sayfasından yönetilecek
   (`policy.contacts`, docs/29 §13.6, sunucu tarafı öneri). Uygulama yalnız kendi yazdığı kişilere dokunur; şoförün
   kişilerini okumaz. Kişiler hesaba değil telefonun kendi rehberine yazılır (Google hesabı eklenmeden de dursun,
-  hesaba yüklenmesin diye). Tek liste tüm telefon ve tabletler için; araca özel liste istenmedi. Sürüm 0.13.0 (30).
+  hesaba yüklenmesin diye). Kullanıcı onayladı (25.12.2026): "Kişileri ofis sayfasından biz gireriz". Tek liste tüm telefon ve tabletler için; araca özel liste istenmedi. Sürüm 0.13.0 (30).
   Cihazda denenmedi.
