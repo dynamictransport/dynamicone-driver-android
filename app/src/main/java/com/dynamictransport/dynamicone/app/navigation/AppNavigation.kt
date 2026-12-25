@@ -603,7 +603,6 @@ private fun MainNavigation(modules: Set<AppModule>) {
                         links = layout.overflow.map { ProfileLink(it.name, it.linkLabel, it.icon) },
                         onOpenLink = { key -> openSection(AppSection.valueOf(key)) },
                         onOpenPayroll = { navController.navigate(PayrollDestination) },
-                        onOpenSignedDocuments = { navController.navigate(SignedDocumentsDestination) },
                         onOpenChangePassword = { navController.navigate(ChangePasswordDestination) },
                         onOpenRestAlarm = { navController.navigate(RestAlarmSettingsDestination) },
                         onOpenDeviceManagement = { navController.navigate(DeviceManagementDestination) { launchSingleTop = true } },

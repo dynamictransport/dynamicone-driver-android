@@ -57,12 +57,17 @@ class AppShellTest {
     }
 
     @Test
-    fun `drivers keep their bar and reach documents to sign from the profile`() {
-        val layout = AppShell.layout(setOf(AppModule.DRIVER, AppModule.HR_DOCUMENTS))
+    fun `drivers keep their bar and get no menu entry for documents to sign or own cash payments`() {
+        val layout = AppShell.layout(setOf(AppModule.DRIVER, AppModule.HR_DOCUMENTS, AppModule.CASH_PAYMENTS, AppModule.LEAVE_PLANS))
 
         assertEquals(listOf(HOME, TRIPS, DOCUMENTS, MESSAGES, PROFILE), layout.bottomBar)
-        assertEquals(listOf(HR_DOCUMENTS, MY_DOCUMENTS, VEHICLE_DOCUMENTS), layout.overflow)
+        assertEquals(listOf(MY_DOCUMENTS, VEHICLE_DOCUMENTS, AppSection.LEAVE_PLANS), layout.overflow)
         assertEquals(setOf(AppModule.HR_DOCUMENTS), AppModule.fromWire(listOf("hrDocuments")))
+
+        // Accounts without the driver module keep both areas.
+        val office = AppShell.layout(setOf(AppModule.OFFICE_ATTENDANCE, AppModule.HR_DOCUMENTS, AppModule.CASH_PAYMENTS))
+        assertTrue(HR_DOCUMENTS in office.bottomBar + office.overflow)
+        assertTrue(MY_CASH_PAYMENTS in office.bottomBar + office.overflow)
     }
 
     @Test

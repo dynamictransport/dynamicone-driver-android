@@ -361,4 +361,27 @@ class AttendanceScreensTest {
         composeRule.onAllNodes(hasTestTag("profile_payroll")).assertCountEquals(0)
         composeRule.onAllNodes(hasTestTag("profile_signed_documents")).assertCountEquals(0)
     }
+
+    @Test
+    fun driverPhoneProfileOffersPayButNoSignedDocuments() {
+        // Owner decision, 2026-12-25: signed documents have no entry on the profile for now.
+        composeRule.setContent {
+            DynamicOneTheme(darkTheme = false) {
+                ProfileScreen(
+                    state = ProfileUiState(modules = setOf(AppModule.DRIVER), versionName = "1.0"),
+                    onRetryAll = {},
+                    onAcknowledgeFailure = {},
+                    onLogoutRequested = {},
+                    onLogoutConfirmed = {},
+                    onLogoutDismissed = {},
+                    onSimulateOfflineChanged = {},
+                    onResetDemoData = {},
+                    links = emptyList(),
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("profile_payroll").assertIsDisplayed()
+        composeRule.onAllNodes(hasTestTag("profile_signed_documents")).assertCountEquals(0)
+    }
 }
