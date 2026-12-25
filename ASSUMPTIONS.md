@@ -755,7 +755,11 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
   ofis, her telefonun bildirdiği uygulama listesinden bu on uygulamayı "görünür" işaretler; `apps.removeUnlisted`
   bu listeyi korur. Varsayım: kullanıcının saymadığı ama telefonun çalışması için gereken uygulamalar (ana ekran,
   Ayarlar, klavye, Sistem arayüzü, Play Hizmetleri) zaten silinemeyen sistem uygulamalarıdır; uygulama bunları
-  "korumalı" sayar ya da yalnızca gizlenebilir. Ayarlar'ın gizlenip gizlenmeyeceği kullanıcıya sorulacak.
+  "korumalı" sayar ya da yalnızca gizlenebilir. Kullanıcı kararı (25.12.2026): "Ayarlar uygulaması gizlensin".
+  Kod değişikliği gerekmedi: Ayarlar korumalı listede değil, ofis onu görünür işaretlemezse uygulama denetimi
+  gizler. Sıra önemli: Wi-Fi, Google hesabı ve ekran kilidi Ayarlar ekranlarını kullanır; bunlar bittikten sonra
+  gizlenmeli, sonradan gerekirse ofis geçici olarak açar. Android'in Ayarlar'ı gizlemeyi her üreticide kabul
+  ettiği ve hızlı ayarlar panelinin nasıl davrandığı cihazda doğrulanmadı.
 - **T10 — Conroo ve Passify yalnız Google Play'de (kullanıcı bilgisi, 25.12.2026):** `app.install` yalnızca tek
   dosyalı APK kurar. Play bu uygulamaları bölünmüş paket olarak dağıtıyorsa bu yol yetmez; hangisi olduğu
   doğrulanmadı, bu yüzden "kurulur" denmedi. Seçenekler: (a) uygulamaya bölünmüş paket kurulumu eklemek
