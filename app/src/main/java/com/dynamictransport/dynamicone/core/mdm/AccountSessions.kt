@@ -1,5 +1,15 @@
 package com.dynamictransport.dynamicone.core.mdm
 
+import com.dynamictransport.dynamicone.domain.model.SessionState
+import com.dynamictransport.dynamicone.domain.repository.DeviceManagementRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
 /** How the phone answered an `account.signIn` command (docs/34 §3.1). */
 enum class AccountSignInOutcome {
     SIGNED_IN,
@@ -50,5 +60,26 @@ fun interface DeviceAccountSource {
 
     object None : DeviceAccountSource {
         override suspend fun current(): DeviceAccountReport? = null
+    }
+}
+
+/**
+ * docs/34 §2: the office reads who is signed in from the check-in. A sign-in, a sign-out and a session that ended are
+ * therefore told at once and not with the next periodic check-in: until then the office would see the account that
+ * was there before and could not sign a driver in again.
+ */
+@Singleton
+class DeviceAccountChanges @Inject constructor(
+    private val repository: DeviceManagementRepository,
+    private val scheduler: DeviceCheckInScheduler,
+) {
+    /** Runs until cancelled. The account that is there at process start is reported by the start-up check-in. */
+    suspend fun follow(sessions: Flow<SessionState>) {
+        sessions
+            .filter { it !is SessionState.Loading }
+            .map { (it as? SessionState.LoggedIn)?.userId }
+            .distinctUntilChanged()
+            .drop(1)
+            .collect { if (repository.isEnrolled()) scheduler.requestCheckIn() }
     }
 }

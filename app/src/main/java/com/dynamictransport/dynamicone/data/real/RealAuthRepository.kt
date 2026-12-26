@@ -31,9 +31,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -164,6 +166,30 @@ class RealAuthRepository @Inject constructor(
         }
         signOutByOffice()
         return openSession(tokens)
+    }
+
+    /**
+     * docs/34 §3.1: asks the server whether the stored session still works, before an office sign-in for the account
+     * that is signed in here is answered with "already signed in". A session the server ended (the driver was signed
+     * in on another vehicle's devices, his password was reset) looks signed in on this phone until a call fails.
+     *
+     * @return true when it works; false when it is gone, with the session closed here as well; null when the server
+     * could not be asked.
+     */
+    suspend fun sessionWorks(): Boolean? {
+        if (!tokenManager.hasSession()) return false
+        return try {
+            tracker.call { account.me() }
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: RemoteException) {
+            // A rejected refresh removes the tokens before the call fails; anything else says nothing about the session.
+            if (tokenManager.hasSession()) return null
+            // The expired session is closed by its own event: a new session must not be opened under it.
+            withTimeoutOrNull(SESSION_END_TIMEOUT_MILLIS) { state.first { it !is SessionState.LoggedIn } }
+            false
+        }
     }
 
     /**
@@ -367,5 +393,10 @@ class RealAuthRepository @Inject constructor(
         is RemoteException.NotFound -> if (isApiDisabled) LoginResult.SERVICE_UNAVAILABLE else LoginResult.FAILED
         is RemoteException.Offline -> LoginResult.OFFLINE
         else -> LoginResult.FAILED
+    }
+
+    private companion object {
+        /** Closing an expired session only clears stored data; a new one waits this long for it at most. */
+        const val SESSION_END_TIMEOUT_MILLIS = 5_000L
     }
 }

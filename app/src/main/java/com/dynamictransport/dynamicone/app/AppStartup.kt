@@ -2,6 +2,7 @@ package com.dynamictransport.dynamicone.app
 
 import com.dynamictransport.dynamicone.core.alarm.RestAlarmController
 import com.dynamictransport.dynamicone.core.common.ApplicationScope
+import com.dynamictransport.dynamicone.core.mdm.DeviceAccountChanges
 import com.dynamictransport.dynamicone.core.mdm.DeviceManagementStartup
 import com.dynamictransport.dynamicone.core.push.PushSession
 import com.dynamictransport.dynamicone.core.sync.AttendanceSyncScheduler
@@ -58,6 +59,7 @@ class AppStartup @Inject constructor(
     private val wakeUpCalls: Provider<WakeUpCallController>,
     private val tarWarnings: Provider<TarWarningController>,
     private val deviceManagement: Provider<DeviceManagementStartup>,
+    private val deviceAccountChanges: Provider<DeviceAccountChanges>,
 ) {
     /** Driver API daily shift with tachograph rest and wake-up alarm (docs/16). */
     private val dailyShift: Boolean get() = appInfo.isDriverShiftEnabled && !appInfo.isDemoMode
@@ -71,7 +73,11 @@ class AppStartup @Inject constructor(
         // TAR warnings follow the trips in memory and the alarms stored on the device (docs/26 §6).
         tarWarnings.get().start()
         // A managed phone checks in with the office with or without a signed-in account (docs/29 §3.2).
-        if (appInfo.isDeviceManagementEnabled) deviceManagement.get().start()
+        if (appInfo.isDeviceManagementEnabled) {
+            deviceManagement.get().start()
+            // The office sees a change of the signed-in account at once (docs/34 §2).
+            scope.launch { deviceAccountChanges.get().follow(authRepository.sessionState) }
+        }
     }
 
     /**

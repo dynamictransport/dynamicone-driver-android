@@ -30,7 +30,15 @@ class OfficeAccountSessions @Inject constructor(
     override suspend fun signIn(commandId: String, userId: String?): AccountSignInOutcome {
         val repository = auth.get()
         val current = repository.sessionState.value
-        if (userId != null && current is SessionState.LoggedIn && current.userId == userId) return AccountSignInOutcome.ALREADY_SIGNED_IN
+        if (userId != null && current is SessionState.LoggedIn && current.userId == userId) {
+            // The office asks for an account this phone shows as signed in: only a session that still works on the
+            // server is left alone. One that ended there is replaced by the command's session.
+            when (repository.sessionWorks()) {
+                true -> return AccountSignInOutcome.ALREADY_SIGNED_IN
+                null -> return AccountSignInOutcome.OFFLINE
+                false -> Unit
+            }
+        }
         return when (repository.signInByOffice { api.accountSession(MdmAccountSessionRequestDto(commandId)) }) {
             LoginResult.SUCCESS -> AccountSignInOutcome.SIGNED_IN
             LoginResult.APP_ACCESS_REQUIRED -> AccountSignInOutcome.NO_APP_ACCESS
