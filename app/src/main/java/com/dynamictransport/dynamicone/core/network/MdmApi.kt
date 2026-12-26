@@ -82,6 +82,8 @@ data class MdmEnrollRequestDto(
     val appVersion: String,
     val appVersionCode: Int,
     val isDeviceOwner: Boolean,
+    // docs/29 §3.1: `phone` or `tablet`; null from a build that names no kind (the server then assumes a phone).
+    val deviceKind: String? = null,
 ) {
     /** The code is a one-time secret: kept out of logs. */
     override fun toString(): String = "MdmEnrollRequestDto(installationId=$installationId)"
@@ -127,6 +129,8 @@ data class MdmCheckInRequestDto(
     val accountDisplayName: String? = null,
     // docs/29 §13.3; null until an account was added with the app's set-up step.
     val googleAccountAdded: String? = null,
+    // docs/29 §3.1: `phone` or `tablet`, repeated so a device enrolled by an older build is corrected.
+    val deviceKind: String? = null,
 ) {
     /** The position and the account name stay out of logs. */
     override fun toString(): String = "MdmCheckInRequestDto(appVersionCode=$appVersionCode)"

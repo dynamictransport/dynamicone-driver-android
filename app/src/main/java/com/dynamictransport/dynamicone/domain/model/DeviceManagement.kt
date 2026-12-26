@@ -34,7 +34,18 @@ data class DeviceStatus(
     val model: String,
     /** Readable by the device owner only. */
     val serialNumber: String?,
+    /**
+     * [DeviceKinds.PHONE] or [DeviceKinds.TABLET] (docs/29 §3.1). The server treats a device that names no kind as a
+     * phone, and a phone gets the shared phone app list at enrolment: a truck tablet would lose its navigation.
+     */
+    val deviceKind: String = DeviceKinds.PHONE,
 )
+
+/** The kinds of managed device this app runs on, in the server's spelling. */
+object DeviceKinds {
+    const val PHONE = "phone"
+    const val TABLET = "tablet"
+}
 
 /**
  * What the office wants on this phone: the restrictions of docs/29 §3.5 and the fields of §6.1. An older server

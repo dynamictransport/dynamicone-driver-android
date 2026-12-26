@@ -633,6 +633,13 @@ components:
         appVersion: { type: string }
         appVersionCode: { type: integer }
         isDeviceOwner: { type: boolean }
+        deviceKind:
+          type: string
+          nullable: true
+          enum: [phone, tablet, screen, pc]
+          description: >-
+            What the device is. Left out by older builds: the server then assumes an Android phone. Only a phone
+            starts app control from the shared phone list at enrolment; a tablet keeps all its apps.
 
     MdmEnrollResponse:
       type: object
@@ -667,6 +674,11 @@ components:
           description: >-
             docs/29 §13.3 (backend: DynamicONE PR #1172). The name of the Google account that was added
             with the app's set-up step; left out until then.
+        deviceKind:
+          type: string
+          nullable: true
+          enum: [phone, tablet, screen, pc]
+          description: Same as at enrolment; a value replaces what the server stored, a missing one keeps it.
 
     MdmCheckInResponse:
       type: object

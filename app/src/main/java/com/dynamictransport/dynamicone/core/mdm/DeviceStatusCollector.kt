@@ -10,7 +10,10 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.StatFs
 import com.dynamictransport.dynamicone.BuildConfig
+import com.dynamictransport.dynamicone.core.common.AndroidDeviceProfile
+import com.dynamictransport.dynamicone.core.common.DeviceProfile
 import com.dynamictransport.dynamicone.core.remote.RemoteControlAccess
+import com.dynamictransport.dynamicone.domain.model.DeviceKinds
 import com.dynamictransport.dynamicone.domain.model.DeviceStatus
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
@@ -25,11 +28,16 @@ fun interface DeviceStatusCollector {
     fun collect(): DeviceStatus
 }
 
+/** The device management kind of a [DeviceProfile.kind]: the wide screen in a truck is a tablet, everything else a phone. */
+fun managedDeviceKind(profileKind: String): String =
+    if (profileKind == AndroidDeviceProfile.KIND_VEHICLE_TABLET) DeviceKinds.TABLET else DeviceKinds.PHONE
+
 @Singleton
 class AndroidDeviceStatusCollector @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val policy: DevicePolicyController,
     private val remoteControl: RemoteControlAccess,
+    private val profile: DeviceProfile,
 ) : DeviceStatusCollector {
 
     override fun collect(): DeviceStatus {
@@ -53,6 +61,7 @@ class AndroidDeviceStatusCollector @Inject constructor(
             manufacturer = Build.MANUFACTURER.orEmpty().trim(),
             model = Build.MODEL.orEmpty().trim(),
             serialNumber = if (owner) serialNumber() else null,
+            deviceKind = managedDeviceKind(profile.kind),
         )
     }
 
