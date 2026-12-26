@@ -46,6 +46,7 @@ class DevicePolicyAndCredentialTest {
                 DeviceRestriction.SAFE_BOOT to true,
                 DeviceRestriction.ADD_USER to true,
                 DeviceRestriction.DATA_ROAMING to false,
+                DeviceRestriction.TETHERING to false,
                 DeviceRestriction.INSTALL_APPS to false,
             ),
             controller.restrictions,
@@ -62,6 +63,16 @@ class DevicePolicyAndCredentialTest {
         assertEquals(false, controller.restrictions[DeviceRestriction.FACTORY_RESET])
         assertEquals(true, controller.restrictions[DeviceRestriction.USB_FILE_TRANSFER])
         assertEquals(4, state.policyVersionApplied())
+    }
+
+    @Test
+    fun `blockTethering forbids the hotspot and a policy without it allows it again`() = runBlocking {
+        assertTrue(applier.apply(policy.copy(version = 4, blockTethering = true)))
+        assertEquals(true, controller.restrictions[DeviceRestriction.TETHERING])
+
+        assertTrue(applier.apply(policy.copy(version = 5)))
+        assertEquals(false, controller.restrictions[DeviceRestriction.TETHERING])
+        assertEquals(5, state.policyVersionApplied())
     }
 
     @Test
@@ -160,6 +171,8 @@ class DevicePolicyAndCredentialTest {
                 "no_data_roaming", "no_set_wallpaper",
                 // docs/29 §10
                 "no_install_apps",
+                // docs/29 §14
+                "no_config_tethering",
             ),
             DeviceRestriction.entries.map { it.key },
         )
