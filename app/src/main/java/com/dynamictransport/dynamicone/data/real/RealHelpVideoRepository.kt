@@ -1,5 +1,6 @@
 package com.dynamictransport.dynamicone.data.real
 
+import androidx.appcompat.app.AppCompatDelegate
 import com.dynamictransport.dynamicone.core.common.AppDirectories
 import com.dynamictransport.dynamicone.core.common.IoDispatcher
 import com.dynamictransport.dynamicone.core.network.HelpVideoDto
@@ -35,9 +36,16 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The language the app is shown in right now, as the code the help videos are asked for. */
+/**
+ * The language the app is shown in right now, as the code the help videos are asked for: the app's own language
+ * (docs/30) first. The phone language counts only while the app has none of its own: on a phone set to English an app
+ * shown in Turkish must not ask for English videos.
+ */
 open class AppLanguageTag @Inject constructor() {
-    open fun current(): String = Locale.getDefault().language.ifEmpty { "en" }
+    open fun current(): String {
+        val own = AppCompatDelegate.getApplicationLocales().takeIf { !it.isEmpty }?.get(0)?.language
+        return HelpVideoRules.requestLanguage(appLanguage = own, phoneLanguage = Locale.getDefault().language)
+    }
 }
 
 /**
