@@ -858,10 +858,11 @@ driver cannot open the setting.
 
 ### 14.2 Backend
 
-- `ManagedDevice.AllowTethering` (boolean, default false). `policy.blockTethering` is true for a
-  phone or tablet unless the office allowed it for that device; a change raises `policy.version`
-  and wakes the device.
-- A switch "Hotspot" on the device page.
+- `ManagedDevice.BlockTethering` (boolean, default true, the devices already enrolled included).
+  `policy.blockTethering` carries it; the office clears it for one device to allow the hotspot
+  there, and a change raises `policy.version`.
+- A checkbox "Block the hotspot (internet sharing)" among the restrictions on the device page.
+- Backend PR #1176 (merged 2026-12-26).
 - No new endpoint, no new check-in request field.
 
 ### 14.3 Not verified on a device
