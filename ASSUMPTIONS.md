@@ -799,5 +799,5 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
 - **H6 — Kayıt derlemesi:** emülatör kamerası 1280×960 verdiği için yalnız kayıtta kullanılan yerel derlemede
   fotoğraf çözünürlük eşikleri düşürüldü; depoya işlenmedi, şoförlerin kullandığı kural değişmedi.
 - **H7 — Sunucu:** `help/videos` uçları ve ofis yükleme sayfası sözleşme önerisidir (docs/35 §2–3); yazılmadı.
-  Sürüm 0.14.0 (33). Emülatörde yerel sahte sunucuyla uçtan uca denendi (indirme, oynatma, adım düğmeleri,
+  Sürüm 0.15.0 (34). Emülatörde yerel sahte sunucuyla uçtan uca denendi (indirme, oynatma, adım düğmeleri,
   uçak modunda yeniden başlatma); gerçek telefonda ve gerçek sunucuda denenmedi.

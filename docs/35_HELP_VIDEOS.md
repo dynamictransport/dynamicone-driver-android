@@ -1,6 +1,6 @@
 # 35 — Kullanım videoları ("Nasıl kullanılır")
 
-Durum: **sözleşme önerisi** (26.12.2026). Uygulama tarafı bu belgeye göre yazıldı (0.14.0); sunucu ucu henüz yok.
+Durum: **sözleşme önerisi** (26.12.2026). Uygulama tarafı bu belgeye göre yazıldı (0.15.0); sunucu ucu henüz yok.
 Sunucu ucu gelene kadar uygulamada hiçbir şey görünmez (bkz. §4).
 
 ## 1. Amaç
