@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Help videos: "how to use the app" list and player (docs/35). -->
+<resources>
+    <string name="help_title">Jak korzystać z aplikacji</string>
+    <string name="help_empty_title">Nie ma jeszcze filmów</string>
+    <string name="help_empty_body">Filmy pojawią się tutaj, gdy biuro je doda.</string>
+    <string name="help_video_ready">Gotowe do obejrzenia</string>
+    <string name="help_video_ready_duration">Gotowe do obejrzenia · %1$s</string>
+    <string name="help_video_download">Dotknij, aby pobrać</string>
+    <string name="help_video_downloading">Pobieranie…</string>
+    <string name="help_video_downloading_percent">Pobieranie… %1$d%%</string>
+    <string name="help_video_failed">Nie udało się pobrać. Dotknij, aby spróbować ponownie.</string>
+    <string name="help_step">Krok %1$d / %2$d</string>
+    <string name="help_play">Odtwórz</string>
+    <string name="help_pause">Pauza</string>
+    <string name="help_replay">Obejrzyj od początku</string>
+    <string name="help_previous">Poprzedni</string>
+    <string name="help_next">Następny</string>
+    <string name="help_player_error">Nie udało się otworzyć filmu.</string>
+    <string name="help_player_missing">Tego filmu nie ma w telefonie. Wróć do listy i pobierz go.</string>
+</resources>

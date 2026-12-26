@@ -112,6 +112,8 @@ import com.dynamictransport.dynamicone.feature.personnel.SignedDocumentsRoute
 import com.dynamictransport.dynamicone.feature.personnelfiles.DocumentViewerRoute
 import com.dynamictransport.dynamicone.feature.personnelfiles.FileToView
 import com.dynamictransport.dynamicone.feature.personnelfiles.MyDocumentsRoute
+import com.dynamictransport.dynamicone.feature.help.HelpPlayerRoute
+import com.dynamictransport.dynamicone.feature.help.HelpVideosRoute
 import com.dynamictransport.dynamicone.feature.personnelfiles.VehicleDocumentsRoute
 import com.dynamictransport.dynamicone.feature.personnelfiles.ViewedFileSource
 import com.dynamictransport.dynamicone.feature.profile.ProfileLink
@@ -186,6 +188,14 @@ data object MyDocumentsDestination
 /** Files of the driver's assigned vehicle. */
 @Serializable
 data object VehicleDocumentsDestination
+
+/** "How to use the app" videos (docs/35). */
+@Serializable
+data object HelpVideosDestination
+
+/** The player of one help video; the property name is the argument the ViewModel reads. */
+@Serializable
+data class HelpVideoDestination(val videoId: String)
 
 /** Cash approved by finance that the account hands over to personnel (docs/28). */
 @Serializable
@@ -606,7 +616,17 @@ private fun MainNavigation(modules: Set<AppModule>) {
                         onOpenChangePassword = { navController.navigate(ChangePasswordDestination) },
                         onOpenRestAlarm = { navController.navigate(RestAlarmSettingsDestination) },
                         onOpenDeviceManagement = { navController.navigate(DeviceManagementDestination) { launchSingleTop = true } },
+                        onOpenHelp = { navController.navigate(HelpVideosDestination) { launchSingleTop = true } },
                     )
+                }
+                composable<HelpVideosDestination> {
+                    HelpVideosRoute(
+                        onBack = { navController.popBackStack() },
+                        onPlay = { navController.navigate(HelpVideoDestination(it)) { launchSingleTop = true } },
+                    )
+                }
+                composable<HelpVideoDestination> {
+                    HelpPlayerRoute(onBack = { navController.popBackStack() })
                 }
                 composable<DeviceManagementDestination> {
                     DeviceManagementRoute(onBack = { navController.popBackStack() })

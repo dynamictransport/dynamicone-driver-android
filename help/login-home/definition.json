@@ -1,0 +1,79 @@
+{
+  "id": "login-home",
+  "modules": [
+    "driver"
+  ],
+  "sortOrder": 10,
+  "languages": {
+    "tr": {
+      "title": "Giriş ve ana ekran",
+      "summary": "Oturum açma ve uygulamanın bölümleri.",
+      "durationSeconds": 77,
+      "steps": [
+        {
+          "atSeconds": 0.0,
+          "text": "Ofisin verdiği kullanıcı adı ve şifreyle oturum açın."
+        },
+        {
+          "atSeconds": 19.6,
+          "text": "Ana ekran: aracınız, aracın konumu ve sıradaki seferiniz."
+        },
+        {
+          "atSeconds": 31.3,
+          "text": "Seferler: devam eden, yaklaşan ve tamamlanan seferleriniz."
+        },
+        {
+          "atSeconds": 41.7,
+          "text": "Evraklar: devam eden seferin evrakları."
+        },
+        {
+          "atSeconds": 51.8,
+          "text": "Mesajlar: ofisten gelen mesajlar. Buradan ofise yazabilirsiniz."
+        },
+        {
+          "atSeconds": 62.0,
+          "text": "Profil: ücretleriniz, belgeleriniz ve gönderim durumu."
+        },
+        {
+          "atSeconds": 72.5,
+          "text": "Ana Sayfa’ya dönün; işiniz her zaman buradan başlar."
+        }
+      ]
+    },
+    "ru": {
+      "title": "Вход и главный экран",
+      "summary": "Вход в приложение и его разделы.",
+      "durationSeconds": 91,
+      "steps": [
+        {
+          "atSeconds": 0.0,
+          "text": "Войдите с именем пользователя и паролем, которые дал офис."
+        },
+        {
+          "atSeconds": 25.2,
+          "text": "Главная: ваш автомобиль, его местоположение и следующий рейс."
+        },
+        {
+          "atSeconds": 38.6,
+          "text": "Рейсы: текущие, предстоящие и завершённые."
+        },
+        {
+          "atSeconds": 51.0,
+          "text": "Документы: документы текущего рейса."
+        },
+        {
+          "atSeconds": 63.0,
+          "text": "Сообщения: сообщения из офиса. Здесь же можно написать в офис."
+        },
+        {
+          "atSeconds": 73.1,
+          "text": "Профиль: ваши выплаты, документы и состояние отправки."
+        },
+        {
+          "atSeconds": 86.1,
+          "text": "Вернитесь на главную: работа всегда начинается отсюда."
+        }
+      ]
+    }
+  }
+}

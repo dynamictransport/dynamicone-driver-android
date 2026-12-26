@@ -1,0 +1,38 @@
+{
+  "title": "Sefer adım adım",
+  "summary": "Duraklar, fotoğraflar ve seferi bitirme.",
+  "steps": [
+    {
+      "mark": null,
+      "text": "Yeni seferiniz ana ekranda görünür. Alttaki yeşil düğmeye dokunun."
+    },
+    {
+      "mark": "open-trip",
+      "text": "Duraklar sırayla gelir. Alttaki düğme her zaman sıradaki işi söyler."
+    },
+    {
+      "mark": "container-photo",
+      "text": "Konteyneri, numarası okunacak şekilde çekin. Net ise “Bu fotoğrafı kullan”."
+    },
+    {
+      "mark": "interchange",
+      "text": "Limanın verdiği fişi çerçeveye alın. Çerçeve yeşil olunca fotoğraf kendiliğinden çekilir."
+    },
+    {
+      "mark": "stop-done",
+      "text": "Bu duraktaki işler bitince “Tamamladım”a dokunun."
+    },
+    {
+      "mark": "cmr",
+      "text": "Boşaltmada imzalı CMR’yi çekin, sonra “Tamamladım”."
+    },
+    {
+      "mark": "empty-return",
+      "text": "Boş iadede alınan fişi çekin."
+    },
+    {
+      "mark": "finish",
+      "text": "Son durakta “Tamamladım”ı basılı tutun. Sefer kapanır."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Giriş ve ana ekran",
+  "summary": "Oturum açma ve uygulamanın bölümleri.",
+  "steps": [
+    {
+      "mark": null,
+      "text": "Ofisin verdiği kullanıcı adı ve şifreyle oturum açın."
+    },
+    {
+      "mark": "home",
+      "text": "Ana ekran: aracınız, aracın konumu ve sıradaki seferiniz."
+    },
+    {
+      "mark": "trips",
+      "text": "Seferler: devam eden, yaklaşan ve tamamlanan seferleriniz."
+    },
+    {
+      "mark": "documents",
+      "text": "Evraklar: devam eden seferin evrakları."
+    },
+    {
+      "mark": "messages",
+      "text": "Mesajlar: ofisten gelen mesajlar. Buradan ofise yazabilirsiniz."
+    },
+    {
+      "mark": "profile",
+      "text": "Profil: ücretleriniz, belgeleriniz ve gönderim durumu."
+    },
+    {
+      "mark": "back-home",
+      "text": "Ana Sayfa’ya dönün; işiniz her zaman buradan başlar."
+    }
+  ]
+}

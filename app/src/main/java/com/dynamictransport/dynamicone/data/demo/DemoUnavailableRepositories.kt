@@ -55,6 +55,8 @@ import com.dynamictransport.dynamicone.domain.model.WakeUpDecision
 import com.dynamictransport.dynamicone.domain.model.WakeUpOutcome
 import com.dynamictransport.dynamicone.domain.repository.AttendanceRepository
 import com.dynamictransport.dynamicone.domain.repository.CashPaymentRepository
+import com.dynamictransport.dynamicone.domain.repository.HelpVideoRepository
+import com.dynamictransport.dynamicone.domain.model.HelpVideoEntry
 import com.dynamictransport.dynamicone.domain.repository.LeavePlanRepository
 import com.dynamictransport.dynamicone.domain.repository.DailyShiftRepository
 import com.dynamictransport.dynamicone.domain.repository.DriverTimesRepository
@@ -222,6 +224,13 @@ object UnavailableVehicleDocumentRepository : VehicleDocumentRepository {
     override suspend fun refresh(): RefreshResult = RefreshResult.NOT_SUPPORTED
     override suspend fun open(documentId: String, contentTypeHint: String?): DocumentContentResult =
         DocumentContentResult.Unavailable(ActionRejection.NOT_SUPPORTED)
+}
+
+/** The demo backend serves no help videos (docs/35): the profile shows no entry. */
+object UnavailableHelpVideoRepository : HelpVideoRepository {
+    override fun observe(): Flow<List<HelpVideoEntry>> = flowOf(emptyList())
+    override suspend fun refresh(): RefreshResult = RefreshResult.NOT_SUPPORTED
+    override suspend fun download(videoId: String) = Unit
 }
 
 /** The demo backend has no planner and no push: no road snapshot request ever reaches it (docs/24). */

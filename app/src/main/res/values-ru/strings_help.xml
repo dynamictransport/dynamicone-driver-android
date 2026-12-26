@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Help videos: "how to use the app" list and player (docs/35). -->
+<resources>
+    <string name="help_title">Как пользоваться</string>
+    <string name="help_empty_title">Видео пока нет</string>
+    <string name="help_empty_body">Видео появятся здесь, когда офис их добавит.</string>
+    <string name="help_video_ready">Можно смотреть</string>
+    <string name="help_video_ready_duration">Можно смотреть · %1$s</string>
+    <string name="help_video_download">Нажмите, чтобы скачать</string>
+    <string name="help_video_downloading">Скачивание…</string>
+    <string name="help_video_downloading_percent">Скачивание… %1$d%%</string>
+    <string name="help_video_failed">Не удалось скачать. Нажмите, чтобы повторить.</string>
+    <string name="help_step">Шаг %1$d / %2$d</string>
+    <string name="help_play">Смотреть</string>
+    <string name="help_pause">Пауза</string>
+    <string name="help_replay">Смотреть сначала</string>
+    <string name="help_previous">Назад</string>
+    <string name="help_next">Далее</string>
+    <string name="help_player_error">Не удалось открыть видео.</string>
+    <string name="help_player_missing">Этого видео нет на телефоне. Вернитесь к списку и скачайте его.</string>
+</resources>

@@ -1,0 +1,87 @@
+{
+  "id": "trip-flow",
+  "modules": [
+    "driver"
+  ],
+  "sortOrder": 20,
+  "languages": {
+    "tr": {
+      "title": "Sefer adım adım",
+      "summary": "Duraklar, fotoğraflar ve seferi bitirme.",
+      "durationSeconds": 139,
+      "steps": [
+        {
+          "atSeconds": 0.0,
+          "text": "Yeni seferiniz ana ekranda görünür. Alttaki yeşil düğmeye dokunun."
+        },
+        {
+          "atSeconds": 3.3,
+          "text": "Duraklar sırayla gelir. Alttaki düğme her zaman sıradaki işi söyler."
+        },
+        {
+          "atSeconds": 12.2,
+          "text": "Konteyneri, numarası okunacak şekilde çekin. Net ise “Bu fotoğrafı kullan”."
+        },
+        {
+          "atSeconds": 41.8,
+          "text": "Limanın verdiği fişi çerçeveye alın. Çerçeve yeşil olunca fotoğraf kendiliğinden çekilir."
+        },
+        {
+          "atSeconds": 64.9,
+          "text": "Bu duraktaki işler bitince “Tamamladım”a dokunun."
+        },
+        {
+          "atSeconds": 72.8,
+          "text": "Boşaltmada imzalı CMR’yi çekin, sonra “Tamamladım”."
+        },
+        {
+          "atSeconds": 103.8,
+          "text": "Boş iadede alınan fişi çekin."
+        },
+        {
+          "atSeconds": 126.8,
+          "text": "Son durakta “Tamamladım”ı basılı tutun. Sefer kapanır."
+        }
+      ]
+    },
+    "ru": {
+      "title": "Рейс шаг за шагом",
+      "summary": "Точки, фото и завершение рейса.",
+      "durationSeconds": 140,
+      "steps": [
+        {
+          "atSeconds": 0.0,
+          "text": "Новый рейс виден на главном экране. Нажмите зелёную кнопку внизу."
+        },
+        {
+          "atSeconds": 3.3,
+          "text": "Точки идут по порядку. Кнопка внизу всегда показывает следующее действие."
+        },
+        {
+          "atSeconds": 13.0,
+          "text": "Сфотографируйте контейнер так, чтобы номер читался. Если фото чёткое — «Использовать фото»."
+        },
+        {
+          "atSeconds": 43.5,
+          "text": "Наведите рамку на квитанцию терминала. Когда рамка станет зелёной, фото сделается само."
+        },
+        {
+          "atSeconds": 67.1,
+          "text": "Когда всё на этой точке сделано, нажмите «Готово»."
+        },
+        {
+          "atSeconds": 75.0,
+          "text": "На выгрузке сфотографируйте подписанную CMR, затем «Готово»."
+        },
+        {
+          "atSeconds": 105.3,
+          "text": "При сдаче порожнего сфотографируйте полученную квитанцию."
+        },
+        {
+          "atSeconds": 128.3,
+          "text": "На последней точке удерживайте «Готово». Рейс закроется."
+        }
+      ]
+    }
+  }
+}

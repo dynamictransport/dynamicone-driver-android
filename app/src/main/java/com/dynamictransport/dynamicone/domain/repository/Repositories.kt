@@ -26,6 +26,7 @@ import com.dynamictransport.dynamicone.domain.model.DocumentSlot
 import com.dynamictransport.dynamicone.domain.model.DrawnSignature
 import com.dynamictransport.dynamicone.domain.model.DriverTimes
 import com.dynamictransport.dynamicone.domain.model.ExecutionAction
+import com.dynamictransport.dynamicone.domain.model.HelpVideoEntry
 import com.dynamictransport.dynamicone.domain.model.HrContentResult
 import com.dynamictransport.dynamicone.domain.model.HrDocumentLists
 import com.dynamictransport.dynamicone.domain.model.HrDocumentLookup
@@ -444,6 +445,21 @@ interface VehicleDocumentRepository {
     suspend fun refresh(): RefreshResult
 
     suspend fun open(documentId: String, contentTypeHint: String?): DocumentContentResult
+}
+
+/**
+ * "How to use the app" videos (docs/35_HELP_VIDEOS.md). The list and the downloaded files stay on the phone, so a video
+ * that was downloaded once also plays without a connection.
+ */
+interface HelpVideoRepository {
+    /** The videos for the signed-in account with where each file stands; empty until the server named any. */
+    fun observe(): Flow<List<HelpVideoEntry>>
+
+    /** Reads the list in the app's language. A failed read keeps the list that is on the phone. */
+    suspend fun refresh(): RefreshResult
+
+    /** Downloads the file of [videoId] unless it is on the phone already; the outcome shows in [observe]. */
+    suspend fun download(videoId: String)
 }
 
 /**

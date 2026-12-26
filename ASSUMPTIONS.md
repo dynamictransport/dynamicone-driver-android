@@ -781,3 +781,23 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
   kişilerini okumaz. Kişiler hesaba değil telefonun kendi rehberine yazılır (Google hesabı eklenmeden de dursun,
   hesaba yüklenmesin diye). Kullanıcı onayladı (25.12.2026): "Kişileri ofis sayfasından biz gireriz". Tek liste tüm telefon ve tabletler için; araca özel liste istenmedi. Sürüm 0.13.0 (30).
   Cihazda denenmedi.
+
+## Kullanım videoları (docs/35, 26.12.2026)
+
+- **H1 — Kullanıcı kararları (26.12.2026):** videolar emülatörde uydurma veriyle kaydedilir; uygulamanın içinde
+  durur ama sunucudan gelir; sessizdir, açıklamalar yazıdır; ilk konular sefer akışı ile giriş ve ana ekran.
+  Önizlemeden sonra: dokunulan yerler belli olmalı, videolar Türkçe ve Rusça olmalı. Dört video onaylandı.
+- **H2 — Dile göre ayrı çekim:** videodaki ekran da dile göre değiştiği için "tek video, yazılar uygulama
+  dilinde" düşüncesinden vazgeçildi. Uygulama listeyi kendi diliyle ister; o dilde çekim yoksa hangi çekimin
+  verileceğine sunucu karar verir (öneri: İngilizce, yoksa ilk çekim). Şu an yalnız Türkçe ve Rusça var.
+- **H3 — Giriş yalnız video varsa görünür:** sunucu ucu henüz yok; uç `404` verirken ya da liste boşken profilde
+  "Nasıl kullanılır" çıkmaz. Ayrı derleme bayrağı eklenmedi.
+- **H4 — İndirme:** videolar liste ekranı açılınca indirilir (ikisi ≈ 11 MB), oturum açılır açılmaz değil;
+  dolaşım (roaming) ayrımı yapılmadı. Başarısız indirme kendiliğinden yinelenmez.
+- **H5 — Oturum kapanınca dosyalar kalır:** videolarda kişisel veri yok; aynı telefona giren sonraki şoför
+  yeniden indirmez. Liste ise okunduğu hesaba bağlıdır.
+- **H6 — Kayıt derlemesi:** emülatör kamerası 1280×960 verdiği için yalnız kayıtta kullanılan yerel derlemede
+  fotoğraf çözünürlük eşikleri düşürüldü; depoya işlenmedi, şoförlerin kullandığı kural değişmedi.
+- **H7 — Sunucu:** `help/videos` uçları ve ofis yükleme sayfası sözleşme önerisidir (docs/35 §2–3); yazılmadı.
+  Sürüm 0.14.0 (33). Emülatörde yerel sahte sunucuyla uçtan uca denendi (indirme, oynatma, adım düğmeleri,
+  uçak modunda yeniden başlatma); gerçek telefonda ve gerçek sunucuda denenmedi.

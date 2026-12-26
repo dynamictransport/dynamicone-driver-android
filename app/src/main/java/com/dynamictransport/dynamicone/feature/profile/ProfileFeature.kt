@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.LockReset
 import androidx.compose.material.icons.filled.PhonelinkSetup
+import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
@@ -78,6 +79,7 @@ import com.dynamictransport.dynamicone.domain.repository.AuthRepository
 import com.dynamictransport.dynamicone.domain.repository.DemoBackendControls
 import com.dynamictransport.dynamicone.domain.repository.NetworkMonitor
 import com.dynamictransport.dynamicone.domain.repository.SyncRepository
+import com.dynamictransport.dynamicone.feature.help.HelpEntryViewModel
 import com.dynamictransport.dynamicone.feature.common.AppLanguage
 import com.dynamictransport.dynamicone.feature.common.AssignedVehicleRow
 import com.dynamictransport.dynamicone.feature.common.ConnectivityBadge
@@ -244,11 +246,15 @@ fun ProfileRoute(
     onOpenChangePassword: () -> Unit,
     onOpenRestAlarm: () -> Unit = {},
     onOpenDeviceManagement: () -> Unit = {},
+    onOpenHelp: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
+    helpViewModel: HelpEntryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val helpAvailable by helpViewModel.available.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
         viewModel.onResume()
+        helpViewModel.refresh()
         onPauseOrDispose { }
     }
     ProfileScreen(
@@ -259,6 +265,8 @@ fun ProfileRoute(
         onOpenChangePassword = onOpenChangePassword,
         onOpenRestAlarm = onOpenRestAlarm,
         onOpenDeviceManagement = onOpenDeviceManagement,
+        helpAvailable = helpAvailable,
+        onOpenHelp = onOpenHelp,
         onRetryAll = viewModel::onRetryAll,
         onAcknowledgeFailure = viewModel::onAcknowledgeFailure,
         onLogoutRequested = viewModel::onLogoutRequested,
@@ -288,6 +296,9 @@ fun ProfileScreen(
     onOpenLink: (String) -> Unit = {},
     onOpenRestAlarm: () -> Unit = {},
     onOpenDeviceManagement: () -> Unit = {},
+    /** The server has a help video for this account (docs/35). */
+    helpAvailable: Boolean = false,
+    onOpenHelp: () -> Unit = {},
     onRetryAssignedVehicle: () -> Unit = {},
     onSelectLanguage: (AppLanguage) -> Unit = {},
 ) {
@@ -405,6 +416,14 @@ fun ProfileScreen(
                             onClick = onOpenDeviceManagement,
                             icon = Icons.Filled.PhonelinkSetup,
                             modifier = Modifier.testTag("profile_device_management"),
+                        )
+                    }
+                    if (helpAvailable) {
+                        SecondaryActionButton(
+                            text = stringResource(R.string.help_title),
+                            onClick = onOpenHelp,
+                            icon = Icons.Filled.OndemandVideo,
+                            modifier = Modifier.testTag("profile_help"),
                         )
                     }
                 }

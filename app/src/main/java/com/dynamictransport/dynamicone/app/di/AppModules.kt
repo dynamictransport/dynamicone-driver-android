@@ -126,6 +126,7 @@ import com.dynamictransport.dynamicone.data.demo.UnavailableRoadSnapshotReposito
 import com.dynamictransport.dynamicone.data.demo.UnavailableSignedDocumentRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableTripExecutionRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableVehicleCheckRepository
+import com.dynamictransport.dynamicone.data.demo.UnavailableHelpVideoRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableVehicleDocumentRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableVehiclePositionRepository
 import com.dynamictransport.dynamicone.data.demo.UnavailableWakeUpCallRepository
@@ -171,6 +172,7 @@ import com.dynamictransport.dynamicone.data.real.RealSignedDocumentRepository
 import com.dynamictransport.dynamicone.data.real.RealSyncRepository
 import com.dynamictransport.dynamicone.data.real.RealTripExecutionRepository
 import com.dynamictransport.dynamicone.data.real.RealTripRepository
+import com.dynamictransport.dynamicone.data.real.RealHelpVideoRepository
 import com.dynamictransport.dynamicone.data.real.RealVehicleDocumentRepository
 import com.dynamictransport.dynamicone.data.real.RealWakeUpCallRepository
 import com.dynamictransport.dynamicone.data.real.UnavailableDriverRemoteDataSource
@@ -212,6 +214,7 @@ import com.dynamictransport.dynamicone.domain.repository.SyncRepository
 import com.dynamictransport.dynamicone.domain.repository.TripExecutionRepository
 import com.dynamictransport.dynamicone.domain.repository.TripRepository
 import com.dynamictransport.dynamicone.domain.repository.VehicleCheckRepository
+import com.dynamictransport.dynamicone.domain.repository.HelpVideoRepository
 import com.dynamictransport.dynamicone.domain.repository.VehicleDocumentRepository
 import com.dynamictransport.dynamicone.domain.repository.VehiclePositionRepository
 import com.dynamictransport.dynamicone.domain.repository.ViewedFileCleaner
@@ -707,6 +710,10 @@ object RepositoryModule {
     @Provides
     fun provideVehicleDocumentRepository(real: Provider<RealVehicleDocumentRepository>): VehicleDocumentRepository =
         if (isDemoMode()) UnavailableVehicleDocumentRepository else real.get()
+
+    @Provides
+    fun provideHelpVideoRepository(real: Provider<RealHelpVideoRepository>): HelpVideoRepository =
+        if (isDemoMode()) UnavailableHelpVideoRepository else real.get()
 
     @Provides
     fun provideMessageRepository(real: Provider<RealMessageRepository>): MessageRepository =

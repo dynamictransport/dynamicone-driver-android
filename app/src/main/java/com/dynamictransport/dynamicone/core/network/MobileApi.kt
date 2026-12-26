@@ -121,6 +121,20 @@ interface MobileApi {
     @GET("me/assigned-vehicle/documents/{documentId}/content")
     suspend fun assignedVehicleDocumentContent(@Path("documentId") documentId: String): ResponseBody
 
+    // --- Help videos (docs/35_HELP_VIDEOS.md) ---
+
+    /**
+     * The "how to use the app" videos for the account's modules, recorded in [language] (an app language code) or,
+     * where that recording does not exist, in the language the server falls back to.
+     */
+    @GET("help/videos")
+    suspend fun helpVideos(@Query("language") language: String): HelpVideoListDto
+
+    /** The MP4 of one video in the `language` its list item named; `404 help_video_not_found` when it is gone. */
+    @Streaming
+    @GET("help/videos/{videoId}/content")
+    suspend fun helpVideoContent(@Path("videoId") videoId: String, @Query("language") language: String): ResponseBody
+
     // --- Cash paid to personnel (docs/28_EMPLOYEE_CASH_PAYMENTS.md): the officer's queue and the own account ---
 
     /** Approvals the account may hand over; [state] `Approved` (default), `Received` or `Cancelled`; module `cashDisbursements`. */
