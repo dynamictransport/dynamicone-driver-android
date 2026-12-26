@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Help videos: "how to use the app" list and player (docs/35). -->
+<resources>
+    <string name="help_title">Necə istifadə etməli</string>
+    <string name="help_empty_title">Hələ video yoxdur</string>
+    <string name="help_empty_body">Ofis video əlavə edəndə burada görünəcək.</string>
+    <string name="help_video_ready">Baxmağa hazırdır</string>
+    <string name="help_video_ready_duration">Baxmağa hazırdır · %1$s</string>
+    <string name="help_video_download">Yükləmək üçün toxunun</string>
+    <string name="help_video_downloading">Yüklənir…</string>
+    <string name="help_video_downloading_percent">Yüklənir… %1$d%%</string>
+    <string name="help_video_failed">Yüklənmədi. Yenidən cəhd etmək üçün toxunun.</string>
+    <string name="help_step">Addım %1$d / %2$d</string>
+    <string name="help_play">Oynat</string>
+    <string name="help_pause">Fasilə</string>
+    <string name="help_replay">Əvvəldən bax</string>
+    <string name="help_previous">Əvvəlki</string>
+    <string name="help_next">Növbəti</string>
+    <string name="help_player_error">Video açılmadı.</string>
+    <string name="help_player_missing">Bu video telefonda yoxdur. Siyahıya qayıdıb yükləyin.</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Help videos: "how to use the app" list and player (docs/35). -->
+<resources>
+    <string name="help_title">Тарзи истифода</string>
+    <string name="help_empty_title">Ҳоло видео нест</string>
+    <string name="help_empty_body">Вақте ки офис видео илова мекунад, дар ин ҷо пайдо мешавад.</string>
+    <string name="help_video_ready">Барои тамошо омода</string>
+    <string name="help_video_ready_duration">Барои тамошо омода · %1$s</string>
+    <string name="help_video_download">Барои боргирӣ ламс кунед</string>
+    <string name="help_video_downloading">Боргирӣ…</string>
+    <string name="help_video_downloading_percent">Боргирӣ… %1$d%%</string>
+    <string name="help_video_failed">Боргирӣ нашуд. Барои такрор ламс кунед.</string>
+    <string name="help_step">Қадам %1$d / %2$d</string>
+    <string name="help_play">Пахш</string>
+    <string name="help_pause">Таваққуф</string>
+    <string name="help_replay">Аз аввал тамошо</string>
+    <string name="help_previous">Қаблӣ</string>
+    <string name="help_next">Баъдӣ</string>
+    <string name="help_player_error">Видео кушода нашуд.</string>
+    <string name="help_player_missing">Ин видео дар телефон нест. Ба рӯйхат баргашта, онро боргирӣ кунед.</string>
+</resources>

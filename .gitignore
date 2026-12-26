@@ -20,3 +20,5 @@ google-services.json
 # Machine-specific ASP.NET Core development certificate for debug builds (tools/Export-DevHttpsCertificate.ps1)
 /app/dev-https/res/raw/
 keystore.properties
+# Help videos (docs/35): recordings, encoded videos and the local recording certificate
+/help/out/

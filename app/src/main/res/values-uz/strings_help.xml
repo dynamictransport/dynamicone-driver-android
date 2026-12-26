@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Help videos: "how to use the app" list and player (docs/35). -->
+<resources>
+    <string name="help_title">Qanday foydalaniladi</string>
+    <string name="help_empty_title">Hozircha video yo‘q</string>
+    <string name="help_empty_body">Ofis video qo‘shganda shu yerda ko‘rinadi.</string>
+    <string name="help_video_ready">Ko‘rishga tayyor</string>
+    <string name="help_video_ready_duration">Ko‘rishga tayyor · %1$s</string>
+    <string name="help_video_download">Yuklab olish uchun bosing</string>
+    <string name="help_video_downloading">Yuklanmoqda…</string>
+    <string name="help_video_downloading_percent">Yuklanmoqda… %1$d%%</string>
+    <string name="help_video_failed">Yuklab bo‘lmadi. Qayta urinish uchun bosing.</string>
+    <string name="help_step">Qadam %1$d / %2$d</string>
+    <string name="help_play">Ijro</string>
+    <string name="help_pause">Pauza</string>
+    <string name="help_replay">Boshidan ko‘rish</string>
+    <string name="help_previous">Oldingi</string>
+    <string name="help_next">Keyingi</string>
+    <string name="help_player_error">Videoni ochib bo‘lmadi.</string>
+    <string name="help_player_missing">Bu video telefonda yo‘q. Ro‘yxatga qaytib, yuklab oling.</string>
+</resources>
