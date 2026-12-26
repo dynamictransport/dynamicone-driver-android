@@ -49,7 +49,8 @@ Errors are `application/problem+json` with a `code` extension, like the rest of 
   "sdkInt": 34,
   "appVersion": "0.3.0",
   "appVersionCode": 4,
-  "isDeviceOwner": true
+  "isDeviceOwner": true,
+  "deviceKind": "phone"
 }
 ```
 
@@ -65,6 +66,12 @@ dash and letter case are ignored by the server.
 
 Enrolling an `installationId` that is already enrolled replaces its secret (re-enrolment
 after a reinstall).
+
+`deviceKind` is `phone` or `tablet` (smallest screen side 600 dp or more), sent since app 0.15.1 at
+enrolment and at every check-in. A build that leaves it out is taken for a phone by the server, and a
+phone starts app control from the shared phone list at enrolment (§13): a truck tablet enrolled that way
+lost TomTom and the Webfleet apps (26 December 2026). A tablet keeps all its apps; the office can still
+switch app control on for it by hand.
 
 ### 3.2 `POST mdm/check-in`
 

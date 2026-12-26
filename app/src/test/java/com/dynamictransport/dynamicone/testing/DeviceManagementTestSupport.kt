@@ -87,7 +87,7 @@ class XorCryptoBox : CryptoBox {
     override fun decrypt(data: ByteArray): ByteArray = encrypt(data)
 }
 
-fun deviceStatus(isDeviceOwner: Boolean = true, serialNumber: String? = "SN-0001") = DeviceStatus(
+fun deviceStatus(isDeviceOwner: Boolean = true, serialNumber: String? = "SN-0001", deviceKind: String = "phone") = DeviceStatus(
     appVersion = "0.3.0",
     appVersionCode = 4,
     osVersion = "14",
@@ -104,6 +104,7 @@ fun deviceStatus(isDeviceOwner: Boolean = true, serialNumber: String? = "SN-0001
     manufacturer = "HAMMER",
     model = "Iron 5",
     serialNumber = serialNumber,
+    deviceKind = deviceKind,
 )
 
 class FixedDeviceStatusCollector(var status: DeviceStatus = deviceStatus()) : DeviceStatusCollector {

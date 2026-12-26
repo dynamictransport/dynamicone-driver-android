@@ -1,5 +1,6 @@
 package com.dynamictransport.dynamicone.data.real
 
+import com.dynamictransport.dynamicone.core.mdm.managedDeviceKind
 import com.dynamictransport.dynamicone.core.network.DriverHttpClients
 import com.dynamictransport.dynamicone.core.network.MdmApi
 import com.dynamictransport.dynamicone.core.network.MdmErrorCodes
@@ -118,6 +119,28 @@ class MdmApiContractTest {
         assertEquals(TEST_DEVICE_ID, enrollment.credential.deviceId)
         assertEquals(TEST_DEVICE_SECRET, enrollment.credential.deviceSecret)
         assertEquals(900L, enrollment.checkInSeconds)
+    }
+
+    @Test
+    fun `a tablet names itself at enrolment and at every check-in so the server does not treat it as a phone`() = runBlocking {
+        server.enqueue(jsonResponse("""{"deviceId":"$TEST_DEVICE_ID","deviceSecret":"$TEST_DEVICE_SECRET","checkInSeconds":900}"""))
+        server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
+        server.enqueue(jsonResponse("""{"deviceId":"$TEST_DEVICE_ID","deviceSecret":"$TEST_DEVICE_SECRET","checkInSeconds":900}"""))
+
+        gateway.enroll("K7Q2-M9XD", "install-1", deviceStatus(deviceKind = "tablet"))
+        gateway.checkIn(deviceStatus(deviceKind = "tablet"), null, null)
+        gateway.enroll("K7Q2-M9XD", "install-2", deviceStatus())
+
+        assertEquals("tablet", server.takeRequest().json().getValue("deviceKind").jsonPrimitive.content)
+        assertEquals("tablet", server.takeRequest().json().getValue("deviceKind").jsonPrimitive.content)
+        assertEquals("phone", server.takeRequest().json().getValue("deviceKind").jsonPrimitive.content)
+    }
+
+    @Test
+    fun `the wide truck screen is a tablet for device management and everything else a phone`() {
+        assertEquals("tablet", managedDeviceKind("vehicleTablet"))
+        assertEquals("phone", managedDeviceKind("phone"))
+        assertEquals("phone", managedDeviceKind("something new"))
     }
 
     @Test

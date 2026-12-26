@@ -90,6 +90,7 @@ class ApiDeviceManagementGateway @Inject constructor(
                     appVersion = status.appVersion,
                     appVersionCode = status.appVersionCode,
                     isDeviceOwner = status.isDeviceOwner,
+                    deviceKind = status.deviceKind,
                 ),
             )
         }
@@ -131,6 +132,7 @@ class ApiDeviceManagementGateway @Inject constructor(
                 accountUserId = managed.accountUserId,
                 accountDisplayName = managed.accountDisplayName,
                 googleAccountAdded = managed.googleAccountAdded,
+                deviceKind = status.deviceKind,
             ),
         )
     }.toDomain()
