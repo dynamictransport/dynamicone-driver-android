@@ -221,6 +221,7 @@ class ApiDeviceManagementGateway @Inject constructor(
                     },
                     beaconScan = dto.beaconScan,
                     blockAppInstall = dto.blockAppInstall,
+                    blockTethering = dto.blockTethering,
                     setup = dto.setup?.toDomain(),
                     contacts = dto.contacts?.toContacts(),
                 )

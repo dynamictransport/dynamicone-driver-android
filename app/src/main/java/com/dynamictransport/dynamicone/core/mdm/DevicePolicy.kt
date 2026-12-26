@@ -35,6 +35,9 @@ enum class DeviceRestriction(val key: String) {
 
     /** Not set with the others: it is lifted while the app installs its own update ([AppInstallBlock], docs/29 §10). */
     INSTALL_APPS(UserManager.DISALLOW_INSTALL_APPS),
+
+    /** Hotspot and USB or Bluetooth internet sharing (docs/29 §14); Android also stops a hotspot that is on. */
+    TETHERING(UserManager.DISALLOW_CONFIG_TETHERING),
 }
 
 /** `DevicePolicyManager` behind an interface. Every call may throw `SecurityException` when the app lacks the role. */
@@ -244,6 +247,7 @@ class DevicePolicyApplier @Inject constructor(
             DeviceRestriction.SAFE_BOOT to policy.blockSafeBoot,
             DeviceRestriction.ADD_USER to policy.blockAddUser,
             DeviceRestriction.DATA_ROAMING to policy.blockDataRoaming,
+            DeviceRestriction.TETHERING to policy.blockTethering,
         )
 
         private val OWNER_PERMISSIONS: List<String> = buildList {

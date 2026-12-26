@@ -838,3 +838,34 @@ backend was not live when the app side was written. To check on a managed phone:
   account's name; Google Play then works with that account while §10 is off;
 - a Google Workspace account asks for a screen lock before it can be used (seen 2026-12-24); a plain Gmail
   account was not tried.
+
+## 14. Hotspot block (2026-12-25)
+
+Owner decision (2026-12-25): managed phones and tablets must not share their internet; the office
+allows it per device on the panel when it is needed.
+
+### 14.1 New policy field (check-in response, `policy`)
+
+```json
+{ "blockTethering": true }
+```
+
+Missing (an older server) = false. Device action: `DISALLOW_CONFIG_TETHERING`, set with the
+restrictions of §3.5 at every check-in and counted for `policyVersionApplied` like them; lifted on
+retirement with the others. Device owner only. It covers the Wi-Fi hotspot and USB and Bluetooth
+internet sharing; Android switches off a hotspot that is on when the restriction arrives, and the
+driver cannot open the setting.
+
+### 14.2 Backend
+
+- `ManagedDevice.BlockTethering` (boolean, default true, the devices already enrolled included).
+  `policy.blockTethering` carries it; the office clears it for one device to allow the hotspot
+  there, and a change raises `policy.version`.
+- A checkbox "Block the hotspot (internet sharing)" among the restrictions on the device page.
+- Backend PR #1176 (merged 2026-12-26).
+- No new endpoint, no new check-in request field.
+
+### 14.3 Not verified on a device
+
+Nothing here was seen on a phone or tablet: that an active hotspot is switched off, and how the
+Webfleet PRO X and the Hammer phones show the blocked setting.

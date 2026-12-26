@@ -693,6 +693,11 @@ components:
         beaconScan:
           type: boolean
           description: Listen for the Bluetooth tags on trailers (docs/29 §9). Missing = false.
+        blockTethering:
+          type: boolean
+          description: >-
+            docs/29 §14. No hotspot and no USB or Bluetooth internet sharing (DISALLOW_CONFIG_TETHERING); a hotspot
+            that is on is switched off. Missing = false.
         blockAppInstall:
           type: boolean
           description: >-
