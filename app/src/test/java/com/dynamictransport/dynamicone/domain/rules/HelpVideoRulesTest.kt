@@ -33,6 +33,20 @@ class HelpVideoRulesTest {
     }
 
     @Test
+    fun `the videos are asked for in the app's own language, not in the phone's`() {
+        assertEquals("tr", HelpVideoRules.requestLanguage(appLanguage = "tr", phoneLanguage = "en"))
+        assertEquals("ru", HelpVideoRules.requestLanguage(appLanguage = "RU", phoneLanguage = "tr"))
+    }
+
+    @Test
+    fun `without an app language the phone language is asked for, and English when there is none`() {
+        assertEquals("de", HelpVideoRules.requestLanguage(appLanguage = null, phoneLanguage = "de"))
+        assertEquals("pl", HelpVideoRules.requestLanguage(appLanguage = "", phoneLanguage = "pl"))
+        assertEquals("en", HelpVideoRules.requestLanguage(appLanguage = null, phoneLanguage = ""))
+        assertEquals("en", HelpVideoRules.requestLanguage(appLanguage = "t r", phoneLanguage = null))
+    }
+
+    @Test
     fun `only a 64 digit hex value is a SHA-256`() {
         assertTrue(HelpVideoRules.isSha256("A".repeat(64)))
         assertTrue(HelpVideoRules.isSha256("0123456789abcdef".repeat(4)))

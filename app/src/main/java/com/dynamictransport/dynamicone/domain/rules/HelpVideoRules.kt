@@ -18,6 +18,15 @@ object HelpVideoRules {
     /** Where the player jumps to for step [index]; null for an index the video does not have. */
     fun stepStartMillis(steps: List<HelpVideoStep>, index: Int): Long? = steps.getOrNull(index)?.atMillis
 
+    /**
+     * The language code the videos are asked for: the app's own language when it has one, otherwise the phone's;
+     * English when neither is a plain language code.
+     */
+    fun requestLanguage(appLanguage: String?, phoneLanguage: String?): String =
+        listOf(appLanguage, phoneLanguage).firstNotNullOfOrNull { code ->
+            code?.trim()?.lowercase()?.takeIf { it.length in 2..3 && it.all { letter -> letter in 'a'..'z' } }
+        } ?: "en"
+
     fun isSha256(value: String?): Boolean = value != null && value.length == 64 && value.all { it in '0'..'9' || it in 'A'..'F' || it in 'a'..'f' }
 
     /** May a file the server says is [sizeBytes] large be downloaded; an unknown size is checked while it arrives. */

@@ -798,6 +798,12 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
   yeniden indirmez. Liste ise okunduğu hesaba bağlıdır.
 - **H6 — Kayıt derlemesi:** emülatör kamerası 1280×960 verdiği için yalnız kayıtta kullanılan yerel derlemede
   fotoğraf çözünürlük eşikleri düşürüldü; depoya işlenmedi, şoförlerin kullandığı kural değişmedi.
-- **H7 — Sunucu:** `help/videos` uçları ve ofis yükleme sayfası sözleşme önerisidir (docs/35 §2–3); yazılmadı.
+- **H8 — İstenen dil (26.12.2026, sahadan bulgu):** sistem dili İngilizce olan bir telefonda (Hammer, Android 14) uygulama
+  Türkçe iken Rusça videolar geldi: uygulama telefonun dilini gönderiyordu. 0.15.2'den beri uygulamanın kendi dili
+  gönderilir; telefon dili yalnızca uygulamanın kendi dili yokken kullanılır. Emülatörde (API 37) hata
+  yeniden üretilemedi; düzeltme o telefonda doğrulanmadı.
+- **H7 — Sunucu (kullanıcı onayı 26.12.2026: "hepsini yap ve bitir şimdiden onaylıyorum"):** `help/videos` uçları ve ofis
+  yükleme sayfası yazıldı (DynamicONE PR #1179). Ayrı yetki eklenmedi, cihaz yönetimi yetkileri kullanıldı; liste ve
+  dosyalar dosya deposunda, veritabanı değişikliği yok. Dil yedeği: istenen dil, yoksa İngilizce, yoksa ilk çekim.
   Sürüm 0.15.0 (34). Emülatörde yerel sahte sunucuyla uçtan uca denendi (indirme, oynatma, adım düğmeleri,
   uçak modunda yeniden başlatma); gerçek telefonda ve gerçek sunucuda denenmedi.

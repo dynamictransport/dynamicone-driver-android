@@ -1,7 +1,8 @@
 # 35 — Kullanım videoları ("Nasıl kullanılır")
 
-Durum: **sözleşme önerisi** (26.12.2026). Uygulama tarafı bu belgeye göre yazıldı (0.15.0); sunucu ucu henüz yok.
-Sunucu ucu gelene kadar uygulamada hiçbir şey görünmez (bkz. §4).
+Durum (26.12.2026): uygulama tarafı 0.15.0; sunucu tarafı yazıldı ve ana dala birleşti
+(dynamictransport/DynamicONE PR #1179, sunucu belgesi `docs/105_HelpVideos.md`). Sunucuda video yokken uygulamada
+hiçbir şey görünmez (bkz. §4).
 
 ## 1. Amaç
 
@@ -66,10 +67,13 @@ Hatalar: `401`; videosu olmayan hesap için boş liste (`403` değil).
 `Content-Length` zorunlu, `ETag` = `sha256`. Bearer token ile; herkese açık bağlantı yok.
 `404 help_video_not_found`: video kaldırılmış, o dilde yok ya da hesabın modülünde değil.
 
-## 3. Ofis tarafı (öneri, sunucu işi)
+## 3. Ofis tarafı
 
-Videoları ofis yükler; uygulama yüklemez. En küçük hali: bir "Kullanım videoları" sayfasında bir videonun
-**tanım dosyası** (`help/<id>/definition.json`) ve her dil için bir mp4 yüklenir; yayından kaldırılabilir.
+Videoları ofis yükler; uygulama yüklemez. Sayfa: **Cihaz yönetimi → Kullanım videoları** (`/HelpVideos`; açmak için
+cihaz yönetimi sayfa yetkisi, yüklemek ve kaldırmak için ayrıca yönetme yetkisi). Bir videonun **tanım dosyası**
+(`help/<id>/definition.json`) ve dil koduyla adlandırılmış mp4 dosyaları (`tr.mp4`, `ru.mp4`) yüklenir. Yeni dosya
+verilmeyen dil eldeki dosyasını korur; tanımdan çıkarılan dil dosyasıyla birlikte silinir. Liste ve dosyalar sunucunun
+dosya deposunda durur, veritabanı tablosu yoktur.
 
 ```json
 { "id": "trip-flow", "modules": ["driver"], "sortOrder": 20,
@@ -113,7 +117,6 @@ Videoları ofis yükler; uygulama yüklemez. En küçük hali: bir "Kullanım vi
 
 ## 6. Açık konular
 
-- Sunucu ucu ve ofis sayfası (§2, §3) yazılmadı; o zamana kadar uygulamada giriş görünmez.
 - Türkçe ve Rusça dışındaki diller için çekim yok; o dillerde sunucunun yedeği (§2.1) geçerli olur.
 - Rusça adım metinleri anadili Rusça olan biri tarafından okunmadı.
 - Video yayınlandığında şoföre bildirim gönderilmiyor; ana ekranda kısayol yok (yalnız Profil).
