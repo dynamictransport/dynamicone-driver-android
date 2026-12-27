@@ -176,6 +176,7 @@ class DeviceCheckInSender @Inject constructor(
     private val state: DeviceManagementStateStore,
     private val managed: ManagedDeviceSettings,
     private val accounts: DeviceAccountSource = DeviceAccountSource.None,
+    private val sim: SimReports = SimReports.None,
 ) {
     /** @throws com.dynamictransport.dynamicone.core.network.RemoteException as the gateway does. */
     suspend fun send(): DeviceCheckIn {
@@ -186,9 +187,12 @@ class DeviceCheckInSender @Inject constructor(
         // one of the last check-in. Sending none would make the server drop it (docs/29 §3.2).
         val pushToken = pushTokens.current()?.also { state.setLastPushToken(it) } ?: state.lastPushToken()
         // docs/29 §13.3: sent by every enrolled phone, device owner or not.
-        val sent = report.withAccount(account).copy(googleAccountAdded = state.googleAccountAdded())
+        // docs/29 §15: like the account, sent by every enrolled device.
+        val simReport = sim.pending()
+        val sent = report.withAccount(account).copy(googleAccountAdded = state.googleAccountAdded(), sim = simReport)
         val reply = gateway.checkIn(statusCollector.collect(), pushToken, state.policyVersionApplied(), sent)
         managed.onDelivered(report)
+        sim.onDelivered(simReport)
         return reply
     }
 

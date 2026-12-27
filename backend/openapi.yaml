@@ -633,6 +633,13 @@ components:
         appVersion: { type: string }
         appVersionCode: { type: integer }
         isDeviceOwner: { type: boolean }
+        sim:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MdmSimReport'
+          description: >-
+            docs/29 §15, app 0.16.0, backend DynamicONE PR #1181. The SIM slots and the
+            changes not delivered yet. Left out by older builds and by a device without a SIM slot.
         deviceKind:
           type: string
           nullable: true
@@ -648,6 +655,36 @@ components:
         deviceId: { type: string, format: uuid }
         deviceSecret: { type: string, description: 43 url-safe characters. }
         checkInSeconds: { type: integer }
+
+    MdmSimReport:
+      type: object
+      description: docs/29 §15 (backend DynamicONE PR #1181).
+      required: [slots, events]
+      properties:
+        slots:
+          type: array
+          items:
+            type: object
+            required: [slot, state]
+            properties:
+              slot: { type: integer, description: Counted from 0. }
+              state: { type: string, enum: [present, absent, locked] }
+              carrier: { type: string, nullable: true, maxLength: 100 }
+              iccid: { type: string, nullable: true, maxLength: 32, description: Device owner only. }
+        events:
+          type: array
+          maxItems: 50
+          description: Oldest first. An event is repeated until a check-in was answered with 200; the server keeps an id once.
+          items:
+            type: object
+            required: [id, slot, change, at]
+            properties:
+              id: { type: string, format: uuid }
+              slot: { type: integer }
+              change: { type: string, enum: [removed, inserted, changed] }
+              at: { type: string, format: date-time }
+              carrier: { type: string, nullable: true, maxLength: 100 }
+              iccid: { type: string, nullable: true, maxLength: 32 }
 
     MdmCheckInRequest:
       type: object
@@ -705,6 +742,11 @@ components:
         beaconScan:
           type: boolean
           description: Listen for the Bluetooth tags on trailers (docs/29 §9). Missing = false.
+        blockDebugging:
+          type: boolean
+          description: >-
+            docs/29 §16, app 0.16.0, backend DynamicONE PR #1181. No developer options and no USB
+            debugging (DISALLOW_DEBUGGING_FEATURES). Missing = false.
         blockTethering:
           type: boolean
           description: >-

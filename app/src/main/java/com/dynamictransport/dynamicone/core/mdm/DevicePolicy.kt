@@ -38,6 +38,9 @@ enum class DeviceRestriction(val key: String) {
 
     /** Hotspot and USB or Bluetooth internet sharing (docs/29 §14); Android also stops a hotspot that is on. */
     TETHERING(UserManager.DISALLOW_CONFIG_TETHERING),
+
+    /** Developer options and USB debugging (docs/29 §16); Android also switches USB debugging off. */
+    DEBUGGING(UserManager.DISALLOW_DEBUGGING_FEATURES),
 }
 
 /** `DevicePolicyManager` behind an interface. Every call may throw `SecurityException` when the app lacks the role. */
@@ -248,6 +251,7 @@ class DevicePolicyApplier @Inject constructor(
             DeviceRestriction.ADD_USER to policy.blockAddUser,
             DeviceRestriction.DATA_ROAMING to policy.blockDataRoaming,
             DeviceRestriction.TETHERING to policy.blockTethering,
+            DeviceRestriction.DEBUGGING to policy.blockDebugging,
         )
 
         private val OWNER_PERMISSIONS: List<String> = buildList {

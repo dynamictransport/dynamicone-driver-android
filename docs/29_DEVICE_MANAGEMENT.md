@@ -148,7 +148,7 @@ A command is returned until its result is posted or it expires. Execute each `id
 Answer `unsupported` for an unknown type or when the device-owner requirement is not met.
 
 Later sections add commands: `app.update` (§5.1), `locate` (§6.4), `app.uninstall` (§11.1), `app.install` (§13.1)
-and `apps.removeUnlisted` (§13.2).
+and `apps.removeUnlisted` (§13.2). §15 adds the SIM card report to the check-in.
 
 ### 3.5 Policy
 
@@ -876,3 +876,150 @@ driver cannot open the setting.
 
 Nothing here was seen on a phone or tablet: that an active hotspot is switched off, and how the
 Webfleet PRO X and the Hammer phones show the blocked setting.
+
+## 15. SIM card (2026-12-27, app 0.16.0; backend built in DynamicONE PR #1181, `docs/91_DeviceManagement.md` "SIM card")
+
+Owner request (2026-12-27): the office wants to know when the SIM card is taken out of a managed
+phone. Every enrolled device reports its SIM slots, device owner or not; a device without a SIM slot
+reports nothing.
+
+A phone without its SIM usually has no network. The app therefore writes a change down on the phone
+first and sends it with the next check-in that gets through (Wi-Fi, or the card being back). Until
+then the office sees only that the device is silent: see §15.4.
+
+### 15.1 New check-in request field
+
+```json
+{
+  "sim": {
+    "slots": [
+      { "slot": 0, "state": "present | absent | locked", "carrier": "Orange", "iccid": "8948011234567890123" },
+      { "slot": 1, "state": "absent" }
+    ],
+    "events": [
+      { "id": "uuid", "slot": 0, "change": "removed | inserted | changed", "at": "2026-12-27T10:15:00Z" },
+      { "id": "uuid", "slot": 0, "change": "inserted", "at": "2026-12-27T10:42:10Z", "carrier": "Play", "iccid": "8948069876543210987" }
+    ]
+  }
+}
+```
+
+`sim` is left out by an older build and by a device without a SIM slot (a Wi-Fi tablet).
+
+`slots`: one entry per slot the phone can tell about at that moment, `slot` counted from 0. A slot
+that is still being read (the phone is starting, a card was just put in) is left out of that
+check-in; the server keeps what it knew of it.
+
+| state | meaning |
+|---|---|
+| `present` | a card is in the slot and usable |
+| `absent` | the slot is empty |
+| `locked` | a card is in the slot but cannot be used: PIN or PUK asked, network lock, a disabled or unreadable card |
+
+`carrier` (max 100 characters) is the operator's name as the card gives it; `iccid` (max 32
+characters) is the card's own number. Both are left out for an empty slot. Android gives `iccid` to
+the device owner only, and `carrier` on a phone that is not device owner only when it has one slot.
+An eSIM profile shows up like a card in its slot.
+
+### 15.2 Events
+
+`events` holds the changes no check-in has delivered yet, oldest first, at most 50 (a phone that
+stays offline longer keeps the newest). `id` is made on the phone; the same event is sent again
+until a check-in was answered with `200`, so **the server keeps an `id` once** and ignores a repeat.
+
+| change | when |
+|---|---|
+| `removed` | the slot had a card and is now empty |
+| `inserted` | the slot was empty and now has a card; `carrier` / `iccid` are the new card's |
+| `changed` | the slot has a card with another `iccid` and the phone never saw it empty (the card was swapped while the phone was off) |
+
+`changed` needs the `iccid` of both cards, so only a device owner reports it. `present` ↔ `locked`
+is not an event. The first look after enrolment is where the watch starts: it makes no event,
+whatever is in the slots. Retiring or enrolling again forgets the slots and the unsent events.
+
+`at` is when the app noticed the change (UTC). While the app's process gets the system's broadcast
+(§15.3) that is a few seconds after the change; a change made while the phone was off is noticed
+when the app next starts.
+
+### 15.3 How the app notices
+
+- A manifest receiver for `android.telephony.action.SIM_CARD_STATE_CHANGED`,
+  `android.intent.action.SIM_STATE_CHANGED` and `android.telephony.action.CARRIER_CONFIG_CHANGED`
+  looks at the slots 3 seconds after the broadcast (`TelephonyManager.getSimState(slot)`, no
+  permission needed) and compares them with what it saw last.
+- The same comparison runs at app start and before every check-in, so a broadcast that was missed
+  still ends in an event.
+- A new event asks for a check-in at once; it runs as soon as there is a network.
+- Card details come from `SubscriptionManager.getActiveSubscriptionInfoList()` with the
+  `READ_PHONE_STATE` permission the device owner already gives itself (§3.1).
+- The app does nothing else on the phone: no alarm, no lock, no message to the driver. That is the
+  owner's decision to make.
+
+### 15.4 Backend work (done: DynamicONE PR #1181, live in production since 2026-12-27)
+
+- Store the last `sim.slots` per device and show them on the device page (state, operator, card
+  number).
+- Store `sim.events` per device, unique by `id` (a new table; a production migration needs the
+  owner's approval). Show them in the device's history.
+- Mark a device whose physical slot is `absent`, or whose last event is `removed` / `changed`, in
+  the device list ("SIM removed", "SIM changed"). Whether the office is also told by e-mail or
+  push is open.
+- A "silent" mark for a phone that did not check in for longer than a limit the office sets
+  (suggestion: 2 hours while its account is signed in). Without it a card that is taken out and
+  left out is invisible until the phone is online again.
+- Expected card per device (the office's own SIM list) is not part of this proposal.
+- No new endpoint, no new policy field, no new command.
+
+### 15.5 Not verified on a device
+
+Nothing here was seen on a phone:
+
+- that the three broadcasts reach the manifest receiver while the app is not running (Samsung,
+  Hammer);
+- that a starting phone never shows `absent` for a slot that has a card (it would make a false
+  `removed` followed by `inserted`);
+- that a device owner really gets `iccid`, and how an eSIM and a dual-SIM phone number their slots;
+- the Webfleet tablets (built-in SIM, no slot the driver can reach).
+
+## 16. Developer mode block (2026-12-27, app 0.16.0; backend built in DynamicONE PR #1181, `docs/91_DeviceManagement.md` "Developer mode block")
+
+Owner decision (2026-12-27): drivers must not get into developer mode on managed phones and
+tablets. Blocked by default; the test phone is the exception.
+
+### 16.1 New policy field (check-in response, `policy`)
+
+```json
+{ "blockDebugging": true }
+```
+
+Missing (an older server) = false. Device action: `DISALLOW_DEBUGGING_FEATURES`, set with the
+restrictions of §3.5 at every check-in and counted for `policyVersionApplied` like them; lifted on
+retirement with the others. Device owner only. Android then refuses to open "Developer options" and
+switches USB debugging off, so nothing can be installed or changed over a cable and no mock
+location app can be chosen.
+
+### 16.2 What it also stops for the office
+
+- No `adb` to that device while the block is on: no log reading, no install over a cable. The
+  app's own update does not need it (§5.1).
+- `WRITE_SECURE_SETTINGS` for remote help (§4.2) is given over `adb`. A device that already holds
+  it keeps it; a device that does not must have the block lifted on the panel first, and put back
+  afterwards.
+- After the block is lifted the phone leaves USB debugging off: somebody switches it on again in
+  the phone's settings.
+
+### 16.3 Backend work (done: DynamicONE PR #1181, live in production since 2026-12-27)
+
+- `ManagedDevice.BlockDebugging` (boolean, default true). `policy.blockDebugging` carries it; a
+  change raises `policy.version`. A production migration needs the owner's approval.
+- A checkbox "Block developer mode (USB debugging)" among the restrictions on the device page.
+- The devices already enrolled get `true` with the migration, **except the test phone** (Hammer
+  Iron 6 5G, serial `20250507794`), which development reaches over a cable: the migration, or the
+  office before the release, must leave it `false` there. If it does get the block, clearing the
+  checkbox and one check-in lift it (then §16.2, last point).
+- No new endpoint, no new check-in request field.
+
+### 16.4 Not verified on a device
+
+Nothing here was seen on a phone or tablet: that an open adb connection is closed when the
+restriction arrives, and how Samsung, Hammer and the Webfleet PRO X show the blocked setting.

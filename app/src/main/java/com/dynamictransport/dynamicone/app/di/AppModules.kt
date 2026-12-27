@@ -780,6 +780,12 @@ abstract class BindingsModule {
     abstract fun bindDeviceAlerts(impl: AndroidDeviceAlerts): DeviceAlerts
 
     @Binds
+    abstract fun bindSimCardReader(impl: com.dynamictransport.dynamicone.core.mdm.AndroidSimCardReader): com.dynamictransport.dynamicone.core.mdm.SimCardReader
+
+    @Binds
+    abstract fun bindSimReports(impl: com.dynamictransport.dynamicone.core.mdm.SimWatch): com.dynamictransport.dynamicone.core.mdm.SimReports
+
+    @Binds
     abstract fun bindAppUpdateInstaller(impl: AndroidAppUpdateInstaller): AppUpdateInstaller
 
     @Binds

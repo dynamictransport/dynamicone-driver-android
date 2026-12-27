@@ -129,6 +129,7 @@ class DeviceManagementStartup @Inject constructor(
     private val remoteSessionNotifier: RemoteSessionNotifier,
     private val beacons: TrailerBeaconScanning,
     private val provisioning: ProvisioningEnrollment,
+    private val sim: SimWatch,
     private val clock: Clock,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -148,8 +149,10 @@ class DeviceManagementStartup @Inject constructor(
             beacons.resume()
             // A process the periodic check-in itself started needs no second check-in.
             delay(APP_START_DELAY_MILLIS)
+            // docs/29 §15: a card taken out while the app was not running, or while the phone was off.
+            val simChanged = sim.observe()
             val last = state.lastCheckInAt.first()
-            if (last == null || Duration.between(last, clock.instant()).abs() > RECENT_CHECK_IN) scheduler.requestCheckIn()
+            if (simChanged || last == null || Duration.between(last, clock.instant()).abs() > RECENT_CHECK_IN) scheduler.requestCheckIn()
         }
     }
 

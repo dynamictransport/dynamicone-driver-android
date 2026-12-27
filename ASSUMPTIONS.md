@@ -807,3 +807,29 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
   dosyalar dosya deposunda, veritabanı değişikliği yok. Dil yedeği: istenen dil, yoksa İngilizce, yoksa ilk çekim.
   Sürüm 0.15.0 (34). Emülatörde yerel sahte sunucuyla uçtan uca denendi (indirme, oynatma, adım düğmeleri,
   uçak modunda yeniden başlatma); gerçek telefonda ve gerçek sunucuda denenmedi.
+
+## SIM kartı takibi (docs/29 §15, 27.12.2026)
+
+- **S1 — Kullanıcı isteği (27.12.2026):** "Telefondan sim kartın çıkarıldığını nasıl anlarız?" sorusundan sonra
+  "Sözleşme + uygulama" seçildi; aynı gün "backend tarafını da yap" ve "teslim et ve yayına al" dendi. Sunucu tarafı
+  DynamicONE PR #1181 ile yazıldı ve 27.12.2026'da canlıya alındı (migration kullanıcı onayıyla uygulandı).
+- **S2 — Telefon kendi başına tepki vermez:** alarm, ekran kilidi ya da şoföre uyarı eklenmedi; bu bir iş kuralı
+  ve kullanıcı karar vermedi. Uygulama yalnızca kaydeder ve bildirir.
+- **S3 — Kart numarası (ICCID) gönderilir:** "çıkarıldı" ile "başka kart takıldı" ayrımı için. Yalnızca cihaz sahibi
+  olan telefonlar okuyabilir; şirket telefonu ve şirket hattı olduğu için gönderildi, günlüğe yazılmaz.
+- **S4 — Operatör adı kartları ayırt etmek için kullanılmaz:** yurt dışında ad değişebildiği için sahte "değişti"
+  kaydı üretirdi. Cihaz sahibi olmayan telefonda yalnızca "çıkarıldı / takıldı" bildirilir.
+- **S5 — Olay saati fark edildiği andır:** telefon kapalıyken yapılan değişiklik uygulama açılınca fark edilir.
+- **S6 — İlk bakış başlangıçtır:** cihaz kaydolduğunda yuvada ne varsa o kabul edilir, olay üretilmez.
+- **S7 — Sürüm 0.16.0 (37)**, 0.15.2 hattının üstünde. Hiçbir telefonda denenmedi (docs/29 §15.5).
+
+## Geliştirici modu engeli (docs/29 §16, 27.12.2026)
+
+- **G1 — Kullanıcı kararı (27.12.2026):** "varsayılan engelli olsun, test telefonu hariç". Uygulama
+  `policy.blockDebugging` gelince `DISALLOW_DEBUGGING_FEATURES` kısıtlamasını uygular; alan gelmezse hiçbir şey
+  değişmez. Varsayılan ve test telefonu istisnası sunucu tarafındadır (öneri, docs/29 §16.3), henüz yazılmadı.
+- **G2 — Test telefonu:** kabloyla geliştirme yapılan Hammer Iron 6 5G (`20250507794`) olarak yazıldı; başka bir
+  cihaz da hariç tutulacaksa panelden kutusu kaldırılır.
+- **G3 — Engel açıkken kabloyla erişim yok:** uzaktan yardım izni gibi kabloyla verilen ayarlar için engel o
+  cihazda geçici kaldırılır. Cihazda denenmedi.
+

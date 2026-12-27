@@ -80,6 +80,8 @@ data class DevicePolicy(
     val blockAppInstall: Boolean = false,
     /** docs/29 §14: no hotspot and no USB or Bluetooth internet sharing. */
     val blockTethering: Boolean = false,
+    /** docs/29 §16: no developer options and no USB debugging. */
+    val blockDebugging: Boolean = false,
     /** docs/29 §13.3. Null: the office asks for no set-up steps on this phone. */
     val setup: DeviceSetup? = null,
     /**
@@ -164,11 +166,56 @@ data class DeviceManagedReport(
     val accountDisplayName: String? = null,
     /** docs/29 §13.3: the Google account that was added with the app's set-up step; null when none was. */
     val googleAccountAdded: String? = null,
+    /** docs/29 §15: the SIM slots and the changes the office has not heard of; null from a device without a SIM slot. */
+    val sim: SimReport? = null,
 ) {
     companion object {
         val NONE = DeviceManagedReport()
     }
 }
+
+/** What a SIM slot holds (docs/29 §15.1), in the server's spelling. */
+object SimStates {
+    const val PRESENT = "present"
+    const val ABSENT = "absent"
+
+    /** A card is in the slot but cannot be used: PIN, PUK, a network lock, a broken or disabled card. */
+    const val LOCKED = "locked"
+}
+
+/** What happened in a SIM slot (docs/29 §15.2), in the server's spelling. */
+object SimChanges {
+    const val REMOVED = "removed"
+    const val INSERTED = "inserted"
+
+    /** Another card is in the slot and the phone did not see the slot empty in between (it was off, or not running). */
+    const val CHANGED = "changed"
+}
+
+/**
+ * One SIM slot (docs/29 §15.1). [iccid] is the card's own number, readable by the device owner only; [carrier] is the
+ * operator's name as the card gives it. An identifier: never logged.
+ */
+data class SimSlot(val slot: Int, val state: String, val carrier: String? = null, val iccid: String? = null) {
+    override fun toString(): String = "SimSlot(slot=$slot, state=$state)"
+}
+
+/**
+ * A change in a SIM slot (docs/29 §15.2). [id] is made on the phone and repeated until a check-in delivered it: the
+ * server keeps an id once. [carrier] and [iccid] describe the card that is in the slot after the change.
+ */
+data class SimEvent(
+    val id: String,
+    val slot: Int,
+    val change: String,
+    val at: Instant,
+    val carrier: String? = null,
+    val iccid: String? = null,
+) {
+    override fun toString(): String = "SimEvent(id=$id, slot=$slot, change=$change)"
+}
+
+data class SimReport(val slots: List<SimSlot>, val events: List<SimEvent>)
 
 /** A command of the office (docs/29 §3.4). [payload] holds the payload's plain values as text. */
 data class DeviceCommand(
