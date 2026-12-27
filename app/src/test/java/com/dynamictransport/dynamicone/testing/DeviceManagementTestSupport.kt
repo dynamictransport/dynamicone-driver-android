@@ -8,6 +8,7 @@ import com.dynamictransport.dynamicone.core.mdm.AppInstallBlock
 import com.dynamictransport.dynamicone.core.mdm.AppInstaller
 import com.dynamictransport.dynamicone.core.mdm.DefaultContactsSync
 import com.dynamictransport.dynamicone.core.mdm.PhoneContactBook
+import com.dynamictransport.dynamicone.core.mdm.ApkPart
 import com.dynamictransport.dynamicone.core.mdm.AppPackageInstaller
 import com.dynamictransport.dynamicone.core.mdm.GoogleAccountAdder
 import com.dynamictransport.dynamicone.core.mdm.AppRemovalState
@@ -550,8 +551,11 @@ class FakeAppPackageInstaller(
 ) : AppPackageInstaller {
     override val downloadDirectory: File = Files.createTempDirectory("app-package-test").toFile().apply { deleteOnExit() }
 
-    /** Command id, package and the bytes of the file at the moment of the hand-over. */
+    /** Command id, package and the bytes of the file (of all parts, one after the other) at the moment of the hand-over. */
     val installs = mutableListOf<Triple<String, String, ByteArray>>()
+
+    /** Per installation: the parts' names and bytes, in the order they were handed over. */
+    val parts = mutableListOf<List<Pair<String, ByteArray>>>()
     val abandoned = mutableListOf<Int>()
     var installFailure: Exception? = null
 
@@ -560,9 +564,11 @@ class FakeAppPackageInstaller(
 
     override fun installedVersionCode(packageName: String): Long? = installed[packageName]
 
-    override fun install(commandId: String, packageName: String, apk: File): Int {
+    override fun install(commandId: String, packageName: String, parts: List<ApkPart>): Int {
         installFailure?.let { throw it }
-        installs += Triple(commandId, packageName, apk.readBytes())
+        val read = parts.map { part -> part.name to part.open().use { it.readBytes() } }
+        this.parts += read
+        installs += Triple(commandId, packageName, read.fold(ByteArray(0)) { all, (_, bytes) -> all + bytes })
         onInstall(commandId, packageName)
         return SESSION_ID
     }

@@ -833,3 +833,19 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
 - **G3 — Engel açıkken kabloyla erişim yok:** uzaktan yardım izni gibi kabloyla verilen ayarlar için engel o
   cihazda geçici kaldırılır. Cihazda denenmedi.
 
+## Çok parçalı uygulama kurulumu (docs/29 §13.1, 27.12.2026)
+
+- **P1 — Kullanıcı isteği (27.12.2026):** Zoom, Flitsmeister ve Phomemo telefonlarda olmalı; üçü de Google Play'den
+  parçalı paket olarak geliyor (test telefonunda `pm path` ile görüldü). Kullanıcı "Parçalı kurulumu geliştir"
+  seçeneğini seçti.
+- **P2 — Tek arşiv, yeni uç yok:** parçalar sunucuda sıkıştırılmamış tek bir zip olarak saklanır ve mevcut indirme
+  ucundan gelir; komuta yalnızca `format: "apks"` alanı eklendi. Böylece boyut ve özet denetimi tek dosya için
+  olduğu gibi çalışır.
+- **P3 — Arşive güvenilmez:** klasör, `.apk` olmayan dosya, aynı ad, boş dosya, sıkıştırılmış içerik ya da 64'ten
+  fazla parça varsa hiçbir şey kurulmaz (`install_failed:invalid`).
+- **P4 — Parçalar alındıkları telefona göredir:** işlemci (arm64), ekran yoğunluğu ve dil parçaları test
+  telefonundan (Hammer Iron 6 5G) gelir. Şoför telefonlarının hepsi arm64 olduğu için kurulması beklenir; Samsung
+  A26 üzerinde denenmedi.
+- **P5 — Yalnız Wi-Fi kuralı eklenmedi:** kullanıcı istemedi; 170–300 MB'lık indirme telefonun o anki bağlantısıyla
+  yapılır. İstenirse ayrı bir kural olarak eklenir.
+- **P6 — Sürüm 0.17.0 (38)**, 0.16.0 hattının üstünde. Sunucu parçalı paketi yalnızca 38 ve üstü sürüme gönderir.

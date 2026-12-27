@@ -676,16 +676,29 @@ Payload:
   "versionCode": 250,
   "versionName": "2.26.50.7",
   "sizeBytes": 98214400,
-  "sha256": "64 hex digits"
+  "sha256": "64 hex digits",
+  "format": "apks"
 }
 ```
+
+`format` (2026-12-27, app 0.17.0) says what the download is. Absent or `apk`: one APK, the whole app. `apks`: an
+app its maker ships in several files (a base APK and its split APKs, as Google Play hands most apps out), packed
+into one archive:
+
+- a zip whose entries are the APK files and nothing else: no folders, every name `[A-Za-z0-9][A-Za-z0-9._-]*.apk`
+  (at most 104 characters), no name twice (case ignored), 1 to 64 entries, none empty;
+- the entries are stored, not compressed, so the files together are never larger than the archive;
+- `sizeBytes` and `sha256` are those of the archive. `versionCode` is the app's.
+
+The backend sends `apks` only to a device whose DynamicONE is 0.17.0 (38) or newer: an older one would hand the
+archive to the installer as if it were an APK and answer `install_failed:invalid`.
 
 Device action, in this order:
 
 1. Not device owner → `unsupported` / `not_device_owner`.
 2. A missing or malformed field (`packageId` not a uuid, `packageName` not a dotted Java package name,
-   `versionCode` or `sizeBytes` not positive, `sha256` not 64 hex digits) → `failed` / `invalid_payload`.
-   `versionName` is for people; the phone does not read it.
+   `versionCode` or `sizeBytes` not positive, `sha256` not 64 hex digits, a `format` other than `apk` and `apks`)
+   → `failed` / `invalid_payload`. `versionName` is for people; the phone does not read it.
 3. `packageName` is the app itself → `failed` / `protected`. Its own update is `app.update` (§5.1).
 4. The package is on the phone in `versionCode` or newer → `succeeded` / `already_installed`. Nothing is
    downloaded.
@@ -693,8 +706,11 @@ Device action, in this order:
 6. `GET mdm/app-packages/{packageId}/download` (§13.4) into the app's cache → on any failure `failed` /
    `download_failed`.
 7. The file is not `sizeBytes` long or its SHA-256 is not `sha256` → `failed` / `checksum_mismatch`.
-8. The install block of §10 is lifted, the file goes to `PackageInstaller` as a full install of `packageName`
-   (the installer refuses a file of another package), and the command waits for the answer, 5 minutes at most:
+8. With `format` = `apks` the archive is opened; one that is not what the list above says → `failed` /
+   `install_failed:invalid`, and nothing reaches the installer.
+   The install block of §10 is lifted, the file (with `apks`: every file of the archive, in one session) goes to
+   `PackageInstaller` as a full install of `packageName` (the installer refuses a file of another package, and
+   takes the parts together or not at all), and the command waits for the answer, 5 minutes at most:
    - success → `succeeded` / `installed`;
    - failure → `failed` / `install_failed:{reason}` with the reasons of §5.1 (`aborted`, `blocked`, `conflict`,
      `incompatible`, `invalid`, `storage`, `failure`); a prompt for the driver counts as `blocked` and its
@@ -709,8 +725,14 @@ office sends a new command to try again.
 
 Limits the office has to know:
 
-- One APK file per app. An app that its maker ships only as split packages (`.apks`, `.xapk`, an "app bundle"
-  export) cannot be installed this way.
+- An app that its maker ships as split packages is installed with `format` = `apks` (app 0.17.0). The office
+  uploads the files as they are on a phone that has the app (`adb shell pm path <package>`, then `adb pull`).
+  The split files fit that phone: its processor (`arm64_v8a`), its screen density and its languages. Another
+  phone takes them when its processor is the same; a missing density or language split only costs sharper
+  pictures or a translation. A phone with another processor answers `install_failed:incompatible`.
+- Such an app is large (Zoom about 300 MB). The download runs inside the check-in's background work, which
+  Android may stop after ten minutes: on a slow connection the command ends `interrupted` and is sent again.
+  Nothing chooses Wi-Fi: the phone downloads over whatever connection it has.
 - An update of such an app is a new upload and a new command: with §10 on, Google Play updates nothing.
 - An installed app that is not in the list of §8 (`visiblePackages`) is hidden by the next check-in: add it to
   the visible apps first.

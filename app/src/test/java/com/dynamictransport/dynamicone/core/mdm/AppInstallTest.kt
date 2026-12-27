@@ -25,7 +25,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
+import java.util.zip.CRC32
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 /** docs/29 §13.1: `app.install` in the contract's order, what is never installed, and the installer's answers. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -308,6 +312,119 @@ class AppInstallTest {
         val phone = phone().apply { systemAnswers(AppInstallAnswer.SUCCESS) }
         phone.executor.execute(listOf(install("c-2")))
         assertEquals(DeviceCommandResult.succeeded("installed"), result("c-2"))
+    }
+
+    // ---- An app in several files (format = apks) ----------------------------------------------
+
+    private val base = ByteArray(2_000) { (it % 97).toByte() }
+    private val abi = ByteArray(1_200) { (it % 89).toByte() }
+    private val density = ByteArray(300) { (it % 83).toByte() }
+
+    /** A zip as the server builds it: stored entries, no folders. */
+    private fun archive(vararg entries: Pair<String, ByteArray>, compressed: Boolean = false): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes).use { zip ->
+            entries.forEach { (name, content) ->
+                val entry = ZipEntry(name)
+                if (!compressed) {
+                    entry.method = ZipEntry.STORED
+                    entry.size = content.size.toLong()
+                    entry.compressedSize = content.size.toLong()
+                    entry.crc = CRC32().apply { update(content) }.value
+                }
+                zip.putNextEntry(entry)
+                zip.write(content)
+                zip.closeEntry()
+            }
+        }
+        return bytes.toByteArray()
+    }
+
+    private fun installBundle(id: String, file: ByteArray, vararg change: Pair<String, String?>): DeviceCommand {
+        gateway.appPackages[PACKAGE_ID] = file
+        val hash = MessageDigest.getInstance("SHA-256").digest(file).joinToString("") { "%02x".format(it) }
+        return install(id, "sizeBytes" to file.size.toString(), "sha256" to hash, "format" to "apks", *change)
+    }
+
+    @Test
+    fun `an app in several files is downloaded as one archive and every part goes into one installation`() = runTest {
+        val phone = phone().apply { systemAnswers(AppInstallAnswer.SUCCESS) }
+        val file = archive("base.apk" to base, "split_config.arm64_v8a.apk" to abi, "split_config.xhdpi.apk" to density)
+
+        phone.executor.execute(listOf(installBundle("c-1", file)))
+
+        assertEquals(DeviceCommandResult.succeeded("installed"), result("c-1"))
+        assertEquals(listOf("package:$PACKAGE_ID", "result:c-1:succeeded"), gateway.calls)
+        val parts = installer.parts.single()
+        assertEquals(listOf("base.apk", "split_config.arm64_v8a.apk", "split_config.xhdpi.apk"), parts.map { it.first })
+        assertTrue(base.contentEquals(parts[0].second) && abi.contentEquals(parts[1].second) && density.contentEquals(parts[2].second))
+        // The archive does not stay on the phone, and it is closed: the folder can be emptied.
+        assertTrue(installer.downloadDirectory.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
+    fun `one APK is still one part named base apk, with and without the format field`() = runTest {
+        gateway.appPackages[PACKAGE_ID] = apk
+        val phone = phone().apply { systemAnswers(AppInstallAnswer.SUCCESS) }
+
+        phone.executor.execute(listOf(install("c-1"), install("c-2", "packageName" to "de.example.other", "format" to "apk")))
+
+        assertEquals(listOf(listOf("base.apk"), listOf("base.apk")), installer.parts.map { parts -> parts.map { it.first } })
+        assertTrue(installer.parts.all { apk.contentEquals(it.single().second) })
+    }
+
+    @Test
+    fun `a format this version does not know is refused before anything is downloaded`() = runTest {
+        phone().executor.execute(listOf(install("c-1", "format" to "xapk")))
+
+        assertEquals(DeviceCommandResult.failed("invalid_payload"), result("c-1"))
+        assertFalse(gateway.calls.any { it.startsWith("package:") })
+    }
+
+    @Test
+    fun `an archive that is not what the contract says is never handed to the installer`() = runTest {
+        val broken = listOf(
+            // Not a zip at all: one APK sent as a bundle would be a zip with other entries; random bytes are neither.
+            ByteArray(500) { 7 },
+            archive(),
+            archive("base.apk" to base, "notes.txt" to density),
+            archive("base.apk" to base, "lib/split.apk" to abi),
+            archive("base.apk" to base, "../evil.apk" to abi),
+            archive("base.apk" to base, "BASE.apk" to abi),
+            archive("base.apk" to base, "empty.apk" to ByteArray(0)),
+            // A compressed entry could unpack to far more than the space that was checked.
+            archive("base.apk" to ByteArray(200_000), compressed = true),
+            archive(*Array(ApkBundle.MAX_PARTS + 1) { "part$it.apk" to density }),
+        )
+
+        broken.forEachIndexed { index, file ->
+            phone().executor.execute(listOf(installBundle("c-$index", file)))
+            assertEquals("archive $index", DeviceCommandResult.failed("install_failed:invalid"), result("c-$index"))
+        }
+
+        assertTrue(installer.installs.isEmpty())
+        assertTrue(installer.downloadDirectory.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
+    fun `an archive that is not the announced one is a checksum mismatch like any other file`() = runTest {
+        val file = archive("base.apk" to base, "split_config.arm64_v8a.apk" to abi)
+
+        phone().executor.execute(listOf(installBundle("c-1", file, "sha256" to sha256)))
+
+        assertEquals(DeviceCommandResult.failed("checksum_mismatch"), result("c-1"))
+        assertTrue(installer.installs.isEmpty())
+    }
+
+    @Test
+    fun `the installer's refusal of the parts is reported like that of one file`() = runTest {
+        val phone = phone().apply { systemAnswers(AppInstallAnswer.INCOMPATIBLE) }
+        val file = archive("base.apk" to base, "split_config.arm64_v8a.apk" to abi)
+
+        phone.executor.execute(listOf(installBundle("c-1", file)))
+
+        assertEquals(DeviceCommandResult.failed("install_failed:incompatible"), result("c-1"))
+        assertTrue(installer.downloadDirectory.listFiles().orEmpty().isEmpty())
     }
 
     private companion object {
