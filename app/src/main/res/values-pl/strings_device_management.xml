@@ -35,7 +35,9 @@
     <string name="mdm_ring_title">Biuro szuka tego telefonu</string>
     <string name="mdm_ring_body">Dotknij, aby wyłączyć dźwięk.</string>
     <string name="mdm_ring_stop">Stop</string>
-    <string name="mdm_message_default_title">Wiadomość z biura</string>
+    <string name="mdm_message_default_title">Wiadomość z biura</string>
+    <string name="mdm_update_ready_title">Aktualizacja gotowa</string>
+    <string name="mdm_update_ready_text">Dotknij tutaj, potem wybierz Zainstaluj. To potrwa kilka minut.</string>
     <string name="mdm_sync_notification">Łączenie z biurem…</string>
     <string name="mdm_admin_description">Pozwala biuru zablokować i wyczyścić ten firmowy telefon.</string>
     <string name="remote_session_channel_request">Prośby o podgląd ekranu</string>

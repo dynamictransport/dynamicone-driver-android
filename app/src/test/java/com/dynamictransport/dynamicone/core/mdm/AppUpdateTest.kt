@@ -142,19 +142,6 @@ class AppUpdateTest {
     }
 
     @Test
-    fun `without device owner the update is unsupported, before the payload is even read`() = runTest {
-        policy.isDeviceOwner = false
-        gateway.downloadBytes = apk
-
-        phone().executor.execute(listOf(update("c-1"), update("c-2", sha256 = null)))
-
-        assertEquals(DeviceCommandResult.unsupported("not_device_owner"), result("c-1"))
-        assertEquals(DeviceCommandResult.unsupported("not_device_owner"), result("c-2"))
-        assertFalse(gateway.calls.any { it.startsWith("download") })
-        assertTrue(installer.installs.isEmpty())
-    }
-
-    @Test
     fun `a missing or malformed payload is invalid_payload and nothing is downloaded`() = runTest {
         // Newer than every payload here: the payload is judged before the installed version.
         installer.installedVersionCode = 9

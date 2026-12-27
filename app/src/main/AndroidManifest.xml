@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Office attendance: check-in and check-out tags are read in the app (NFC reader mode). -->
     <uses-permission android:name="android.permission.NFC" />
+    <!-- A device that is not device owner asks the driver to confirm the app's own update (docs/29 §5.4). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Android 13+: notifications about new messages from the office. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Driver wake-up alarm at the end of the tachograph rest (docs/16): exact alarm clock, the driver allows it. -->
@@ -212,6 +214,14 @@
         <receiver
             android:name=".core.mdm.DeviceAlertReceiver"
             android:exported="false" />
+
+        <!-- The tap on "update ready" (docs/29 §5.4): opens the system installer's question and closes. -->
+        <activity
+            android:name=".core.mdm.AppUpdateConfirmActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- The system installer's answer to an app update from DynamicONE (docs/29 §5.1). -->
         <receiver

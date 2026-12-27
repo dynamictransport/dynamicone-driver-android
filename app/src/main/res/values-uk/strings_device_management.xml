@@ -34,7 +34,9 @@
     <string name="mdm_ring_title">Офіс шукає цей телефон</string>
     <string name="mdm_ring_body">Натисніть, щоб вимкнути звук.</string>
     <string name="mdm_ring_stop">Стоп</string>
-    <string name="mdm_message_default_title">Повідомлення з офісу</string>
+    <string name="mdm_message_default_title">Повідомлення з офісу</string>
+    <string name="mdm_update_ready_title">Оновлення готове</string>
+    <string name="mdm_update_ready_text">Натисніть тут, потім виберіть «Установити». Це займе кілька хвилин.</string>
     <string name="mdm_sync_notification">Зв’язок з офісом…</string>
     <string name="mdm_admin_description">Дозволяє офісу блокувати й скидати цей телефон компанії.</string>
     <string name="remote_session_channel_request">Запити на показ екрана</string>

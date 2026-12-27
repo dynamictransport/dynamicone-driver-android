@@ -35,7 +35,9 @@
     <string name="mdm_ring_title">The office is looking for this phone</string>
     <string name="mdm_ring_body">Tap to stop the sound.</string>
     <string name="mdm_ring_stop">Stop</string>
-    <string name="mdm_message_default_title">Message from the office</string>
+    <string name="mdm_message_default_title">Message from the office</string>
+    <string name="mdm_update_ready_title">Update ready</string>
+    <string name="mdm_update_ready_text">Tap here, then choose Install. It takes a few minutes.</string>
     <string name="mdm_sync_notification">Contacting the office…</string>
     <string name="mdm_admin_description">Lets the office lock and reset this company phone.</string>
     <string name="remote_session_channel_request">Screen sharing requests</string>

@@ -35,7 +35,9 @@
     <string name="mdm_ring_title">Офис ин телефонро ҷустуҷӯ мекунад</string>
     <string name="mdm_ring_body">Барои қатъи садо ламс кунед.</string>
     <string name="mdm_ring_stop">Қатъ</string>
-    <string name="mdm_message_default_title">Паём аз офис</string>
+    <string name="mdm_message_default_title">Паём аз офис</string>
+    <string name="mdm_update_ready_title">Навсозӣ тайёр аст</string>
+    <string name="mdm_update_ready_text">Ин ҷоро пахш кунед, баъд «Насб кардан»-ро интихоб кунед. Чанд дақиқа вақт мегирад.</string>
     <string name="mdm_sync_notification">Пайвастшавӣ бо офис…</string>
     <string name="mdm_admin_description">Ба офис имкон медиҳад, ки ин телефони ширкатро қулф ва аз нав танзим кунад.</string>
     <string name="remote_session_channel_request">Дархостҳои намоиши экран</string>

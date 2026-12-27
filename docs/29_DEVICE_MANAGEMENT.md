@@ -248,7 +248,7 @@ Payload:
 
 The command lives for 24 hours. Device action, in this order:
 
-1. Not device owner → `unsupported` / `not_device_owner`.
+1. Not device owner → `unsupported` / `not_device_owner` (until app 0.20.0; from then on see §5.4).
 2. Missing or malformed payload → `failed` / `invalid_payload`.
 3. Installed `versionCode` >= payload `versionCode` → `succeeded` / `already_installed`.
 4. Free space below `sizeBytes` × 2 + 50 MB → `failed` / `no_space`.
@@ -290,6 +290,46 @@ device_not_enrolled` as everywhere. The download is streamed to disk, never held
 The check-in already reports `appVersion` / `appVersionCode`, so the office knows when the
 update arrived. A debug build can only be replaced by a debug build signed with the same key,
 a release build by a release build: a mismatch ends in `install_failed:conflict`.
+
+### 5.4 A device that is not device owner: the driver confirms (app 0.20.0, proposed 2026-12-27)
+
+The Webfleet PRO 8475 tablets (Android 9) cannot be made device owner: their firmware keeps a
+second user that cannot be removed. They are enrolled with "Limited" control, and until 0.20.0
+they answered `app.update` with `unsupported` / `not_device_owner`, so every new version had to
+be installed over a cable.
+
+From 0.20.0 (versionCode 43) step 1 of §5.1 no longer applies. A device that is not device
+owner runs steps 2–7 the same way; Android then does not install the session by itself but
+answers `STATUS_PENDING_USER_ACTION` with its own question ("Do you want to install an update
+to this app?"). The app:
+
+- shows one notification that stays ("Update ready · Tap here, then choose Install"); a tap
+  opens the system's question. Nothing opens by itself, the driver may be driving;
+- keeps the session and the downloaded file and waits for the driver **as long as the command
+  lives** (`expiresAt`, 24 hours when the server gives none) instead of five minutes;
+- the driver chooses Install → the result is the one of §5.1 step 8 (`succeeded` /
+  `installed` after the new version's first check-in);
+- the driver chooses Cancel → `failed` / `install_failed:aborted`;
+- no answer until the command's life ends → `failed` / `install_failed:not_confirmed`, the
+  session is abandoned and the notification goes;
+- the process died while it waited: the command comes back with the next check-in without a
+  result, and the app asks again from the file it kept (no second download; sessions an earlier
+  process left are abandoned). If the command's life is over by then → `not_confirmed`.
+
+The first time, Android asks the driver to allow DynamicONE to install apps ("install unknown
+apps" on Android 8+, "unknown sources" before): one more screen, once per device. The app holds
+`REQUEST_INSTALL_PACKAGES` for this. On a device owner nothing changes.
+
+**Needed from the backend (not built):**
+
+1. Send `app.update` to devices that are not device owner when their reported
+   `appVersionCode` is 43 or higher: the "Install on this phone" button on the device page and
+   the release's publishing. Older versions on such devices still answer `not_device_owner`.
+2. While such a command has no result, the office should read "Waiting for the driver to
+   confirm" rather than "Waiting for the device", and `install_failed:not_confirmed` /
+   `install_failed:aborted` should read as "the driver did not confirm" / "the driver declined".
+3. A release published to the fleet reaches these devices as one command that lives 24 hours;
+   whether it is sent again after `not_confirmed` is the server's retry rule (§5.1), unchanged.
 
 ## 6. Mobile data, wallpaper and location (agreed 2026-12-03, app 0.4.0)
 

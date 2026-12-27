@@ -15,6 +15,7 @@ import com.dynamictransport.dynamicone.core.mdm.AppRemovalState
 import com.dynamictransport.dynamicone.core.mdm.AppRemover
 import com.dynamictransport.dynamicone.core.mdm.AppUninstaller
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
+import com.dynamictransport.dynamicone.core.mdm.AppUpdatePrompt
 import com.dynamictransport.dynamicone.core.mdm.DeviceAccountSource
 import com.dynamictransport.dynamicone.core.mdm.SimReports
 import com.dynamictransport.dynamicone.core.mdm.AppUpdater
@@ -551,6 +552,12 @@ class FakeAppUpdateInstaller(
         abandoned += sessionId
     }
 
+    var leftOverAbandoned = 0
+
+    override fun abandonLeftOver() {
+        leftOverAbandoned++
+    }
+
     companion object {
         const val SESSION_ID = 7
     }
@@ -563,7 +570,23 @@ fun appUpdater(
     scheduler: DeviceCheckInScheduler = FakeDeviceCheckInScheduler(),
     scope: CoroutineScope = CoroutineScope(Job()),
     installBlock: AppInstallBlock = AppInstallBlock(FakeDevicePolicyController(), NoOpLogger),
-) = AppUpdater(installer, gateway, ledger, DeviceCommandReporter(ledger, gateway), scheduler, installBlock, NoOpLogger, scope, Dispatchers.Unconfined)
+    prompt: AppUpdatePrompt = FakeAppUpdatePrompt(),
+    clock: Clock = MutableClock(),
+) = AppUpdater(installer, gateway, ledger, DeviceCommandReporter(ledger, gateway), scheduler, installBlock, prompt, clock, NoOpLogger, scope, Dispatchers.Unconfined)
+
+/** Remembers what the driver was shown. */
+class FakeAppUpdatePrompt : AppUpdatePrompt {
+    val shown = mutableListOf<String>()
+    var dismissed = 0
+
+    override fun show(commandId: String, confirm: Intent) {
+        shown += commandId
+    }
+
+    override fun dismiss() {
+        dismissed++
+    }
+}
 
 /** Stands in for `PackageInstaller` with other apps: remembers what it was given; the test plays the system's answer. */
 class FakeAppPackageInstaller(

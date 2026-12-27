@@ -900,3 +900,13 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
 - **A8 — Sürüm 0.19.0 (41)**, 0.18.0 hattının üstünde. PRO 8275 `OJ5477I02413` (Dyna19) üzerinde denendi: kurulum,
   cihaz yönetimine bağlanma, ofisten oturum açma, ana sayfa ve sekmeler. Denenmeyenler: gerçek sefer akışı,
   fotoğraf/evrak çekimi, mola alarmı, ekran izleme oturumu. Tabletin belleği 1 GB'dır; kurulum birkaç dakika sürer.
+
+## Tam yönetimde olmayan cihazlarda güncelleme: şoför onaylar (docs/29 §5.4, 27.12.2026)
+
+Kullanıcı kararı (27.12.2026): PRO 8475 tabletler cihaz sahibi yapılamadığı için (üretici yazılımı ikinci kullanıcının silinmesine izin vermiyor, `NM6322W01519` üzerinde denendi) güncelleme şoförün onayıyla kurulacak.
+
+- B1. Onay ekranı Android'in kendi kurulum sorusudur; uygulama ayrı bir onay ekranı çizmez. Şoför bildirime dokunur, sonra "Yükle"yi seçer: iki dokunuş. İlk seferde Android ayrıca "bu kaynaktan yüklemeye izin ver" ekranını gösterir.
+- B2. Soru kendiliğinden açılmaz, yalnızca kalıcı bir bildirim gösterilir: şoför o an araç kullanıyor olabilir (CLAUDE.md §1). İstisna: bildirimler kapalıysa ve Android 10'dan eskiyse soru doğrudan açılır, yoksa güncelleme hiç görünmezdi.
+- B3. Bekleme süresi için yeni bir kural uydurulmadı: komutun sunucudaki ömrü (24 saat, §5.1) kadar beklenir.
+- B4. Şoför "İptal" derse komut `install_failed:aborted` ile biter ve yeniden sorulmaz; ofis yeniden gönderebilir.
+- B5. Sunucu tarafı yazılmadı: ofis bugün tam yönetimde olmayan cihaza `app.update` göndermiyor ("Remote install only works on fully managed phones"). Sözleşme önerisi docs/29 §5.4'te; o yapılmadan akış cihazda uçtan uca denenemez.
