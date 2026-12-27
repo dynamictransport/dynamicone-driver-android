@@ -742,6 +742,11 @@ components:
         beaconScan:
           type: boolean
           description: Listen for the Bluetooth tags on trailers (docs/29 §9). Missing = false.
+        blockDebugging:
+          type: boolean
+          description: >-
+            PROPOSED (docs/29 §16, app 0.16.0; the backend does not send it yet). No developer options and no USB
+            debugging (DISALLOW_DEBUGGING_FEATURES). Missing = false.
         blockTethering:
           type: boolean
           description: >-

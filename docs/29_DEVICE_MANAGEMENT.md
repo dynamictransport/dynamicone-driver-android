@@ -980,3 +980,46 @@ Nothing here was seen on a phone:
   `removed` followed by `inserted`);
 - that a device owner really gets `iccid`, and how an eSIM and a dual-SIM phone number their slots;
 - the Webfleet tablets (built-in SIM, no slot the driver can reach).
+
+## 16. Developer mode block (proposed 2026-12-27; the app side is built in 0.16.0, the backend is not)
+
+Owner decision (2026-12-27): drivers must not get into developer mode on managed phones and
+tablets. Blocked by default; the test phone is the exception.
+
+### 16.1 New policy field (check-in response, `policy`)
+
+```json
+{ "blockDebugging": true }
+```
+
+Missing (an older server) = false. Device action: `DISALLOW_DEBUGGING_FEATURES`, set with the
+restrictions of §3.5 at every check-in and counted for `policyVersionApplied` like them; lifted on
+retirement with the others. Device owner only. Android then refuses to open "Developer options" and
+switches USB debugging off, so nothing can be installed or changed over a cable and no mock
+location app can be chosen.
+
+### 16.2 What it also stops for the office
+
+- No `adb` to that device while the block is on: no log reading, no install over a cable. The
+  app's own update does not need it (§5.1).
+- `WRITE_SECURE_SETTINGS` for remote help (§4.2) is given over `adb`. A device that already holds
+  it keeps it; a device that does not must have the block lifted on the panel first, and put back
+  afterwards.
+- After the block is lifted the phone leaves USB debugging off: somebody switches it on again in
+  the phone's settings.
+
+### 16.3 Backend work (not started)
+
+- `ManagedDevice.BlockDebugging` (boolean, default true). `policy.blockDebugging` carries it; a
+  change raises `policy.version`. A production migration needs the owner's approval.
+- A checkbox "Block developer mode (USB debugging)" among the restrictions on the device page.
+- The devices already enrolled get `true` with the migration, **except the test phone** (Hammer
+  Iron 6 5G, serial `20250507794`), which development reaches over a cable: the migration, or the
+  office before the release, must leave it `false` there. If it does get the block, clearing the
+  checkbox and one check-in lift it (then §16.2, last point).
+- No new endpoint, no new check-in request field.
+
+### 16.4 Not verified on a device
+
+Nothing here was seen on a phone or tablet: that an open adb connection is closed when the
+restriction arrives, and how Samsung, Hammer and the Webfleet PRO X show the blocked setting.

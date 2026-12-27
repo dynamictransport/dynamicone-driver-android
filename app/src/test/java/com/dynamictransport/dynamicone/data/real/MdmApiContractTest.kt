@@ -249,6 +249,7 @@ class MdmApiContractTest {
                              "blockDataRoaming": true, "blockWallpaperChange": true, "restrictMobileData": false,
                              "blockAppInstall": true,
                              "blockTethering": true,
+                             "blockDebugging": true,
                              "mobileDataLimitMb": 5000, "dataPeriodStart": "2026-12-01T00:00:00+01:00",
                              "dataAllowedPackages": ["com.whatsapp", "com.whatsapp.w4b", "com.google.android.apps.maps"],
                              "trackLocation": true,
@@ -288,6 +289,7 @@ class MdmApiContractTest {
         assertTrue(policy.blockDataRoaming && policy.blockWallpaperChange && policy.trackLocation)
         assertTrue(policy.blockAppInstall)
         assertTrue(policy.blockTethering)
+        assertTrue(policy.blockDebugging)
         assertFalse(policy.restrictMobileData)
         assertEquals(5_000L, policy.mobileDataLimitMb)
         assertEquals("2026-12-01T00:00:00+01:00", policy.dataPeriodStart)
@@ -365,6 +367,7 @@ class MdmApiContractTest {
         assertFalse(old.blockDataRoaming || old.blockWallpaperChange || old.restrictMobileData || old.trackLocation)
         assertFalse(old.blockAppInstall)
         assertFalse(old.blockTethering)
+        assertFalse(old.blockDebugging)
         assertNull(old.mobileDataLimitMb)
         assertNull(old.dataPeriodStart)
         assertTrue(old.dataAllowedPackages.isEmpty())

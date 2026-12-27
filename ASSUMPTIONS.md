@@ -822,3 +822,14 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
 - **S5 — Olay saati fark edildiği andır:** telefon kapalıyken yapılan değişiklik uygulama açılınca fark edilir.
 - **S6 — İlk bakış başlangıçtır:** cihaz kaydolduğunda yuvada ne varsa o kabul edilir, olay üretilmez.
 - **S7 — Sürüm 0.16.0 (37)**, 0.15.2 hattının üstünde. Hiçbir telefonda denenmedi (docs/29 §15.5).
+
+## Geliştirici modu engeli (docs/29 §16, 27.12.2026)
+
+- **G1 — Kullanıcı kararı (27.12.2026):** "varsayılan engelli olsun, test telefonu hariç". Uygulama
+  `policy.blockDebugging` gelince `DISALLOW_DEBUGGING_FEATURES` kısıtlamasını uygular; alan gelmezse hiçbir şey
+  değişmez. Varsayılan ve test telefonu istisnası sunucu tarafındadır (öneri, docs/29 §16.3), henüz yazılmadı.
+- **G2 — Test telefonu:** kabloyla geliştirme yapılan Hammer Iron 6 5G (`20250507794`) olarak yazıldı; başka bir
+  cihaz da hariç tutulacaksa panelden kutusu kaldırılır.
+- **G3 — Engel açıkken kabloyla erişim yok:** uzaktan yardım izni gibi kabloyla verilen ayarlar için engel o
+  cihazda geçici kaldırılır. Cihazda denenmedi.
+

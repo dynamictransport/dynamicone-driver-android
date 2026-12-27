@@ -47,6 +47,7 @@ class DevicePolicyAndCredentialTest {
                 DeviceRestriction.ADD_USER to true,
                 DeviceRestriction.DATA_ROAMING to false,
                 DeviceRestriction.TETHERING to false,
+                DeviceRestriction.DEBUGGING to false,
                 DeviceRestriction.INSTALL_APPS to false,
             ),
             controller.restrictions,
@@ -63,6 +64,15 @@ class DevicePolicyAndCredentialTest {
         assertEquals(false, controller.restrictions[DeviceRestriction.FACTORY_RESET])
         assertEquals(true, controller.restrictions[DeviceRestriction.USB_FILE_TRANSFER])
         assertEquals(4, state.policyVersionApplied())
+    }
+
+    @Test
+    fun `blockDebugging closes developer mode and a policy without it opens it again`() = runBlocking {
+        assertTrue(applier.apply(policy.copy(version = 4, blockDebugging = true)))
+        assertEquals(true, controller.restrictions[DeviceRestriction.DEBUGGING])
+
+        assertTrue(applier.apply(policy.copy(version = 5)))
+        assertEquals(false, controller.restrictions[DeviceRestriction.DEBUGGING])
     }
 
     @Test
@@ -173,6 +183,8 @@ class DevicePolicyAndCredentialTest {
                 "no_install_apps",
                 // docs/29 §14
                 "no_config_tethering",
+                // docs/29 §16
+                "no_debugging_features",
             ),
             DeviceRestriction.entries.map { it.key },
         )

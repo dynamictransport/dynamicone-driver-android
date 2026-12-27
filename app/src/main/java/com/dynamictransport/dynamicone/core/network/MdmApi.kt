@@ -269,6 +269,8 @@ data class MdmPolicyDto(
     val blockAppInstall: Boolean = false,
     // docs/29 §14; an older server sends none.
     val blockTethering: Boolean = false,
+    // docs/29 §16; missing (an older server) = false.
+    val blockDebugging: Boolean = false,
     // docs/29 §13.3; null = no set-up steps.
     val setup: MdmSetupDto? = null,
     // docs/29 §13.6; null = the office does not manage contacts.

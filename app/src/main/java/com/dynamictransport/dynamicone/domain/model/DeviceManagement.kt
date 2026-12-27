@@ -80,6 +80,8 @@ data class DevicePolicy(
     val blockAppInstall: Boolean = false,
     /** docs/29 §14: no hotspot and no USB or Bluetooth internet sharing. */
     val blockTethering: Boolean = false,
+    /** docs/29 §16: no developer options and no USB debugging. */
+    val blockDebugging: Boolean = false,
     /** docs/29 §13.3. Null: the office asks for no set-up steps on this phone. */
     val setup: DeviceSetup? = null,
     /**
