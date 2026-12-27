@@ -14,6 +14,8 @@ import com.dynamictransport.dynamicone.domain.model.DeviceCommandStatus
 import com.dynamictransport.dynamicone.domain.model.DeviceCredential
 import com.dynamictransport.dynamicone.domain.model.DeviceSetup
 import com.dynamictransport.dynamicone.domain.model.PhoneSetup
+import com.dynamictransport.dynamicone.domain.model.SimEvent
+import com.dynamictransport.dynamicone.domain.model.SimSlot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -249,9 +251,49 @@ class DeviceManagementStateStore @Inject constructor(
         }
     }
 
+    /**
+     * The SIM slots as last seen and the changes no check-in delivered yet (docs/29 §15); null before the first look.
+     * Card numbers: never logged.
+     */
+    suspend fun simWatch(): SimWatchState? = dataStore.data.first()[SIM_WATCH]?.let { text ->
+        runCatching { simJson.decodeFromString(StoredSimWatch.serializer(), text) }.getOrNull()?.let { stored ->
+            SimWatchState(
+                slots = stored.slots.map { SimSlot(it.slot, it.state, it.carrier, it.iccid) },
+                events = stored.events.map { SimEvent(it.id, it.slot, it.change, Instant.ofEpochMilli(it.atEpochMillis), it.carrier, it.iccid) },
+            )
+        }
+    }
+
+    suspend fun setSimWatch(watch: SimWatchState) {
+        val stored = StoredSimWatch(
+            slots = watch.slots.map { StoredSimSlot(it.slot, it.state, it.carrier, it.iccid) },
+            events = watch.events.map { StoredSimEvent(it.id, it.slot, it.change, it.at.toEpochMilli(), it.carrier, it.iccid) },
+        )
+        dataStore.edit { it[SIM_WATCH] = simJson.encodeToString(StoredSimWatch.serializer(), stored) }
+    }
+
+    @Serializable
+    private data class StoredSimWatch(val slots: List<StoredSimSlot> = emptyList(), val events: List<StoredSimEvent> = emptyList())
+
+    @Serializable
+    private data class StoredSimSlot(val slot: Int, val state: String, val carrier: String? = null, val iccid: String? = null)
+
+    @Serializable
+    private data class StoredSimEvent(
+        val id: String,
+        val slot: Int,
+        val change: String,
+        val atEpochMillis: Long,
+        val carrier: String? = null,
+        val iccid: String? = null,
+    )
+
+    private val simJson = Json { ignoreUnknownKeys = true }
+
     /** The device was retired: nothing of the old enrolment is kept. */
     suspend fun clearEnrolment() {
         dataStore.edit {
+            it.remove(SIM_WATCH)
             it.remove(SETUP_GOOGLE_ACCOUNT)
             it.remove(SETUP_APPS)
             it.remove(LAST_CHECK_IN)
@@ -284,6 +326,7 @@ class DeviceManagementStateStore @Inject constructor(
         private val SETUP_APPS = stringPreferencesKey("setup_apps")
         private val GOOGLE_ACCOUNT_ADDED = stringPreferencesKey("google_account_added")
         private val MANAGED_CONTACTS = stringPreferencesKey("managed_contacts")
+        private val SIM_WATCH = stringPreferencesKey("sim_watch")
         private const val PACKAGE_SEPARATOR = "\n"
         private const val CONTACT_SEPARATOR = "\t"
     }

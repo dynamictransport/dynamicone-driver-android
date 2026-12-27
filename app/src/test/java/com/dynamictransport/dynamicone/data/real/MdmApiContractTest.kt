@@ -14,6 +14,11 @@ import com.dynamictransport.dynamicone.domain.model.DeviceCommandTypes
 import com.dynamictransport.dynamicone.domain.model.DeviceCredential
 import com.dynamictransport.dynamicone.domain.model.DeviceLocation
 import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
+import com.dynamictransport.dynamicone.domain.model.SimChanges
+import com.dynamictransport.dynamicone.domain.model.SimEvent
+import com.dynamictransport.dynamicone.domain.model.SimReport
+import com.dynamictransport.dynamicone.domain.model.SimSlot
+import com.dynamictransport.dynamicone.domain.model.SimStates
 import com.dynamictransport.dynamicone.domain.model.DeviceWallpaper
 import com.dynamictransport.dynamicone.testing.TEST_DEVICE_ID
 import com.dynamictransport.dynamicone.testing.TEST_DEVICE_SECRET
@@ -573,6 +578,38 @@ class MdmApiContractTest {
         assertEquals(listOf(Triple("c1", "Office", "+48 600 100 200")), contacts.map { Triple(it.id, it.name, it.phone) })
         assertEquals(emptyList<Any>(), gateway.checkIn(deviceStatus(), null, null).policy!!.contacts)
         assertNull(gateway.checkIn(deviceStatus(), null, null).policy!!.contacts)
+    }
+
+    @Test
+    fun `the check-in carries the SIM slots and the unsent changes, and leaves the field out without a SIM slot`() = runBlocking {
+        server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
+        server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
+        val sim = SimReport(
+            slots = listOf(SimSlot(0, SimStates.PRESENT, "Play", "8948069876543210987"), SimSlot(1, SimStates.ABSENT)),
+            events = listOf(
+                SimEvent("e1", 0, SimChanges.REMOVED, Instant.parse("2026-12-27T10:15:00Z")),
+                SimEvent("e2", 0, SimChanges.INSERTED, Instant.parse("2026-12-27T10:42:10Z"), "Play", "8948069876543210987"),
+            ),
+        )
+
+        gateway.checkIn(deviceStatus(), null, null, DeviceManagedReport(sim = sim))
+        gateway.checkIn(deviceStatus(), null, null, DeviceManagedReport.NONE)
+
+        val sent = server.takeRequest().json().getValue("sim").jsonObject
+        assertEquals(
+            TEST_JSON.parseToJsonElement(
+                """[{"slot":0,"state":"present","carrier":"Play","iccid":"8948069876543210987"},{"slot":1,"state":"absent"}]""",
+            ),
+            sent.getValue("slots"),
+        )
+        assertEquals(
+            TEST_JSON.parseToJsonElement(
+                """[{"id":"e1","slot":0,"change":"removed","at":"2026-12-27T10:15:00Z"},
+                    {"id":"e2","slot":0,"change":"inserted","at":"2026-12-27T10:42:10Z","carrier":"Play","iccid":"8948069876543210987"}]""",
+            ),
+            sent.getValue("events"),
+        )
+        assertFalse("sim" in server.takeRequest().json())
     }
 
     @Test

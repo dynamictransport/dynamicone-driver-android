@@ -20,6 +20,9 @@ import com.dynamictransport.dynamicone.core.network.MdmBeaconSightingDto
 import com.dynamictransport.dynamicone.core.network.MdmReportedAppDto
 import com.dynamictransport.dynamicone.core.network.MdmContactDto
 import com.dynamictransport.dynamicone.core.network.MdmSetupDto
+import com.dynamictransport.dynamicone.core.network.MdmSimDto
+import com.dynamictransport.dynamicone.core.network.MdmSimEventDto
+import com.dynamictransport.dynamicone.core.network.MdmSimSlotDto
 import com.dynamictransport.dynamicone.core.network.MdmCheckInRequestDto
 import com.dynamictransport.dynamicone.core.network.MdmCheckInResponseDto
 import com.dynamictransport.dynamicone.core.network.MdmCommandResultRequestDto
@@ -133,6 +136,12 @@ class ApiDeviceManagementGateway @Inject constructor(
                 accountDisplayName = managed.accountDisplayName,
                 googleAccountAdded = managed.googleAccountAdded,
                 deviceKind = status.deviceKind,
+                sim = managed.sim?.let { sim ->
+                    MdmSimDto(
+                        slots = sim.slots.map { MdmSimSlotDto(it.slot, it.state, it.carrier, it.iccid) },
+                        events = sim.events.map { MdmSimEventDto(it.id, it.slot, it.change, it.at.toString(), it.carrier, it.iccid) },
+                    )
+                },
             ),
         )
     }.toDomain()

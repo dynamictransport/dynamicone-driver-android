@@ -31,7 +31,7 @@
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
-    <!-- Device management (docs/29 §3.1): the device owner reads the serial number for the office's device list. -->
+    <!-- Device management (docs/29 §3.1, §15): the device owner reads the serial number and the SIM card's number for the office's device list. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <!--
       Device management (docs/29 §6.4): while the office's policy says so, a managed phone sends its position with
@@ -224,6 +224,17 @@
         <receiver
             android:name=".core.mdm.AppInstallStatusReceiver"
             android:exported="false" />
+
+        <!-- A SIM card was taken out or put in (docs/29 §15.3); system broadcasts, and the receiver only looks at the slots. -->
+        <receiver
+            android:name=".core.mdm.SimStateReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.telephony.action.SIM_CARD_STATE_CHANGED" />
+                <action android:name="android.intent.action.SIM_STATE_CHANGED" />
+                <action android:name="android.telephony.action.CARRIER_CONFIG_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- After an update a managed phone checks in at once (docs/29 §5.1); a system broadcast. -->
         <receiver

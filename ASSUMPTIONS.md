@@ -807,3 +807,18 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
   dosyalar dosya deposunda, veritabanı değişikliği yok. Dil yedeği: istenen dil, yoksa İngilizce, yoksa ilk çekim.
   Sürüm 0.15.0 (34). Emülatörde yerel sahte sunucuyla uçtan uca denendi (indirme, oynatma, adım düğmeleri,
   uçak modunda yeniden başlatma); gerçek telefonda ve gerçek sunucuda denenmedi.
+
+## SIM kartı takibi (docs/29 §15, 27.12.2026)
+
+- **S1 — Kullanıcı isteği (27.12.2026):** "Telefondan sim kartın çıkarıldığını nasıl anlarız?" sorusundan sonra
+  "Sözleşme + uygulama" seçildi; backend ayrı bırakıldı. Sunucu tarafı öneridir (docs/29 §15.4), henüz yazılmadı:
+  uygulama alanı gönderir, sunucu şimdilik yok sayar.
+- **S2 — Telefon kendi başına tepki vermez:** alarm, ekran kilidi ya da şoföre uyarı eklenmedi; bu bir iş kuralı
+  ve kullanıcı karar vermedi. Uygulama yalnızca kaydeder ve bildirir.
+- **S3 — Kart numarası (ICCID) gönderilir:** "çıkarıldı" ile "başka kart takıldı" ayrımı için. Yalnızca cihaz sahibi
+  olan telefonlar okuyabilir; şirket telefonu ve şirket hattı olduğu için gönderildi, günlüğe yazılmaz.
+- **S4 — Operatör adı kartları ayırt etmek için kullanılmaz:** yurt dışında ad değişebildiği için sahte "değişti"
+  kaydı üretirdi. Cihaz sahibi olmayan telefonda yalnızca "çıkarıldı / takıldı" bildirilir.
+- **S5 — Olay saati fark edildiği andır:** telefon kapalıyken yapılan değişiklik uygulama açılınca fark edilir.
+- **S6 — İlk bakış başlangıçtır:** cihaz kaydolduğunda yuvada ne varsa o kabul edilir, olay üretilmez.
+- **S7 — Sürüm 0.16.0 (37)**, 0.15.2 hattının üstünde. Hiçbir telefonda denenmedi (docs/29 §15.5).

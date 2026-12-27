@@ -131,9 +131,41 @@ data class MdmCheckInRequestDto(
     val googleAccountAdded: String? = null,
     // docs/29 §3.1: `phone` or `tablet`, repeated so a device enrolled by an older build is corrected.
     val deviceKind: String? = null,
+    // docs/29 §15; null (left out) from a device without a SIM slot.
+    val sim: MdmSimDto? = null,
 ) {
-    /** The position and the account name stay out of logs. */
+    /** The position, the account name and the SIM numbers stay out of logs. */
     override fun toString(): String = "MdmCheckInRequestDto(appVersionCode=$appVersionCode)"
+}
+
+@Serializable
+data class MdmSimDto(
+    val slots: List<MdmSimSlotDto>,
+    val events: List<MdmSimEventDto>,
+) {
+    override fun toString(): String = "MdmSimDto(slots=${slots.size}, events=${events.size})"
+}
+
+@Serializable
+data class MdmSimSlotDto(
+    val slot: Int,
+    val state: String,
+    val carrier: String? = null,
+    val iccid: String? = null,
+) {
+    override fun toString(): String = "MdmSimSlotDto(slot=$slot, state=$state)"
+}
+
+@Serializable
+data class MdmSimEventDto(
+    val id: String,
+    val slot: Int,
+    val change: String,
+    val at: String,
+    val carrier: String? = null,
+    val iccid: String? = null,
+) {
+    override fun toString(): String = "MdmSimEventDto(id=$id, slot=$slot, change=$change)"
 }
 
 @Serializable

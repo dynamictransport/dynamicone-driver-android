@@ -15,6 +15,7 @@ import com.dynamictransport.dynamicone.core.mdm.AppRemover
 import com.dynamictransport.dynamicone.core.mdm.AppUninstaller
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.DeviceAccountSource
+import com.dynamictransport.dynamicone.core.mdm.SimReports
 import com.dynamictransport.dynamicone.core.mdm.AppUpdater
 import com.dynamictransport.dynamicone.core.mdm.BeaconOutbox
 import com.dynamictransport.dynamicone.core.mdm.BeaconReportScheduler
@@ -287,6 +288,7 @@ class ManagedDeviceHarness(
     val clock: Clock = MutableClock(),
     pushTokens: DevicePushTokenSource = FakeDevicePushTokenSource(),
     accounts: DeviceAccountSource = DeviceAccountSource.None,
+    sim: SimReports = SimReports.None,
 ) {
     val usage = FakeMobileDataUsage()
     val apps = FakeInstalledApps()
@@ -316,7 +318,7 @@ class ManagedDeviceHarness(
         clock,
         NoOpLogger,
     )
-    val checkIns = DeviceCheckInSender(gateway, FixedDeviceStatusCollector(), pushTokens, state, settings, accounts)
+    val checkIns = DeviceCheckInSender(gateway, FixedDeviceStatusCollector(), pushTokens, state, settings, accounts, sim)
 }
 
 
