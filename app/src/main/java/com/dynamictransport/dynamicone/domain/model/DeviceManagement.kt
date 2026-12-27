@@ -81,8 +81,9 @@ data class DevicePolicy(
     /** docs/29 §14: no hotspot and no USB or Bluetooth internet sharing. */
     val blockTethering: Boolean = false,
     /**
-     * docs/29 §17: the hotspot is switched off once the period's mobile data reached this many megabytes, although
-     * [blockTethering] allows it. Null: no such limit.
+     * docs/29 §17: the hotspot is switched off once the period's mobile data used in the SIM's own country reached
+     * this many megabytes, although [blockTethering] allows it; in force only while the phone is there. Null: no such
+     * limit.
      */
     val tetheringDataLimitMb: Long? = null,
     /** docs/29 §17: the same for the data used abroad; in force only while the phone roams. Null: no such limit. */
@@ -100,8 +101,8 @@ data class DevicePolicy(
 
 /** Which limit of docs/29 §17 keeps the hotspot off, in the server's spelling. */
 object TetheringQuotaReasons {
-    /** The period's whole mobile data reached `tetheringDataLimitMb`. */
-    const val TOTAL = "total"
+    /** The data used in the SIM's own country reached `tetheringDataLimitMb` and the phone is there now. */
+    const val HOME = "home"
 
     /** The data used abroad reached `tetheringRoamingDataLimitMb` and the phone is abroad now. */
     const val ROAMING = "roaming"

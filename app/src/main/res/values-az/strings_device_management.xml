@@ -68,6 +68,6 @@
     <string name="mdm_setup_app_open">%1$s tətbiqini aç</string>
     <!-- docs/29 §17: the data allowance is used up, so the hotspot went off. -->
     <string name="mdm_hotspot_quota_title">Hotspot söndürüldü</string>
-    <string name="mdm_hotspot_quota_total">Bu ayın internet limiti bitib. Hotspot gələn ay yenidən işləyəcək.</string>
+    <string name="mdm_hotspot_quota_home">Bu ayın internet limiti bitib. Hotspot gələn ay yenidən işləyəcək.</string>
     <string name="mdm_hotspot_quota_roaming">Xaricdə internet limiti bitib. Hotspot SIM kartın ölkəsində və ya gələn ay yenidən işləyəcək.</string>
 </resources>

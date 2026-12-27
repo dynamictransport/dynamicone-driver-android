@@ -1064,13 +1064,19 @@ replaces the "blocked unless the office allows it" rule of §14 as the normal st
   "dataPeriodStart": "2026-12-01T00:00:00+01:00" }
 ```
 
-- `tetheringDataLimitMb` (integer or null): the hotspot is off once the phone's mobile data since
-  `dataPeriodStart` (§6.2, the whole usage: at home and abroad, the phone's own apps and the
-  hotspot together) reached this many megabytes. Null or missing = no such limit.
+The two allowances are separate (owner, 2026-12-27: the 50 GB abroad come on top of the 100 GB),
+so each is measured by itself and counts only where it is used:
+
+- `tetheringDataLimitMb` (integer or null): the hotspot is off **while the phone is on its home
+  network** once the mobile data used at home since `dataPeriodStart` (the usage of §6.2 without
+  the part used abroad; the phone's own apps and the hotspot together) reached this many
+  megabytes. Null or missing = no such limit.
 - `tetheringRoamingDataLimitMb` (integer or null): the hotspot is off **while the phone is on a
   foreign network** once the mobile data used abroad since `dataPeriodStart` reached this many
-  megabytes. Back on the home network the hotspot works again, as long as the first limit allows.
-  Null or missing = no such limit.
+  megabytes. Null or missing = no such limit.
+- A phone that used up one allowance gets its hotspot back across the border, as long as the
+  other one has room. A device that cannot tell whether it roams counts as at home, and a usage
+  abroad the phone cannot read counts as used at home.
 - Both need `dataPeriodStart`; without it nothing can be measured and nothing is blocked.
 
 Device action: the same `DISALLOW_CONFIG_TETHERING` as §14, in force when `blockTethering` is true
@@ -1092,7 +1098,8 @@ too is `mobileDataLimitMb` of §6.2, which is a separate decision.
 
 - `mobileDataRoamingPeriodMb` (integer or null): the part of `mobileDataPeriodMb` used on foreign
   networks; null when the phone cannot tell or holds no period start.
-- `tetheringQuotaBlock` (`total`, `roaming` or null): which limit kept the hotspot off after the
+- `mobileDataPeriodMb` stays the whole usage; the usage at home is the difference of the two.
+- `tetheringQuotaBlock` (`home`, `roaming` or null): which limit kept the hotspot off after the
   last check-in; null (left out) when none did. Like the other §6.5 fields it describes the state
   the last answer left, so it is one check-in behind.
 
@@ -1119,16 +1126,13 @@ too is `mobileDataLimitMb` of §6.2, which is a separate decision.
 - `dataPeriodStart` must be sent to every device that gets a limit, also when `mobileDataLimitMb`
   is null.
 - Store and show `mobileDataRoamingPeriodMb` and `tetheringQuotaBlock` on the device page and in
-  the device list ("61.2 GB of 100 · abroad 12.3 GB of 50 · hotspot off: abroad").
+  the device list ("at home 48.9 GB of 100 · abroad 12.3 GB of 50 · hotspot off: abroad").
 - Only to an app with versionCode 40 or higher does clearing `blockTethering` mean "within the
   allowance": an older app would leave the hotspot open without any limit. The server keeps
   `blockTethering: true` for older versions.
 
 ### 17.5 Open, and not verified on a device
 
-- Whether the 50 GB abroad are part of the 100 GB or on top of them. Built as "part of": the
-  first limit counts everything. If they are separate, the first limit must count the usage at
-  home only (a server-side choice of what it sends is not enough; the app's rule changes).
 - The day the operator's month starts. `dataPeriodStart` is the first of the calendar month.
 - Nothing here was seen on a phone: that a device owner may read the per-app summary, that
   Samsung and Hammer count the hotspot's traffic there (hardware offload), and that the hotspot

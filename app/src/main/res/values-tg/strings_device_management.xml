@@ -69,6 +69,6 @@
     <string name="mdm_setup_app_open">Кушодани %1$s</string>
     <!-- docs/29 §17: the data allowance is used up, so the hotspot went off. -->
     <string name="mdm_hotspot_quota_title">Хотспот хомӯш карда шуд</string>
-    <string name="mdm_hotspot_quota_total">Лимити интернети ин моҳ тамом шуд. Хотспот моҳи оянда боз кор мекунад.</string>
+    <string name="mdm_hotspot_quota_home">Лимити интернети ин моҳ тамом шуд. Хотспот моҳи оянда боз кор мекунад.</string>
     <string name="mdm_hotspot_quota_roaming">Лимити интернет дар хориҷа тамом шуд. Хотспот дар кишвари SIM-корт ё моҳи оянда боз кор мекунад.</string>
 </resources>

@@ -53,9 +53,11 @@ object MobileDataRule {
 /** The hotspot's share of the data allowance (docs/29 §17) as plain arithmetic. */
 object TetheringQuotaRule {
     /**
-     * Which limit keeps the hotspot off, or null when none does. The whole period's usage counts everywhere; the
-     * usage abroad counts only while the phone is abroad ([roamingNow]), so the hotspot comes back at home. A figure
-     * the phone could not read (null) never blocks by itself.
+     * Which limit keeps the hotspot off, or null when none does. The SIM has two allowances: one for its own country
+     * and one for abroad. At home the usage at home counts ([usedBytes] without [roamingBytes]), abroad
+     * ([roamingNow]) the usage abroad; so a phone that used up one of them gets its hotspot back across the border.
+     * A figure the phone could not read (null) never blocks by itself; a usage abroad it could not read counts as
+     * used at home.
      */
     fun block(
         limitMb: Long?,
@@ -63,11 +65,10 @@ object TetheringQuotaRule {
         roamingLimitMb: Long?,
         roamingBytes: Long?,
         roamingNow: Boolean?,
-    ): String? = when {
-        limitMb != null && usedBytes != null && MobileDataRule.megabytes(usedBytes) >= limitMb -> TetheringQuotaReasons.TOTAL
-        roamingNow == true && roamingLimitMb != null && roamingBytes != null &&
-            MobileDataRule.megabytes(roamingBytes) >= roamingLimitMb -> TetheringQuotaReasons.ROAMING
-        else -> null
+    ): String? = if (roamingNow == true) {
+        TetheringQuotaReasons.ROAMING.takeIf { roamingLimitMb != null && roamingBytes != null && MobileDataRule.megabytes(roamingBytes) >= roamingLimitMb }
+    } else {
+        TetheringQuotaReasons.HOME.takeIf { limitMb != null && usedBytes != null && MobileDataRule.megabytes(usedBytes - (roamingBytes ?: 0L)) >= limitMb }
     }
 }
 
@@ -136,7 +137,7 @@ class AndroidTetheringQuotaNotice @Inject constructor(
 
     /** One notification, whatever the reason: a newer one replaces the older. */
     override fun show(reason: String) {
-        val body = if (reason == TetheringQuotaReasons.ROAMING) R.string.mdm_hotspot_quota_roaming else R.string.mdm_hotspot_quota_total
+        val body = if (reason == TetheringQuotaReasons.ROAMING) R.string.mdm_hotspot_quota_roaming else R.string.mdm_hotspot_quota_home
         alerts.showMessage(NOTIFICATION_TAG, context.getString(R.string.mdm_hotspot_quota_title), context.getString(body))
     }
 

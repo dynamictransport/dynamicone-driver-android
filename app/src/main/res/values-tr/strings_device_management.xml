@@ -69,6 +69,6 @@
     <string name="mdm_setup_app_open">%1$s uygulamasını aç</string>
     <!-- docs/29 §17: the data allowance is used up, so the hotspot went off. -->
     <string name="mdm_hotspot_quota_title">Hotspot kapatıldı</string>
-    <string name="mdm_hotspot_quota_total">Bu ayın internet kotası doldu. Hotspot gelecek ay yeniden çalışır.</string>
+    <string name="mdm_hotspot_quota_home">Bu ayın internet kotası doldu. Hotspot gelecek ay yeniden çalışır.</string>
     <string name="mdm_hotspot_quota_roaming">Yurt dışı internet kotası doldu. Hotspot, SIM kartın ülkesine dönünce veya gelecek ay yeniden çalışır.</string>
 </resources>

@@ -790,10 +790,11 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
 - **H2 — Dile göre ayrı çekim:** videodaki ekran da dile göre değiştiği için "tek video, yazılar uygulama
   dilinde" düşüncesinden vazgeçildi. Uygulama listeyi kendi diliyle ister; o dilde çekim yoksa hangi çekimin
   verileceğine sunucu karar verir (öneri: İngilizce, yoksa ilk çekim). Şu an yalnız Türkçe ve Rusça var.
-- **H3 — Giriş yalnız video varsa görünür:** sunucu ucu henüz yok; uç `404` verirken ya da liste boşken profilde
-  "Nasıl kullanılır" çıkmaz. Ayrı derleme bayrağı eklenmedi.
-- **H4 — İndirme:** videolar liste ekranı açılınca indirilir (ikisi ≈ 11 MB), oturum açılır açılmaz değil;
-  dolaşım (roaming) ayrımı yapılmadı. Başarısız indirme kendiliğinden yinelenmez.
+- **H3 — Kullanıcı kararı (27.12.2026): 50 GB, 100 GB'tan ayrıdır.** İki kota ayrı ölçülür: Almanya sınırı
+  yalnızca Almanya'da kullanılan veriyi (toplam − yurt dışı), roaming sınırı yalnızca yurt dışında kullanılanı sayar.
+- **H4 — Her sınır yalnızca kendi bölgesinde kapatır:** yurt dışı kotası dolan telefon Almanya'ya dönünce, Almanya
+  kotası dolan telefon yurt dışına çıkınca hotspot'u yeniden kullanır (öteki kota dolmadıysa). Yurt dışı kullanımı
+  okunamazsa tamamı Almanya'da kullanılmış sayılır.
 - **H5 — Oturum kapanınca dosyalar kalır:** videolarda kişisel veri yok; aynı telefona giren sonraki şoför
   yeniden indirmez. Liste ise okunduğu hesaba bağlıdır.
 - **H6 — Kayıt derlemesi:** emülatör kamerası 1280×960 verdiği için yalnız kayıtta kullanılan yerel derlemede

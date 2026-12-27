@@ -100,8 +100,8 @@ class ManagedDeviceSettings @Inject constructor(
                 limitMb = policy.tetheringDataLimitMb,
                 usedBytes = usedBytes(policy.dataPeriodStart),
                 roamingLimitMb = policy.tetheringRoamingDataLimitMb,
-                roamingBytes = if (policy.tetheringRoamingDataLimitMb == null) null else roamingBytes(policy.dataPeriodStart),
-                roamingNow = if (policy.tetheringRoamingDataLimitMb == null) null else roamingNow(),
+                roamingBytes = roamingBytes(policy.dataPeriodStart),
+                roamingNow = roamingNow(),
             )
         }
         val before = state.tetheringQuotaBlock()

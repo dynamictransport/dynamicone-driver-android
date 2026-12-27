@@ -61,23 +61,32 @@ class MobileDataRuleTest {
     }
 
     @Test
-    fun `the hotspot goes off at the whole allowance everywhere and at the allowance abroad only while abroad`() {
+    fun `at home the usage at home counts and abroad the usage abroad, each against its own allowance`() {
         val mb = MobileDataRule.BYTES_PER_MB
         fun block(used: Long?, roaming: Long?, abroad: Boolean?, limit: Long? = 100_000, roamingLimit: Long? = 50_000) =
             TetheringQuotaRule.block(limit, used?.times(mb), roamingLimit, roaming?.times(mb), abroad)
 
-        assertNull(block(used = 99_999, roaming = 49_999, abroad = true))
-        assertEquals(TetheringQuotaReasons.TOTAL, block(used = 100_000, roaming = 0, abroad = false))
+        // 99 999 MB at home and 49 999 MB abroad: both allowances still have room.
+        assertNull(block(used = 149_998, roaming = 49_999, abroad = false))
+        assertNull(block(used = 149_998, roaming = 49_999, abroad = true))
+        assertEquals(TetheringQuotaReasons.HOME, block(used = 100_000, roaming = 0, abroad = false))
+        // The usage abroad is not taken from the allowance at home.
+        assertNull(block(used = 140_000, roaming = 45_000, abroad = false))
+        assertEquals(TetheringQuotaReasons.HOME, block(used = 145_000, roaming = 45_000, abroad = false))
+        // Across the border the other allowance counts.
+        assertNull(block(used = 145_000, roaming = 45_000, abroad = true))
         assertEquals(TetheringQuotaReasons.ROAMING, block(used = 60_000, roaming = 50_000, abroad = true))
-        // Back at home the allowance abroad no longer matters.
         assertNull(block(used = 60_000, roaming = 50_000, abroad = false))
-        assertNull(block(used = 60_000, roaming = 50_000, abroad = null))
-        // The whole allowance comes first.
-        assertEquals(TetheringQuotaReasons.TOTAL, block(used = 120_000, roaming = 70_000, abroad = true))
+        // A device that cannot tell where it is counts as at home.
+        assertEquals(TetheringQuotaReasons.HOME, block(used = 100_000, roaming = 0, abroad = null))
         // A figure the phone could not read never blocks, and neither does a limit the office did not set.
         assertNull(block(used = null, roaming = null, abroad = true))
-        assertNull(block(used = 900_000, roaming = 900_000, abroad = true, limit = null, roamingLimit = null))
-        assertEquals(TetheringQuotaReasons.ROAMING, block(used = null, roaming = 50_000, abroad = true))
+        assertNull(block(used = null, roaming = 10, abroad = false))
+        assertNull(block(used = 900_000, roaming = 400_000, abroad = true, limit = null, roamingLimit = null))
+        assertNull(block(used = 900_000, roaming = 400_000, abroad = false, limit = null, roamingLimit = null))
+        // A usage abroad the phone could not read counts as used at home.
+        assertEquals(TetheringQuotaReasons.HOME, block(used = 100_000, roaming = null, abroad = false))
+        assertNull(block(used = 100_000, roaming = null, abroad = true))
     }
 
     @Test
@@ -328,15 +337,15 @@ class ManagedDeviceSettingsTest {
     }
 
     @Test
-    fun `the whole allowance used up keeps the hotspot off and the driver is told once`() = runBlocking {
+    fun `the allowance at home used up keeps the hotspot off and the driver is told once`() = runBlocking {
         phone.usage.bytes = 100_000 * mb
 
-        assertEquals(TetheringQuotaReasons.TOTAL, settings.tetheringQuotaBlock(quota))
-        assertEquals(TetheringQuotaReasons.TOTAL, settings.tetheringQuotaBlock(quota))
+        assertEquals(TetheringQuotaReasons.HOME, settings.tetheringQuotaBlock(quota))
+        assertEquals(TetheringQuotaReasons.HOME, settings.tetheringQuotaBlock(quota))
         settings.apply(quota)
 
-        assertEquals(listOf(TetheringQuotaReasons.TOTAL), phone.quotaNotice.shown)
-        assertEquals(TetheringQuotaReasons.TOTAL, settings.report().tetheringQuotaBlock)
+        assertEquals(listOf(TetheringQuotaReasons.HOME), phone.quotaNotice.shown)
+        assertEquals(TetheringQuotaReasons.HOME, settings.report().tetheringQuotaBlock)
     }
 
     @Test
@@ -347,6 +356,7 @@ class ManagedDeviceSettingsTest {
         assertEquals(TetheringQuotaReasons.ROAMING, settings.tetheringQuotaBlock(quota))
         assertEquals(listOf(TetheringQuotaReasons.ROAMING), phone.quotaNotice.shown)
 
+        // 20 000 MB of the 70 000 were used at home: the allowance there has room.
         phone.roaming.roamingNow = false
         assertNull(settings.tetheringQuotaBlock(quota))
         assertNull(settings.report().tetheringQuotaBlock)
@@ -360,7 +370,7 @@ class ManagedDeviceSettingsTest {
     @Test
     fun `a new period gives the hotspot back`() = runBlocking {
         phone.usage.bytes = 100_000 * mb
-        assertEquals(TetheringQuotaReasons.TOTAL, settings.tetheringQuotaBlock(quota))
+        assertEquals(TetheringQuotaReasons.HOME, settings.tetheringQuotaBlock(quota))
 
         phone.usage.bytes = 3 * mb
         assertNull(settings.tetheringQuotaBlock(quota.copy(dataPeriodStart = "2026-10-01T00:00:00+02:00")))
@@ -370,11 +380,9 @@ class ManagedDeviceSettingsTest {
     @Test
     fun `a hotspot the office blocks anyway brings no notice, and without limits nothing is measured against`() = runBlocking {
         phone.usage.bytes = 500_000 * mb
-        phone.roaming.bytes = 500_000 * mb
-        phone.roaming.roamingNow = true
 
         assertNull(settings.tetheringQuotaBlock(policy()))
-        assertEquals(TetheringQuotaReasons.TOTAL, settings.tetheringQuotaBlock(quota.copy(blockTethering = true)))
+        assertEquals(TetheringQuotaReasons.HOME, settings.tetheringQuotaBlock(quota.copy(blockTethering = true)))
         assertTrue(phone.quotaNotice.shown.isEmpty())
     }
 
