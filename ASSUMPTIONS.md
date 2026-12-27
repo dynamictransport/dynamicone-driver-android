@@ -811,8 +811,8 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
 ## SIM kartı takibi (docs/29 §15, 27.12.2026)
 
 - **S1 — Kullanıcı isteği (27.12.2026):** "Telefondan sim kartın çıkarıldığını nasıl anlarız?" sorusundan sonra
-  "Sözleşme + uygulama" seçildi; backend ayrı bırakıldı. Sunucu tarafı öneridir (docs/29 §15.4), henüz yazılmadı:
-  uygulama alanı gönderir, sunucu şimdilik yok sayar.
+  "Sözleşme + uygulama" seçildi; aynı gün "backend tarafını da yap" ve "teslim et ve yayına al" dendi. Sunucu tarafı
+  DynamicONE PR #1181 ile yazıldı ve 27.12.2026'da canlıya alındı (migration kullanıcı onayıyla uygulandı).
 - **S2 — Telefon kendi başına tepki vermez:** alarm, ekran kilidi ya da şoföre uyarı eklenmedi; bu bir iş kuralı
   ve kullanıcı karar vermedi. Uygulama yalnızca kaydeder ve bildirir.
 - **S3 — Kart numarası (ICCID) gönderilir:** "çıkarıldı" ile "başka kart takıldı" ayrımı için. Yalnızca cihaz sahibi

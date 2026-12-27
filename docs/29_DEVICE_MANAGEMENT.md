@@ -877,7 +877,7 @@ driver cannot open the setting.
 Nothing here was seen on a phone or tablet: that an active hotspot is switched off, and how the
 Webfleet PRO X and the Hammer phones show the blocked setting.
 
-## 15. SIM card (proposed 2026-12-27; the app side is built in 0.16.0, the backend is not)
+## 15. SIM card (2026-12-27, app 0.16.0; backend built in DynamicONE PR #1181, `docs/91_DeviceManagement.md` "SIM card")
 
 Owner request (2026-12-27): the office wants to know when the SIM card is taken out of a managed
 phone. Every enrolled device reports its SIM slots, device owner or not; a device without a SIM slot
@@ -955,7 +955,7 @@ when the app next starts.
 - The app does nothing else on the phone: no alarm, no lock, no message to the driver. That is the
   owner's decision to make.
 
-### 15.4 Backend work (not started)
+### 15.4 Backend work (done: DynamicONE PR #1181, live in production since 2026-12-27)
 
 - Store the last `sim.slots` per device and show them on the device page (state, operator, card
   number).
@@ -981,7 +981,7 @@ Nothing here was seen on a phone:
 - that a device owner really gets `iccid`, and how an eSIM and a dual-SIM phone number their slots;
 - the Webfleet tablets (built-in SIM, no slot the driver can reach).
 
-## 16. Developer mode block (proposed 2026-12-27; the app side is built in 0.16.0, the backend is not)
+## 16. Developer mode block (2026-12-27, app 0.16.0; backend built in DynamicONE PR #1181, `docs/91_DeviceManagement.md` "Developer mode block")
 
 Owner decision (2026-12-27): drivers must not get into developer mode on managed phones and
 tablets. Blocked by default; the test phone is the exception.
@@ -1008,7 +1008,7 @@ location app can be chosen.
 - After the block is lifted the phone leaves USB debugging off: somebody switches it on again in
   the phone's settings.
 
-### 16.3 Backend work (not started)
+### 16.3 Backend work (done: DynamicONE PR #1181, live in production since 2026-12-27)
 
 - `ManagedDevice.BlockDebugging` (boolean, default true). `policy.blockDebugging` carries it; a
   change raises `policy.version`. A production migration needs the owner's approval.

@@ -638,7 +638,7 @@ components:
           allOf:
             - $ref: '#/components/schemas/MdmSimReport'
           description: >-
-            PROPOSED (docs/29 §15, app 0.16.0; the backend does not read it yet). The SIM slots and the
+            docs/29 §15, app 0.16.0, backend DynamicONE PR #1181. The SIM slots and the
             changes not delivered yet. Left out by older builds and by a device without a SIM slot.
         deviceKind:
           type: string
@@ -658,7 +658,7 @@ components:
 
     MdmSimReport:
       type: object
-      description: PROPOSED (docs/29 §15).
+      description: docs/29 §15 (backend DynamicONE PR #1181).
       required: [slots, events]
       properties:
         slots:
@@ -745,7 +745,7 @@ components:
         blockDebugging:
           type: boolean
           description: >-
-            PROPOSED (docs/29 §16, app 0.16.0; the backend does not send it yet). No developer options and no USB
+            docs/29 §16, app 0.16.0, backend DynamicONE PR #1181. No developer options and no USB
             debugging (DISALLOW_DEBUGGING_FEATURES). Missing = false.
         blockTethering:
           type: boolean
