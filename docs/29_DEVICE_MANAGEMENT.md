@@ -1061,7 +1061,7 @@ replaces the "blocked unless the office allows it" rule of §14 as the normal st
 
 ```json
 { "blockTethering": false, "tetheringDataLimitMb": 102400, "tetheringRoamingDataLimitMb": 51200,
-  "dataPeriodStart": "2026-12-01T00:00:00+01:00" }
+  "dataPeriodStart": "2026-12-07T00:00:00+01:00" }
 ```
 
 The two allowances are separate (owner, 2026-12-27: the 50 GB abroad come on top of the 100 GB),
@@ -1125,6 +1125,11 @@ too is `mobileDataLimitMb` of §6.2, which is a separate decision.
   stays a checkbox on the device page. A production migration needs the owner's approval.
 - `dataPeriodStart` must be sent to every device that gets a limit, also when `mobileDataLimitMb`
   is null.
+- The operator's month starts on the **7th** (owner, 2026-12-27), not on the 1st of §6.2:
+  `dataPeriodStart` is the last 7th at 00:00 office time (on the 3rd of January that is the 7th of
+  December). An office-wide "day the data month starts" value (1–28, set to 7) keeps it changeable.
+  The same period then counts for `mobileDataLimitMb`; the app needs no change, it measures from
+  whatever `dataPeriodStart` says.
 - Store and show `mobileDataRoamingPeriodMb` and `tetheringQuotaBlock` on the device page and in
   the device list ("at home 48.9 GB of 100 · abroad 12.3 GB of 50 · hotspot off: abroad").
 - Only to an app with versionCode 40 or higher does clearing `blockTethering` mean "within the
@@ -1133,7 +1138,6 @@ too is `mobileDataLimitMb` of §6.2, which is a separate decision.
 
 ### 17.5 Open, and not verified on a device
 
-- The day the operator's month starts. `dataPeriodStart` is the first of the calendar month.
 - Nothing here was seen on a phone: that a device owner may read the per-app summary, that
   Samsung and Hammer count the hotspot's traffic there (hardware offload), and that the hotspot
   comes back by itself after the limit is lifted (the driver switches it on again).

@@ -795,8 +795,9 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
 - **H4 — Her sınır yalnızca kendi bölgesinde kapatır:** yurt dışı kotası dolan telefon Almanya'ya dönünce, Almanya
   kotası dolan telefon yurt dışına çıkınca hotspot'u yeniden kullanır (öteki kota dolmadıysa). Yurt dışı kullanımı
   okunamazsa tamamı Almanya'da kullanılmış sayılır.
-- **H5 — Oturum kapanınca dosyalar kalır:** videolarda kişisel veri yok; aynı telefona giren sonraki şoför
-  yeniden indirmez. Liste ise okunduğu hesaba bağlıdır.
+- **H5 — Kullanıcı kararı (27.12.2026): operatörün ayı ayın 7'sinde başlar.** Dönem başlangıcını sunucu gönderir
+  (`dataPeriodStart` = son 7'si, ofis saatiyle 00:00); uygulamada değişiklik gerekmez. Aynı dönem mevcut
+  `mobileDataLimitMb` kotası için de geçerli olur.
 - **H6 — Kayıt derlemesi:** emülatör kamerası 1280×960 verdiği için yalnız kayıtta kullanılan yerel derlemede
   fotoğraf çözünürlük eşikleri düşürüldü; depoya işlenmedi, şoförlerin kullandığı kural değişmedi.
 - **H8 — İstenen dil (26.12.2026, sahadan bulgu):** sistem dili İngilizce olan bir telefonda (Hammer, Android 14) uygulama
