@@ -6,6 +6,8 @@ import android.app.admin.DeviceAdminReceiver
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.os.Build
 import android.os.UserManager
 import com.dynamictransport.dynamicone.core.common.AppLogger
@@ -113,6 +115,9 @@ class AndroidDevicePolicyController @Inject constructor(
     override fun grantOwnPermission(permission: String): Boolean {
         // Background location is a permission of its own since Android 10 only.
         if (permission == Manifest.permission.ACCESS_BACKGROUND_LOCATION && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        // Android 12+ tells the driver "your IT admin allowed access to your location" with every grant, also of a
+        // permission the app already holds. The callers ask at every check-in, so a held permission is left alone.
+        if (context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) return true
         return manager.setPermissionGrantState(admin, context.packageName, permission, DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED)
     }
 
@@ -122,7 +127,10 @@ class AndroidDevicePolicyController @Inject constructor(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) manager.setMeteredDataDisabledPackages(admin, packages) else packages
 
     override fun enableLocation() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) manager.setLocationEnabled(admin, true)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        // Only when it is off: the system may tell the driver each time the admin switches location on.
+        if (context.getSystemService(LocationManager::class.java)?.isLocationEnabled == true) return
+        manager.setLocationEnabled(admin, true)
     }
 
     override fun setApplicationHidden(packageName: String, hidden: Boolean): Boolean =

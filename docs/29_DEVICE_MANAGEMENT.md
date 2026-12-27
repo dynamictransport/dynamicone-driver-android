@@ -347,6 +347,10 @@ the next check-in; nothing is reported except `wallpaperIdApplied`.
 
 ### 6.4 Location
 
+A permission the app already holds is not granted again, and location that is on is not switched on again
+(0.17.1): Android 12+ shows the driver an "IT admin allowed location access" notice with every grant, and the
+app prepares location at every check-in.
+
 When `trackLocation` is true the app grants itself `ACCESS_FINE_LOCATION`,
 `ACCESS_COARSE_LOCATION` and `ACCESS_BACKGROUND_LOCATION` with `setPermissionGrantState`, turns
 location on with `setLocationEnabled(admin, true)` (API 30+), and sends the best position it can
