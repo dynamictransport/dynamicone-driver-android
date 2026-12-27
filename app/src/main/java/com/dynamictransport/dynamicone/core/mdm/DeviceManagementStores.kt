@@ -189,6 +189,16 @@ class DeviceManagementStateStore @Inject constructor(
         }
     }
 
+    /**
+     * Which limit of docs/29 §17 keeps the hotspot off since the last check-in ([TetheringQuotaReasons]); null when
+     * none does. It describes the phone and outlives [clearEnrolment]: retiring lifts the restriction itself.
+     */
+    suspend fun tetheringQuotaBlock(): String? = dataStore.data.first()[TETHERING_QUOTA_BLOCK]
+
+    suspend fun setTetheringQuotaBlock(reason: String?) {
+        dataStore.edit { if (reason == null) it.remove(TETHERING_QUOTA_BLOCK) else it[TETHERING_QUOTA_BLOCK] = reason }
+    }
+
     /** The id of the company wallpaper on the phone (docs/29 §6.3); like the list above it describes the phone. */
     suspend fun wallpaperIdApplied(): String? = dataStore.data.first()[WALLPAPER_ID]
 
@@ -319,6 +329,7 @@ class DeviceManagementStateStore @Inject constructor(
         private val BEACON_SCAN = booleanPreferencesKey("beacon_scan")
         private val METERED_PACKAGES = stringPreferencesKey("metered_data_disabled_packages")
         private val MOBILE_DATA_RESTRICTED = booleanPreferencesKey("mobile_data_restricted")
+        private val TETHERING_QUOTA_BLOCK = stringPreferencesKey("tethering_quota_block")
         private val LAST_PUSH_TOKEN = stringPreferencesKey("last_push_token")
         private val WALLPAPER_ID = stringPreferencesKey("wallpaper_id_applied")
         private val HIDDEN_PACKAGES = stringPreferencesKey("hidden_packages")

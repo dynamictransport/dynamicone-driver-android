@@ -31,6 +31,8 @@ class ManagedDeviceSettings @Inject constructor(
     private val contacts: DefaultContactsSync,
     private val clock: Clock,
     private val logger: AppLogger,
+    private val roaming: MobileRoaming,
+    private val quotaNotice: TetheringQuotaNotice,
 ) {
     /**
      * The fields of docs/29 §6.5 for the check-in that is about to be sent, measured against the last policy the
@@ -45,6 +47,8 @@ class ManagedDeviceSettings @Inject constructor(
             // The start is the echo of what the figure was measured from: no figure, no start.
             mobileDataPeriodStart = periodStart.takeIf { usedMb != null },
             mobileDataRestricted = state.mobileDataRestricted(),
+            mobileDataRoamingPeriodMb = roamingBytes(periodStart)?.let(MobileDataRule::megabytes),
+            tetheringQuotaBlock = state.tetheringQuotaBlock(),
             wallpaperIdApplied = state.wallpaperIdApplied(),
             location = if (state.tracksLocation()) {
                 prepareLocation()
@@ -81,12 +85,42 @@ class ManagedDeviceSettings @Inject constructor(
         return appsChanged
     }
 
+    /**
+     * docs/29 §17: which data limit keeps the hotspot off now, measured at every check-in like the quota of §6.2.
+     * The driver is told once, when a hotspot the office allows goes off; the restriction itself is set with the
+     * others ([DevicePolicyApplier]).
+     */
+    suspend fun tetheringQuotaBlock(policy: DevicePolicy): String? {
+        if (!controller.isDeviceOwner) return null
+        val limited = policy.tetheringDataLimitMb != null || policy.tetheringRoamingDataLimitMb != null
+        val block = if (!limited) {
+            null
+        } else {
+            TetheringQuotaRule.block(
+                limitMb = policy.tetheringDataLimitMb,
+                usedBytes = usedBytes(policy.dataPeriodStart),
+                roamingLimitMb = policy.tetheringRoamingDataLimitMb,
+                roamingBytes = roamingBytes(policy.dataPeriodStart),
+                roamingNow = roamingNow(),
+            )
+        }
+        val before = state.tetheringQuotaBlock()
+        if (block != before) {
+            state.setTetheringQuotaBlock(block)
+            logger.event("device_hotspot_quota", mapOf("block" to (block ?: "none")))
+            // A hotspot the office blocks anyway did not go off because of the allowance.
+            if (block != null && !policy.blockTethering) guarded("hotspot_quota_notice") { quotaNotice.show(block) }
+        }
+        return block
+    }
+
     /** The device was retired: every app comes back and gets its mobile data back. The restrictions go with the others. */
     suspend fun clear() {
         locator.forget()
         appControl.clear()
         beacons.clear()
         contacts.clear()
+        if (state.tetheringQuotaBlock() != null) state.setTetheringQuotaBlock(null)
         if (!controller.isDeviceOwner || !controller.canRestrictMeteredData) return
         if (state.meteredDataDisabledPackages().isEmpty() && !state.mobileDataRestricted()) return
         if (guarded("metered_data") { controller.setMeteredDataDisabledPackages(emptyList()) }) state.setMobileData(restricted = false, disabledPackages = emptyList())
@@ -133,6 +167,19 @@ class ManagedDeviceSettings @Inject constructor(
         var bytes: Long? = null
         guarded("mobile_data_usage") { bytes = usage.bytesBetween(start, clock.millis()) }
         return bytes
+    }
+
+    private fun roamingBytes(dataPeriodStart: String?): Long? {
+        val start = MobileDataRule.periodStartMillis(dataPeriodStart) ?: return null
+        var bytes: Long? = null
+        guarded("roaming_data_usage") { bytes = roaming.bytesBetween(start, clock.millis()) }
+        return bytes
+    }
+
+    private fun roamingNow(): Boolean? {
+        var now: Boolean? = null
+        guarded("roaming_state") { now = roaming.isRoamingNow() }
+        return now
     }
 
     /** The app gives itself the location permissions and turns the phone's location on (docs/29 §6.4). */

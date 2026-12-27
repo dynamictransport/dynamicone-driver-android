@@ -249,6 +249,7 @@ class MdmApiContractTest {
                              "blockDataRoaming": true, "blockWallpaperChange": true, "restrictMobileData": false,
                              "blockAppInstall": true,
                              "blockTethering": true,
+                             "tetheringDataLimitMb": 102400, "tetheringRoamingDataLimitMb": 51200,
                              "blockDebugging": true,
                              "mobileDataLimitMb": 5000, "dataPeriodStart": "2026-12-01T00:00:00+01:00",
                              "dataAllowedPackages": ["com.whatsapp", "com.whatsapp.w4b", "com.google.android.apps.maps"],
@@ -269,6 +270,8 @@ class MdmApiContractTest {
                 mobileDataPeriodMb = 1_234,
                 mobileDataPeriodStart = "2026-12-01T00:00:00+01:00",
                 mobileDataRestricted = false,
+                mobileDataRoamingPeriodMb = 321,
+                tetheringQuotaBlock = "roaming",
                 wallpaperIdApplied = "3c0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61",
                 location = DeviceLocation(54.5189, 18.5305, 12.5, Instant.parse("2026-12-03T14:05:00Z")),
             ),
@@ -278,6 +281,8 @@ class MdmApiContractTest {
         assertEquals(1_234L, body.getValue("mobileDataPeriodMb").jsonPrimitive.long)
         assertEquals("2026-12-01T00:00:00+01:00", body.getValue("mobileDataPeriodStart").jsonPrimitive.content)
         assertFalse(body.getValue("mobileDataRestricted").jsonPrimitive.boolean)
+        assertEquals(321L, body.getValue("mobileDataRoamingPeriodMb").jsonPrimitive.long)
+        assertEquals("roaming", body.getValue("tetheringQuotaBlock").jsonPrimitive.content)
         assertEquals("3c0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61", body.getValue("wallpaperIdApplied").jsonPrimitive.content)
         val location = body.getValue("location").jsonObject
         assertEquals(54.5189, location.getValue("lat").jsonPrimitive.double, 0.0)
@@ -289,6 +294,8 @@ class MdmApiContractTest {
         assertTrue(policy.blockDataRoaming && policy.blockWallpaperChange && policy.trackLocation)
         assertTrue(policy.blockAppInstall)
         assertTrue(policy.blockTethering)
+        assertEquals(102_400L, policy.tetheringDataLimitMb)
+        assertEquals(51_200L, policy.tetheringRoamingDataLimitMb)
         assertTrue(policy.blockDebugging)
         assertFalse(policy.restrictMobileData)
         assertEquals(5_000L, policy.mobileDataLimitMb)
@@ -367,6 +374,8 @@ class MdmApiContractTest {
         assertFalse(old.blockDataRoaming || old.blockWallpaperChange || old.restrictMobileData || old.trackLocation)
         assertFalse(old.blockAppInstall)
         assertFalse(old.blockTethering)
+        assertNull(old.tetheringDataLimitMb)
+        assertNull(old.tetheringRoamingDataLimitMb)
         assertFalse(old.blockDebugging)
         assertNull(old.mobileDataLimitMb)
         assertNull(old.dataPeriodStart)

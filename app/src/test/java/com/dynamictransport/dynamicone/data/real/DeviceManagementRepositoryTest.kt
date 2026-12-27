@@ -232,6 +232,33 @@ class DeviceManagementRepositoryTest {
     }
 
     @Test
+    fun `the hotspot the office allows goes off once the data allowance is used up, and the office hears why`() = runBlocking {
+        val repository = enrolled()
+        val quota = policy.copy(tetheringDataLimitMb = 100_000, tetheringRoamingDataLimitMb = 50_000, dataPeriodStart = "2026-09-01T00:00:00+02:00")
+        gateway.checkIns += DeviceCheckIn(900, quota, emptyList())
+
+        repository.checkIn()
+        assertEquals(false, controller.restrictions[DeviceRestriction.TETHERING])
+
+        // Same policy version, but the phone is abroad and used its allowance there meanwhile.
+        managed.usage.bytes = 60_000L * 1_048_576
+        managed.roaming.bytes = 50_000L * 1_048_576
+        managed.roaming.roamingNow = true
+        repository.checkIn()
+        assertEquals(true, controller.restrictions[DeviceRestriction.TETHERING])
+        assertEquals(50_000L, gateway.managedReports[1].mobileDataRoamingPeriodMb)
+        assertNull(gateway.managedReports[1].tetheringQuotaBlock)
+        assertEquals(listOf("roaming"), managed.quotaNotice.shown)
+        assertEquals(3, state.policyVersionApplied())
+
+        // Back at home.
+        managed.roaming.roamingNow = false
+        repository.checkIn()
+        assertEquals("roaming", gateway.managedReports[2].tetheringQuotaBlock)
+        assertEquals(false, controller.restrictions[DeviceRestriction.TETHERING])
+    }
+
+    @Test
     fun `the app list goes to the office when it asks or when apps were hidden, and a failed send is not fatal`() = runBlocking {
         val repository = enrolled()
         gateway.checkIns += DeviceCheckIn(900, policy, emptyList(), reportApps = true)

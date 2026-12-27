@@ -67,4 +67,8 @@
     <string name="mdm_setup_app_installed">Усталявана. Адкрыйце адзін раз, каб скончыць наладку.</string>
     <string name="mdm_setup_app_missing">На тэлефоне пакуль няма.</string>
     <string name="mdm_setup_app_open">Адкрыць %1$s</string>
+    <!-- docs/29 §17: the data allowance is used up, so the hotspot went off. -->
+    <string name="mdm_hotspot_quota_title">Кропка доступу выключана</string>
+    <string name="mdm_hotspot_quota_home">Ліміт інтэрнэту на гэты месяц вычарпаны. Кропка доступу зноў запрацуе ў наступным месяцы.</string>
+    <string name="mdm_hotspot_quota_roaming">Ліміт інтэрнэту за мяжой вычарпаны. Кропка доступу зноў запрацуе ў краіне SIM-карты або ў наступным месяцы.</string>
 </resources>

@@ -235,6 +235,8 @@ import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceStatusCollector
 import com.dynamictransport.dynamicone.core.mdm.AndroidDeviceWallpaperSetter
 import com.dynamictransport.dynamicone.core.mdm.AndroidInstalledApps
 import com.dynamictransport.dynamicone.core.mdm.AndroidMobileDataUsage
+import com.dynamictransport.dynamicone.core.mdm.AndroidMobileRoaming
+import com.dynamictransport.dynamicone.core.mdm.AndroidTetheringQuotaNotice
 import com.dynamictransport.dynamicone.core.mdm.AndroidPhoneAppCatalog
 import com.dynamictransport.dynamicone.core.mdm.AppRemover
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
@@ -250,6 +252,8 @@ import com.dynamictransport.dynamicone.core.mdm.DeviceStatusCollector
 import com.dynamictransport.dynamicone.core.mdm.DeviceWallpaperSetter
 import com.dynamictransport.dynamicone.core.mdm.InstalledApps
 import com.dynamictransport.dynamicone.core.mdm.MobileDataUsage
+import com.dynamictransport.dynamicone.core.mdm.MobileRoaming
+import com.dynamictransport.dynamicone.core.mdm.TetheringQuotaNotice
 import com.dynamictransport.dynamicone.core.mdm.PhoneAppCatalog
 import com.dynamictransport.dynamicone.core.mdm.RemoteSessionCommands
 import com.dynamictransport.dynamicone.core.mdm.WorkManagerBeaconReportScheduler
@@ -802,6 +806,12 @@ abstract class BindingsModule {
 
     @Binds
     abstract fun bindMobileDataUsage(impl: AndroidMobileDataUsage): MobileDataUsage
+
+    @Binds
+    abstract fun bindMobileRoaming(impl: AndroidMobileRoaming): MobileRoaming
+
+    @Binds
+    abstract fun bindTetheringQuotaNotice(impl: AndroidTetheringQuotaNotice): TetheringQuotaNotice
 
     @Binds
     abstract fun bindInstalledApps(impl: AndroidInstalledApps): InstalledApps

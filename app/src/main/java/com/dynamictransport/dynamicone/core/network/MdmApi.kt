@@ -119,6 +119,9 @@ data class MdmCheckInRequestDto(
     val mobileDataPeriodMb: Long?,
     val mobileDataPeriodStart: String?,
     val mobileDataRestricted: Boolean?,
+    // docs/29 §17; null (left out) when the phone cannot tell, and from a phone that is not device owner.
+    val mobileDataRoamingPeriodMb: Long? = null,
+    val tetheringQuotaBlock: String? = null,
     val wallpaperIdApplied: String?,
     val location: MdmLocationDto?,
     // docs/29 §8.1; null on a phone that is not device owner.
@@ -269,6 +272,9 @@ data class MdmPolicyDto(
     val blockAppInstall: Boolean = false,
     // docs/29 §14; an older server sends none.
     val blockTethering: Boolean = false,
+    // docs/29 §17; missing or null (an older server) = no limit.
+    val tetheringDataLimitMb: Long? = null,
+    val tetheringRoamingDataLimitMb: Long? = null,
     // docs/29 §16; missing (an older server) = false.
     val blockDebugging: Boolean = false,
     // docs/29 §13.3; null = no set-up steps.

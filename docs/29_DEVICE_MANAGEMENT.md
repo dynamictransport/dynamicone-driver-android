@@ -1049,3 +1049,121 @@ location app can be chosen.
 
 Nothing here was seen on a phone or tablet: that an open adb connection is closed when the
 restriction arrives, and how Samsung, Hammer and the Webfleet PRO X show the blocked setting.
+
+## 17. Hotspot within the data allowance (2026-12-27; app 0.18.0; backend built in DynamicONE PR #1184, not merged and not live)
+
+Owner decision (2026-12-27): drivers may use the hotspot, as long as the SIM's monthly allowance is
+not exceeded. The SIM cards have 100 GB a month in Germany and 50 GB a month in EU roaming. This
+replaces the "blocked unless the office allows it" rule of §14 as the normal state; the switch of
+§14 stays, for a device that must not share its internet at all.
+
+### 17.1 New policy fields (check-in response, `policy`)
+
+```json
+{ "blockTethering": false, "tetheringDataLimitMb": 102400, "tetheringRoamingDataLimitMb": 51200,
+  "dataPeriodStart": "2026-12-07T00:00:00+01:00" }
+```
+
+The two allowances are separate (owner, 2026-12-27: the 50 GB abroad come on top of the 100 GB),
+so each is measured by itself and counts only where it is used:
+
+- `tetheringDataLimitMb` (integer or null): the hotspot is off **while the phone is on its home
+  network** once the mobile data used at home since `dataPeriodStart` (the usage of §6.2 without
+  the part used abroad; the phone's own apps and the hotspot together) reached this many
+  megabytes. Null or missing = no such limit.
+- `tetheringRoamingDataLimitMb` (integer or null): the hotspot is off **while the phone is on a
+  foreign network** once the mobile data used abroad since `dataPeriodStart` reached this many
+  megabytes. Null or missing = no such limit.
+- A phone that used up one allowance gets its hotspot back across the border, as long as the
+  other one has room. A device that cannot tell whether it roams counts as at home, and a usage
+  abroad the phone cannot read counts as used at home.
+- Both need `dataPeriodStart`; without it nothing can be measured and nothing is blocked.
+
+Device action: the same `DISALLOW_CONFIG_TETHERING` as §14, in force when `blockTethering` is true
+**or** a limit is reached. Android switches a running hotspot off. Evaluated at every check-in,
+whatever the policy's version, like the quota of §6.2; a new period lifts it at the first check-in
+after `dataPeriodStart` moved. A counter the phone cannot read never blocks. Device owner only.
+
+The driver gets one notification when a hotspot the office allows goes off ("this month's internet
+allowance is used up" / "the allowance for abroad is used up"), in the app's language.
+
+Only the hotspot is switched off. The phone's own apps keep their mobile data; taking that away
+too is `mobileDataLimitMb` of §6.2, which is a separate decision.
+
+### 17.2 New check-in request fields
+
+```json
+{ "mobileDataPeriodMb": 61234, "mobileDataRoamingPeriodMb": 12345, "tetheringQuotaBlock": "roaming" }
+```
+
+- `mobileDataRoamingPeriodMb` (integer or null): the part of `mobileDataPeriodMb` used on foreign
+  networks; null when the phone cannot tell or holds no period start.
+- `mobileDataPeriodMb` stays the whole usage; the usage at home is the difference of the two.
+- `tetheringQuotaBlock` (`home`, `roaming` or null): which limit kept the hotspot off after the
+  last check-in; null (left out) when none did. Like the other §6.5 fields it describes the state
+  the last answer left, so it is one check-in behind.
+
+### 17.3 How the phone measures
+
+- Whole usage: `NetworkStatsManager.querySummaryForDevice(TYPE_MOBILE, …)` as in §6.2.
+- Abroad: `NetworkStatsManager.querySummary(TYPE_MOBILE, …)`, the entries Android marks as
+  roaming, added up. The hotspot's traffic is in both figures.
+- Abroad now: `TelephonyManager.isNetworkRoaming` of the SIM that carries the data.
+- It is the phone's own counter, not the operator's: all SIM slots together, nothing a card used
+  in another device, and the operator may round differently.
+- Precision is the check-in interval (15 minutes). A laptop on the hotspot can use several
+  gigabytes in that time, so a limit a little below the allowance (for example 95 and 45 GB)
+  keeps the real usage under it.
+
+### 17.4 Backend (DynamicONE PR #1184: built and tested, not merged, not live)
+
+What the backend does once that PR is live (its own description: backend `docs/91`, "Hotspot within
+the data allowance"):
+
+- **Office-wide values.** The device list has a card "Hotspot data allowance" with the two values
+  in megabytes, at home and abroad; empty = no limit. The migration puts in 102400 and 51200 (the
+  owner's 100 GB / 50 GB). Every phone and tablet gets them as `tetheringDataLimitMb` /
+  `tetheringRoamingDataLimitMb`; a wall screen or PC gets none.
+- **Per device.** Under "Block the hotspot" on the device page the office can type the device's
+  own two values; each replaces the office-wide one for that device, empty = the office-wide one.
+- **Policy version.** A change of the office-wide values raises `policy.version` of every device
+  it changes something for and wakes it; a device with its own value is passed over. A change of
+  a device's own value raises that device's version.
+- **`dataPeriodStart`** is in every check-in answer, whatever `mobileDataLimitMb` is.
+- **The data month starts on the 7th** (owner, 2026-12-27), not on the 1st of §6.2: the same card
+  has the office-wide "day of the month the data month starts" (1–28; the migration sets 7).
+  `dataPeriodStart` is the last such day at 00:00 office time (on the 3rd of January that is the
+  7th of December). The same period counts for `mobileDataLimitMb`; the app needs no change, it
+  measures from whatever `dataPeriodStart` says. A change of the day raises `policy.version` of
+  every device and wakes it.
+- **Version gate.** `blockTethering` is false only when the device's box is unticked **and** the
+  app reports versionCode 40 or higher. An older app (and one that reports no version) keeps
+  getting `true`, also on a device the office allowed under §14: its hotspot is blocked again
+  until its app is updated.
+- **Report.** `mobileDataRoamingPeriodMb` is stored with the period's `mobileDataPeriodMb` (left
+  out = unknown, the old figure is not kept) and `tetheringQuotaBlock` at every check-in (left
+  out = none). A `tetheringQuotaBlock` the server does not know is stored as none and never fails
+  the check-in; a negative `mobileDataRoamingPeriodMb` is a 400.
+- **Pages.** The device page and the driver phone page show the usage abroad next to the month's
+  usage and a "Hotspot" row: blocked, allowed but waiting for the app update, or "Allowed · at
+  home: 48.9 GB of 100.0 GB · abroad: 12.3 GB of 50.0 GB", with "Hotspot off: the allowance at
+  home / for abroad is used up" in red. The usage at home is the month's usage without the part
+  abroad. The device list shows the usage abroad and the same red mark in its data column.
+- **`BlockTethering`.** The migration changes no device. A phone enrolled from now on starts with
+  the box unticked; a tablet keeps it ticked. For the phones already enrolled the hotspot card has
+  the button "Allow the hotspot on the phones that still block it" (all phones at once; tablets
+  and any single device keep their own box).
+
+Waiting for the owner's explicit yes, each on its own:
+
+- the production migration `20261227121126_ManagedDeviceHotspotAllowance` (additive: four columns
+  on `ManagedDevices`, the one-row table `ManagedDeviceSettings` with its first row), together
+  with merging the PR (a merge to `main` starts a production release);
+- lifting the hotspot block on the phones in use (the button above), and publishing app 0.18.0
+  to the devices. Until a phone runs 0.18.0 its hotspot stays blocked whatever the box says.
+
+### 17.5 Open, and not verified on a device
+
+- Nothing here was seen on a phone: that a device owner may read the per-app summary, that
+  Samsung and Hammer count the hotspot's traffic there (hardware offload), and that the hotspot
+  comes back by itself after the limit is lifted (the driver switches it on again).

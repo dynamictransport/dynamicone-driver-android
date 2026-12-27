@@ -67,4 +67,8 @@
     <string name="mdm_setup_app_installed">Installed. Open it once to finish its set-up.</string>
     <string name="mdm_setup_app_missing">Not on the phone yet.</string>
     <string name="mdm_setup_app_open">Open %1$s</string>
+    <!-- docs/29 §17: the data allowance is used up, so the hotspot went off. -->
+    <string name="mdm_hotspot_quota_title">Hotspot switched off</string>
+    <string name="mdm_hotspot_quota_home">This month\'s internet allowance is used up. The hotspot works again next month.</string>
+    <string name="mdm_hotspot_quota_roaming">The internet allowance for abroad is used up. The hotspot works again in the SIM card\'s country, or next month.</string>
 </resources>
