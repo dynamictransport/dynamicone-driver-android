@@ -711,14 +711,14 @@ components:
           format: int64
           nullable: true
           description: >-
-            PROPOSED (docs/29 §17, app 0.18.0; the backend does not read it yet). The part of the period's mobile
+            docs/29 §17, app 0.18.0 (backend: DynamicONE PR #1184, not live yet). The part of the period's mobile
             data that was used on foreign networks; left out when the phone cannot tell.
         tetheringQuotaBlock:
           type: string
           nullable: true
           enum: [home, roaming]
           description: >-
-            PROPOSED (docs/29 §17). Which data limit keeps the hotspot off; left out when none does.
+            docs/29 §17 (backend: DynamicONE PR #1184, not live yet). Which data limit keeps the hotspot off; left out when none does.
         googleAccountAdded:
           type: string
           nullable: true
@@ -771,7 +771,7 @@ components:
           format: int64
           nullable: true
           description: >-
-            PROPOSED (docs/29 §17, app 0.18.0; the backend does not send it yet). The hotspot is switched off once
+            docs/29 §17, app 0.18.0 (backend: DynamicONE PR #1184, not live yet). The hotspot is switched off once
             the mobile data used in the SIM's own country since dataPeriodStart reached this many megabytes, although
             blockTethering is false; in force only while the phone is there. Null or missing = no limit.
         tetheringRoamingDataLimitMb:
@@ -779,7 +779,7 @@ components:
           format: int64
           nullable: true
           description: >-
-            PROPOSED (docs/29 §17). The same for the mobile data used on foreign networks; in force only while the
+            docs/29 §17 (backend: DynamicONE PR #1184, not live yet). The same for the mobile data used on foreign networks; in force only while the
             phone roams. Null or missing = no limit.
         blockAppInstall:
           type: boolean
