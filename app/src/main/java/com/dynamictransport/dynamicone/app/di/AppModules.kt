@@ -795,6 +795,9 @@ abstract class BindingsModule {
     abstract fun bindAppUpdateInstaller(impl: AndroidAppUpdateInstaller): AppUpdateInstaller
 
     @Binds
+    abstract fun bindAppUpdatePrompt(impl: com.dynamictransport.dynamicone.core.mdm.AndroidAppUpdatePrompt): com.dynamictransport.dynamicone.core.mdm.AppUpdatePrompt
+
+    @Binds
     abstract fun bindAppRemover(impl: AndroidAppRemover): AppRemover
 
     @Binds

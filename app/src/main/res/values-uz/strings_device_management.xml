@@ -34,7 +34,9 @@
     <string name="mdm_ring_title">Ofis bu telefonni qidirmoqda</string>
     <string name="mdm_ring_body">Ovozni to‘xtatish uchun bosing.</string>
     <string name="mdm_ring_stop">To‘xtatish</string>
-    <string name="mdm_message_default_title">Ofisdan xabar</string>
+    <string name="mdm_message_default_title">Ofisdan xabar</string>
+    <string name="mdm_update_ready_title">Yangilanish tayyor</string>
+    <string name="mdm_update_ready_text">Shu yerga bosing, keyin «O‘rnatish»ni tanlang. Bir necha daqiqa davom etadi.</string>
     <string name="mdm_sync_notification">Ofis bilan bog‘lanilmoqda…</string>
     <string name="mdm_admin_description">Ofisga bu kompaniya telefonini qulflash va tiklash imkonini beradi.</string>
     <string name="remote_session_channel_request">Ekranni ko‘rsatish so‘rovlari</string>

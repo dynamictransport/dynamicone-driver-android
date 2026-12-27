@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import androidx.core.content.IntentCompat
 import androidx.core.content.pm.PackageInfoCompat
 import com.dynamictransport.dynamicone.core.common.AppLogger
 import com.dynamictransport.dynamicone.core.common.ApplicationScope
@@ -28,6 +29,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -79,7 +83,10 @@ enum class AppInstallAnswer(val reason: String?) {
     STORAGE("storage"),
     FAILURE("failure"),
 
-    /** The installer wants the driver to confirm: a managed phone never shows that prompt, the session is abandoned. */
+    /**
+     * The installer wants the driver to confirm. A device owner never gets that answer and abandons the session; a
+     * device that is not device owner shows the driver the installer's question (docs/29 §5.4).
+     */
     PENDING_USER_ACTION("blocked"),
     ;
 
@@ -118,6 +125,17 @@ interface AppUpdateInstaller {
     fun install(commandId: String, apk: File): Int
 
     fun abandon(sessionId: Int)
+
+    /** Sessions of this app an earlier process left with the installer (docs/29 §5.4): nobody confirms them any more. */
+    fun abandonLeftOver() = Unit
+}
+
+/** Tells the driver that an update waits for a tap (docs/29 §5.4); the question itself is the system installer's. */
+interface AppUpdatePrompt {
+    /** [confirm] opens the installer's question for the session of [commandId]. */
+    fun show(commandId: String, confirm: Intent)
+
+    fun dismiss()
 }
 
 /**
@@ -132,6 +150,8 @@ class AppUpdater @Inject constructor(
     private val reporter: DeviceCommandReporter,
     private val scheduler: DeviceCheckInScheduler,
     private val installBlock: AppInstallBlock,
+    private val prompt: AppUpdatePrompt,
+    private val clock: Clock,
     private val logger: AppLogger,
     @param:ApplicationScope private val scope: CoroutineScope,
     @param:IoDispatcher private val io: CoroutineDispatcher,
@@ -140,6 +160,10 @@ class AppUpdater @Inject constructor(
 
     /** The command whose update runs now: from the download until the installer answered or the wait timed out. */
     private var active: String? = null
+
+    /** The running update is one the driver confirms (docs/29 §5.4); the wait for the tap ends at [askUntil]. */
+    private var asking = false
+    private var askUntil: Instant? = null
     private var sessionId: Int? = null
     private var timeout: Job? = null
 
@@ -147,15 +171,19 @@ class AppUpdater @Inject constructor(
     fun postpone() = scheduler.requestCheckIn()
 
     /**
-     * Steps 2–7 of docs/29 §5.1; the caller has checked the device owner role.
+     * Steps 2–7 of docs/29 §5.1.
+     * @param askDriver the device is not device owner: the installer asks the driver, and the command waits for the
+     * answer (docs/29 §5.4).
      * @return null when the installer has the package: the result is deferred (step 8).
      */
-    suspend fun update(command: DeviceCommand): DeviceCommandResult? {
+    suspend fun update(command: DeviceCommand, askDriver: Boolean = false): DeviceCommandResult? {
         val request = AppUpdateRequest.from(command.payload) ?: return DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_INVALID_PAYLOAD)
         if (installer.installedVersionCode >= request.versionCode) return DeviceCommandResult.succeeded(DeviceCommandExecutor.DETAIL_ALREADY_INSTALLED)
         synchronized(lock) {
             if (active != null) return DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_BUSY)
             active = command.id
+            asking = askDriver
+            askUntil = if (askDriver) command.expiresAt ?: clock.instant().plus(ASK_DRIVER_DEFAULT) else null
         }
         val result = try {
             downloadAndInstall(command.id, request)
@@ -169,11 +197,17 @@ class AppUpdater @Inject constructor(
 
     private suspend fun downloadAndInstall(commandId: String, request: AppUpdateRequest): DeviceCommandResult? = withContext(io) {
         val file = File(installer.downloadDirectory, DOWNLOAD_FILE_NAME)
+        val askDriver = synchronized(lock) { asking }
+        // docs/29 §5.4: the file stays while the driver is asked, so a process that died meanwhile asks again
+        // without a second download.
+        var keep = false
         try {
+            val kept = askDriver && file.length() == request.sizeBytes && sha256Hex(file) == request.sha256
             // A file a killed process left behind must not count as free space taken.
-            file.delete()
-            if (installer.freeBytes < request.sizeBytes * 2 + SPACE_RESERVE_BYTES) return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_NO_SPACE)
-            try {
+            if (!kept) file.delete()
+            val needed = if (kept) request.sizeBytes + SPACE_RESERVE_BYTES else request.sizeBytes * 2 + SPACE_RESERVE_BYTES
+            if (installer.freeBytes < needed) return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_NO_SPACE)
+            if (!kept) try {
                 installer.downloadDirectory.mkdirs()
                 // One byte more than announced is enough to see that the file is not the announced one.
                 gateway.downloadAppRelease(request.releaseId, file, maxBytes = request.sizeBytes + 1)
@@ -189,6 +223,7 @@ class AppUpdater @Inject constructor(
             }
             // docs/29 §10: the install block holds the device owner too. It comes back when this update is released.
             installBlock.beginOwnUpdate()
+            if (askDriver) abandonLeftOver()
             val session = try {
                 installer.install(commandId, file)
             } catch (e: IOException) {
@@ -199,10 +234,11 @@ class AppUpdater @Inject constructor(
                 logger.warn("app update session", e)
                 return@withContext installFailed(AppInstallAnswer.FAILURE.reason)
             }
+            keep = askDriver
             awaitAnswer(commandId, session)
             null
         } finally {
-            file.delete()
+            if (!keep) file.delete()
         }
     }
 
@@ -220,19 +256,44 @@ class AppUpdater @Inject constructor(
         }
     }
 
-    private suspend fun onTimeout(commandId: String) {
+    private suspend fun onTimeout(commandId: String, reason: String = DeviceCommandExecutor.DETAIL_TIMEOUT) {
         val session = synchronized(lock) { sessionId.takeIf { active == commandId } }
         if (!release(commandId)) return
         session?.let(::abandon)
-        finish(commandId, installFailed(DeviceCommandExecutor.DETAIL_TIMEOUT))
+        finish(commandId, installFailed(reason))
+    }
+
+    /**
+     * docs/29 §5.4: the installer waits for the driver. The driver is told, and the five minutes become the time
+     * the command still lives.
+     * @return false when this update is not one the driver confirms.
+     */
+    private fun askDriver(commandId: String, confirm: Intent?): Boolean {
+        if (confirm == null) return false
+        val wait = synchronized(lock) {
+            if (active != commandId || !asking) return false
+            val wait = Duration.between(clock.instant(), askUntil ?: clock.instant()).toMillis().coerceAtLeast(0)
+            timeout?.cancel()
+            timeout = scope.launch {
+                delay(wait)
+                scope.launch { onTimeout(commandId, DETAIL_NOT_CONFIRMED) }
+            }
+            wait
+        }
+        logger.event("app_update_ask_driver", mapOf("minutes" to (wait / 60_000).toString()))
+        prompt.show(commandId, confirm)
+        return true
     }
 
     /**
      * The system's installer answered, in this process or in one the answer itself started. After a successful
      * install this is the new version speaking.
      */
-    suspend fun onInstallerAnswer(commandId: String, answer: AppInstallAnswer, session: Int?) {
-        if (answer == AppInstallAnswer.PENDING_USER_ACTION) session?.let(::abandon)
+    suspend fun onInstallerAnswer(commandId: String, answer: AppInstallAnswer, session: Int?, confirm: Intent? = null) {
+        if (answer == AppInstallAnswer.PENDING_USER_ACTION) {
+            if (askDriver(commandId, confirm)) return
+            session?.let(::abandon)
+        }
         release(commandId)
         logger.event("app_update_answer", mapOf("answer" to answer.name))
         finish(
@@ -248,9 +309,36 @@ class AppUpdater @Inject constructor(
     fun afterRestart(command: DeviceCommand): DeviceCommandResult {
         val request = AppUpdateRequest.from(command.payload)
         return if (request != null && installer.installedVersionCode >= request.versionCode) {
+            leftOverFile().delete()
             DeviceCommandResult.succeeded(DeviceCommandExecutor.DETAIL_INSTALLED)
         } else {
             DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_INTERRUPTED)
+        }
+    }
+
+    /**
+     * docs/29 §5.4: the same on a device whose driver confirms the update. The process that asked is gone and the
+     * update is not installed: the driver is asked again, from the file that was kept.
+     * @return null when the command waits for the driver again.
+     */
+    suspend fun askAgainAfterRestart(command: DeviceCommand): DeviceCommandResult? {
+        val request = AppUpdateRequest.from(command.payload)
+        if (request == null || installer.installedVersionCode >= request.versionCode) return afterRestart(command)
+        if (command.expiresAt?.isAfter(clock.instant()) == false) {
+            leftOverFile().delete()
+            abandonLeftOver()
+            return installFailed(DETAIL_NOT_CONFIRMED)
+        }
+        return update(command, askDriver = true)
+    }
+
+    private fun leftOverFile() = File(installer.downloadDirectory, DOWNLOAD_FILE_NAME)
+
+    private fun abandonLeftOver() {
+        try {
+            installer.abandonLeftOver()
+        } catch (e: RuntimeException) {
+            logger.warn("app update left-over sessions", e)
         }
     }
 
@@ -264,14 +352,22 @@ class AppUpdater @Inject constructor(
 
     /** @return true when [commandId] was the running update. */
     private fun release(commandId: String): Boolean {
-        synchronized(lock) {
+        val asked = synchronized(lock) {
             if (active != commandId) return false
             active = null
             sessionId = null
             timeout?.cancel()
             timeout = null
+            asking.also {
+                asking = false
+                askUntil = null
+            }
         }
         installBlock.endOwnUpdate()
+        if (asked) {
+            prompt.dismiss()
+            leftOverFile().delete()
+        }
         return true
     }
 
@@ -291,6 +387,12 @@ class AppUpdater @Inject constructor(
         const val SPACE_RESERVE_BYTES = 50L * 1024 * 1024
         const val INSTALL_TIMEOUT_MILLIS = 5 * 60 * 1000L
         const val DOWNLOAD_FILE_NAME = "app-update.apk"
+
+        /** docs/29 §5.4: the driver did not answer the installer's question while the command lived. */
+        const val DETAIL_NOT_CONFIRMED = "not_confirmed"
+
+        /** The command's life (docs/29 §5.1) when the server did not say when it ends. */
+        val ASK_DRIVER_DEFAULT: Duration = Duration.ofHours(24)
     }
 }
 
@@ -323,6 +425,13 @@ class AndroidAppUpdateInstaller @Inject constructor(
     }
 
     override fun abandon(sessionId: Int) = context.packageManager.packageInstaller.abandonSession(sessionId)
+
+    override fun abandonLeftOver() {
+        val packageInstaller = context.packageManager.packageInstaller
+        packageInstaller.mySessions
+            .filter { it.appPackageName == context.packageName }
+            .forEach { runCatching { packageInstaller.abandonSession(it.sessionId) } }
+    }
 
     companion object {
         const val ACTION_APP_UPDATE_STATUS = "com.dynamictransport.dynamicone.action.APP_UPDATE_STATUS"
@@ -390,10 +499,12 @@ class AppUpdateStatusReceiver : BroadcastReceiver() {
         val commandId = intent.getStringExtra(AndroidAppUpdateInstaller.EXTRA_COMMAND_ID) ?: return
         val answer = AppInstallAnswer.fromInstallerStatus(intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE))
         val session = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, NO_SESSION).takeIf { it != NO_SESSION }
+        // The installer's own question to the driver (docs/29 §5.4); only a device that is not device owner gets one.
+        val confirm: Intent? = if (answer == AppInstallAnswer.PENDING_USER_ACTION) IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java) else null
         val pending = goAsync()
         scope.launch {
             try {
-                updater.onInstallerAnswer(commandId, answer, session)
+                updater.onInstallerAnswer(commandId, answer, session, confirm)
             } finally {
                 pending.finish()
             }

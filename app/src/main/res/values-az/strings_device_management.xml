@@ -34,7 +34,9 @@
     <string name="mdm_ring_title">Ofis bu telefonu axtarır</string>
     <string name="mdm_ring_body">Səsi dayandırmaq üçün toxun.</string>
     <string name="mdm_ring_stop">Dayandır</string>
-    <string name="mdm_message_default_title">Ofisdən mesaj</string>
+    <string name="mdm_message_default_title">Ofisdən mesaj</string>
+    <string name="mdm_update_ready_title">Yeniləmə hazırdır</string>
+    <string name="mdm_update_ready_text">Bura toxunun, sonra «Quraşdır» seçin. Bir neçə dəqiqə çəkir.</string>
     <string name="mdm_sync_notification">Ofislə əlaqə qurulur…</string>
     <string name="mdm_admin_description">Ofisə bu şirkət telefonunu kilidləməyə və sıfırlamağa imkan verir.</string>
     <string name="remote_session_channel_request">Ekran paylaşımı sorğuları</string>

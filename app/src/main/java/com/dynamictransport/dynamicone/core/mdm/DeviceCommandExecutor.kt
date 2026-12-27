@@ -106,8 +106,13 @@ class DeviceCommandExecutor @Inject constructor(
                 quick && handled == null && command.type in LONG_RUNNING -> appUpdates.postpone()
                 handled?.result != null -> reporter.post(command.id, handled.result)
                 handled != null -> if (command.id !in waiting) {
-                    reporter.report(command.id, interrupted(command))
-                    finished++
+                    val result = interrupted(command)
+                    if (result == null) {
+                        waiting += command.id
+                    } else {
+                        reporter.report(command.id, result)
+                        finished++
+                    }
                 }
                 else -> {
                     ledger.begin(command.id, command.expiresAt)
@@ -231,13 +236,12 @@ class DeviceCommandExecutor @Inject constructor(
     }
 
     /**
-     * docs/29 §5.1: the device owner role first, then the payload, the download and the installer. A successful
-     * install replaces the process, so the result is deferred once the installer has the package.
+     * docs/29 §5.1: the payload, the download and the installer. A successful install replaces the process, so the
+     * result is deferred once the installer has the package. A device that is not device owner cannot install by
+     * itself: the installer asks the driver (docs/29 §5.4).
      */
-    private suspend fun appUpdate(command: DeviceCommand): Outcome {
-        if (!policy.isDeviceOwner) return Outcome.Done(DeviceCommandResult.unsupported(DETAIL_NOT_DEVICE_OWNER))
-        return appUpdates.update(command)?.let { Outcome.Done(it) } ?: Outcome.Deferred
-    }
+    private suspend fun appUpdate(command: DeviceCommand): Outcome =
+        appUpdates.update(command, askDriver = !policy.isDeviceOwner)?.let { Outcome.Done(it) } ?: Outcome.Deferred
 
     /** docs/29 §11.1: the device owner role first, then the payload and the system's answer, which the command waits for. */
     private suspend fun appUninstall(command: DeviceCommand): DeviceCommandResult {
@@ -296,12 +300,13 @@ class DeviceCommandExecutor @Inject constructor(
      * The process ended while the command ran: it is not run a second time. An `app.update` ends the process when it
      * works (docs/29 §5.1 step 8): the installed version tells how it went.
      */
-    private suspend fun interrupted(command: DeviceCommand): DeviceCommandResult = when (command.type) {
+    private suspend fun interrupted(command: DeviceCommand): DeviceCommandResult? = when (command.type) {
         DeviceCommandTypes.REMOTE_SESSION_REQUEST -> {
             command.payload["sessionId"]?.takeIf { it.isNotBlank() }?.let { remoteSessions.declineUnanswered(it) }
             DeviceCommandResult.succeeded(DETAIL_TIMEOUT)
         }
-        DeviceCommandTypes.APP_UPDATE -> appUpdates.afterRestart(command)
+        // Null: the driver is asked again and the command waits in this process (docs/29 §5.4).
+        DeviceCommandTypes.APP_UPDATE -> if (policy.isDeviceOwner) appUpdates.afterRestart(command) else appUpdates.askAgainAfterRestart(command)
         DeviceCommandTypes.APP_UNINSTALL -> appUninstalls.afterRestart(command)
         DeviceCommandTypes.APP_INSTALL -> appInstalls.afterRestart(command)
         else -> DeviceCommandResult.failed(DETAIL_INTERRUPTED)
