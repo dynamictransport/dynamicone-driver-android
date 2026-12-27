@@ -338,19 +338,28 @@ class AndroidAppUpdateInstaller @Inject constructor(
  * @return the session id.
  * @throws IOException when the session cannot be created or written.
  */
-internal fun commitApkSession(context: Context, packageName: String, apk: File, statusReceiver: Intent): Int {
+internal fun commitApkSession(context: Context, packageName: String, apk: File, statusReceiver: Intent): Int =
+    commitApkSession(context, packageName, listOf(ApkPart(AppInstaller.SINGLE_PART_NAME, apk.length()) { apk.inputStream() }), statusReceiver)
+
+/**
+ * The same for an app in several files (docs/29 §13.1): every part is written into one session, and the installer
+ * takes them together as the whole of [packageName] or refuses them together.
+ */
+internal fun commitApkSession(context: Context, packageName: String, parts: List<ApkPart>, statusReceiver: Intent): Int {
     val packageInstaller = context.packageManager.packageInstaller
     val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
         setAppPackageName(packageName)
-        setSize(apk.length())
+        setSize(parts.sumOf { it.sizeBytes })
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
     }
     val sessionId = packageInstaller.createSession(params)
     try {
         packageInstaller.openSession(sessionId).use { session ->
-            session.openWrite("base.apk", 0, apk.length()).use { output ->
-                apk.inputStream().use { it.copyTo(output) }
-                session.fsync(output)
+            parts.forEach { part ->
+                session.openWrite(part.name, 0, part.sizeBytes).use { output ->
+                    part.open().use { it.copyTo(output) }
+                    session.fsync(output)
+                }
             }
             // The installer fills in its status extras: the intent must stay mutable on Android 12+.
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)

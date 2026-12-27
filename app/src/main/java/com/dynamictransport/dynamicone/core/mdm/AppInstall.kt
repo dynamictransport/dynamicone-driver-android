@@ -20,9 +20,12 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.Closeable
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
+import java.util.zip.ZipFile
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -35,12 +38,16 @@ data class AppInstallRequest(
     val sizeBytes: Long,
     /** 64 hex digits, lower case. */
     val sha256: String,
+    /** The download is not one APK but the parts of a split app in one archive (`format` = `apks`). */
+    val bundle: Boolean = false,
 ) {
     companion object {
         private val PACKAGE_ID = Regex("[0-9a-fA-F]{8}-?([0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12}")
         private val SHA_256 = Regex("[0-9a-fA-F]{64}")
         private val PACKAGE_NAME = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
         private const val MAX_PACKAGE_NAME_LENGTH = 255
+        private const val FORMAT_APK = "apk"
+        private const val FORMAT_APKS = "apks"
 
         /** Null for a missing or malformed payload. */
         fun from(payload: Map<String, String>): AppInstallRequest? {
@@ -49,7 +56,60 @@ data class AppInstallRequest(
             val versionCode = payload["versionCode"]?.toLongOrNull()?.takeIf { it > 0 } ?: return null
             val sizeBytes = payload["sizeBytes"]?.toLongOrNull()?.takeIf { it > 0 } ?: return null
             val sha256 = payload["sha256"]?.trim()?.takeIf { SHA_256.matches(it) } ?: return null
-            return AppInstallRequest(packageId, packageName, versionCode, sizeBytes, sha256.lowercase())
+            // A format this version does not know is not installed as if it were an APK.
+            val bundle = when (payload["format"]?.trim()) {
+                null, "", FORMAT_APK -> false
+                FORMAT_APKS -> true
+                else -> return null
+            }
+            return AppInstallRequest(packageId, packageName, versionCode, sizeBytes, sha256.lowercase(), bundle)
+        }
+    }
+}
+
+/** One APK file of an installation: the whole app, or one part of an app its maker ships in several files. */
+class ApkPart(
+    /** The file's name inside the installer's session; ends in `.apk`. */
+    val name: String,
+    val sizeBytes: Long,
+    /** A new stream over the part's bytes; the caller closes it. */
+    val open: () -> InputStream,
+)
+
+/**
+ * The parts of a split app as the office's server hands them out (docs/29 §13.1, `format` = `apks`): a zip
+ * archive whose entries are the APK files, stored without compression and without folders. The file is not
+ * trusted: anything else in it and the whole archive is refused.
+ */
+class ApkBundle private constructor(private val zip: ZipFile, val parts: List<ApkPart>) : Closeable {
+
+    override fun close() = zip.close()
+
+    companion object {
+        const val MAX_PARTS = 64
+        private val PART_NAME = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,99}\\.apk")
+
+        /** Null when [file] is not such an archive. */
+        fun open(file: File): ApkBundle? {
+            val zip = try {
+                ZipFile(file)
+            } catch (_: IOException) {
+                // ZipException included: not a zip at all.
+                return null
+            }
+            val entries = zip.entries().toList()
+            val names = entries.map { it.name }
+            val valid = entries.size in 1..MAX_PARTS &&
+                names.all(PART_NAME::matches) &&
+                names.map { it.lowercase() }.distinct().size == names.size &&
+                entries.all { !it.isDirectory && it.size > 0 } &&
+                // Stored, not compressed: the parts together are never larger than the archive that was checked.
+                entries.sumOf { it.size } <= file.length()
+            if (!valid) {
+                zip.close()
+                return null
+            }
+            return ApkBundle(zip, entries.map { entry -> ApkPart(entry.name, entry.size) { zip.getInputStream(entry) } })
         }
     }
 }
@@ -66,12 +126,13 @@ interface AppPackageInstaller {
     val downloadDirectory: File
 
     /**
-     * Hands [apk] to the system's installer as [packageName] and commits. The answer arrives later at
-     * [AppInstaller.onAnswer] with [commandId]; the file is no longer needed when the call returns.
+     * Hands [parts] to the system's installer as the whole of [packageName], in one session, and commits. The
+     * answer arrives later at [AppInstaller.onAnswer] with [commandId]; the parts are no longer read when the
+     * call returns.
      * @return the session id.
      * @throws IOException when the session cannot be created or written.
      */
-    fun install(commandId: String, packageName: String, apk: File): Int
+    fun install(commandId: String, packageName: String, parts: List<ApkPart>): Int
 
     fun abandon(sessionId: Int)
 }
@@ -129,7 +190,14 @@ class AppInstaller @Inject constructor(
         return null
     }
 
+    /** One APK is the installation itself; a bundle is opened and stays open until the installer has its copy. */
     private suspend fun handOver(commandId: String, request: AppInstallRequest, file: File): DeviceCommandResult {
+        if (!request.bundle) return handOver(commandId, request, listOf(ApkPart(SINGLE_PART_NAME, file.length()) { file.inputStream() }))
+        val bundle = withContext(io) { ApkBundle.open(file) } ?: return installFailed(AppInstallAnswer.INVALID.reason)
+        return bundle.use { handOver(commandId, request, it.parts) }
+    }
+
+    private suspend fun handOver(commandId: String, request: AppInstallRequest, parts: List<ApkPart>): DeviceCommandResult {
         val answer = CompletableDeferred<AppInstallAnswer>()
         pending[commandId] = answer
         // docs/29 §10: the install block holds the device owner too; it is back when this installation ended.
@@ -137,8 +205,8 @@ class AppInstaller @Inject constructor(
         var session: Int? = null
         val answered = try {
             session = try {
-                // The file is copied into the installer's session.
-                withContext(io) { installer.install(commandId, request.packageName, file) }
+                // The parts are copied into the installer's session.
+                withContext(io) { installer.install(commandId, request.packageName, parts) }
             } catch (e: IOException) {
                 logger.warn("app install session", e)
                 return installFailed(AppInstallAnswer.STORAGE.reason)
@@ -192,6 +260,7 @@ class AppInstaller @Inject constructor(
 
     companion object {
         const val DOWNLOAD_FILE_NAME = "app-package.apk"
+        const val SINGLE_PART_NAME = "base.apk"
     }
 }
 
@@ -224,11 +293,11 @@ class AndroidAppPackageInstaller @Inject constructor(
 
     override val downloadDirectory: File get() = File(context.cacheDir, DOWNLOAD_DIRECTORY)
 
-    override fun install(commandId: String, packageName: String, apk: File): Int {
+    override fun install(commandId: String, packageName: String, parts: List<ApkPart>): Int {
         val intent = Intent(context, AppInstallStatusReceiver::class.java)
             .setAction(ACTION_APP_INSTALL_STATUS)
             .putExtra(EXTRA_COMMAND_ID, commandId)
-        return commitApkSession(context, packageName, apk, intent)
+        return commitApkSession(context, packageName, parts, intent)
     }
 
     override fun abandon(sessionId: Int) = context.packageManager.packageInstaller.abandonSession(sessionId)
