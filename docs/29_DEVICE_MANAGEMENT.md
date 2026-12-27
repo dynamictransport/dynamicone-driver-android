@@ -1130,6 +1130,12 @@ the data allowance"):
   it changes something for and wakes it; a device with its own value is passed over. A change of
   a device's own value raises that device's version.
 - **`dataPeriodStart`** is in every check-in answer, whatever `mobileDataLimitMb` is.
+- **The data month starts on the 7th** (owner, 2026-12-27), not on the 1st of §6.2: the same card
+  has the office-wide "day of the month the data month starts" (1–28; the migration sets 7).
+  `dataPeriodStart` is the last such day at 00:00 office time (on the 3rd of January that is the
+  7th of December). The same period counts for `mobileDataLimitMb`; the app needs no change, it
+  measures from whatever `dataPeriodStart` says. A change of the day raises `policy.version` of
+  every device and wakes it.
 - **Version gate.** `blockTethering` is false only when the device's box is unticked **and** the
   app reports versionCode 40 or higher. An older app (and one that reports no version) keeps
   getting `true`, also on a device the office allowed under §14: its hotspot is blocked again
