@@ -1,5 +1,6 @@
 [versions]
 agp = "9.4.0"
+desugarJdkLibs = "2.1.5"
 kotlin = "2.3.21"
 ksp = "2.3.12"
 hilt = "2.60.1"
@@ -35,6 +36,7 @@ androidxTestRunner = "1.7.0"
 espresso = "3.7.0"
 
 [libraries]
+android-desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }

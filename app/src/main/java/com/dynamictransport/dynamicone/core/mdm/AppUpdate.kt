@@ -6,11 +6,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
-import android.os.storage.StorageManager
 import androidx.core.content.pm.PackageInfoCompat
 import com.dynamictransport.dynamicone.core.common.AppLogger
 import com.dynamictransport.dynamicone.core.common.ApplicationScope
 import com.dynamictransport.dynamicone.core.common.IoDispatcher
+import com.dynamictransport.dynamicone.core.common.allocatableBytes
 import com.dynamictransport.dynamicone.core.network.RemoteException
 import com.dynamictransport.dynamicone.domain.model.DeviceCommand
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
@@ -305,9 +305,8 @@ class AndroidAppUpdateInstaller @Inject constructor(
     /** What the system can give this app, cached data it may clear included. */
     override val freeBytes: Long
         get() {
-            val storage = context.getSystemService(StorageManager::class.java)
             return try {
-                storage.getAllocatableBytes(storage.getUuidForPath(context.cacheDir))
+                context.allocatableBytes(context.cacheDir)
             } catch (_: IOException) {
                 context.cacheDir.usableSpace
             }

@@ -1,5 +1,6 @@
 package com.dynamictransport.dynamicone.feature.common
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -86,7 +87,15 @@ object DriverFormats {
 
 @Composable
 @ReadOnlyComposable
-fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
+fun currentLocale(): Locale {
+    val configuration = LocalConfiguration.current
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        configuration.locales[0]
+    } else {
+        @Suppress("DEPRECATION") // Android 6 has one locale, not a list.
+        configuration.locale
+    }
+}
 
 @Composable
 fun formatDuration(duration: Duration): String {

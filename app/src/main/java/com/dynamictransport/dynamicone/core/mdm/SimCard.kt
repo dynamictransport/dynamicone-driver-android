@@ -168,7 +168,7 @@ class AndroidSimCardReader @Inject constructor(
         if (slots <= 0) return null
         val cards = cards()
         return (0 until slots).mapNotNull { slot ->
-            val state = state(telephony.getSimState(slot)) ?: return@mapNotNull null
+            val state = state(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) telephony.getSimState(slot) else TelephonyManager.SIM_STATE_UNKNOWN) ?: return@mapNotNull null
             if (state == SimStates.ABSENT) return@mapNotNull SimSlot(slot, state)
             val card = cards[slot]
             SimSlot(

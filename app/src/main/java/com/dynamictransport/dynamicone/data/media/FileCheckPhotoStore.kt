@@ -1,9 +1,9 @@
 package com.dynamictransport.dynamicone.data.media
 
 import android.content.Context
-import android.os.storage.StorageManager
 import com.dynamictransport.dynamicone.core.common.IdGenerator
 import com.dynamictransport.dynamicone.core.common.IoDispatcher
+import com.dynamictransport.dynamicone.core.common.allocatableBytes
 import com.dynamictransport.dynamicone.domain.repository.CheckPhotoStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -27,8 +27,7 @@ class FileCheckPhotoStore @Inject constructor(
 
     /** Counts clearable cache as available, like the system does when the photo is written. */
     override fun hasEnoughSpace(): Boolean = try {
-        val storage = context.getSystemService(StorageManager::class.java)
-        storage.getAllocatableBytes(storage.getUuidForPath(context.filesDir)) >= MIN_FREE_BYTES
+        context.allocatableBytes(context.filesDir) >= MIN_FREE_BYTES
     } catch (_: IOException) {
         context.filesDir.usableSpace >= MIN_FREE_BYTES
     }

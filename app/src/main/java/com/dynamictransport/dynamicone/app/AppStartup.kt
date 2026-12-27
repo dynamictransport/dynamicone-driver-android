@@ -5,6 +5,7 @@ import com.dynamictransport.dynamicone.core.common.ApplicationScope
 import com.dynamictransport.dynamicone.core.mdm.DeviceAccountChanges
 import com.dynamictransport.dynamicone.core.mdm.DeviceManagementStartup
 import com.dynamictransport.dynamicone.core.push.PushSession
+import com.dynamictransport.dynamicone.core.push.PushlessPolling
 import com.dynamictransport.dynamicone.core.sync.AttendanceSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.CashPaymentSyncScheduler
 import com.dynamictransport.dynamicone.core.sync.LeavePlanSyncScheduler
@@ -60,6 +61,7 @@ class AppStartup @Inject constructor(
     private val tarWarnings: Provider<TarWarningController>,
     private val deviceManagement: Provider<DeviceManagementStartup>,
     private val deviceAccountChanges: Provider<DeviceAccountChanges>,
+    private val pushlessPolling: Provider<PushlessPolling>,
 ) {
     /** Driver API daily shift with tachograph rest and wake-up alarm (docs/16). */
     private val dailyShift: Boolean get() = appInfo.isDriverShiftEnabled && !appInfo.isDemoMode
@@ -78,6 +80,8 @@ class AppStartup @Inject constructor(
             // The office sees a change of the signed-in account at once (docs/34 §2).
             scope.launch { deviceAccountChanges.get().follow(authRepository.sessionState) }
         }
+        // A device without Google Play services (an Android 6 vehicle tablet) asks for what a push would bring.
+        pushlessPolling.get().start()
     }
 
     /**

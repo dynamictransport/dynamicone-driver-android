@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.RemoteException
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
@@ -101,7 +102,7 @@ class AndroidMobileRoaming @Inject constructor(
                 val bucket = NetworkStats.Bucket()
                 var bytes = 0L
                 while (stats.hasNextBucket()) {
-                    if (stats.getNextBucket(bucket) && bucket.roaming == NetworkStats.Bucket.ROAMING_YES) bytes += bucket.rxBytes + bucket.txBytes
+                    if (stats.getNextBucket(bucket) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && bucket.roaming == NetworkStats.Bucket.ROAMING_YES) bytes += bucket.rxBytes + bucket.txBytes
                 }
                 bytes
             } finally {
@@ -117,6 +118,8 @@ class AndroidMobileRoaming @Inject constructor(
     override fun isRoamingNow(): Boolean? {
         if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) return null
         val telephony = context.getSystemService(TelephonyManager::class.java) ?: return null
+        // Android 6 cannot ask for the data SIM alone.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return telephony.isNetworkRoaming
         val dataSim = SubscriptionManager.getDefaultDataSubscriptionId()
         val forData = if (dataSim != SubscriptionManager.INVALID_SUBSCRIPTION_ID) telephony.createForSubscriptionId(dataSim) else telephony
         return forData.isNetworkRoaming

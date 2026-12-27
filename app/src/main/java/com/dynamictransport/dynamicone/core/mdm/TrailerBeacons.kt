@@ -392,6 +392,8 @@ class AndroidBeaconScanner @Inject constructor(
 
     @SuppressLint("MissingPermission") // Checked by permitted(); the device owner granted it to itself.
     override fun ensureStarted(): Boolean {
+        // A scan the system keeps for a PendingIntent exists from Android 8 on.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
         if (!permitted()) return false
         val scanner = scanner ?: return false
         val settings = ScanSettings.Builder()
@@ -405,7 +407,7 @@ class AndroidBeaconScanner @Inject constructor(
 
     @SuppressLint("MissingPermission")
     override fun stop() {
-        if (!permitted()) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !permitted()) return
         scanner?.stopScan(pendingIntent())
     }
 

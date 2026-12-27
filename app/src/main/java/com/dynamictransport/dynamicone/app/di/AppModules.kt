@@ -265,6 +265,8 @@ import com.dynamictransport.dynamicone.core.network.MdmApi
 import com.dynamictransport.dynamicone.core.network.MdmHttpClients
 import com.dynamictransport.dynamicone.core.push.DevicePushTokenSource
 import com.dynamictransport.dynamicone.core.push.FirebaseDevicePushTokenSource
+import com.dynamictransport.dynamicone.core.push.GooglePushAvailability
+import com.dynamictransport.dynamicone.core.push.PushAvailability
 import com.dynamictransport.dynamicone.core.remote.AndroidRemoteControlAccess
 import com.dynamictransport.dynamicone.core.remote.AndroidRemoteSessionNotifier
 import com.dynamictransport.dynamicone.core.remote.AndroidScreenStreamLauncher
@@ -857,6 +859,9 @@ abstract class BindingsModule {
 
     @Binds
     abstract fun bindPushSession(impl: FirebasePushSession): PushSession
+
+    @Binds
+    abstract fun bindPushAvailability(impl: GooglePushAvailability): PushAvailability
 
     @Binds
     abstract fun bindAttendanceSyncScheduler(impl: WorkManagerAttendanceSyncScheduler): AttendanceSyncScheduler

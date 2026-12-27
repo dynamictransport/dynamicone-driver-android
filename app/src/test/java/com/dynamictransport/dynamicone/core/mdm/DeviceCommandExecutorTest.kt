@@ -128,6 +128,16 @@ class DeviceCommandExecutorTest {
     }
 
     @Test
+    fun `a device owner on Android 6 cannot restart the device and says so`() = runBlocking {
+        policy.canReboot = false
+
+        executor().execute(listOf(command("c-1", DeviceCommandTypes.REBOOT)))
+
+        assertEquals(DeviceCommandResult.unsupported(DeviceCommandExecutor.DETAIL_ANDROID_TOO_OLD), result("c-1"))
+        assertTrue(policy.calls.isEmpty())
+    }
+
+    @Test
     fun `reboot and wipe are unsupported without device owner and nothing happens to the phone`() = runBlocking {
         policy.isDeviceOwner = false
 

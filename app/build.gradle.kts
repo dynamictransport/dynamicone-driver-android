@@ -72,10 +72,10 @@ android {
 
     defaultConfig {
         applicationId = dynamicOneApplicationId
-        minSdk = 26
+        minSdk = 23
         targetSdk = 37
-        versionCode = 40
-        versionName = "0.18.0"
+        versionCode = 42
+        versionName = "0.19.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "PUSH_CONFIGURED", pushConfigured.toString())
@@ -120,6 +120,8 @@ android {
     }
 
     compileOptions {
+        // java.time and friends exist from Android 8 on; the Android 6 tablets get them from the desugaring library.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -183,6 +185,7 @@ room {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.android.desugar.jdk.libs)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.compose)

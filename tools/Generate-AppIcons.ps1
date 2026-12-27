@@ -8,6 +8,8 @@
     - mipmap-*/ic_launcher_monochrome.png  the same shape in white with the mark's alpha (Android 13 themed icons)
     - drawable-nodpi/splash_icon.png       splash icon without icon background: 288 dp at 4x, mark 144 dp wide (inside the 192 dp circle)
     - drawable-*/dynamicone_logo.png       the mark on a transparent background for in-app use, 96 dp wide per density
+    The square and round PNG icons of Android 6/7 (mipmap-*/ic_launcher.png, ic_launcher_round.png) are made from
+    the foreground afterwards: python tools\icons\make_legacy_launcher_icons.py app\src\main\res
     Run from the repository root after replacing branding/dynamicone-mark.png:
         powershell -ExecutionPolicy Bypass -File tools\Generate-AppIcons.ps1
 #>

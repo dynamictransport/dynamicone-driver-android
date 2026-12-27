@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- Navigation 2.10 declares Android 7 (sdk 24) as its floor; the app also runs on the Android 6 vehicle tablets
+         (TomTom PRO 8275), where its navigation was checked on the device (ASSUMPTIONS.md). -->
+    <uses-sdk tools:overrideLibrary="androidx.navigation,androidx.navigation.common,androidx.navigation.compose" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

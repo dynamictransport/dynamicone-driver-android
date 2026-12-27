@@ -69,7 +69,7 @@ class RealMessageRepository @Inject constructor(
 
     /** Numbers of trips with messages that are not in the trip list, for example older completed trips. */
     private val lookedUpTripNumbers = MutableStateFlow<Map<String, String>>(emptyMap())
-    private val readSent = ConcurrentHashMap.newKeySet<String>()
+    private val readSent = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val readMutex = Mutex()
     private val sendMutex = Mutex()
 

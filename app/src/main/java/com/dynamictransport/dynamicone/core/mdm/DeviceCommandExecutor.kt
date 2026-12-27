@@ -187,6 +187,7 @@ class DeviceCommandExecutor @Inject constructor(
      */
     private suspend fun reboot(command: DeviceCommand): Outcome {
         if (!policy.isDeviceOwner) return Outcome.Done(DeviceCommandResult.unsupported(DETAIL_NOT_DEVICE_OWNER))
+        if (!policy.canReboot) return Outcome.Done(DeviceCommandResult.unsupported(DETAIL_ANDROID_TOO_OLD))
         ledger.finish(command.id, DeviceCommandResult.succeeded())
         policy.reboot()
         return Outcome.Done(DeviceCommandResult.succeeded())
@@ -321,6 +322,9 @@ class DeviceCommandExecutor @Inject constructor(
 
         const val DETAIL_UNKNOWN_TYPE = "unknown_type"
         const val DETAIL_NOT_DEVICE_OWNER = "not_device_owner"
+
+        /** The device's Android version cannot do it (an Android 6 tablet cannot be restarted by its owner). */
+        const val DETAIL_ANDROID_TOO_OLD = "android_too_old"
         const val DETAIL_NOT_DEVICE_ADMIN = "not_device_admin"
         const val DETAIL_NOTIFICATIONS_OFF = "notifications_off"
         const val DETAIL_INVALID_PAYLOAD = "invalid_payload"

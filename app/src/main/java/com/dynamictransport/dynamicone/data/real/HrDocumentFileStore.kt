@@ -1,9 +1,9 @@
 package com.dynamictransport.dynamicone.data.real
 
 import android.content.Context
-import android.os.storage.StorageManager
 import com.dynamictransport.dynamicone.core.common.AppDirectories
 import com.dynamictransport.dynamicone.core.common.IoDispatcher
+import com.dynamictransport.dynamicone.core.common.allocatableBytes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -23,8 +23,7 @@ class AndroidFreeSpace @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) : FreeSpace {
     override fun bytes(): Long = try {
-        val storage = context.getSystemService(StorageManager::class.java)
-        storage.getAllocatableBytes(storage.getUuidForPath(context.filesDir))
+        context.allocatableBytes(context.filesDir)
     } catch (_: IOException) {
         context.filesDir.usableSpace
     }

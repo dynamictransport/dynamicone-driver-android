@@ -3,6 +3,7 @@ package com.dynamictransport.dynamicone.core.mdm
 import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.os.Build
 import com.dynamictransport.dynamicone.core.common.AppDirectories
 import com.dynamictransport.dynamicone.core.common.AppLogger
 import com.dynamictransport.dynamicone.core.common.IoDispatcher
@@ -56,9 +57,15 @@ class AndroidDeviceWallpaperSetter @Inject constructor(
             false
         } else {
             try {
-                // 0 is the system's "not set".
-                WallpaperManager.getInstance(context)
-                    .setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK) != 0
+                val wallpapers = WallpaperManager.getInstance(context)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    // 0 is the system's "not set".
+                    wallpapers.setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK) != 0
+                } else {
+                    // Android 6 has one wallpaper for the home and the lock screen.
+                    wallpapers.setBitmap(bitmap)
+                    true
+                }
             } finally {
                 bitmap.recycle()
             }

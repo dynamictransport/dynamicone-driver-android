@@ -54,6 +54,9 @@ interface DevicePolicyController {
 
     fun lockNow()
 
+    /** The system restarts a device for its owner from Android 7 on. */
+    val canReboot: Boolean get() = true
+
     fun reboot()
 
     /** Factory reset. */
@@ -98,7 +101,11 @@ class AndroidDevicePolicyController @Inject constructor(
 
     override fun lockNow() = manager.lockNow()
 
-    override fun reboot() = manager.reboot(admin)
+    override val canReboot: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+
+    override fun reboot() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) manager.reboot(admin)
+    }
 
     override fun wipeData() {
         // Android 14+ refuses wipeData() on the main user for apps that target it; wipeDevice() is its replacement.

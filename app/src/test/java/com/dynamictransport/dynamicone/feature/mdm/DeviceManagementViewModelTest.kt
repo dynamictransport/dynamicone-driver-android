@@ -81,6 +81,16 @@ class DeviceManagementViewModelTest {
     }
 
     @Test
+    fun `a device whose Android cannot perform touches is not offered remote help with touch`() = runTest {
+        remoteControl.isSupported = false
+        val viewModel = viewModel()
+        keepCollecting(viewModel.uiState)
+
+        assertFalse(viewModel.uiState.value.remoteTouchSupported)
+        assertFalse(viewModel.uiState.value.accessibilityEnabled)
+    }
+
+    @Test
     fun `the screen shows device owner and remote help as the phone reports them now`() = runTest {
         val viewModel = viewModel()
         keepCollecting(viewModel.uiState)

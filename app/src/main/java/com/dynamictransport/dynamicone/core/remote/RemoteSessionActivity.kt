@@ -102,15 +102,20 @@ class RemoteSessionActivity : ComponentActivity() {
     private fun askForCapture(sessionId: String) {
         if (consentingSessionId != null) return
         val keyguard = getSystemService(KeyguardManager::class.java)
-        if (keyguard?.isKeyguardLocked == true) {
-            keyguard.requestDismissKeyguard(
+        when {
+            keyguard?.isKeyguardLocked != true -> launchCapture(sessionId)
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> keyguard.requestDismissKeyguard(
                 this,
                 object : KeyguardManager.KeyguardDismissCallback() {
                     override fun onDismissSucceeded() = launchCapture(sessionId)
                 },
             )
-        } else {
-            launchCapture(sessionId)
+            else -> {
+                // Before Android 8 the window itself asks the system to unlock; the dialog opens once it has.
+                @Suppress("DEPRECATION")
+                window.addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD)
+                launchCapture(sessionId)
+            }
         }
     }
 
