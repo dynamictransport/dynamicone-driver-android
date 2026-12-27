@@ -41,6 +41,9 @@ internal fun Context.realDisplayMetrics(): DisplayMetrics {
 
 /** Whether the office can operate the phone (docs/29 §4.2): the accessibility service is switched on per device. */
 interface RemoteControlAccess {
+    /** The system performs touches for an accessibility service from Android 7 on; an older device is view only. */
+    val isSupported: Boolean get() = true
+
     val isEnabled: Boolean
 
     /** The app holds `WRITE_SECURE_SETTINGS` (granted over adb) and can switch its service on by itself. */
@@ -57,15 +60,17 @@ class AndroidRemoteControlAccess @Inject constructor(
 
     private val component = ComponentName(context, RemoteControlService::class.java)
 
+    override val isSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+
     override val isEnabled: Boolean
-        get() = enabledServices().any { ComponentName.unflattenFromString(it) == component }
+        get() = isSupported && enabledServices().any { ComponentName.unflattenFromString(it) == component }
 
     override val canSelfEnable: Boolean
         get() = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
     override fun selfEnable(): Boolean {
         if (isEnabled) return true
-        if (!canSelfEnable) return false
+        if (!isSupported || !canSelfEnable) return false
         return try {
             val services = (enabledServices() + component.flattenToString()).joinToString(SEPARATOR)
             Settings.Secure.putString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, services)
@@ -240,7 +245,8 @@ class RemoteControlService : AccessibilityService(), RemoteInputInjector {
     /** docs/29 §4.1 `type` and `key` backspace: the focused field's text is changed at its cursor. */
     private fun edit(change: (text: String, selectionStart: Int, selectionEnd: Int) -> FieldEdit?) {
         val field = focusedField() ?: return
-        val shown = if (field.isShowingHintText) "" else field.text?.toString().orEmpty()
+        val showsHint = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && field.isShowingHintText
+        val shown = if (showsHint) "" else field.text?.toString().orEmpty()
         val key = "${field.windowId}:${field.viewIdResourceName}"
         val current = when {
             !field.isPassword -> shown
@@ -286,6 +292,8 @@ class RemoteControlService : AccessibilityService(), RemoteInputInjector {
     }
 
     private fun touch(input: RemoteInput) {
+        // Gestures exist from Android 7 on; RemoteControlAccess reports an older device as view only.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
         val metrics = realDisplayMetrics()
         val longPress = ViewConfiguration.getLongPressTimeout() + LONG_PRESS_EXTRA_MILLIS
         val stroke = RemoteGestures.stroke(input, metrics.widthPixels, metrics.heightPixels, longPress) ?: return

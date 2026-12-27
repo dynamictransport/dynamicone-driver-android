@@ -1167,3 +1167,41 @@ Waiting for the owner's explicit yes, each on its own:
 - Nothing here was seen on a phone: that a device owner may read the per-app summary, that
   Samsung and Hammer count the hotspot's traffic there (hardware offload), and that the hotspot
   comes back by itself after the limit is lifted (the driver switches it on again).
+
+## 18. Android 6 devices and devices without push (2026-12-27, app 0.19.0; no backend change)
+
+The TomTom PRO 8275 vehicle tablets run Android 6.0.1 and have no Google Play services. From 0.19.0
+the app installs on Android 6 (sdk 23) and enrols there like a Webfleet PRO 8475: without device
+owner, so "Limited" control.
+
+### 18.1 What such a device answers
+
+- `reboot` on a device owner whose Android is older than 7: `unsupported` / `android_too_old`
+  (new `detail`; the status is the known one).
+- `accessibilityEnabled` is always `false` before Android 7: the system cannot perform touches for
+  the app, so a remote session is view only. The app does not offer to switch the service on.
+- The trailer tag scan (§9) does not start before Android 8; the device reports no tags.
+- The SIM report (§15) leaves out the slots (their state cannot be read per slot before Android 8).
+- `mobileDataRoamingPeriodMb` (§17) is not measured before Android 7 (the system does not tell the
+  usage abroad apart).
+- The wallpaper (§6) is set for the home screen; Android 6 has no separate lock screen wallpaper.
+
+### 18.2 A device no push can reach
+
+Without Google Play services no `device.command` push arrives (§3.6) and the check-in carries no
+`pushToken`. Such a device asks instead: while the app's process lives it sends a check-in every
+60 seconds and runs the commands of the answer like after a push (an `app.update` is left to the
+worker, §5.1). With the process gone the periodic check-in of §3.2 goes on. For the office this
+means: a command reaches the tablet within about a minute while the app runs, within the check-in
+interval otherwise. The server may see up to 60 check-ins an hour from such a device.
+
+The 60 seconds are fixed in the app; `checkInSeconds` (§3.2) keeps its meaning for the periodic
+check-in.
+
+### 18.3 Open
+
+- A wake-up call (docs/25) and a road photo request (docs/24) are read by the id their push
+  carries; there is no way to ask for the open ones, so they do not reach a device without push.
+  Proposed, not built: deliver both as commands in the check-in answer, or add an endpoint that
+  lists the open ones.
+- Such a device cannot update itself (no device owner): a new version is installed by hand.

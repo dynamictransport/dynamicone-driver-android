@@ -100,6 +100,8 @@ data class DeviceManagementUiState(
     val enrolled: Boolean = false,
     val deviceOwner: Boolean = false,
     val accessibilityEnabled: Boolean = false,
+    /** False on a device whose Android cannot perform the office's touches (before Android 7). */
+    val remoteTouchSupported: Boolean = true,
     val lastCheckInAt: Instant? = null,
     /** The office's policy has the phone send its position (docs/29 §6.4): the driver is told. */
     val locationShared: Boolean = false,
@@ -128,6 +130,7 @@ class DeviceManagementViewModel @Inject constructor(
     private data class Facts(
         val deviceOwner: Boolean = false,
         val accessibilityEnabled: Boolean = false,
+        val remoteTouchSupported: Boolean = true,
         /** The apps with a home-screen icon on the phone, by package, with their names. */
         val installedApps: Map<String, String> = emptyMap(),
     )
@@ -148,6 +151,7 @@ class DeviceManagementViewModel @Inject constructor(
             enrolled = office.enrolled,
             deviceOwner = facts.deviceOwner,
             accessibilityEnabled = facts.accessibilityEnabled,
+            remoteTouchSupported = facts.remoteTouchSupported,
             lastCheckInAt = office.lastCheckInAt,
             // Only a device owner sends its position, whatever the stored policy says.
             locationShared = office.enrolled && facts.deviceOwner && office.locationShared,
@@ -226,6 +230,7 @@ class DeviceManagementViewModel @Inject constructor(
     private fun readFacts() = Facts(
         deviceOwner = policy.isDeviceOwner,
         accessibilityEnabled = remoteControl.isEnabled,
+        remoteTouchSupported = remoteControl.isSupported,
         installedApps = try {
             catalog.launcherApps(emptySet()).associate { it.packageName to it.label.trim().ifEmpty { it.packageName } }
         } catch (_: RuntimeException) {
@@ -404,7 +409,7 @@ fun DeviceManagementScreen(
                 )
             }
             state.setup?.let { setup -> PhoneSetupCard(setup, busy = state.busy, onAddGoogleAccount = onAddGoogleAccount, onOpenApp = onOpenApp) }
-            if (!state.accessibilityEnabled) {
+            if (!state.accessibilityEnabled && state.remoteTouchSupported) {
                 SectionCard(modifier = Modifier.testTag("mdm_accessibility_card")) {
                     Text(stringResource(R.string.mdm_accessibility_title), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.mdm_accessibility_hint), style = MaterialTheme.typography.bodyMedium, color = DriverTheme.colors.muted)

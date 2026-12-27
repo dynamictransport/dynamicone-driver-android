@@ -158,7 +158,7 @@ NFC mesai, Webfleet doğrulama, GPS/ETA, rota sapması, QR/barcode, otomatik bel
 | Android Gradle Plugin | 9.4.0 (built-in Kotlin) |
 | Kotlin | 2.3.21 |
 | Compose BOM | 2026.09.00 |
-| minSdk / targetSdk / compileSdk | 26 / 37 / 37 |
+| minSdk / targetSdk / compileSdk | 23 / 37 / 37 (Android 6: TomTom PRO 8275 tablets, docs/29 §18) |
 
 Tüm sürümler `gradle/libs.versions.toml` içindedir; yalnızca stable sürümler kullanılır.
 

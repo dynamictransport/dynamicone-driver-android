@@ -121,6 +121,14 @@ class DeviceManagementScreensTest {
     }
 
     @Test
+    fun aDeviceThatCannotPerformTouchesIsNotAskedToTurnThemOn() {
+        show(DeviceManagementUiState(enrolled = true, accessibilityEnabled = false, remoteTouchSupported = false))
+
+        composeRule.onNodeWithTag("mdm_accessibility").assertIsDisplayed()
+        composeRule.onNodeWithTag("mdm_accessibility_card").assertDoesNotExist()
+    }
+
+    @Test
     fun theConsentScreenNamesWhoAsksWithOneBigAcceptAndAPlainDecline() {
         composeRule.setContent {
             DynamicOneTheme(darkTheme = false) {

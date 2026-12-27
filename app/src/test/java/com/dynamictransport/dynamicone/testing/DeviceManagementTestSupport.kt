@@ -118,6 +118,7 @@ class FixedDeviceStatusCollector(var status: DeviceStatus = deviceStatus()) : De
 class FakeDevicePolicyController(
     override var isDeviceOwner: Boolean = true,
     override var isAdminActive: Boolean = true,
+    override var canReboot: Boolean = true,
 ) : DevicePolicyController {
     /** Everything the device was told to do, in order. */
     val calls = mutableListOf<String>()
@@ -653,6 +654,7 @@ class FakeDevicePushTokenSource(var token: String? = "fcm-token-1") : DevicePush
 class FakeRemoteControlAccess(
     override var isEnabled: Boolean = false,
     override var canSelfEnable: Boolean = false,
+    override var isSupported: Boolean = true,
 ) : RemoteControlAccess {
     override fun selfEnable(): Boolean {
         if (canSelfEnable) isEnabled = true

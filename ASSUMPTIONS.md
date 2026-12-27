@@ -25,7 +25,7 @@ Business tarafından kesinleşmesi gerekenler:
 
 1. **Offline ilerleme (demo modu):** Geçerli işlem önce local kaydedilir, UI bir sonraki duruma ilerler ve açıkça *Gönderilmeyi bekliyor* gösterilir. Her işlem `clientActionId` taşır; internet gelince sunucuyla uzlaştırılır. Sunucu reddederse işlem silinmez; *Gönderilemedi* olarak görünür ve sunucu durumu geçerli olur. Gerçek Driver API'de idempotency anahtarı olmadığı için bu kuyruk kullanılmaz (bkz. R8).
 2. **Sefer reddetme:** `REJECT_TRIP` yalnızca backend `nextAllowedActions` içinde gönderirse gösterilir. Preset sebep zorunlu (`VEHICLE_PROBLEM`, `LEGAL_DRIVING_TIME`, `HEALTH`, `WRONG_ASSIGNMENT`, `OTHER`).
-3. **minSdk 26**, compileSdk/targetSdk 37 (makinede kurulu stable Android 17 SDK, AGP 9.4 üst sınırı).
+3. **minSdk 26**, compileSdk/targetSdk 37 (makinede kurulu stable Android 17 SDK, AGP 9.4 üst sınırı). *27.12.2026: minSdk 23 oldu, bkz. "Android 6 araç tabletleri".*
 4. **Sorun Bildir Sprint 1'de:** 9 kategori, kategori zorunlu, not opsiyonel. Fotoğraf eki sonraki sprintte.
 
 ## Sprint 1 varsayımları (güvenli/default davranış)
@@ -871,3 +871,32 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
 - **H7 — Şoföre bir bildirim:** hotspot kota yüzünden kapanınca nedenini söyleyen tek bildirim gösterilir.
 - **H8 — Sürüm 0.18.0 (40)**, 0.17.1 hattının üstünde. Sunucu tarafı yazılmadı; hiçbir telefonda denenmedi
   (docs/29 §17.5).
+
+## Android 6 araç tabletleri: TomTom PRO 8275 (docs/29 §18, 27.12.2026)
+
+- **A1 — Kullanıcı kararı (27.12.2026):** "TomTom PRO 8275 tabletler için bir şey yapamaz mıyız? Onlarda Android
+  sürümü düşük" → deneme derlemesi tablette çalışınca "Düzgün yap". Uygulamanın alt sınırı Android 8'den (sdk 26)
+  Android 6'ya (sdk 23) indirildi. Sprint 1 kararı 3 (minSdk 26) bununla değişti.
+- **A2 — Tarih/saat kodu desugaring ile gelir:** `java.time` Android 8'den önce yoktur; `desugar_jdk_libs` eklendi.
+  Tek APK olduğu için bu kütüphane her Android sürümünde kullanılır (APK yaklaşık 2 MB büyüdü).
+- **A3 — Navigation 2.10 alt sınırı zorlandı:** kütüphane sdk 24 ister; manifestte `tools:overrideLibrary` ile
+  geçildi. Navigation'ın eski sürümüne dönmek tüm cihazları etkilerdi; bu yol yalnızca Android 6 cihazları etkiler.
+  PRO 8275 üzerinde giriş, ana sayfa, sekmeler ve cihaz yönetimi ekranı arasında geçiş denendi. Navigation
+  yükseltilirken Android 6 tablette yeniden denenmeli.
+- **A4 — Android 6'da çalışmayanlar (sistem sınırı, uygulamada kapalı):** ofisin dokunarak yardımı (ekran yalnızca
+  izlenir; "Aç" kartı gösterilmez), cihaz sahibi olsa bile yeniden başlatma komutu (`unsupported` /
+  `android_too_old`), dorse etiketi taraması, kilit ekranı için ayrı duvar kâğıdı, SIM yuvası durumu, yurt dışı veri
+  ayrımı (roaming ölçümü). Depolama kontrolünde temizlenebilir önbellek sayılmaz, boş alan esas alınır.
+- **A5 — Push'suz cihaz sorar:** PRO 8275'te Google Play servisleri yoktur, push gelmez. Böyle bir cihaz, uygulama
+  süreci yaşadığı sürece dakikada bir ofisle iletişim kurar (hızlı check-in: komutlar, oturum aç/kapat), şoförün
+  mesajlarını ve (günlük mesai açıksa) takograf özetini okur. Süreç kapalıyken 15 dakikalık check-in devam eder.
+  Aralık (60 sn) uygulamada sabittir; sunucudan gelen bir değer yoktur.
+- **A6 — Push'suz cihaza ulaşmayanlar (sözleşme eksiği, uydurulmadı):** uyandırma çağrısı (docs/25) ve yol
+  fotoğrafı isteği (docs/24) yalnızca push'un taşıdığı kimlikle okunabiliyor; "bekleyenleri listele" ucu yok. Öneri:
+  ikisinin de `mdm/check-in` cevabında komut olarak gelmesi ya da `GET me/wake-up-calls?open=true` benzeri bir uç.
+  Karar bekliyor.
+- **A7 — Eski cihazlar için ikon:** uyarlanabilir ikon Android 8 ister; Android 6/7 için beyaz zeminli kare ve
+  yuvarlak PNG ikonlar `tools/icons/make_legacy_launcher_icons.py` ile mevcut ön plan görselinden üretildi.
+- **A8 — Sürüm 0.19.0 (41)**, 0.18.0 hattının üstünde. PRO 8275 `OJ5477I02413` (Dyna19) üzerinde denendi: kurulum,
+  cihaz yönetimine bağlanma, ofisten oturum açma, ana sayfa ve sekmeler. Denenmeyenler: gerçek sefer akışı,
+  fotoğraf/evrak çekimi, mola alarmı, ekran izleme oturumu. Tabletin belleği 1 GB'dır; kurulum birkaç dakika sürer.

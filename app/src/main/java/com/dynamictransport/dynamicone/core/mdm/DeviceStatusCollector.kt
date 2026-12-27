@@ -86,7 +86,8 @@ class AndroidDeviceStatusCollector @Inject constructor(
     /** The device owner may read the serial number once it holds READ_PHONE_STATE (granted by [DevicePolicyApplier]). */
     @SuppressLint("HardwareIds", "MissingPermission")
     private fun serialNumber(): String? = try {
-        Build.getSerial()?.takeIf { it.isNotBlank() && it != Build.UNKNOWN }
+        @Suppress("DEPRECATION") // Build.SERIAL is the serial number before Android 8.
+        (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Build.getSerial() else Build.SERIAL)?.takeIf { it.isNotBlank() && it != Build.UNKNOWN }
     } catch (_: SecurityException) {
         null
     }
