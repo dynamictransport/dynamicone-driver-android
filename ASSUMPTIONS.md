@@ -849,3 +849,23 @@ uygulamaların silinmesi otomatik olsun. Sözleşme: docs/29 §13 (öneri; backe
 - **P5 — Yalnız Wi-Fi kuralı eklenmedi:** kullanıcı istemedi; 170–300 MB'lık indirme telefonun o anki bağlantısıyla
   yapılır. İstenirse ayrı bir kural olarak eklenir.
 - **P6 — Sürüm 0.17.0 (38)**, 0.16.0 hattının üstünde. Sunucu parçalı paketi yalnızca 38 ve üstü sürüme gönderir.
+
+## Kota içinde hotspot (docs/29 §17, 27.12.2026)
+
+- **H1 — Kullanıcı kararı (27.12.2026):** hotspot'a izin verilecek, ama hatların aylık kotası aşılmamalı: Almanya
+  için 100 GB, Avrupa roaming için 50 GB.
+- **H2 — Kota dolunca yalnızca hotspot kapanır:** telefonun kendi uygulamaları (DynamicONE, harita, WhatsApp)
+  internetini korur. Uygulamaların da kesilmesi ayrı bir karardır (mevcut `mobileDataLimitMb`, docs/29 §6.2).
+- **H3 — 50 GB, 100 GB'ın içinde sayıldı:** toplam sınır yurt içi + yurt dışı kullanımın tamamını sayar. Güvenli
+  taraf budur (erken kapatır, geç değil). Tarife "100 GB Almanya + ayrıca 50 GB roaming" ise kural değişmeli;
+  kullanıcıya soruldu.
+- **H4 — Roaming sınırı yalnızca yurt dışındayken kapatır:** yurt dışı kotası dolan telefon Almanya'ya dönünce
+  hotspot'u yeniden kullanır (toplam sınır dolmadıysa).
+- **H5 — Ay, takvim ayıdır:** mevcut `dataPeriodStart` (ayın ilk günü). Operatörün fatura dönemi başka günde
+  başlıyorsa sunucu o tarihi göndermeli; kullanıcıya soruldu.
+- **H6 — Ölçüm telefonun kendi sayacıdır,** 15 dakikalık check-in aralığıyla. Operatörün sayacıyla küçük fark
+  olabilir; bu yüzden sınırların kotanın biraz altında (ör. 95 / 45 GB) tutulması önerildi. Değerler sunucudan
+  gelir, uygulamada sabit sayı yoktur.
+- **H7 — Şoföre bir bildirim:** hotspot kota yüzünden kapanınca nedenini söyleyen tek bildirim gösterilir.
+- **H8 — Sürüm 0.18.0 (40)**, 0.17.1 hattının üstünde. Sunucu tarafı yazılmadı; hiçbir telefonda denenmedi
+  (docs/29 §17.5).

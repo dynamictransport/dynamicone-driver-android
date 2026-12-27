@@ -67,4 +67,8 @@
     <string name="mdm_setup_app_installed">Орнотулду. Жөндөөнү бүтүрүү үчүн бир жолу ачыңыз.</string>
     <string name="mdm_setup_app_missing">Азырынча телефондо жок.</string>
     <string name="mdm_setup_app_open">%1$s колдонмосун ачуу</string>
+    <!-- docs/29 §17: the data allowance is used up, so the hotspot went off. -->
+    <string name="mdm_hotspot_quota_title">Хотспот өчүрүлдү</string>
+    <string name="mdm_hotspot_quota_total">Бул айдын интернет лимити түгөндү. Хотспот кийинки айда кайра иштейт.</string>
+    <string name="mdm_hotspot_quota_roaming">Чет өлкөдөгү интернет лимити түгөндү. Хотспот SIM-картанын өлкөсүндө же кийинки айда кайра иштейт.</string>
 </resources>

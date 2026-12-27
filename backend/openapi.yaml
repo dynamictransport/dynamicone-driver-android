@@ -706,6 +706,19 @@ components:
         pushToken: { type: string, nullable: true }
         locale: { type: string }
         policyVersionApplied: { type: integer, nullable: true }
+        mobileDataRoamingPeriodMb:
+          type: integer
+          format: int64
+          nullable: true
+          description: >-
+            PROPOSED (docs/29 §17, app 0.18.0; the backend does not read it yet). The part of the period's mobile
+            data that was used on foreign networks; left out when the phone cannot tell.
+        tetheringQuotaBlock:
+          type: string
+          nullable: true
+          enum: [total, roaming]
+          description: >-
+            PROPOSED (docs/29 §17). Which data limit keeps the hotspot off; left out when none does.
         googleAccountAdded:
           type: string
           nullable: true
@@ -753,6 +766,21 @@ components:
           description: >-
             docs/29 §14. No hotspot and no USB or Bluetooth internet sharing (DISALLOW_CONFIG_TETHERING); a hotspot
             that is on is switched off. Missing = false.
+        tetheringDataLimitMb:
+          type: integer
+          format: int64
+          nullable: true
+          description: >-
+            PROPOSED (docs/29 §17, app 0.18.0; the backend does not send it yet). The hotspot is switched off once
+            the mobile data since dataPeriodStart reached this many megabytes, although blockTethering is false.
+            Null or missing = no limit.
+        tetheringRoamingDataLimitMb:
+          type: integer
+          format: int64
+          nullable: true
+          description: >-
+            PROPOSED (docs/29 §17). The same for the mobile data used on foreign networks; in force only while the
+            phone roams. Null or missing = no limit.
         blockAppInstall:
           type: boolean
           description: >-

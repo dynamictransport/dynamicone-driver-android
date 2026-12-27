@@ -128,6 +128,8 @@ class ApiDeviceManagementGateway @Inject constructor(
                 mobileDataPeriodMb = managed.mobileDataPeriodMb,
                 mobileDataPeriodStart = managed.mobileDataPeriodStart,
                 mobileDataRestricted = managed.mobileDataRestricted,
+                mobileDataRoamingPeriodMb = managed.mobileDataRoamingPeriodMb,
+                tetheringQuotaBlock = managed.tetheringQuotaBlock,
                 wallpaperIdApplied = managed.wallpaperIdApplied,
                 location = managed.location?.let { MdmLocationDto(it.lat, it.lon, it.accuracyM, it.at.toString()) },
                 appsHash = managed.appsHash,
@@ -233,6 +235,8 @@ class ApiDeviceManagementGateway @Inject constructor(
                     beaconScan = dto.beaconScan,
                     blockAppInstall = dto.blockAppInstall,
                     blockTethering = dto.blockTethering,
+                    tetheringDataLimitMb = dto.tetheringDataLimitMb?.takeIf { it >= 0 },
+                    tetheringRoamingDataLimitMb = dto.tetheringRoamingDataLimitMb?.takeIf { it >= 0 },
                     blockDebugging = dto.blockDebugging,
                     setup = dto.setup?.toDomain(),
                     contacts = dto.contacts?.toContacts(),
@@ -404,7 +408,8 @@ class RealDeviceManagementRepository @Inject constructor(
         val appsChanged = reply.policy?.let {
             // docs/29 §13.3: kept for the set-up screen, device owner or not.
             state.setSetup(it.setup)
-            policyApplier.apply(it)
+            // docs/29 §17: a used-up data allowance keeps the hotspot off like the office's own block does.
+            policyApplier.apply(it, tetheringQuotaReached = managed.tetheringQuotaBlock(it) != null)
             // docs/29 §6, §8: evaluated at every check-in, whatever the policy's version.
             managed.apply(it)
         } ?: false

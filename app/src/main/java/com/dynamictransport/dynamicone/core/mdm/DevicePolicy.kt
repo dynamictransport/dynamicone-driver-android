@@ -224,10 +224,14 @@ class DevicePolicyApplier @Inject constructor(
         grantOwnerPermissions()
     }
 
-    /** @return true when the restrictions are in force; only then is the version reported as applied. */
-    suspend fun apply(policy: DevicePolicy): Boolean {
+    /**
+     * [tetheringQuotaReached]: the data allowance of docs/29 §17 is used up, so the hotspot stays off whatever
+     * `blockTethering` says.
+     * @return true when the restrictions are in force; only then is the version reported as applied.
+     */
+    suspend fun apply(policy: DevicePolicy, tetheringQuotaReached: Boolean = false): Boolean {
         if (!controller.isDeviceOwner) return false
-        val applied = restrictions(policy).map { (restriction, blocked) ->
+        val applied = restrictions(policy, tetheringQuotaReached).map { (restriction, blocked) ->
             guarded(restriction.name) { controller.setRestriction(restriction, blocked) }
         }.all { it } and installBlock.apply(policy.blockAppInstall)
         if (applied) state.setPolicyVersionApplied(policy.version)
@@ -251,14 +255,14 @@ class DevicePolicyApplier @Inject constructor(
     }
 
     companion object {
-        fun restrictions(policy: DevicePolicy): Map<DeviceRestriction, Boolean> = mapOf(
+        fun restrictions(policy: DevicePolicy, tetheringQuotaReached: Boolean = false): Map<DeviceRestriction, Boolean> = mapOf(
             DeviceRestriction.FACTORY_RESET to policy.blockFactoryReset,
             DeviceRestriction.UNKNOWN_SOURCES to policy.blockUnknownSources,
             DeviceRestriction.USB_FILE_TRANSFER to policy.blockUsbFileTransfer,
             DeviceRestriction.SAFE_BOOT to policy.blockSafeBoot,
             DeviceRestriction.ADD_USER to policy.blockAddUser,
             DeviceRestriction.DATA_ROAMING to policy.blockDataRoaming,
-            DeviceRestriction.TETHERING to policy.blockTethering,
+            DeviceRestriction.TETHERING to (policy.blockTethering || tetheringQuotaReached),
             DeviceRestriction.DEBUGGING to policy.blockDebugging,
         )
 

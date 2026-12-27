@@ -86,6 +86,18 @@ class DevicePolicyAndCredentialTest {
     }
 
     @Test
+    fun `a used-up data allowance forbids the hotspot the office allows, until it is there again`() = runBlocking {
+        assertTrue(applier.apply(policy.copy(version = 4), tetheringQuotaReached = true))
+        assertEquals(true, controller.restrictions[DeviceRestriction.TETHERING])
+
+        assertTrue(applier.apply(policy.copy(version = 4)))
+        assertEquals(false, controller.restrictions[DeviceRestriction.TETHERING])
+
+        assertTrue(applier.apply(policy.copy(version = 5, blockTethering = true), tetheringQuotaReached = false))
+        assertEquals(true, controller.restrictions[DeviceRestriction.TETHERING])
+    }
+
+    @Test
     fun `blockAppInstall forbids every installation and a policy without it allows them again`() = runBlocking {
         assertTrue(applier.apply(policy.copy(version = 4, blockAppInstall = true)))
         assertEquals(true, controller.restrictions[DeviceRestriction.INSTALL_APPS])

@@ -67,4 +67,8 @@
     <string name="mdm_setup_app_installed">Установлено. Откройте один раз, чтобы закончить настройку.</string>
     <string name="mdm_setup_app_missing">На телефоне пока нет.</string>
     <string name="mdm_setup_app_open">Открыть %1$s</string>
+    <!-- docs/29 §17: the data allowance is used up, so the hotspot went off. -->
+    <string name="mdm_hotspot_quota_title">Точка доступа выключена</string>
+    <string name="mdm_hotspot_quota_total">Лимит интернета на этот месяц израсходован. Точка доступа снова заработает в следующем месяце.</string>
+    <string name="mdm_hotspot_quota_roaming">Лимит интернета за границей израсходован. Точка доступа снова заработает в стране SIM-карты или в следующем месяце.</string>
 </resources>

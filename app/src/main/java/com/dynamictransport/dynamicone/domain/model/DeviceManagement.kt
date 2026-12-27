@@ -80,6 +80,13 @@ data class DevicePolicy(
     val blockAppInstall: Boolean = false,
     /** docs/29 §14: no hotspot and no USB or Bluetooth internet sharing. */
     val blockTethering: Boolean = false,
+    /**
+     * docs/29 §17: the hotspot is switched off once the period's mobile data reached this many megabytes, although
+     * [blockTethering] allows it. Null: no such limit.
+     */
+    val tetheringDataLimitMb: Long? = null,
+    /** docs/29 §17: the same for the data used abroad; in force only while the phone roams. Null: no such limit. */
+    val tetheringRoamingDataLimitMb: Long? = null,
     /** docs/29 §16: no developer options and no USB debugging. */
     val blockDebugging: Boolean = false,
     /** docs/29 §13.3. Null: the office asks for no set-up steps on this phone. */
@@ -90,6 +97,15 @@ data class DevicePolicy(
      */
     val contacts: List<DeviceContact>? = null,
 )
+
+/** Which limit of docs/29 §17 keeps the hotspot off, in the server's spelling. */
+object TetheringQuotaReasons {
+    /** The period's whole mobile data reached `tetheringDataLimitMb`. */
+    const val TOTAL = "total"
+
+    /** The data used abroad reached `tetheringRoamingDataLimitMb` and the phone is abroad now. */
+    const val ROAMING = "roaming"
+}
 
 /** One default contact (docs/29 §13.6). Personal data: never logged. */
 data class DeviceContact(val id: String, val name: String, val phone: String) {
@@ -156,6 +172,10 @@ data class DeviceManagedReport(
     val mobileDataPeriodMb: Long? = null,
     val mobileDataPeriodStart: String? = null,
     val mobileDataRestricted: Boolean? = null,
+    /** docs/29 §17: the part of [mobileDataPeriodMb] used abroad; null when the phone cannot tell. */
+    val mobileDataRoamingPeriodMb: Long? = null,
+    /** docs/29 §17: why the phone keeps its hotspot off although the office allows it ([TetheringQuotaReasons]); null when it does not. */
+    val tetheringQuotaBlock: String? = null,
     val wallpaperIdApplied: String? = null,
     val location: DeviceLocation? = null,
     /** docs/29 §8.1: fingerprint of the app list; the server asks for the list when it does not know it. */

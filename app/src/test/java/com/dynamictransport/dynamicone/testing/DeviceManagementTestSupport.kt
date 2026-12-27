@@ -39,6 +39,8 @@ import com.dynamictransport.dynamicone.core.mdm.DeviceWallpaperSync
 import com.dynamictransport.dynamicone.core.mdm.InstalledApps
 import com.dynamictransport.dynamicone.core.mdm.ManagedDeviceSettings
 import com.dynamictransport.dynamicone.core.mdm.MobileDataUsage
+import com.dynamictransport.dynamicone.core.mdm.MobileRoaming
+import com.dynamictransport.dynamicone.core.mdm.TetheringQuotaNotice
 import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInScheduler
 import com.dynamictransport.dynamicone.core.mdm.DeviceCommandLedger
 import com.dynamictransport.dynamicone.core.mdm.DeviceCommandReporter
@@ -212,6 +214,21 @@ class FakeMobileDataUsage(var bytes: Long? = 0L) : MobileDataUsage {
     }
 }
 
+/** docs/29 §17: the data used abroad and whether the phone is abroad now. */
+class FakeMobileRoaming(var bytes: Long? = 0L, var roamingNow: Boolean? = false) : MobileRoaming {
+    override fun bytesBetween(startMillis: Long, endMillis: Long): Long? = bytes
+
+    override fun isRoamingNow(): Boolean? = roamingNow
+}
+
+class FakeTetheringQuotaNotice : TetheringQuotaNotice {
+    val shown = mutableListOf<String>()
+
+    override fun show(reason: String) {
+        shown += reason
+    }
+}
+
 class FakeInstalledApps(
     override val ownPackage: String = "com.dynamictransport.dynamicone",
     var launchers: Set<String> = setOf("com.dynamictransport.dynamicone", "com.android.chrome", "com.whatsapp", "com.google.android.youtube"),
@@ -292,6 +309,8 @@ class ManagedDeviceHarness(
     sim: SimReports = SimReports.None,
 ) {
     val usage = FakeMobileDataUsage()
+    val roaming = FakeMobileRoaming()
+    val quotaNotice = FakeTetheringQuotaNotice()
     val apps = FakeInstalledApps()
     val wallpaperSetter = FakeDeviceWallpaperSetter(controller)
     val location = FakeDeviceLocationSource()
@@ -318,6 +337,8 @@ class ManagedDeviceHarness(
         contacts,
         clock,
         NoOpLogger,
+        roaming,
+        quotaNotice,
     )
     val checkIns = DeviceCheckInSender(gateway, FixedDeviceStatusCollector(), pushTokens, state, settings, accounts, sim)
 }
