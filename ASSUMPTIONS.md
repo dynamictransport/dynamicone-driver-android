@@ -910,3 +910,13 @@ Kullanıcı kararı (27.12.2026): PRO 8475 tabletler cihaz sahibi yapılamadığ
 - B3. Bekleme süresi için yeni bir kural uydurulmadı: komutun sunucudaki ömrü (24 saat, §5.1) kadar beklenir.
 - B4. Şoför "İptal" derse komut `install_failed:aborted` ile biter ve yeniden sorulmaz; ofis yeniden gönderebilir.
 - B5. Sunucu tarafı yazılmadı: ofis bugün tam yönetimde olmayan cihaza `app.update` göndermiyor ("Remote install only works on fully managed phones"). Sözleşme önerisi docs/29 §5.4'te; o yapılmadan akış cihazda uçtan uca denenemez.
+
+## Uzaktan yardım varsayılan açık, şoför kapatamaz (docs/29 §4.3, 28.12.2026)
+
+Kullanıcı kararı (28.12.2026): uzaktan yardım (erişilebilirlik hizmeti) yönetilen cihazda varsayılan açık olmalı, şoför kaldıramamalı.
+
+- U1. Android hiçbir uygulamaya, cihaz sahibine bile, bu hizmeti kendi açma yetkisi vermez; tek yol adb ile verilen `WRITE_SECURE_SETTINGS`. İzin varsa uygulama hizmeti kendisi açar ve kapatılınca anında geri açar. İzin yoksa tam ekran "Uzaktan yardımı aç" adımı gösterilir.
+- U2. Kural yalnızca ofise bağlı (enrolled) cihazda geçerlidir; bağlı olmayan cihaza dokunulmaz. Android 6 tabletlerde dokunma zaten yapılamadığı için sorulmaz.
+- U3. Kaçış yolu: şoför ayarlara bir kez gidip hizmet hâlâ kapalı döndüyse "Şu an açamıyorum" ile uygulamaya girebilir; uygulama yeniden başlayınca tekrar sorulur. Gerekçe: ayarları hizmeti açmayı reddeden bir telefon şoförü seferinden alıkoymamalı (CLAUDE.md §1). Kullanıcı isterse bu düğme kaldırılır.
+- U4. Ekran yine yalnızca şoförün kabul ettiği oturumda izlenir/kullanılır; onay kuralı değişmedi.
+- U5. Sahadaki telefonlarda (Dyna28 dahil) izin yok: şoför adımı bir kez elle yapar. Kalıcı kilit için telefona bir kez kabloyla izin verilmesi gerekir.

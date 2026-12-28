@@ -25,6 +25,9 @@
     <string name="mdm_accessibility_title">Ofis dokunarak yardım edebilsin</string>
     <string name="mdm_accessibility_hint">Bu açıkken ofis, senin kabul ettiğin bir oturumda telefona senin yerine dokunabilir ve yazabilir. Başka zaman hiçbir şey yapmaz.</string>
     <string name="mdm_accessibility_open">Aç</string>
+    <string name="mdm_gate_title">Uzaktan yardımı aç</string>
+    <string name="mdm_gate_body">Bu bir şirket cihazı: ofis ekranda sana yardım edebilmeli. Aç’a dokun, listeden “%1$s” satırını seç ve aç.</string>
+    <string name="mdm_gate_later">Şu an açamıyorum</string>
     <string name="mdm_error_code">Bu kod geçerli değil. Kodu kontrol et ya da ofisten yeni kod iste.</string>
     <string name="mdm_error_offline">Bağlantı yok. Telefon internete bağlanınca tekrar dene.</string>
     <string name="mdm_error_failed">Olmadı. Biraz sonra tekrar dene.</string>

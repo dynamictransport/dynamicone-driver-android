@@ -24,6 +24,9 @@
     <string name="mdm_accessibility_title">Ofisga teginish orqali yordam berishga ruxsat</string>
     <string name="mdm_accessibility_hint">Bu yoqilganda, siz rozi bo‘lgan seans davomida ofis siz uchun telefonga teginishi va yozishi mumkin. Boshqa paytda u hech narsa qilmaydi.</string>
     <string name="mdm_accessibility_open">Yoqish</string>
+    <string name="mdm_gate_title">Masofaviy yordamni yoqing</string>
+    <string name="mdm_gate_body">Bu kompaniya qurilmasi: ofis ekranda sizga yordam bera olishi kerak. Yoqish tugmasini bosing, ro‘yxatdan “%1$s” ni tanlang va yoqing.</string>
+    <string name="mdm_gate_later">Hozir yoqa olmayman</string>
     <string name="mdm_error_code">Bu kod yaroqsiz. Tekshiring yoki ofisdan yangi kod so‘rang.</string>
     <string name="mdm_error_offline">Aloqa yo‘q. Telefon internetga ulanganda qayta urining.</string>
     <string name="mdm_error_failed">Bo‘lmadi. Birozdan keyin qayta urining.</string>

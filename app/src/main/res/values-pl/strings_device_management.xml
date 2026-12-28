@@ -25,6 +25,9 @@
     <string name="mdm_accessibility_title">Pozwól biuru pomagać dotykiem</string>
     <string name="mdm_accessibility_hint">Gdy to jest włączone, biuro może za Ciebie dotykać ekranu i pisać podczas sesji, na którą się zgodzisz. Poza nią nic nie robi.</string>
     <string name="mdm_accessibility_open">Włącz</string>
+    <string name="mdm_gate_title">Włącz zdalną pomoc</string>
+    <string name="mdm_gate_body">To urządzenie firmowe: biuro musi móc pomóc Ci na ekranie. Dotknij Włącz, wybierz z listy „%1$s” i włącz.</string>
+    <string name="mdm_gate_later">Nie mogę teraz włączyć</string>
     <string name="mdm_error_code">Ten kod jest nieprawidłowy. Sprawdź go albo poproś biuro o nowy.</string>
     <string name="mdm_error_offline">Brak połączenia. Spróbuj ponownie, gdy telefon będzie online.</string>
     <string name="mdm_error_failed">Nie udało się. Spróbuj ponownie za chwilę.</string>

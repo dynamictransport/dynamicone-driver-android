@@ -25,6 +25,9 @@
     <string name="mdm_accessibility_title">Дазволіць офісу дапамагаць дотыкам</string>
     <string name="mdm_accessibility_hint">Калі гэта ўключана, офіс можа націскаць і ўводзіць тэкст на тэлефоне за вас падчас сеанса, які вы прынялі. У іншы час гэта нічога не робіць.</string>
     <string name="mdm_accessibility_open">Уключыць</string>
+    <string name="mdm_gate_title">Уключыце аддаленую дапамогу</string>
+    <string name="mdm_gate_body">Гэта прылада кампаніі: офіс павінен мець магчымасць дапамагчы вам на экране. Націсніце «Уключыць», выберыце ў спісе «%1$s» і ўключыце.</string>
+    <string name="mdm_gate_later">Зараз не магу ўключыць</string>
     <string name="mdm_error_code">Гэты код несапраўдны. Праверце яго або папрасіце ў офіса новы.</string>
     <string name="mdm_error_offline">Няма злучэння. Паспрабуйце зноў, калі тэлефон будзе ў сетцы.</string>
     <string name="mdm_error_failed">Не атрымалася. Паспрабуйце зноў праз хвіліну.</string>

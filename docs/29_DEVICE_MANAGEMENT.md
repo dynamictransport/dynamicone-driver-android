@@ -227,6 +227,32 @@ injected by a service that is not an accessibility tool on views an app marks as
 office's taps (seen on the test phone, 3 December 2026). The app is not distributed through Play,
 so the declaration needs no store approval.
 
+### 4.3 Remote help stays on (0.21.0, owner's decision 2026-12-28)
+
+The owner's decision: remote help is on by default on a managed device and the driver must not be able to take
+it away. The screen is still shown and operated only in a session the driver accepted (§4): this section is about
+the service being available, not about consent.
+
+Android gives no app the right to switch an accessibility service on, a device owner included (§12.4): the
+only way is `WRITE_SECURE_SETTINGS`, which adb alone grants. So there are two levels, both while the device is
+enrolled and its Android can perform touches (7 and later):
+
+1. **With `WRITE_SECURE_SETTINGS`** (the cable set-up grants it, see README): the app switches its service on
+   at start and at enrolment, and again the moment it is switched off in the system settings. The driver
+   cannot keep it off.
+2. **Without it** (a QR set-up, the phones already on the road): the app cannot do it. While the service is off
+   a full-screen step lies over the whole app: "Turn on remote help", one button that opens the system's
+   accessibility settings. The text names the service as those settings list it: in the phone's language,
+   which can differ from the app's (docs/30). Back does not close it. It goes away by itself when the service is on. After the
+   driver was in the settings once and came back with the service still off, a second button "I cannot turn it
+   on now" lets them into the app until its next start: a phone whose settings refuse must not keep a driver
+   from their trip. Alarms and the wake-up call have their own screens and are never covered.
+
+In both cases a change of the service's state is sent with a check-in at once (`accessibilityEnabled`, §3.2),
+so the office's device page is right within seconds. Nothing changes in the API.
+
+A device that is not enrolled is never asked and never switched.
+
 ## 5. App update from DynamicONE (agreed 2026-12-03)
 
 Intune no longer distributes the app to managed phones, so the office uploads each APK to
