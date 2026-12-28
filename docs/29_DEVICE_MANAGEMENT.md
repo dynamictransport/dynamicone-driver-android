@@ -1271,7 +1271,7 @@ check-in.
   lists the open ones.
 - Such a device cannot update itself (no device owner): a new version is installed by hand.
 
-## 19. Connection report (proposed 2026-12-28; the app side is built in 0.22.0, the backend is not)
+## 19. Connection report (2026-12-28; app 0.22.0; backend built in DynamicONE `feature/device-connection-report`, not live)
 
 Owner request (2026-12-28): drivers say "the internet does not work" and the app gets the blame. The
 office must be able to see, at the moment it is asked, whether a device's internet works, and
@@ -1361,19 +1361,26 @@ Rules:
   interval.
 - Retiring or enrolling again forgets the outages.
 
-### 19.3 Backend work (not started)
+### 19.3 Backend (DynamicONE branch `feature/device-connection-report`, `docs/91_DeviceManagement.md` "Connection report")
 
-- Store the last `connection` per device and show it on the device page: transport, operator,
-  generation, signal, roaming, both switches (mobile data, data roaming), flight mode, round trip, and when it was read.
-- "Check connection now" on the device page: send `sync`, wait for the check-in (the page already
-  knows how for other commands), show the fresh state; after about 30 seconds without an answer
-  show "the device does not answer: no internet or switched off" with the last check-in and the
-  last known state.
-- Store `outages` per device, unique by `id` (a new table; a production migration needs the
-  owner's approval) and show them in the device's history with the cause in words.
-  `server_unreachable` should stand out: it is the only one that points at DynamicONE.
-- Bounds: `roundTripMs` 0…600000, `signalLevel` 0…4, `to` not before `from`; unknown `transport`,
-  `generation` and `cause` values are stored as given (max 30 characters) rather than refused.
+Built and tested on 2026-12-28; in delivery (pull request, CI, merge). Not live until it is released
+and migration `20261228183513_ManagedDeviceConnection` is applied to production, which needs the
+owner's approval.
+
+- The last `connection` is kept per device and shown on the device page of a phone or tablet in
+  the card "Internet connection": state at the last check-in, transport, operator, generation,
+  signal, roaming, both switches (mobile data, data roaming), flight mode, round trip.
+- "Check connection now" on that card sends `sync` and reloads the page every 3 seconds. **Any
+  check-in after the button is the answer**, so it works with every app version. No check-in
+  within 45 seconds (90 for a device without a push token, §18.2) is shown as "the device did not
+  answer: no internet at the moment, or switched off", with the last check-in.
+- `outages` are kept per device, unique by `id` (table `ManagedDeviceOutages`), and the card lists
+  the last 30 with from, to, duration and cause; `server_unreachable` is red.
+- What the server accepts: `roundTripMs` 0…600000 and `signalLevel` 0…4 (else dropped); `transport`,
+  `generation` and `cause` as lower case letters, digits and `_`, at most 30 characters, unknown
+  words kept as given; an outage whose `to` is before its `from` is left out, one that ends in the
+  future gets the server's time. Nothing in `connection` fails a check-in.
+- Not built: a mark in the device list, a message to the office, a clean-up of old outages.
 
 ### 19.4 Not verified on a device
 
