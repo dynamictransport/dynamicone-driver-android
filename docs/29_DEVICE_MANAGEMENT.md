@@ -242,7 +242,8 @@ enrolled and its Android can perform touches (7 and later):
    cannot keep it off.
 2. **Without it** (a QR set-up, the phones already on the road): the app cannot do it. While the service is off
    a full-screen step lies over the whole app: "Turn on remote help", one button that opens the system's
-   accessibility settings. Back does not close it. It goes away by itself when the service is on. After the
+   accessibility settings. The text names the service as those settings list it: in the phone's language,
+   which can differ from the app's (docs/30). Back does not close it. It goes away by itself when the service is on. After the
    driver was in the settings once and came back with the service still off, a second button "I cannot turn it
    on now" lets them into the app until its next start: a phone whose settings refuse must not keep a driver
    from their trip. Alarms and the wake-up call have their own screens and are never covered.
@@ -251,6 +252,16 @@ In both cases a change of the service's state is sent with a check-in at once (`
 so the office's device page is right within seconds. Nothing changes in the API.
 
 A device that is not enrolled is never asked and never switched.
+
+### 4.4 The whole screen, never a single app (0.22.1, owner's decision 2026-12-28)
+
+From Android 14 on the system's screen capture question offers "a single app" beside "the entire screen". A
+driver who chose a single app gave the office one app's picture, and touches outside it went nowhere. The app
+now asks with `MediaProjectionConfig.createConfigForDefaultDisplay()`: the choice is gone and the driver's "yes"
+shares the whole screen. Older Android versions never had the choice.
+
+The system's question itself stays: Android asks it once per session and no app, device owner included, may
+answer it. The driver therefore still taps twice: Accept in the app, then the system's start button.
 
 ## 5. App update from DynamicONE (agreed 2026-12-03)
 
