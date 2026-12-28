@@ -1271,7 +1271,7 @@ check-in.
   lists the open ones.
 - Such a device cannot update itself (no device owner): a new version is installed by hand.
 
-## 19. Connection report (2026-12-28; app 0.22.0; backend built in DynamicONE `feature/device-connection-report`, not live)
+## 19. Connection report (2026-12-28; app 0.22.0; backend live since 2026-12-28, DynamicONE PR #1192)
 
 Owner request (2026-12-28): drivers say "the internet does not work" and the app gets the blame. The
 office must be able to see, at the moment it is asked, whether a device's internet works, and
@@ -1363,9 +1363,8 @@ Rules:
 
 ### 19.3 Backend (DynamicONE branch `feature/device-connection-report`, `docs/91_DeviceManagement.md` "Connection report")
 
-Built and tested on 2026-12-28; merged to main (DynamicONE PR #1192). Not live until it is released
-and migration `20261228190229_ManagedDeviceConnection` is applied to production, which needs the
-owner's approval.
+Live in production since 2026-12-28 (DynamicONE PR #1192, migration
+`20261228190229_ManagedDeviceConnection` applied). The page was not opened in a browser yet.
 
 - The last `connection` is kept per device and shown on the device page of a phone or tablet in
   the card "Internet connection": state at the last check-in, transport, operator, generation,
