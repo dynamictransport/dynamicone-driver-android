@@ -1364,7 +1364,7 @@ Rules:
 ### 19.3 Backend (DynamicONE branch `feature/device-connection-report`, `docs/91_DeviceManagement.md` "Connection report")
 
 Built and tested on 2026-12-28; in delivery (pull request, CI, merge). Not live until it is released
-and migration `20261228183513_ManagedDeviceConnection` is applied to production, which needs the
+and migration `20261228190229_ManagedDeviceConnection` is applied to production, which needs the
 owner's approval.
 
 - The last `connection` is kept per device and shown on the device page of a phone or tablet in
