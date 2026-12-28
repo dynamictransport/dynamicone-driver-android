@@ -17,6 +17,7 @@ import com.dynamictransport.dynamicone.core.mdm.AppUninstaller
 import com.dynamictransport.dynamicone.core.mdm.AppUpdateInstaller
 import com.dynamictransport.dynamicone.core.mdm.AppUpdatePrompt
 import com.dynamictransport.dynamicone.core.mdm.DeviceAccountSource
+import com.dynamictransport.dynamicone.core.mdm.ConnectionReports
 import com.dynamictransport.dynamicone.core.mdm.SimReports
 import com.dynamictransport.dynamicone.core.mdm.AppUpdater
 import com.dynamictransport.dynamicone.core.mdm.BeaconOutbox
@@ -147,6 +148,16 @@ class FakeDevicePolicyController(
 
     override fun setUninstallBlocked(blocked: Boolean) {
         uninstallBlocked = blocked
+    }
+
+    /** How often the phone's data roaming switch was turned on; [dataRoamingRefused] is a phone that does not let it. */
+    var dataRoamingOn = 0
+        private set
+    var dataRoamingRefused = false
+
+    override fun enableDataRoaming() {
+        if (dataRoamingRefused) throw SecurityException("data roaming")
+        dataRoamingOn++
     }
 
     override fun grantOwnPermission(permission: String): Boolean {
@@ -309,6 +320,7 @@ class ManagedDeviceHarness(
     pushTokens: DevicePushTokenSource = FakeDevicePushTokenSource(),
     accounts: DeviceAccountSource = DeviceAccountSource.None,
     sim: SimReports = SimReports.None,
+    connection: ConnectionReports = ConnectionReports.None,
 ) {
     val usage = FakeMobileDataUsage()
     val roaming = FakeMobileRoaming()
@@ -342,7 +354,7 @@ class ManagedDeviceHarness(
         roaming,
         quotaNotice,
     )
-    val checkIns = DeviceCheckInSender(gateway, FixedDeviceStatusCollector(), pushTokens, state, settings, accounts, sim)
+    val checkIns = DeviceCheckInSender(gateway, FixedDeviceStatusCollector(), pushTokens, state, settings, accounts, sim, connection)
 }
 
 

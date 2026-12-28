@@ -3,6 +3,7 @@ package com.dynamictransport.dynamicone.core.mdm
 import android.Manifest
 import android.annotation.SuppressLint
 import com.dynamictransport.dynamicone.core.common.AppLogger
+import com.dynamictransport.dynamicone.core.network.RemoteException
 import com.dynamictransport.dynamicone.core.push.DevicePushTokenSource
 import com.dynamictransport.dynamicone.domain.model.DeviceCheckIn
 import com.dynamictransport.dynamicone.domain.model.DeviceLocation
@@ -13,6 +14,7 @@ import com.dynamictransport.dynamicone.domain.repository.DeviceManagementGateway
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.TimeSource
 
 /**
  * Mobile data, wallpaper and location of a managed phone (docs/29 §6). All of it is for the device owner only and
@@ -224,6 +226,7 @@ class DeviceCheckInSender @Inject constructor(
     private val managed: ManagedDeviceSettings,
     private val accounts: DeviceAccountSource = DeviceAccountSource.None,
     private val sim: SimReports = SimReports.None,
+    private val connection: ConnectionReports = ConnectionReports.None,
 ) {
     /** @throws com.dynamictransport.dynamicone.core.network.RemoteException as the gateway does. */
     suspend fun send(): DeviceCheckIn {
@@ -236,8 +239,17 @@ class DeviceCheckInSender @Inject constructor(
         // docs/29 §13.3: sent by every enrolled phone, device owner or not.
         // docs/29 §15: like the account, sent by every enrolled device.
         val simReport = sim.pending()
-        val sent = report.withAccount(account).copy(googleAccountAdded = state.googleAccountAdded(), sim = simReport)
-        val reply = gateway.checkIn(statusCollector.collect(), pushToken, state.policyVersionApplied(), sent)
+        // docs/29 §19: the connection now and the outages the office has not heard of.
+        val connectionReport = connection.pending()
+        val sent = report.withAccount(account).copy(googleAccountAdded = state.googleAccountAdded(), sim = simReport, connection = connectionReport)
+        val started = TimeSource.Monotonic.markNow()
+        val reply = try {
+            gateway.checkIn(statusCollector.collect(), pushToken, state.policyVersionApplied(), sent)
+        } catch (e: RemoteException) {
+            connection.onFailed(e)
+            throw e
+        }
+        connection.onDelivered(connectionReport, started.elapsedNow().inWholeMilliseconds)
         managed.onDelivered(report)
         sim.onDelivered(simReport)
         return reply

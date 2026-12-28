@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.dynamictransport.dynamicone.core.network.DeviceAuthorizationSource
 import com.dynamictransport.dynamicone.core.security.CryptoBox
+import com.dynamictransport.dynamicone.domain.model.ConnectionOutage
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandStatus
 import com.dynamictransport.dynamicone.domain.model.DeviceCredential
@@ -300,10 +301,38 @@ class DeviceManagementStateStore @Inject constructor(
 
     private val simJson = Json { ignoreUnknownKeys = true }
 
+    /** The outage that is running and the ended ones no check-in delivered yet (docs/29 §19.2). */
+    suspend fun connectionWatch(): ConnectionWatchState = dataStore.data.first()[CONNECTION_WATCH]?.let { text ->
+        runCatching { simJson.decodeFromString(StoredConnectionWatch.serializer(), text) }.getOrNull()?.let { stored ->
+            ConnectionWatchState(
+                open = stored.open?.let { OpenOutage(Instant.ofEpochMilli(it.fromEpochMillis), it.cause) },
+                ended = stored.ended.map { ConnectionOutage(it.id, Instant.ofEpochMilli(it.fromEpochMillis), Instant.ofEpochMilli(it.toEpochMillis), it.cause) },
+            )
+        }
+    } ?: ConnectionWatchState()
+
+    suspend fun setConnectionWatch(watch: ConnectionWatchState) {
+        val stored = StoredConnectionWatch(
+            open = watch.open?.let { StoredOpenOutage(it.from.toEpochMilli(), it.cause) },
+            ended = watch.ended.map { StoredOutage(it.id, it.from.toEpochMilli(), it.to.toEpochMilli(), it.cause) },
+        )
+        dataStore.edit { it[CONNECTION_WATCH] = simJson.encodeToString(StoredConnectionWatch.serializer(), stored) }
+    }
+
+    @Serializable
+    private data class StoredConnectionWatch(val open: StoredOpenOutage? = null, val ended: List<StoredOutage> = emptyList())
+
+    @Serializable
+    private data class StoredOpenOutage(val fromEpochMillis: Long, val cause: String)
+
+    @Serializable
+    private data class StoredOutage(val id: String, val fromEpochMillis: Long, val toEpochMillis: Long, val cause: String)
+
     /** The device was retired: nothing of the old enrolment is kept. */
     suspend fun clearEnrolment() {
         dataStore.edit {
             it.remove(SIM_WATCH)
+            it.remove(CONNECTION_WATCH)
             it.remove(SETUP_GOOGLE_ACCOUNT)
             it.remove(SETUP_APPS)
             it.remove(LAST_CHECK_IN)
@@ -338,6 +367,7 @@ class DeviceManagementStateStore @Inject constructor(
         private val GOOGLE_ACCOUNT_ADDED = stringPreferencesKey("google_account_added")
         private val MANAGED_CONTACTS = stringPreferencesKey("managed_contacts")
         private val SIM_WATCH = stringPreferencesKey("sim_watch")
+        private val CONNECTION_WATCH = stringPreferencesKey("connection_watch")
         private const val PACKAGE_SEPARATOR = "\n"
         private const val CONTACT_SEPARATOR = "\t"
     }

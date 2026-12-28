@@ -16,6 +16,12 @@ import com.dynamictransport.dynamicone.domain.model.DeviceLocation
 import com.dynamictransport.dynamicone.domain.model.DeviceManagedReport
 import com.dynamictransport.dynamicone.domain.model.SimChanges
 import com.dynamictransport.dynamicone.domain.model.SimEvent
+import com.dynamictransport.dynamicone.domain.model.CellularConnection
+import com.dynamictransport.dynamicone.domain.model.ConnectionOutage
+import com.dynamictransport.dynamicone.domain.model.ConnectionReport
+import com.dynamictransport.dynamicone.domain.model.ConnectionState
+import com.dynamictransport.dynamicone.domain.model.ConnectionTransports
+import com.dynamictransport.dynamicone.domain.model.OutageCauses
 import com.dynamictransport.dynamicone.domain.model.SimReport
 import com.dynamictransport.dynamicone.domain.model.SimSlot
 import com.dynamictransport.dynamicone.domain.model.SimStates
@@ -622,6 +628,40 @@ class MdmApiContractTest {
             sent.getValue("events"),
         )
         assertFalse("sim" in server.takeRequest().json())
+    }
+
+    @Test
+    fun `the check-in carries the connection and the unsent outages, and leaves the field out without them`() = runBlocking {
+        server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
+        server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
+        server.enqueue(jsonResponse("""{"checkInSeconds":900}"""))
+        val cellular = CellularConnection("Telekom.de", "4g", 3, roaming = false, dataEnabled = true, dataRoamingEnabled = true, simPresent = true)
+        val connection = ConnectionReport(
+            state = ConnectionState(ConnectionTransports.CELLULAR, validated = true, airplaneMode = false, cellular = cellular),
+            roundTripMs = 412,
+            outages = listOf(ConnectionOutage("o1", Instant.parse("2026-12-28T10:15:00Z"), Instant.parse("2026-12-28T10:42:10Z"), OutageCauses.NO_SIGNAL)),
+        )
+        // A Wi-Fi tablet in its first check-in: no SIM, no time measured, nothing to tell.
+        val tablet = ConnectionReport(ConnectionState(ConnectionTransports.WIFI, validated = true), roundTripMs = null, outages = emptyList())
+
+        gateway.checkIn(deviceStatus(), null, null, DeviceManagedReport(connection = connection))
+        gateway.checkIn(deviceStatus(), null, null, DeviceManagedReport(connection = tablet))
+        gateway.checkIn(deviceStatus(), null, null, DeviceManagedReport.NONE)
+
+        assertEquals(
+            TEST_JSON.parseToJsonElement(
+                """{"transport":"cellular","validated":true,"airplaneMode":false,
+                    "cellular":{"operator":"Telekom.de","generation":"4g","signalLevel":3,"roaming":false,"dataEnabled":true,"dataRoamingEnabled":true},
+                    "roundTripMs":412,
+                    "outages":[{"id":"o1","from":"2026-12-28T10:15:00Z","to":"2026-12-28T10:42:10Z","cause":"no_signal"}]}""",
+            ),
+            server.takeRequest().json().getValue("connection"),
+        )
+        assertEquals(
+            TEST_JSON.parseToJsonElement("""{"transport":"wifi","validated":true,"airplaneMode":false,"outages":[]}"""),
+            server.takeRequest().json().getValue("connection"),
+        )
+        assertFalse("connection" in server.takeRequest().json())
     }
 
     @Test
