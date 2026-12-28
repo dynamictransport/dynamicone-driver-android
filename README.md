@@ -236,8 +236,12 @@ Kabloyla, test telefonunu device owner yapmak (bir kez, USB hata ayıklama açı
 2. Uygulamayı kurun: `gradlew.bat installDebug` (veya imzalı release APK'sı `adb install`).
 3. `adb shell dpm set-device-owner com.dynamictransport.dynamicone/.core.mdm.DeviceOwnerReceiver`
    → `Success: Device owner set to package …` görmelisiniz.
-4. İsteğe bağlı, uzaktan dokunma servisini uygulama kendisi açabilsin diye:
+4. **Zorunlu adım (0.21.0):** uzaktan yardım varsayılan açık gelsin ve şoför kapatamasın diye
    `adb shell pm grant com.dynamictransport.dynamicone android.permission.WRITE_SECURE_SETTINGS`
+   Bu izinle uygulama hizmeti cihaz bağlanınca kendisi açar ve Ayarlar'dan kapatılırsa anında geri açar. İzin yalnızca
+   adb ile verilebilir (cihaz sahibi olmak yetmez) ve geliştirici modu engeli (docs/29 §16) gelmeden, yani cihaz ofise
+   bağlanmadan önce verilmelidir. İzni olmayan cihazda (QR kurulumu, sahadaki telefonlar) uygulama, hizmet açılana kadar
+   şoföre tam ekran "Uzaktan yardımı aç" adımını gösterir. Ayrıntı: docs/29 §4.3.
 5. Uygulamada giriş ekranı → **Cihaz yönetimi** (veya Profil → Hesap → Cihaz yönetimi): ofisin verdiği 8 karakterlik kodu
    girin, **BAĞLA**. Ekranda "Ofise bağlı", "Tam yönetim: Açık" ve son bağlantı saati görünür.
 

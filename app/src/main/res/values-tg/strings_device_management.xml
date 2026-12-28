@@ -25,6 +25,9 @@
     <string name="mdm_accessibility_title">Ба офис иҷозат диҳед, ки бо ламс кӯмак кунад</string>
     <string name="mdm_accessibility_hint">Вақте ки ин фаъол аст, офис дар давоми сеансе, ки шумо қабул кардед, метавонад ба ҷои шумо дар телефон ламс кунад ва нависад. Дар дигар вақт ҳеҷ кор намекунад.</string>
     <string name="mdm_accessibility_open">Фаъол кардан</string>
+    <string name="mdm_gate_title">Кӯмаки фосилавиро фаъол кунед</string>
+    <string name="mdm_gate_body">Ин дастгоҳи ширкат аст: офис бояд дар экран ба шумо кӯмак карда тавонад. Тугмаи «Фаъол кардан»-ро пахш кунед, аз рӯйхат «%1$s»-ро интихоб карда, фаъол кунед.</string>
+    <string name="mdm_gate_later">Ҳозир фаъол карда наметавонам</string>
     <string name="mdm_error_code">Ин рамз дуруст нест. Онро санҷед ё аз офис рамзи нав пурсед.</string>
     <string name="mdm_error_offline">Алоқа нест. Вақте ки телефон онлайн аст, боз кӯшиш кунед.</string>
     <string name="mdm_error_failed">Нашуд. Каме баъд боз кӯшиш кунед.</string>

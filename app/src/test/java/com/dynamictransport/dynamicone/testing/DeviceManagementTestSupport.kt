@@ -679,9 +679,19 @@ class FakeRemoteControlAccess(
     override var canSelfEnable: Boolean = false,
     override var isSupported: Boolean = true,
 ) : RemoteControlAccess {
+    override val changes = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+    var selfEnables = 0
+
     override fun selfEnable(): Boolean {
+        selfEnables++
         if (canSelfEnable) isEnabled = true
         return isEnabled
+    }
+
+    /** The driver (or adb) switched the service in the system settings. */
+    fun switchOutside(enabled: Boolean) {
+        isEnabled = enabled
+        changes.tryEmit(Unit)
     }
 }
 

@@ -25,6 +25,9 @@
     <string name="mdm_accessibility_title">Разрешить офису помогать касанием</string>
     <string name="mdm_accessibility_hint">Когда это включено, офис может нажимать и печатать на телефоне за вас во время сеанса, на который вы согласились. В остальное время ничего не делает.</string>
     <string name="mdm_accessibility_open">Включить</string>
+    <string name="mdm_gate_title">Включите удалённую помощь</string>
+    <string name="mdm_gate_body">Это устройство компании: офис должен иметь возможность помочь вам на экране. Нажмите «Включить», выберите в списке «%1$s» и включите.</string>
+    <string name="mdm_gate_later">Сейчас не могу включить</string>
     <string name="mdm_error_code">Этот код недействителен. Проверьте его или попросите в офисе новый.</string>
     <string name="mdm_error_offline">Нет связи. Повторите, когда телефон будет в сети.</string>
     <string name="mdm_error_failed">Не получилось. Повторите чуть позже.</string>

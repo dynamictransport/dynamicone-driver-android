@@ -25,6 +25,9 @@
     <string name="mdm_accessibility_title">Let the office help with touch</string>
     <string name="mdm_accessibility_hint">When this is on, the office can tap and type on the phone for you during a session you accepted. At any other time it does nothing.</string>
     <string name="mdm_accessibility_open">Turn on</string>
+    <string name="mdm_gate_title">Turn on remote help</string>
+    <string name="mdm_gate_body">This is a company device: the office must be able to help you on its screen. Tap Turn on, choose “%1$s” in the list and switch it on.</string>
+    <string name="mdm_gate_later">I cannot turn it on now</string>
     <string name="mdm_error_code">This code is not valid. Check it or ask the office for a new one.</string>
     <string name="mdm_error_offline">No connection. Try again when the phone is online.</string>
     <string name="mdm_error_failed">It did not work. Try again in a moment.</string>

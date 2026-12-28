@@ -24,6 +24,9 @@
     <string name="mdm_accessibility_title">Ofis toxunuşla kömək etsin</string>
     <string name="mdm_accessibility_hint">Bu aktiv olanda ofis sənin qəbul etdiyin sessiya zamanı sənin əvəzinə telefona toxuna və yaza bilər. Başqa vaxt heç nə etmir.</string>
     <string name="mdm_accessibility_open">Aktivləşdir</string>
+    <string name="mdm_gate_title">Uzaqdan köməyi aktivləşdir</string>
+    <string name="mdm_gate_body">Bu şirkət cihazıdır: ofis ekranda sənə kömək edə bilməlidir. Aktivləşdir düyməsinə toxun, siyahıdan “%1$s” sətrini seç və aktivləşdir.</string>
+    <string name="mdm_gate_later">İndi aktivləşdirə bilmirəm</string>
     <string name="mdm_error_code">Bu kod etibarlı deyil. Yoxla və ya ofisdən yeni kod istə.</string>
     <string name="mdm_error_offline">İnternet yoxdur. Telefon internetə qoşulanda yenidən cəhd et.</string>
     <string name="mdm_error_failed">Alınmadı. Bir azdan yenidən cəhd et.</string>

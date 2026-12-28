@@ -14,6 +14,7 @@ import com.dynamictransport.dynamicone.core.alarm.RestAlarmIntents.rest
 import com.dynamictransport.dynamicone.core.design.layout.applyScreenOrientationPolicy
 import com.dynamictransport.dynamicone.core.design.theme.DynamicOneTheme
 import com.dynamictransport.dynamicone.core.push.NotificationNavigation
+import com.dynamictransport.dynamicone.feature.mdm.RemoteControlGateHost
 import com.dynamictransport.dynamicone.feature.snapshot.SnapshotCaptureHost
 import com.dynamictransport.dynamicone.domain.model.SessionState
 import dagger.hilt.android.AndroidEntryPoint
@@ -48,7 +49,8 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) handle(intent)
         setContent {
             DynamicOneTheme {
-                DynamicOneApp(appViewModel)
+                // An enrolled device keeps remote help on (docs/29 §4.3); nothing to show otherwise.
+                RemoteControlGateHost { DynamicOneApp(appViewModel) }
                 // Takes the planner's road photo over whatever screen is open (docs/24); nothing to show otherwise.
                 SnapshotCaptureHost()
             }

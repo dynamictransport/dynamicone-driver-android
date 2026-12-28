@@ -25,6 +25,9 @@
     <string name="mdm_accessibility_title">Кеңсеге тийүү менен жардам берүүгө уруксат берүү</string>
     <string name="mdm_accessibility_hint">Бул күйүк болсо, сиз макул болгон сеанс учурунда кеңсе телефондо сиз үчүн басып, жаза алат. Башка убакта ал эч нерсе кылбайт.</string>
     <string name="mdm_accessibility_open">Күйгүзүү</string>
+    <string name="mdm_gate_title">Алыстан жардамды күйгүзүңүз</string>
+    <string name="mdm_gate_body">Бул компаниянын түзмөгү: кеңсе экранда сизге жардам бере алышы керек. Күйгүзүү баскычын басып, тизмеден «%1$s» тандап, күйгүзүңүз.</string>
+    <string name="mdm_gate_later">Азыр күйгүзө албайм</string>
     <string name="mdm_error_code">Бул код жараксыз. Текшериңиз же кеңседен жаңы код сураңыз.</string>
     <string name="mdm_error_offline">Байланыш жок. Телефон интернетке туташканда кайталаңыз.</string>
     <string name="mdm_error_failed">Болгон жок. Бир аздан кийин кайталаңыз.</string>

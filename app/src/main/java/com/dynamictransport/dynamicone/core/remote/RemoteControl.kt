@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.database.ContentObserver
 import android.graphics.Path
 import android.hardware.display.DisplayManager
 import android.os.Build
@@ -22,6 +23,10 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.emptyFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -51,6 +56,9 @@ interface RemoteControlAccess {
 
     /** @return true when the service is on afterwards. */
     fun selfEnable(): Boolean
+
+    /** Something switched an accessibility service on or off (the driver in the settings, adb): read [isEnabled] again. */
+    val changes: Flow<Unit> get() = emptyFlow()
 }
 
 @Singleton
@@ -79,6 +87,20 @@ class AndroidRemoteControlAccess @Inject constructor(
         } catch (_: SecurityException) {
             false
         }
+    }
+
+    override val changes: Flow<Unit> = callbackFlow {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                trySend(Unit)
+            }
+        }
+        context.contentResolver.registerContentObserver(
+            Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES),
+            false,
+            observer,
+        )
+        awaitClose { context.contentResolver.unregisterContentObserver(observer) }
     }
 
     private fun enabledServices(): List<String> =
