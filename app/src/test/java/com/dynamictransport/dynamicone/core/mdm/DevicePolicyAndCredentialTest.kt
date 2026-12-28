@@ -150,11 +150,33 @@ class DevicePolicyAndCredentialTest {
     }
 
     @Test
+    fun `data roaming is switched on with every policy, unless the office blocks roaming`() = runBlocking {
+        applier.apply(policy)
+        applier.apply(policy)
+        assertEquals(2, controller.dataRoamingOn)
+
+        applier.apply(policy.copy(version = 4, blockDataRoaming = true))
+
+        assertEquals(2, controller.dataRoamingOn)
+        assertEquals(true, controller.restrictions[DeviceRestriction.DATA_ROAMING])
+    }
+
+    @Test
+    fun `a phone that does not let data roaming be switched on still gets its policy`() = runBlocking {
+        controller.dataRoamingRefused = true
+
+        assertTrue(applier.apply(policy))
+
+        assertEquals(3, state.policyVersionApplied())
+    }
+
+    @Test
     fun `without device owner nothing is applied and no version is reported`() = runBlocking {
         controller.isDeviceOwner = false
 
         assertFalse(applier.apply(policy))
         applier.onEnrolled()
+        assertEquals(0, controller.dataRoamingOn)
 
         assertTrue(controller.restrictions.isEmpty())
         assertFalse(controller.uninstallBlocked)

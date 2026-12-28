@@ -1271,3 +1271,142 @@ check-in.
   Proposed, not built: deliver both as commands in the check-in answer, or add an endpoint that
   lists the open ones.
 - Such a device cannot update itself (no device owner): a new version is installed by hand.
+
+## 19. Connection report (2026-12-28; app 0.22.0; backend live since 2026-12-28, DynamicONE PR #1192)
+
+Owner request (2026-12-28): drivers say "the internet does not work" and the app gets the blame. The
+office must be able to see, at the moment it is asked, whether a device's internet works, and
+afterwards when it did not and why.
+
+Two things answer that, both in the check-in, from every enrolled device (device owner or not):
+
+- **Now**: the state of the connection at the moment of the check-in. The office presses "check
+  now", which is the known `sync` command (§3.4): the push wakes the device, the check-in that
+  follows carries the fresh state within seconds. **A device that does not answer has no internet
+  at that moment, or is off**: no command can reach it, so no answer is the finding.
+- **Before**: the times the device had no internet, written down on the device and sent with the
+  next check-in that gets through. They tell a phone without a network apart from a server that
+  did not answer.
+
+No new endpoint, no new command, no new policy field. `networkType` (§3.2) stays as it is.
+
+### 19.1 New check-in request field
+
+```json
+{
+  "connection": {
+    "transport": "wifi | cellular | other | none",
+    "validated": true,
+    "airplaneMode": false,
+    "cellular": { "operator": "Telekom.de", "generation": "2g | 3g | 4g | 5g", "signalLevel": 3, "roaming": false, "dataEnabled": true, "dataRoamingEnabled": true },
+    "roundTripMs": 412,
+    "outages": [
+      { "id": "uuid", "from": "2026-12-28T10:15:00Z", "to": "2026-12-28T10:42:10Z", "cause": "no_signal" }
+    ]
+  }
+}
+```
+
+`connection` is left out by an older build.
+
+- `transport`: what carries the device's traffic now. `other` is a cable or a VPN. `none` cannot
+  be seen in a check-in that arrived over the device's own network, but stays in the list.
+- `validated`: Android's own test says this network reaches the internet. `false` with a transport
+  is a network without internet (a Wi-Fi that asks for a login, an operator that stopped the data).
+- `airplaneMode`: flight mode is on (the check-in then came over Wi-Fi).
+- `cellular`: the SIM that carries the mobile data; left out on a device without a SIM slot. Every
+  field may be missing when the device cannot tell:
+  - `operator` (max 100 characters): the network the phone is registered on, which abroad is the
+    foreign operator;
+  - `generation`: needs the phone permission, so in practice only a device owner sends it;
+  - `signalLevel`: 0 (none) to 4, Android 9 and later;
+  - `roaming`: the phone is on a foreign network;
+  - `dataEnabled`: the "mobile data" switch of the phone, Android 8 and later;
+  - `dataRoamingEnabled`: the "data roaming" switch of the phone (§20).
+- `roundTripMs`: how long the device's previous check-in took, request to answer, in
+  milliseconds; null in the first check-in of a process. After a `sync` the device checks in twice
+  (once for the command, once after its result, §3.2), so the second one carries the time of the
+  first: a measurement a few seconds old.
+- `outages`: see §19.2.
+
+### 19.2 Outages
+
+An outage is a time without working internet that has ended. `outages` holds the ones no check-in
+has delivered yet, oldest first, at most 50 (the newest are kept). `id` is made on the device; an
+outage is sent again until a check-in was answered with `200`, so **the server keeps an `id`
+once** and ignores a repeat. `from` and `to` are UTC, by the device's clock.
+
+| cause | meaning at the start of the outage |
+|---|---|
+| `airplane_mode` | flight mode was on |
+| `no_sim` | no usable SIM card (see also §15) |
+| `mobile_data_off` | the phone's "mobile data" switch was off |
+| `data_roaming_off` | the phone was on a foreign network and its "data roaming" switch was off (§20) |
+| `no_signal` | the SIM had no reception (signal level 0) |
+| `no_network` | no network although none of the above was seen (a Wi-Fi tablet out of range, a phone whose operator gave no data connection) |
+| `no_internet` | a network was connected, but Android found no internet behind it |
+| `server_unreachable` | **the device's internet worked (Android's test passed) and the check-in still failed**: no connection to DynamicONE, or an answer 5xx. `from` is the failed check-in, `to` the next check-in that worked |
+
+Rules:
+
+- The cause is read 3 seconds after the connection was lost and is not changed afterwards.
+- An outage of the device's network shorter than 30 seconds is dropped (a change of cell, Wi-Fi to
+  mobile data). A `server_unreachable` outage is always kept.
+- One outage is open at a time. A `server_unreachable` outage ends when the device loses its
+  network; the network outage follows it.
+- The watch runs while the app's process lives (a callback on the default network, Android 7 and
+  later; an Android 6 device reports only `server_unreachable`). An outage that begins **and** ends
+  while the process is gone is not seen. One that is open when the process ends is closed by the
+  first look afterwards, so its `to` can be late.
+- `server_unreachable` is noticed only by a check-in, so its times are as coarse as the check-in
+  interval.
+- Retiring or enrolling again forgets the outages.
+
+### 19.3 Backend (DynamicONE branch `feature/device-connection-report`, `docs/91_DeviceManagement.md` "Connection report")
+
+Live in production since 2026-12-28 (DynamicONE PR #1192, migration
+`20261228190229_ManagedDeviceConnection` applied). The page was not opened in a browser yet.
+
+- The last `connection` is kept per device and shown on the device page of a phone or tablet in
+  the card "Internet connection": state at the last check-in, transport, operator, generation,
+  signal, roaming, both switches (mobile data, data roaming), flight mode, round trip.
+- "Check connection now" on that card sends `sync` and reloads the page every 3 seconds. **Any
+  check-in after the button is the answer**, so it works with every app version. No check-in
+  within 45 seconds (90 for a device without a push token, §18.2) is shown as "the device did not
+  answer: no internet at the moment, or switched off", with the last check-in.
+- `outages` are kept per device, unique by `id` (table `ManagedDeviceOutages`), and the card lists
+  the last 30 with from, to, duration and cause; `server_unreachable` is red.
+- What the server accepts: `roundTripMs` 0…600000 and `signalLevel` 0…4 (else dropped); `transport`,
+  `generation` and `cause` as lower case letters, digits and `_`, at most 30 characters, unknown
+  words kept as given; an outage whose `to` is before its `from` is left out, one that ends in the
+  future gets the server's time. Nothing in `connection` fails a check-in.
+- Not built: a mark in the device list, a message to the office, a clean-up of old outages.
+
+### 19.4 Not verified on a device
+
+- that the default-network callback keeps arriving while the app is in the background (Samsung,
+  Hammer, the Webfleet tablets);
+- which fields a phone that is not device owner really gives (`generation`, `dataEnabled`);
+- the cause right after flight mode or the data switch (whether 3 seconds are enough);
+- how often short outages happen on the road, i.e. whether 30 seconds is the right limit.
+
+## 20. Data roaming stays on (owner's decision 2026-12-28, app 0.22.0; no backend change)
+
+The trucks drive abroad: a phone whose "data roaming" switch is off has no internet behind the
+border, and Android ships with the switch off. Owner's decision: it is on, on every phone.
+
+- A device owner switches it on with every policy it applies, i.e. with every check-in:
+  `DevicePolicyManager.setGlobalSetting(admin, Settings.Global.DATA_ROAMING, "1")`. A driver who
+  switches it off has it on again with the next check-in (15 minutes at most while there is a
+  network; abroad without roaming there is none, so there the driver switches it on by hand or
+  the phone finds a Wi-Fi).
+- Not when `blockDataRoaming` (§6.1) is true: then Android itself keeps the switch off. The server's
+  default is false; a device whose box is ticked on its device page stays without roaming.
+- A phone that is not device owner cannot be switched: the driver does it once by hand.
+- A phone that refuses the call keeps its policy and its `policyVersionApplied`. The office reads
+  the real switch as `connection.cellular.dataRoamingEnabled` (§19.1), and an outage abroad with
+  the switch off as `data_roaming_off` (§19.2).
+
+Not verified on a device: that the call moves the switch on a phone with two SIM slots (Android
+keeps a switch per card there, and the device owner may write only the phone-wide one); the
+Samsung and Hammer phones; that nothing is shown to the driver when the app does it.

@@ -189,6 +189,8 @@ data class DeviceManagedReport(
     val googleAccountAdded: String? = null,
     /** docs/29 §15: the SIM slots and the changes the office has not heard of; null from a device without a SIM slot. */
     val sim: SimReport? = null,
+    /** docs/29 §19: the connection now and the times without internet the office has not heard of. */
+    val connection: ConnectionReport? = null,
 ) {
     companion object {
         val NONE = DeviceManagedReport()
@@ -237,6 +239,73 @@ data class SimEvent(
 }
 
 data class SimReport(val slots: List<SimSlot>, val events: List<SimEvent>)
+
+/** What carries the device's traffic (docs/29 §19.1), in the server's spelling. */
+object ConnectionTransports {
+    const val WIFI = "wifi"
+    const val CELLULAR = "cellular"
+
+    /** A cable or a VPN. */
+    const val OTHER = "other"
+    const val NONE = "none"
+}
+
+/** Why the device had no internet (docs/29 §19.2), in the server's spelling. */
+object OutageCauses {
+    const val AIRPLANE_MODE = "airplane_mode"
+    const val NO_SIM = "no_sim"
+    const val MOBILE_DATA_OFF = "mobile_data_off"
+
+    /** The phone was on a foreign network with its "data roaming" switch off. */
+    const val DATA_ROAMING_OFF = "data_roaming_off"
+    const val NO_SIGNAL = "no_signal"
+    const val NO_NETWORK = "no_network"
+
+    /** A network was connected, but there was no internet behind it. */
+    const val NO_INTERNET = "no_internet"
+
+    /** The device's internet worked and the check-in still failed. */
+    const val SERVER_UNREACHABLE = "server_unreachable"
+}
+
+/**
+ * The SIM that carries the mobile data (docs/29 §19.1). Every field is null when the device cannot tell.
+ * [simPresent] stays on the device: the office reads the slots from the SIM report (§15).
+ */
+data class CellularConnection(
+    val operator: String? = null,
+    val generation: String? = null,
+    val signalLevel: Int? = null,
+    val roaming: Boolean? = null,
+    val dataEnabled: Boolean? = null,
+    /** The phone's "data roaming" switch (docs/29 §20). */
+    val dataRoamingEnabled: Boolean? = null,
+    val simPresent: Boolean? = null,
+) {
+    companion object {
+        const val MAX_OPERATOR_LENGTH = 100
+    }
+}
+
+/** The connection at one moment (docs/29 §19.1). [cellular] is null on a device without a SIM slot. */
+data class ConnectionState(
+    val transport: String,
+    val validated: Boolean,
+    val airplaneMode: Boolean = false,
+    val cellular: CellularConnection? = null,
+) {
+    /** Android's own test says the internet is reachable. */
+    val online: Boolean get() = transport != ConnectionTransports.NONE && validated
+}
+
+/**
+ * A time without working internet that has ended (docs/29 §19.2). [id] is made on the device and repeated until a
+ * check-in delivered it: the server keeps an id once.
+ */
+data class ConnectionOutage(val id: String, val from: Instant, val to: Instant, val cause: String)
+
+/** [roundTripMs]: how long the previous check-in took; null in the first one of a process. */
+data class ConnectionReport(val state: ConnectionState, val roundTripMs: Long?, val outages: List<ConnectionOutage>)
 
 /** A command of the office (docs/29 §3.4). [payload] holds the payload's plain values as text. */
 data class DeviceCommand(

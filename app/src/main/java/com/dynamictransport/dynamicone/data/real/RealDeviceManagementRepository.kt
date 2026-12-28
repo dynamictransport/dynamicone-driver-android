@@ -20,6 +20,9 @@ import com.dynamictransport.dynamicone.core.network.MdmBeaconSightingDto
 import com.dynamictransport.dynamicone.core.network.MdmReportedAppDto
 import com.dynamictransport.dynamicone.core.network.MdmContactDto
 import com.dynamictransport.dynamicone.core.network.MdmSetupDto
+import com.dynamictransport.dynamicone.core.network.MdmCellularDto
+import com.dynamictransport.dynamicone.core.network.MdmConnectionDto
+import com.dynamictransport.dynamicone.core.network.MdmOutageDto
 import com.dynamictransport.dynamicone.core.network.MdmSimDto
 import com.dynamictransport.dynamicone.core.network.MdmSimEventDto
 import com.dynamictransport.dynamicone.core.network.MdmSimSlotDto
@@ -36,6 +39,7 @@ import com.dynamictransport.dynamicone.core.network.requireSuccess
 import com.dynamictransport.dynamicone.core.security.SessionPreferences
 import com.dynamictransport.dynamicone.domain.model.BeaconReport
 import com.dynamictransport.dynamicone.domain.model.CheckInResult
+import com.dynamictransport.dynamicone.domain.model.CellularConnection
 import com.dynamictransport.dynamicone.domain.model.DeviceCheckIn
 import com.dynamictransport.dynamicone.domain.model.DeviceCommand
 import com.dynamictransport.dynamicone.domain.model.DeviceCommandResult
@@ -142,6 +146,18 @@ class ApiDeviceManagementGateway @Inject constructor(
                     MdmSimDto(
                         slots = sim.slots.map { MdmSimSlotDto(it.slot, it.state, it.carrier, it.iccid) },
                         events = sim.events.map { MdmSimEventDto(it.id, it.slot, it.change, it.at.toString(), it.carrier, it.iccid) },
+                    )
+                },
+                connection = managed.connection?.let { connection ->
+                    MdmConnectionDto(
+                        transport = connection.state.transport,
+                        validated = connection.state.validated,
+                        airplaneMode = connection.state.airplaneMode,
+                        cellular = connection.state.cellular?.let {
+                            MdmCellularDto(it.operator?.take(CellularConnection.MAX_OPERATOR_LENGTH), it.generation, it.signalLevel, it.roaming, it.dataEnabled, it.dataRoamingEnabled)
+                        },
+                        roundTripMs = connection.roundTripMs,
+                        outages = connection.outages.map { MdmOutageDto(it.id, it.from.toString(), it.to.toString(), it.cause) },
                     )
                 },
             ),

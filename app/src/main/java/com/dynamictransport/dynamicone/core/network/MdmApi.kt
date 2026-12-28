@@ -136,10 +136,40 @@ data class MdmCheckInRequestDto(
     val deviceKind: String? = null,
     // docs/29 §15; null (left out) from a device without a SIM slot.
     val sim: MdmSimDto? = null,
+    // docs/29 §19; null (left out) from a build that does not watch the connection.
+    val connection: MdmConnectionDto? = null,
 ) {
     /** The position, the account name and the SIM numbers stay out of logs. */
     override fun toString(): String = "MdmCheckInRequestDto(appVersionCode=$appVersionCode)"
 }
+
+@Serializable
+data class MdmConnectionDto(
+    val transport: String,
+    val validated: Boolean,
+    val airplaneMode: Boolean,
+    val cellular: MdmCellularDto? = null,
+    val roundTripMs: Long? = null,
+    val outages: List<MdmOutageDto>,
+)
+
+@Serializable
+data class MdmCellularDto(
+    val operator: String? = null,
+    val generation: String? = null,
+    val signalLevel: Int? = null,
+    val roaming: Boolean? = null,
+    val dataEnabled: Boolean? = null,
+    val dataRoamingEnabled: Boolean? = null,
+)
+
+@Serializable
+data class MdmOutageDto(
+    val id: String,
+    val from: String,
+    val to: String,
+    val cause: String,
+)
 
 @Serializable
 data class MdmSimDto(

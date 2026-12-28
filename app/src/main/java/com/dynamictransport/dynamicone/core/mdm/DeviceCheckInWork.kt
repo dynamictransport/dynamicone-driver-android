@@ -130,6 +130,7 @@ class DeviceManagementStartup @Inject constructor(
     private val beacons: TrailerBeaconScanning,
     private val provisioning: ProvisioningEnrollment,
     private val sim: SimWatch,
+    private val connection: ConnectionMonitor,
     private val clock: Clock,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -139,6 +140,8 @@ class DeviceManagementStartup @Inject constructor(
         scope.launch {
             repository.enrolled.collect { enrolled ->
                 if (enrolled) scheduler.startPeriodic(state.checkInSeconds()) else scheduler.stop()
+                // docs/29 §19.2: the outages are written down while the device is enrolled.
+                if (enrolled) connection.start() else connection.stop()
             }
         }
         scope.launch {

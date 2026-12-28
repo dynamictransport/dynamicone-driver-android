@@ -920,3 +920,14 @@ Kullanıcı kararı (28.12.2026): uzaktan yardım (erişilebilirlik hizmeti) yö
 - U3. Kaçış yolu: şoför ayarlara bir kez gidip hizmet hâlâ kapalı döndüyse "Şu an açamıyorum" ile uygulamaya girebilir; uygulama yeniden başlayınca tekrar sorulur. Gerekçe: ayarları hizmeti açmayı reddeden bir telefon şoförü seferinden alıkoymamalı (CLAUDE.md §1). Kullanıcı isterse bu düğme kaldırılır.
 - U4. Ekran yine yalnızca şoförün kabul ettiği oturumda izlenir/kullanılır; onay kuralı değişmedi.
 - U5. Sahadaki telefonlarda (Dyna28 dahil) izin yok: şoför adımı bir kez elle yapar. Kalıcı kilit için telefona bir kez kabloyla izin verilmesi gerekir.
+
+## Bağlantı raporu ve veri dolaşımı (docs/29 §19, §20, 28.12.2026)
+
+Kullanıcı isteği: şoförler "internet çekmiyor" diyor, suç uygulamaya kalıyor; ofis internetin çalışıp çalışmadığını anlık görebilmeli. Aynı gün: "tüm telefonlarda roaming açık olması gerekiyor".
+
+- V1. "Anlık doğrulama" yeni bir komut değil, bilinen `sync` komutudur: cihaz saniyeler içinde bağlanır ve o anki bağlantı durumunu gönderir. Cevap gelmemesi de bir sonuçtur (telefonda internet yok ya da kapalı); nedeni sonradan kesinti kaydından okunur.
+- V2. 30 saniyeden kısa kesintiler kaydedilmez (baz istasyonu / Wi-Fi geçişi). Eşik benim seçimim; yolda gürültü çıkarırsa değiştirilir.
+- V3. Kesintinin nedeni başladığı andaki durumdur, sonradan değiştirilmez.
+- V4. Telefonun interneti çalışırken (Android'in kendi denetimi) ofise bağlanamama `server_unreachable` olarak ayrı kaydedilir: DynamicONE'ı gösteren tek neden budur.
+- V5. Şoföre yeni bir ekran ya da uyarı eklenmedi; şoförün kendi yapabileceği "bağlantı testi" ekranı istenmedi, yapılmadı.
+- V6. Veri dolaşımı yalnızca tam yönetimdeki (device owner) telefonlarda uygulama tarafından açılır; ofis o cihazda "veri dolaşımını engelle" kutusunu işaretlemişse açılmaz. Şoförün anahtarı kapatması engellenmez (Android'de yalnızca tüm mobil ağ ayarlarını kilitleyen kısıt var, istenmedi); sonraki bağlantıda yeniden açılır.

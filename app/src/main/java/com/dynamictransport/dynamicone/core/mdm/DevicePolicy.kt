@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.Build
 import android.os.UserManager
+import android.provider.Settings
 import com.dynamictransport.dynamicone.core.common.AppLogger
 import com.dynamictransport.dynamicone.domain.model.DevicePolicy
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -85,6 +86,9 @@ interface DevicePolicyController {
     fun setApplicationHidden(packageName: String, hidden: Boolean): Boolean
 
     fun isApplicationHidden(packageName: String): Boolean
+
+    /** Turns the phone's "data roaming" switch on (docs/29 §20); device owner only. */
+    fun enableDataRoaming()
 }
 
 @Singleton
@@ -144,6 +148,9 @@ class AndroidDevicePolicyController @Inject constructor(
         manager.setApplicationHidden(admin, packageName, hidden)
 
     override fun isApplicationHidden(packageName: String): Boolean = manager.isApplicationHidden(admin, packageName)
+
+    /** One of the few system settings Android lets a device owner write. */
+    override fun enableDataRoaming() = manager.setGlobalSetting(admin, Settings.Global.DATA_ROAMING, "1")
 }
 
 /**
@@ -241,6 +248,9 @@ class DevicePolicyApplier @Inject constructor(
         val applied = restrictions(policy, tetheringQuotaReached).map { (restriction, blocked) ->
             guarded(restriction.name) { controller.setRestriction(restriction, blocked) }
         }.all { it } and installBlock.apply(policy.blockAppInstall)
+        // docs/29 §20: the trucks drive abroad, so the switch is on unless the office blocks roaming. A phone that
+        // refuses keeps its policy: the office reads the switch in the connection report (§19.1).
+        if (!policy.blockDataRoaming) guarded("data_roaming_on") { controller.enableDataRoaming() }
         if (applied) state.setPolicyVersionApplied(policy.version)
         return applied
     }

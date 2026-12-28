@@ -792,6 +792,12 @@ abstract class BindingsModule {
     abstract fun bindSimReports(impl: com.dynamictransport.dynamicone.core.mdm.SimWatch): com.dynamictransport.dynamicone.core.mdm.SimReports
 
     @Binds
+    abstract fun bindConnectionReader(impl: com.dynamictransport.dynamicone.core.mdm.AndroidConnectionReader): com.dynamictransport.dynamicone.core.mdm.ConnectionReader
+
+    @Binds
+    abstract fun bindConnectionReports(impl: com.dynamictransport.dynamicone.core.mdm.ConnectionWatch): com.dynamictransport.dynamicone.core.mdm.ConnectionReports
+
+    @Binds
     abstract fun bindAppUpdateInstaller(impl: AndroidAppUpdateInstaller): AppUpdateInstaller
 
     @Binds
