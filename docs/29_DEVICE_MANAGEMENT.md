@@ -253,6 +253,16 @@ so the office's device page is right within seconds. Nothing changes in the API.
 
 A device that is not enrolled is never asked and never switched.
 
+### 4.4 The whole screen, never a single app (0.22.1, owner's decision 2026-12-28)
+
+From Android 14 on the system's screen capture question offers "a single app" beside "the entire screen". A
+driver who chose a single app gave the office one app's picture, and touches outside it went nowhere. The app
+now asks with `MediaProjectionConfig.createConfigForDefaultDisplay()`: the choice is gone and the driver's "yes"
+shares the whole screen. Older Android versions never had the choice.
+
+The system's question itself stays: Android asks it once per session and no app, device owner included, may
+answer it. The driver therefore still taps twice: Accept in the app, then the system's start button.
+
 ## 5. App update from DynamicONE (agreed 2026-12-03)
 
 Intune no longer distributes the app to managed phones, so the office uploads each APK to

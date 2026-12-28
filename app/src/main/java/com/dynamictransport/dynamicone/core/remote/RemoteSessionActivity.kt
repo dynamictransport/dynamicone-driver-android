@@ -2,6 +2,7 @@ package com.dynamictransport.dynamicone.core.remote
 
 import android.app.KeyguardManager
 import android.content.Intent
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
@@ -20,6 +21,18 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+/**
+ * The system's screen capture question for the whole screen (docs/29 §4.4). From Android 14 on the system would
+ * otherwise let the driver choose "a single app": the office then sees one app only and its touches go nowhere
+ * outside it. Older versions have no such choice.
+ */
+internal fun wholeScreenCaptureIntent(manager: MediaProjectionManager): Intent =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+    } else {
+        manager.createScreenCaptureIntent()
+    }
 
 /**
  * The office asks to see the screen (docs/29 §4): Accept or Decline over the lock screen, opened like a wake-up call.
@@ -123,7 +136,7 @@ class RemoteSessionActivity : ComponentActivity() {
         if (consentingSessionId != null || controller.pending.value?.sessionId != sessionId) return
         val manager = getSystemService(MediaProjectionManager::class.java) ?: return
         consentingSessionId = sessionId
-        capturePermission.launch(manager.createScreenCaptureIntent())
+        capturePermission.launch(wholeScreenCaptureIntent(manager))
     }
 
     @Suppress("DEPRECATION")
