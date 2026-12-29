@@ -71,6 +71,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.ResponseBody
 import retrofit2.Response
 import java.io.File
+import java.io.FileOutputStream
 import java.time.Clock
 import java.time.Instant
 import java.util.Base64
@@ -191,26 +192,48 @@ class ApiDeviceManagementGateway @Inject constructor(
     }
 
     override suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long) =
-        download(target, maxBytes) { api.downloadAppRelease(releaseId) }
+        download(target, maxBytes, resume = true) { range -> api.downloadAppRelease(releaseId, range) }
 
     override suspend fun downloadAppPackage(packageId: String, target: File, maxBytes: Long) =
-        download(target, maxBytes) { api.downloadAppPackage(packageId) }
+        download(target, maxBytes) { _ -> api.downloadAppPackage(packageId) }
 
     override suspend fun downloadWallpaper(wallpaperId: String, target: File, maxBytes: Long) =
-        download(target, maxBytes) { api.downloadWallpaper(wallpaperId) }
+        download(target, maxBytes) { _ -> api.downloadWallpaper(wallpaperId) }
 
-    /** The body goes to [target] as it arrives, never through memory; reading stops after [maxBytes]. */
-    private suspend fun download(target: File, maxBytes: Long, call: suspend () -> Response<ResponseBody>) {
+    /**
+     * The body goes to [target] as it arrives, never through memory; reading stops after [maxBytes].
+     *
+     * With [resume] a part already in [target] is kept (docs/29 §5.2): the server is asked for the bytes after it and,
+     * when it answers `206` from exactly that byte on, the body is appended. Any other success is the whole file and
+     * is written from the first byte.
+     */
+    private suspend fun download(
+        target: File,
+        maxBytes: Long,
+        resume: Boolean = false,
+        call: suspend (range: String?) -> Response<ResponseBody>,
+    ) {
         apiCall {
             withContext(Dispatchers.IO) {
-                val response = call()
+                val have = if (resume) target.length() else 0L
+                val from = if (have in 1 until maxBytes) have else 0L
+                var response = call(if (from > 0) "bytes=$from-" else null)
+                if (from > 0 && response.code() == HTTP_RANGE_NOT_SATISFIABLE) {
+                    // The part is as long as the server's file or longer: it is not a part of this file.
+                    response.errorBody()?.close()
+                    response = call(null)
+                }
                 response.requireSuccess()
                 val body = response.body() ?: throw RemoteException.InvalidResponse()
                 body.use {
+                    val partial = response.code() == HTTP_PARTIAL_CONTENT
+                    val append = partial && from > 0 && response.headers()["Content-Range"]?.startsWith("bytes $from-") == true
+                    // A range nobody asked for, or another one than asked for, cannot be put in its place.
+                    if (partial && !append) throw RemoteException.InvalidResponse()
                     it.byteStream().use { input ->
-                        target.outputStream().use { output ->
+                        FileOutputStream(target, append).use { output ->
                             val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                            var written = 0L
+                            var written = if (append) from else 0L
                             while (written < maxBytes) {
                                 ensureActive()
                                 val read = input.read(buffer, 0, minOf(buffer.size.toLong(), maxBytes - written).toInt())
@@ -296,6 +319,8 @@ class ApiDeviceManagementGateway @Inject constructor(
 
     private companion object {
         /** The id becomes a part of the download path: nothing but a uuid is accepted. */
+        const val HTTP_PARTIAL_CONTENT = 206
+        const val HTTP_RANGE_NOT_SATISFIABLE = 416
         val WALLPAPER_ID = Regex("[0-9a-fA-F]{8}-?([0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12}")
         val SHA_256 = Regex("[0-9a-fA-F]{64}")
         /** docs/29 §13.6: digits with an optional leading +, and the blanks, dashes and brackets people type between them. */

@@ -21,6 +21,7 @@ import com.dynamictransport.dynamicone.testing.appUpdater
 import com.dynamictransport.dynamicone.testing.command
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -60,7 +61,7 @@ class AppUpdateTest {
     /** A new instance is the app after a restart: only the stored ids survive. */
     private fun TestScope.phone(): Phone {
         val ledger = DeviceCommandLedger(dataStore, clock)
-        val updater = appUpdater(ledger, gateway, installer, scheduler, backgroundScope, installBlock)
+        val updater = appUpdater(ledger, gateway, installer, scheduler, backgroundScope, installBlock, io = UnconfinedTestDispatcher(testScheduler))
         val managed = ManagedDeviceHarness(DeviceManagementStateStore(dataStore), policy, gateway, clock)
         val executor = DeviceCommandExecutor(
             ledger, DeviceCommandReporter(ledger, gateway), policy, FakeDeviceAlerts(), FakeRemoteSessionCommands(), updater, appUninstaller(), appInstaller(),
@@ -93,6 +94,8 @@ class AppUpdateTest {
 
     private fun downloadFile() = File(installer.downloadDirectory, AppUpdater.DOWNLOAD_FILE_NAME)
 
+    private fun partOfFile() = File(installer.downloadDirectory, AppUpdater.DOWNLOAD_PART_OF_FILE_NAME)
+
     private fun installFailed(reason: String) = DeviceCommandResult.failed("install_failed:$reason")
 
     @Test
@@ -120,12 +123,15 @@ class AppUpdateTest {
 
         assertTrue(runCatching { phone.executor.execute(listOf(update())) }.exceptionOrNull() is CancellationException)
         assertTrue(gateway.results.isEmpty())
-        assertFalse(downloadFile().exists())
+        // The part stays: the next check-in continues it.
+        assertEquals(apk.size / 2L, downloadFile().length())
 
         gateway.downloadFailure = null
         assertEquals(0, phone.executor.execute(listOf(update())))
 
+        assertEquals(listOf(apk.size / 2), gateway.downloadStarts)
         assertEquals(listOf("c-1"), installer.installs.map { it.first })
+        assertArrayEquals(apk, installer.installs.single().second)
         assertTrue(gateway.results.isEmpty())
     }
 
@@ -194,21 +200,120 @@ class AppUpdateTest {
     }
 
     @Test
-    fun `a network or HTTP error is download_failed and the partial file is deleted`() = runTest {
+    fun `an HTTP or disk error is download_failed and the partial file is deleted`() = runTest {
         gateway.downloadBytes = apk
         val phone = phone()
 
         gateway.downloadFailure = RemoteException.NotFound()
         phone.executor.execute(listOf(update("c-1")))
-        gateway.downloadFailure = RemoteException.Offline()
-        phone.executor.execute(listOf(update("c-2")))
-        gateway.downloadFailure = IOException("disk")
-        phone.executor.execute(listOf(update("c-3")))
-
-        listOf("c-1", "c-2", "c-3").forEach { assertEquals(DeviceCommandResult.failed("download_failed"), result(it)) }
-        assertEquals(3, gateway.calls.count { it == "download:$RELEASE_ID" })
         assertFalse(downloadFile().exists())
+        gateway.downloadFailure = IOException("disk")
+        phone.executor.execute(listOf(update("c-2")))
+
+        listOf("c-1", "c-2").forEach { assertEquals(DeviceCommandResult.failed("download_failed"), result(it)) }
+        assertEquals(2, gateway.calls.count { it == "download:$RELEASE_ID" })
+        assertFalse(downloadFile().exists())
+        assertFalse(partOfFile().exists())
         assertTrue(installer.installs.isEmpty())
+    }
+
+    @Test
+    fun `a lost connection is tried again at once and continues where it broke off`() = runTest {
+        gateway.downloadBytes = apk
+        gateway.downloadBreaksAfter += listOf(1_200, 1_300)
+
+        assertEquals(0, phone().executor.execute(listOf(update())))
+
+        assertEquals(listOf(0, 1_200, 2_500), gateway.downloadStarts)
+        assertArrayEquals(apk, installer.installs.single().second)
+        assertTrue(gateway.results.isEmpty())
+    }
+
+    @Test
+    fun `tries that bring no new bytes end in download_failed and the part waits for the next delivery`() = runTest {
+        gateway.downloadBytes = apk
+        // Every try ends with the same first half.
+        gateway.downloadFailure = RemoteException.Offline()
+        val phone = phone()
+
+        phone.executor.execute(listOf(update("c-1")))
+
+        assertEquals(DeviceCommandResult.failed("download_failed"), result("c-1"))
+        assertEquals(1 + AppUpdater.DOWNLOAD_MAX_STALLED_TRIES, gateway.calls.count { it == "download:$RELEASE_ID" })
+        assertEquals(apk.size / 2L, downloadFile().length())
+        assertTrue(installer.installs.isEmpty())
+
+        // The server sends the command again later: only the second half is fetched.
+        gateway.downloadFailure = null
+        assertEquals(0, phone.executor.execute(listOf(update("c-2"))))
+
+        assertEquals(listOf(apk.size / 2), gateway.downloadStarts)
+        assertArrayEquals(apk, installer.installs.single().second)
+        assertFalse(partOfFile().exists())
+    }
+
+    @Test
+    fun `a server that sends the whole file again is not asked a third time`() = runTest {
+        gateway.downloadBytes = apk
+        gateway.downloadResumes = false
+        gateway.downloadBreaksAfter += listOf(3_000, 1_000, 1_000)
+
+        phone().executor.execute(listOf(update()))
+
+        assertEquals(DeviceCommandResult.failed("download_failed"), result("c-1"))
+        assertEquals(listOf(0, 0), gateway.downloadStarts)
+        assertTrue(installer.installs.isEmpty())
+    }
+
+    @Test
+    fun `the part of another file is not continued`() = runTest {
+        gateway.downloadBytes = apk
+        gateway.downloadFailure = RemoteException.Offline()
+        val phone = phone()
+        phone.executor.execute(listOf(update("c-1")))
+        assertTrue(downloadFile().exists())
+
+        val newer = ByteArray(6_000) { (it % 97).toByte() }
+        gateway.downloadBytes = newer
+        gateway.downloadFailure = null
+        assertEquals(0, phone.executor.execute(listOf(update("c-2", versionCode = "6", sizeBytes = newer.size.toString(), sha256 = sha256(newer)))))
+
+        assertEquals(listOf(0), gateway.downloadStarts)
+        assertArrayEquals(newer, installer.installs.single().second)
+    }
+
+    @Test
+    fun `a part that does not end in the announced file is checksum_mismatch and nothing is kept`() = runTest {
+        gateway.downloadBytes = apk
+        gateway.downloadFailure = RemoteException.Offline()
+        val phone = phone()
+        phone.executor.execute(listOf(update("c-1")))
+        // The part on the disk is damaged before the rest arrives.
+        downloadFile().writeBytes(ByteArray(apk.size / 2))
+
+        gateway.downloadFailure = null
+        gateway.downloadBytes = ByteArray(apk.size / 2) + apk.copyOfRange(apk.size / 2, apk.size)
+        phone.executor.execute(listOf(update("c-2")))
+
+        assertEquals(DeviceCommandResult.failed("checksum_mismatch"), result("c-2"))
+        assertFalse(downloadFile().exists())
+        assertFalse(partOfFile().exists())
+        assertTrue(installer.installs.isEmpty())
+    }
+
+    @Test
+    fun `the space check counts only what is still missing of a continued file`() = runTest {
+        gateway.downloadBytes = apk
+        gateway.downloadFailure = RemoteException.Offline()
+        val phone = phone()
+        phone.executor.execute(listOf(update("c-1")))
+
+        gateway.downloadFailure = null
+        // Half the file is there: half more, the installer's copy and the reserve are needed.
+        installer.freeBytes = apk.size / 2 + apk.size + AppUpdater.SPACE_RESERVE_BYTES
+        assertEquals(0, phone.executor.execute(listOf(update("c-2"))))
+
+        assertEquals(listOf("c-2"), installer.installs.map { it.first })
     }
 
     @Test

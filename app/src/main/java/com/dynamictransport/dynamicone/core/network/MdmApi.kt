@@ -9,6 +9,7 @@ import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Streaming
@@ -38,11 +39,15 @@ interface MdmApi {
 
     /**
      * docs/29 §5.2: the APK as `application/vnd.android.package-archive`, read as a stream. 404
-     * `app_release_not_found`.
+     * `app_release_not_found`. With [range] (`bytes=N-`) a server that knows ranges answers `206` with the rest of the
+     * file; one that does not answers `200` with the whole file.
      */
     @Streaming
     @GET("app-releases/{releaseId}/download")
-    suspend fun downloadAppRelease(@Path("releaseId") releaseId: String): Response<ResponseBody>
+    suspend fun downloadAppRelease(
+        @Path("releaseId") releaseId: String,
+        @Header("Range") range: String? = null,
+    ): Response<ResponseBody>
 
     /** docs/29 §13.1: the APK of another app, like an app release. 404 `app_package_not_found`. */
     @Streaming
