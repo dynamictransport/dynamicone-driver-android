@@ -290,7 +290,8 @@ The command lives for 24 hours. Device action, in this order:
 3. Installed `versionCode` >= payload `versionCode` → `succeeded` / `already_installed`.
 4. Free space below `sizeBytes` × 2 + 50 MB → `failed` / `no_space`.
 5. Download (§5.2) into the app's cache directory. Any network or HTTP error → `failed` /
-   `download_failed`. Delete the file on every exit path.
+   `download_failed`. Delete the file on every exit path, with one exception from app 0.22.3 on:
+   a download that lost its connection keeps the part it has (§5.2.1).
 6. The file's length and SHA-256 must equal the payload → otherwise `failed` / `checksum_mismatch`.
 7. `PackageInstaller` session: `MODE_FULL_INSTALL`, `setAppPackageName(own package)`,
    `setRequireUserAction(USER_ACTION_NOT_REQUIRED)` on API 31+, write the file, `commit` with a
@@ -321,6 +322,43 @@ phone the push reached, and only the server's retry six hours later installed it
 `200` with `Content-Type: application/vnd.android.package-archive` and `Content-Length`; the body
 is the APK. `404 app_release_not_found` when the release does not exist or was removed. `401
 device_not_enrolled` as everywhere. The download is streamed to disk, never held in memory.
+
+#### 5.2.1 Continuing a download that broke off (app 0.22.3, 2026-12-29; backend work open)
+
+Found 2026-12-29: two fully managed TomTom PRO 8275 tablets on mobile data (EDGE) answered
+`download_failed` for 0.22.1 and 0.22.2, while the same tablet model on the office Wi-Fi installed
+0.22.2 within minutes. About 34 MB does not arrive in one piece on such a connection, and every
+attempt started at the first byte again.
+
+What the app does from 0.22.3 on:
+
+- The part of the file that arrived stays in the cache directory, next to a note of the SHA-256 it
+  belongs to. It is deleted when another release is announced, when the finished file fails step 6,
+  on any HTTP error (404, 401), on a disk error, and when the update is installed.
+- With a part on the disk the request carries `Range: bytes=N-` (N = the part's length).
+  - `206` with `Content-Range: bytes N-…` → the body is appended.
+  - `200` → the whole file, written from the first byte (a server that does not know ranges).
+  - `416` → the part is not a part of this file; the app asks again without `Range`.
+  - `206` with another start than N → `download_failed`, nothing is kept.
+- A lost connection is tried again inside the same command after 5 seconds, for as long as the tries
+  bring new bytes: at most 20 tries, 3 in a row without a new byte. When a try leaves a shorter file
+  than before (the server sent the whole file again), the app stops at once so that it does not
+  spend the SIM's data on the same first bytes. The answer is then `download_failed` as before and
+  the part waits for the command's next delivery.
+- Step 4 counts only what is still missing: (`sizeBytes` − part) + `sizeBytes` + 50 MB.
+- Step 6 is unchanged, so a damaged part can never be installed.
+
+**Backend work (not started; without it nothing is continued and every attempt still starts at the
+first byte):** `GET mdm/app-releases/{releaseId}/download` answers a request with
+`Range: bytes=N-` (0 < N < file size) with `206`, `Content-Range: bytes N-{size-1}/{size}`,
+`Content-Length: size − N` and the file from byte N on; N >= file size → `416` with
+`Content-Range: bytes */{size}`; no `Range` header → `200` as today. `Accept-Ranges: bytes` on the
+`200` is welcome and not needed. Only this single form of range is used.
+
+An app older than 0.22.3 never sends `Range`, and it is such an app that has to download 0.22.3:
+a device that cannot get a whole file through today needs Wi-Fi (or a cable) once more.
+
+Not verified on a device: the retry and the continued download were only run in tests.
 
 ### 5.3 What the office sees
 

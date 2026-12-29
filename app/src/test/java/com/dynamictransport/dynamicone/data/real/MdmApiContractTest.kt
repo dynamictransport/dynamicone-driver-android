@@ -542,8 +542,94 @@ class MdmApiContractTest {
             gateway.downloadAppRelease("r-1", target, maxBytes = 50_001)
             fail("expected Offline")
         } catch (_: RemoteException.Offline) {
-            // The caller deletes the file.
+            // The caller keeps the part or deletes the file.
         }
+    }
+
+    @Test
+    fun `a part of an app release is continued - the rest is asked for and appended`() = runBlocking {
+        val apk = ByteArray(60_000) { (it % 251).toByte() }
+        val target = File.createTempFile("release", ".apk").apply { deleteOnExit() }
+        target.writeBytes(apk.copyOf(25_000))
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(206)
+                .setHeader("Content-Range", "bytes 25000-59999/60000")
+                .setBody(Buffer().write(apk.copyOfRange(25_000, 60_000))),
+        )
+
+        gateway.downloadAppRelease("r-1", target, maxBytes = apk.size + 1L)
+
+        assertEquals("bytes=25000-", server.takeRequest().getHeader("Range"))
+        assertArrayEquals(apk, target.readBytes())
+    }
+
+    @Test
+    fun `an empty file is asked for whole, without a range`() = runBlocking {
+        server.enqueue(MockResponse().setBody(Buffer().write(ByteArray(1_000))))
+        val target = File.createTempFile("release", ".apk").apply { deleteOnExit() }
+
+        gateway.downloadAppRelease("r-1", target, maxBytes = 1_001)
+
+        assertNull(server.takeRequest().getHeader("Range"))
+    }
+
+    @Test
+    fun `a server that does not know ranges sends the whole file and the part is written over`() = runBlocking {
+        val apk = ByteArray(60_000) { (it % 251).toByte() }
+        val target = File.createTempFile("release", ".apk").apply { deleteOnExit() }
+        target.writeBytes(ByteArray(25_000) { 7 })
+        server.enqueue(MockResponse().setBody(Buffer().write(apk)))
+
+        gateway.downloadAppRelease("r-1", target, maxBytes = apk.size + 1L)
+
+        assertArrayEquals(apk, target.readBytes())
+    }
+
+    @Test
+    fun `another range than the one asked for is refused and the part is left as it was`() = runBlocking {
+        val target = File.createTempFile("release", ".apk").apply { deleteOnExit() }
+        target.writeBytes(ByteArray(25_000) { 7 })
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(206)
+                .setHeader("Content-Range", "bytes 0-59999/60000")
+                .setBody(Buffer().write(ByteArray(60_000))),
+        )
+
+        try {
+            gateway.downloadAppRelease("r-1", target, maxBytes = 60_001)
+            fail("expected InvalidResponse")
+        } catch (_: RemoteException.InvalidResponse) {
+            assertEquals(25_000L, target.length())
+        }
+    }
+
+    @Test
+    fun `a part the server calls out of range is replaced by the whole file`() = runBlocking {
+        val apk = ByteArray(20_000) { (it % 251).toByte() }
+        val target = File.createTempFile("release", ".apk").apply { deleteOnExit() }
+        target.writeBytes(ByteArray(25_000) { 7 })
+        server.enqueue(MockResponse().setResponseCode(416).setHeader("Content-Range", "bytes */20000"))
+        server.enqueue(MockResponse().setBody(Buffer().write(apk)))
+
+        gateway.downloadAppRelease("r-1", target, maxBytes = 30_000)
+
+        assertEquals("bytes=25000-", server.takeRequest().getHeader("Range"))
+        assertNull(server.takeRequest().getHeader("Range"))
+        assertArrayEquals(apk, target.readBytes())
+    }
+
+    @Test
+    fun `the APK of another app and the wallpaper are never continued`() = runBlocking {
+        val target = File.createTempFile("package", ".apk").apply { deleteOnExit() }
+        target.writeBytes(ByteArray(500) { 7 })
+        server.enqueue(MockResponse().setBody(Buffer().write(ByteArray(1_000))))
+
+        gateway.downloadAppPackage("0b0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61", target, maxBytes = 1_001)
+
+        assertNull(server.takeRequest().getHeader("Range"))
+        assertArrayEquals(ByteArray(1_000), target.readBytes())
     }
 
     @Test

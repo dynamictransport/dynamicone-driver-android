@@ -63,6 +63,9 @@ interface DeviceManagementGateway {
     /**
      * docs/29 §5.2: the APK of [releaseId], streamed into [target] and never held in memory. Reading stops after
      * [maxBytes]. The caller owns the file, also when the call fails.
+     *
+     * A part already in [target] is continued: the server is asked for the rest, and when it cannot send only the
+     * rest the file is written again from its first byte. So [target] must be empty or a part of this same file.
      */
     suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long)
 

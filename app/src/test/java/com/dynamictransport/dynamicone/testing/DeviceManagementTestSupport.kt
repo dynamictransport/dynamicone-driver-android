@@ -72,6 +72,7 @@ import com.dynamictransport.dynamicone.domain.model.PhoneSetup
 import com.dynamictransport.dynamicone.domain.model.RemoteSessionRequest
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementGateway
 import com.dynamictransport.dynamicone.domain.repository.DeviceManagementRepository
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -489,6 +490,15 @@ class FakeDeviceManagementGateway : DeviceManagementGateway {
     /** What the server sends as the APK. */
     var downloadBytes = ByteArray(0)
 
+    /** The next downloads lose the connection, each after this many bytes more. */
+    val downloadBreaksAfter = ArrayDeque<Int>()
+
+    /** The server sends only the rest of a file whose first bytes the device has (docs/29 §5.2). */
+    var downloadResumes = true
+
+    /** The byte each download started from. */
+    val downloadStarts = mutableListOf<Int>()
+
     override suspend fun downloadAppRelease(releaseId: String, target: File, maxBytes: Long) {
         calls += "download:$releaseId"
         downloadFailure?.let {
@@ -496,7 +506,14 @@ class FakeDeviceManagementGateway : DeviceManagementGateway {
             target.writeBytes(downloadBytes.copyOf(downloadBytes.size / 2))
             throw it
         }
-        target.writeBytes(downloadBytes.copyOf(minOf(downloadBytes.size.toLong(), maxBytes).toInt()))
+        val all = downloadBytes.copyOf(minOf(downloadBytes.size.toLong(), maxBytes).toInt())
+        val from = if (downloadResumes && target.length() in 1 until all.size) target.length().toInt() else 0
+        downloadStarts += from
+        downloadBreaksAfter.removeFirstOrNull()?.let { bytes ->
+            target.writeBytes(all.copyOf(minOf(all.size, from + bytes)))
+            throw RemoteException.Offline()
+        }
+        target.writeBytes(all)
     }
 
     /** What the server sends as the APK of another app (docs/29 §13.1), by package id; an unknown id is a 404. */
@@ -584,7 +601,9 @@ fun appUpdater(
     installBlock: AppInstallBlock = AppInstallBlock(FakeDevicePolicyController(), NoOpLogger),
     prompt: AppUpdatePrompt = FakeAppUpdatePrompt(),
     clock: Clock = MutableClock(),
-) = AppUpdater(installer, gateway, ledger, DeviceCommandReporter(ledger, gateway), scheduler, installBlock, prompt, clock, NoOpLogger, scope, Dispatchers.Unconfined)
+    /** A test that waits out the pause between two download tries passes its own dispatcher: the pause is then virtual. */
+    io: CoroutineDispatcher = Dispatchers.Unconfined,
+) = AppUpdater(installer, gateway, ledger, DeviceCommandReporter(ledger, gateway), scheduler, installBlock, prompt, clock, NoOpLogger, scope, io)
 
 /** Remembers what the driver was shown. */
 class FakeAppUpdatePrompt : AppUpdatePrompt {

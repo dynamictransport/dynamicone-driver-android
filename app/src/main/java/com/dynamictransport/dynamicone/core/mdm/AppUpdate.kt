@@ -197,26 +197,37 @@ class AppUpdater @Inject constructor(
 
     private suspend fun downloadAndInstall(commandId: String, request: AppUpdateRequest): DeviceCommandResult? = withContext(io) {
         val file = File(installer.downloadDirectory, DOWNLOAD_FILE_NAME)
+        val part = File(installer.downloadDirectory, DOWNLOAD_PART_OF_FILE_NAME)
         val askDriver = synchronized(lock) { asking }
         // docs/29 §5.4: the file stays while the driver is asked, so a process that died meanwhile asks again
-        // without a second download.
+        // without a second download. docs/29 §5.1 step 5: a part stays when the connection was lost.
         var keep = false
         try {
             val kept = askDriver && file.length() == request.sizeBytes && sha256Hex(file) == request.sha256
-            // A file a killed process left behind must not count as free space taken.
-            if (!kept) file.delete()
-            val needed = if (kept) request.sizeBytes + SPACE_RESERVE_BYTES else request.sizeBytes * 2 + SPACE_RESERVE_BYTES
+            val resumable = !kept && file.length() in 1 until request.sizeBytes && part.names(request)
+            // A file a killed process left behind must not count as free space taken, unless it is continued.
+            if (!kept && !resumable) file.delete()
+            val missing = request.sizeBytes - if (kept || resumable) file.length() else 0L
+            val needed = missing + request.sizeBytes + SPACE_RESERVE_BYTES
             if (installer.freeBytes < needed) return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_NO_SPACE)
-            if (!kept) try {
-                installer.downloadDirectory.mkdirs()
-                // One byte more than announced is enough to see that the file is not the announced one.
-                gateway.downloadAppRelease(request.releaseId, file, maxBytes = request.sizeBytes + 1)
-            } catch (e: RemoteException) {
-                logger.warn("app update download", e)
-                return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_DOWNLOAD_FAILED)
-            } catch (e: IOException) {
-                logger.warn("app update download", e)
-                return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_DOWNLOAD_FAILED)
+            if (!kept) {
+                try {
+                    installer.downloadDirectory.mkdirs()
+                    part.writeText(request.sha256.lowercase())
+                } catch (e: IOException) {
+                    logger.warn("app update download", e)
+                    return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_DOWNLOAD_FAILED)
+                }
+                // From here a lost connection or a stopped check-in leaves the part for the next attempt.
+                keep = true
+                when (download(request, file)) {
+                    Download.WHOLE -> keep = false
+                    Download.PART -> return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_DOWNLOAD_FAILED)
+                    Download.NONE -> {
+                        keep = false
+                        return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_DOWNLOAD_FAILED)
+                    }
+                }
             }
             if (file.length() != request.sizeBytes || sha256Hex(file) != request.sha256) {
                 return@withContext DeviceCommandResult.failed(DeviceCommandExecutor.DETAIL_CHECKSUM_MISMATCH)
@@ -238,8 +249,61 @@ class AppUpdater @Inject constructor(
             awaitAnswer(commandId, session)
             null
         } finally {
-            if (!keep) file.delete()
+            if (!keep) {
+                file.delete()
+                part.delete()
+            }
         }
+    }
+
+    /**
+     * docs/29 §5.1 step 5. A lost connection is tried again at once, continuing the part already in [file], for as
+     * long as the tries bring new bytes; the part then stays for the command's next delivery.
+     */
+    private suspend fun download(request: AppUpdateRequest, file: File): Download {
+        var tries = 0
+        var stalled = 0
+        while (true) {
+            val before = file.length()
+            try {
+                // One byte more than announced is enough to see that the file is not the announced one.
+                gateway.downloadAppRelease(request.releaseId, file, maxBytes = request.sizeBytes + 1)
+                return Download.WHOLE
+            } catch (e: RemoteException.Offline) {
+                logger.warn("app update download", e)
+                val now = file.length()
+                tries++
+                stalled = if (now > before) 0 else stalled + 1
+                // A shorter file than before: the server sent the whole file again instead of the rest (it does not
+                // know ranges yet), so another try would only spend the SIM's data on the same first bytes.
+                if (now < before || tries >= DOWNLOAD_MAX_TRIES || stalled >= DOWNLOAD_MAX_STALLED_TRIES) return Download.PART
+                delay(DOWNLOAD_RETRY_PAUSE_MILLIS)
+            } catch (e: RemoteException) {
+                logger.warn("app update download", e)
+                return Download.NONE
+            } catch (e: IOException) {
+                logger.warn("app update download", e)
+                return Download.NONE
+            }
+        }
+    }
+
+    private enum class Download {
+        /** The server's answer arrived to its end; whether it is the announced file is step 6. */
+        WHOLE,
+
+        /** The connection was lost: what arrived stays for the next try. */
+        PART,
+
+        /** The file cannot be had (the release is gone, the device is retired, the disk fails): nothing is kept. */
+        NONE,
+    }
+
+    /** The part in the download file belongs to the file [request] names. */
+    private fun File.names(request: AppUpdateRequest): Boolean = try {
+        readText().trim().equals(request.sha256, ignoreCase = true)
+    } catch (_: IOException) {
+        false
     }
 
     /** docs/29 §5.1 step 8: no answer within five minutes while the process is still alive. */
@@ -387,6 +451,12 @@ class AppUpdater @Inject constructor(
         const val SPACE_RESERVE_BYTES = 50L * 1024 * 1024
         const val INSTALL_TIMEOUT_MILLIS = 5 * 60 * 1000L
         const val DOWNLOAD_FILE_NAME = "app-update.apk"
+
+        /** Holds the SHA-256 of the file whose first bytes are in [DOWNLOAD_FILE_NAME]. */
+        const val DOWNLOAD_PART_OF_FILE_NAME = "app-update.part-of"
+        const val DOWNLOAD_MAX_TRIES = 20
+        const val DOWNLOAD_MAX_STALLED_TRIES = 3
+        const val DOWNLOAD_RETRY_PAUSE_MILLIS = 5_000L
 
         /** docs/29 §5.4: the driver did not answer the installer's question while the command lived. */
         const val DETAIL_NOT_CONFIRMED = "not_confirmed"

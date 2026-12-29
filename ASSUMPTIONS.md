@@ -935,3 +935,15 @@ Kullanıcı isteği: şoförler "internet çekmiyor" diyor, suç uygulamaya kal�
 - V8. Sayfa yalnızca ekran açık ve kilitsizken, görüşme yokken açılır; şoför sayfayı yaklaşık iki saniye görür. Bu koşullar benim seçimim: kilitli ekranda sayfa kullanılamaz, görüşmede Android sayfayı gri gösterir.
 - V9. Uygulamanın kullanamadığı bir sayfa (farklı düzen, gri anahtar) altı saat yeniden açılmaz; süre benim seçimim, amaç şoförün ekranına her 15 dakikada ayar sayfası gelmemesi.
 - V10. Mobil veri anahtarına dokunulmaz: istenmedi. Dolaşım açık olsa da mobil verisi kapalı telefonun Wi-Fi dışında interneti olmaz.
+
+## Kopan güncelleme indirmesi kaldığı yerden sürer (docs/29 §5.2.1, 29.12.2026)
+
+Bulgu (29.12.2026): mobil verideki (EDGE) tam yönetimli iki TomTom PRO 8275 tableti 0.22.1 ve 0.22.2 için "indirilemedi" cevabı verdi; aynı model tablet ofis Wi-Fi'ında 0.22.2'yi dakikalar içinde kurdu. Kullanıcı kararı: "İndirmeyi düzelt".
+
+- Y1. Sunucu bugün `Range` başlığını bilmiyor, her istekte dosyanın tamamını gönderiyor. Bu yüzden uygulama tarafı tek başına hiçbir şeyi hızlandırmaz; sunucu işi docs/29 §5.2.1'de sözleşme önerisi olarak yazıldı, uç uydurulmadı.
+- Y2. Aynı komut içinde yeniden deneme sayıları benim seçimim: 5 saniye ara, en çok 20 deneme, art arda 3 denemede yeni bayt gelmezse bırakılır.
+- Y3. Deneme sonunda dosya öncekinden kısa kalırsa (sunucu baştan göndermiş demektir) uygulama hemen bırakır. Gerekçe: SIM'in verisini aynı ilk baytlara harcamamak; dolaşımda bu para demek.
+- Y4. Yarım dosya yalnızca bağlantı koptuğunda ya da sistem bağlantıyı durdurduğunda saklanır; 404/401, disk hatası ve sağlama uyuşmazlığında silinir. Başka bir sürüm duyurulursa eski yarım dosya silinir.
+- Y5. Yalnızca uygulamanın kendi güncellemesi kaldığı yerden sürer; başka uygulamaların APK'sı (docs/29 §13.1) ve duvar kâğıdı bu değişikliğin dışında bırakıldı (istenmedi; en küçük değişiklik).
+- Y6. 0.22.3'ü indirecek olan yine eski sürümdür ve o `Range` göndermez: bugün dosyayı bütün indiremeyen cihazın bir kez daha Wi-Fi'a (ya da kabloya) ihtiyacı var.
+- Y7. Cihazda doğrulanmadı; davranış yalnızca testlerde çalıştırıldı.
