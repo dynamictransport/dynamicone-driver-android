@@ -1437,3 +1437,10 @@ accessibility service of remote help (§4.2, on every managed phone since §4.3)
 - The old setting is still written: it is the switch itself before Android 10.
 - The **mobile data** switch is not touched: nobody asked for it. A phone whose mobile data is off
   has no internet outside Wi-Fi whatever the roaming switch says (`mobile_data_off`, §19.2).
+
+Seen on the test phone (Hammer Iron 6, Android 16, one SIM, phone in English, app in Turkish) on
+29 December 2026 with 0.22.2: roaming switched off in the settings, home screen in front; when the
+service started, the app opened the page, the switch was on again and the home screen back in front
+within about two seconds (`data_roaming_switch {on=true}` in the log). Not seen on a device: the
+start at a check-in and after an unlock on their own, a phone with two SIMs, the Hammer Iron V
+(Android 14) and Samsung phones, a phone set to another language than English.
