@@ -68,7 +68,10 @@ object RoamingRowFinder {
     }
 }
 
-/** The phone's own "data roaming" settings page, operated through the accessibility service (docs/29 §20). */
+/** The two switches of the phone's mobile network page the app keeps on (docs/29 §20). */
+enum class NetworkSwitch { MOBILE_DATA, DATA_ROAMING }
+
+/** The phone's own mobile network settings page, operated through the accessibility service (docs/29 §20). */
 interface RoamingSettingsScreen {
     /**
      * The page can be shown and operated now: the accessibility service runs, the screen is on and unlocked and
@@ -76,8 +79,8 @@ interface RoamingSettingsScreen {
      */
     val isReady: Boolean
 
-    /** The titles the roaming row may carry on this phone, in the phone's language. */
-    fun titles(): Collection<String>
+    /** The titles the row of [switch] may carry on this phone, in the phone's language. */
+    fun titles(switch: NetworkSwitch): Collection<String>
 
     /** Shows the page over whatever is on the screen. @return false when the phone has no such page. */
     fun open(): Boolean
@@ -85,13 +88,13 @@ interface RoamingSettingsScreen {
     /** The settings window that is in front now; null while another app is. */
     fun window(): ScreenNode?
 
-    /** Leaves the page: the driver is back where they were. */
-    suspend fun close()
+    /** One step back, as the driver's own back button gives it. */
+    suspend fun back()
 }
 
-/** Keeps the SIM's "data roaming" switch on (docs/29 §20). */
+/** Keeps the SIM's "mobile data" and "data roaming" switches on (docs/29 §20). */
 fun interface DataRoamingSwitcher {
-    /** Switches data roaming on when the office wants it on, it is off and the screen can be used now. */
+    /** Switches on what the office wants on and the phone reports as off, when the screen can be used now. */
     suspend fun ensureOn()
 
     object None : DataRoamingSwitcher {
@@ -100,9 +103,10 @@ fun interface DataRoamingSwitcher {
 }
 
 /**
- * Android gives a device owner no call for the SIM's data roaming switch (the one setting it may write is not the
- * switch since Android 10), so the app opens the phone's roaming page and taps the switch itself, like the office
- * does in a remote session. The page is on the screen for a moment; then the driver is back where they were.
+ * Android gives a device owner no call for the SIM's mobile data and data roaming switches (the one setting it may
+ * write is not the roaming switch since Android 10), so the app opens the phone's mobile network page and taps the
+ * switches itself, like the office does in a remote session. The page is on the screen for a moment; then the
+ * driver is back where they were. A freshly reset Hammer Iron V starts with mobile data off.
  */
 @Singleton
 class ScreenDataRoamingSwitcher @Inject constructor(
@@ -119,45 +123,85 @@ class ScreenDataRoamingSwitcher @Inject constructor(
         // A second caller (check-in and screen-on at once) finds the first one's work done or under way.
         if (!mutex.tryLock()) return
         try {
-            if (!state.dataRoamingWanted() || !isOff()) return
+            val wanted = buildList {
+                // Mobile data first: some phones grey the roaming row out while it is off.
+                if (state.mobileDataWanted() && isOff(NetworkSwitch.MOBILE_DATA)) add(NetworkSwitch.MOBILE_DATA)
+                if (state.dataRoamingWanted() && isOff(NetworkSwitch.DATA_ROAMING)) add(NetworkSwitch.DATA_ROAMING)
+            }
+            if (wanted.isEmpty()) return
             val failedAt = state.dataRoamingFailedAt()
             if (failedAt != null && Duration.between(failedAt, clock.instant()).abs() < RETRY_AFTER) return
             if (!screen.isReady) return
             val switched = try {
-                switchOn()
+                switchOn(wanted)
             } catch (e: RuntimeException) {
-                logger.warn("data roaming switch", e)
+                logger.warn("network switch", e)
                 false
             }
-            logger.event("data_roaming_switch", mapOf("on" to switched.toString()))
+            logger.event("data_roaming_switch", mapOf("on" to switched.toString(), "switches" to wanted.joinToString(",") { it.name.lowercase() }))
             state.setDataRoamingFailedAt(if (switched) null else clock.instant())
         } finally {
             mutex.unlock()
         }
     }
 
-    /** Only a switch the phone reports as off is touched; a phone that does not tell is left alone. */
-    private fun isOff(): Boolean = connection.read().cellular?.dataRoamingEnabled == false
+    /**
+     * Only a switch the phone reports as off is touched; a phone that does not tell, or has no SIM card, is left
+     * alone.
+     */
+    private fun isOff(switch: NetworkSwitch): Boolean {
+        val cellular = connection.read().cellular ?: return false
+        if (cellular.simPresent == false) return false
+        return when (switch) {
+            NetworkSwitch.MOBILE_DATA -> cellular.dataEnabled
+            NetworkSwitch.DATA_ROAMING -> cellular.dataRoamingEnabled
+        } == false
+    }
 
-    private suspend fun switchOn(): Boolean {
+    private suspend fun switchOn(wanted: List<NetworkSwitch>): Boolean {
+        // The driver is in the phone's settings already: a page there may be theirs, not the one opened here.
+        val settingsInFront = screen.window() != null
         if (!screen.open()) return false
         try {
-            val titles = screen.titles()
-            val row = poll(PAGE_WAIT) { screen.window()?.let { RoamingRowFinder.find(it, titles) } } ?: return false
-            if (row.toggle.isChecked) return true
-            if (!row.toggle.isEnabled) return false
-            if (!row.toggle.click() && !row.row.click()) return false
-            var confirmed = false
-            return poll(SWITCH_WAIT) {
-                if (!isOff()) return@poll true
-                // "Allow data roaming? Roaming charges may apply." on most phones.
-                if (!confirmed) screen.window()?.let(RoamingRowFinder::confirmButton)?.let { confirmed = it.click() }
-                null
-            } ?: false
+            // Every switch is tried, also after one failed.
+            return wanted.map { switchOn(it) }.all { it }
         } finally {
-            screen.close()
+            leave(settingsInFront)
         }
     }
+
+    private suspend fun switchOn(switch: NetworkSwitch): Boolean {
+        val titles = screen.titles(switch)
+        val row = poll(PAGE_WAIT) { screen.window()?.let { RoamingRowFinder.find(it, titles) } } ?: return false
+        // On, although the phone reports off: something other than the switch holds it off, a tap would switch it off.
+        if (row.toggle.isChecked) return false
+        if (!row.toggle.isEnabled) return false
+        if (!row.toggle.click() && !row.row.click()) return false
+        var confirmed = false
+        return poll(SWITCH_WAIT) {
+            if (!isOff(switch)) return@poll true
+            // "Allow data roaming? Roaming charges may apply." on most phones.
+            if (!confirmed) screen.window()?.let(RoamingRowFinder::confirmButton)?.let { confirmed = it.click() }
+            null
+        } ?: false
+    }
+
+    /**
+     * Steps back while the app's own page or question is in front. A page it does not know (a phone with another
+     * layout) is left with one step too, unless the driver was in the phone's settings before: then the page in
+     * front may be theirs (seen on a Hammer Iron V, where the opened page did not come to the front).
+     */
+    private suspend fun leave(settingsWereInFront: Boolean) {
+        repeat(MAX_BACK) { step ->
+            val window = screen.window() ?: return
+            if (!isOwnPage(window) && (step > 0 || settingsWereInFront)) return
+            screen.back()
+        }
+    }
+
+    private fun isOwnPage(window: ScreenNode): Boolean =
+        RoamingRowFinder.confirmButton(window) != null ||
+            NetworkSwitch.entries.any { RoamingRowFinder.find(window, screen.titles(it)) != null }
 
     private suspend fun <T : Any> poll(wait: Duration, read: () -> T?): T? {
         var waited = 0L
@@ -175,5 +219,6 @@ class ScreenDataRoamingSwitcher @Inject constructor(
         val PAGE_WAIT: Duration = Duration.ofSeconds(6)
         val SWITCH_WAIT: Duration = Duration.ofSeconds(5)
         const val POLL_MILLIS = 300L
+        const val MAX_BACK = 3
     }
 }

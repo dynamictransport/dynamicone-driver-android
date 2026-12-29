@@ -250,7 +250,7 @@ class AndroidConnectionReader @Inject constructor(
             generation = quiet { generation(telephony) },
             signalLevel = quiet { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) telephony.signalStrength?.level?.coerceIn(0, MAX_SIGNAL_LEVEL) else null },
             roaming = quiet { telephony.isNetworkRoaming },
-            dataEnabled = quiet { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) telephony.isDataEnabled else null },
+            dataEnabled = quiet { mobileDataSwitch(telephony) },
             dataRoamingEnabled = quiet { dataRoamingEnabled(telephony) },
             simPresent = quiet {
                 when (telephony.simState) {
@@ -275,6 +275,18 @@ class AndroidConnectionReader @Inject constructor(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) return null
         return networkGeneration(telephony.dataNetworkType)
+    }
+
+    /**
+     * The "mobile data" switch itself from Android 12 on: what the driver, and the app for them (§20), can switch
+     * back on. Older phones only tell whether data is enabled at all.
+     */
+    @SuppressLint("MissingPermission") // Called inside [quiet].
+    private fun mobileDataSwitch(telephony: TelephonyManager): Boolean? = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+            quiet { telephony.isDataEnabledForReason(TelephonyManager.DATA_ENABLED_REASON_USER) } ?: telephony.isDataEnabled
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> telephony.isDataEnabled
+        else -> null
     }
 
     /** The switch of the data SIM from Android 10 on; before that the phone's one setting. */

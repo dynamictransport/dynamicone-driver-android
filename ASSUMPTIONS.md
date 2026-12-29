@@ -936,6 +936,17 @@ Kullanıcı isteği: şoförler "internet çekmiyor" diyor, suç uygulamaya kal�
 - V9. Uygulamanın kullanamadığı bir sayfa (farklı düzen, gri anahtar) altı saat yeniden açılmaz; süre benim seçimim, amaç şoförün ekranına her 15 dakikada ayar sayfası gelmemesi.
 - V10. Mobil veri anahtarına dokunulmaz: istenmedi. Dolaşım açık olsa da mobil verisi kapalı telefonun Wi-Fi dışında interneti olmaz.
 
+## Mobil veri anahtarını da uygulama açar (docs/29 §20, 29.12.2026, 0.22.4)
+
+Bulgu (29.12.2026): sıfırlanıp yeniden kurulan Dyna01'de (Hammer Iron V) uzaktan yardıma izin verildiği an dolaşım açıldı, mobil veri kapalı göründü. Telefonun kendi kaydı ve iki tekrar, uygulamanın yalnızca dolaşım satırına dokunduğunu gösterdi; mobil veri bu modelde fabrika ayarı olarak kapalı başlıyor (çıkarım: telefon genelindeki varsayılan 0, SIM için kayıtlı değer yokken telefon kapalı okuyor; başka bir sıfırlamayla kanıtlanmadı). Kullanıcı kararı: "Evet, açsın". V10 bununla geçersiz.
+
+- Z1. Ofiste bunun için ayar yok: tam yönetimli (device owner) her telefonda mobil veri açık tutulur. Gerekçe benim: mobil verisi kapalı araç telefonuna yolda ulaşılamaz. Şoför kapatırsa bir sonraki ekran açılışında ya da bağlantıda yeniden açılır.
+- Z2. SIM kartı olmayan cihazda sayfa açılmaz.
+- Z3. Android 12 ve sonrasında "mobil veri anahtarı" artık anahtarın kendisinden okunur (kullanıcı nedeni); ofisteki "Mobile data switch" satırı da bunu gösterir. Eskiden veriyi başka bir şey kapatsa da "kapalı" görünürdü.
+- Z4. Anahtar açık görünürken telefon kapalı bildiriyorsa dokunulmaz (dokunuş kapatırdı); bu bir başarısızlık sayılır ve sayfa altı saat açılmaz.
+- Z5. Sayfadan çıkış: yalnızca uygulamanın açtığı sayfa ya da soru öndeyken geri gidilir. Şoför zaten telefon ayarlarındaysa ve öndeki sayfa uygulamanınki değilse hiç geri gidilmez.
+- Z6. Dyna01'de kabloyla üç durumda görüldü (ana ekran, erişilebilirlik sayfası, arka planda açık ağ sayfası). Görülmedi: Samsung, iki SIM'li telefon, Xiaomi (Dyna24'te dolaşım dokunuşu bugün de çalışmıyor).
+
 ## Kopan güncelleme indirmesi kaldığı yerden sürer (docs/29 §5.2.1, 29.12.2026)
 
 Bulgu (29.12.2026): mobil verideki (EDGE) tam yönetimli iki TomTom PRO 8275 tableti 0.22.1 ve 0.22.2 için "indirilemedi" cevabı verdi; aynı model tablet ofis Wi-Fi'ında 0.22.2'yi dakikalar içinde kurdu. Kullanıcı kararı: "İndirmeyi düzelt".

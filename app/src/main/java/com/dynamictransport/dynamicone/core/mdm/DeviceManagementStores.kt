@@ -335,7 +335,14 @@ class DeviceManagementStateStore @Inject constructor(
         dataStore.edit { it[DATA_ROAMING_WANTED] = wanted }
     }
 
-    /** When the app last failed to switch data roaming on in the phone's settings; null after a success. */
+    /** The device is managed as device owner, so its mobile data switch is kept on (docs/29 §20). */
+    suspend fun mobileDataWanted(): Boolean = dataStore.data.first()[MOBILE_DATA_WANTED] ?: false
+
+    suspend fun setMobileDataWanted(wanted: Boolean) {
+        dataStore.edit { it[MOBILE_DATA_WANTED] = wanted }
+    }
+
+    /** When the app last failed to switch mobile data or data roaming on in the phone's settings; null after a success. */
     suspend fun dataRoamingFailedAt(): Instant? = dataStore.data.first()[DATA_ROAMING_FAILED_AT]?.let(Instant::ofEpochMilli)
 
     suspend fun setDataRoamingFailedAt(at: Instant?) {
@@ -346,6 +353,7 @@ class DeviceManagementStateStore @Inject constructor(
     suspend fun clearEnrolment() {
         dataStore.edit {
             it.remove(DATA_ROAMING_WANTED)
+            it.remove(MOBILE_DATA_WANTED)
             it.remove(DATA_ROAMING_FAILED_AT)
             it.remove(SIM_WATCH)
             it.remove(CONNECTION_WATCH)
@@ -385,6 +393,7 @@ class DeviceManagementStateStore @Inject constructor(
         private val SIM_WATCH = stringPreferencesKey("sim_watch")
         private val CONNECTION_WATCH = stringPreferencesKey("connection_watch")
         private val DATA_ROAMING_WANTED = booleanPreferencesKey("data_roaming_wanted")
+        private val MOBILE_DATA_WANTED = booleanPreferencesKey("mobile_data_wanted")
         private val DATA_ROAMING_FAILED_AT = longPreferencesKey("data_roaming_failed_at")
         private const val PACKAGE_SEPARATOR = "\n"
         private const val CONTACT_SEPARATOR = "\t"
