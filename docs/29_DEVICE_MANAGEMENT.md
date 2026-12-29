@@ -219,7 +219,8 @@ Gestures use `AccessibilityService.dispatchGesture`, keys use `performGlobalActi
 service is off by default. It is turned on once per device: by hand in Settings, or by the
 app itself when it holds `WRITE_SECURE_SETTINGS` (granted over adb on the test device:
 `adb shell pm grant com.dynamictransport.dynamicone android.permission.WRITE_SECURE_SETTINGS`).
-The service does nothing outside an accepted session.
+Outside an accepted session the service does one thing on its own: it switches the SIM's data
+roaming on in the phone's settings (§20, since 0.22.2).
 
 Since 0.4.0 the service declares `android:isAccessibilityTool="true"`. Android 14+ drops touches
 injected by a service that is not an accessibility tool on views an app marks as sensitive
@@ -1400,23 +1401,46 @@ Live in production since 2026-12-28 (DynamicONE PR #1192, migration
 - the cause right after flight mode or the data switch (whether 3 seconds are enough);
 - how often short outages happen on the road, i.e. whether 30 seconds is the right limit.
 
-## 20. Data roaming stays on (owner's decision 2026-12-28, app 0.22.0; no backend change)
+## 20. Data roaming stays on (owner's decision 2026-12-28; reworked in app 0.22.2; no backend change)
 
 The trucks drive abroad: a phone whose "data roaming" switch is off has no internet behind the
 border, and Android ships with the switch off. Owner's decision: it is on, on every phone.
 
-- A device owner switches it on with every policy it applies, i.e. with every check-in:
-  `DevicePolicyManager.setGlobalSetting(admin, Settings.Global.DATA_ROAMING, "1")`. A driver who
-  switches it off has it on again with the next check-in (15 minutes at most while there is a
-  network; abroad without roaming there is none, so there the driver switches it on by hand or
-  the phone finds a Wi-Fi).
+**What 0.22.0 did does not work.** It wrote `Settings.Global.DATA_ROAMING` through
+`DevicePolicyManager.setGlobalSetting`, the one roaming setting a device owner may write. Since
+Android 10 the phone keeps a switch per SIM and no longer reads that setting. Seen on 29 December
+2026: Dyna31 (Hammer Iron V, Android 14, device owner, 0.22.1) reported the switch off, and on the
+test phone (Hammer Iron 6, Android 16) the switch stayed off with the setting at 1. Android has no
+call for the per-SIM switch that a device owner may use.
+
+**Since 0.22.2 the app taps the switch itself** (owner's decision 2026-12-29), through the
+accessibility service of remote help (§4.2, on every managed phone since §4.3):
+
+- When: the policy does not block roaming, the SIM that carries the data reports its switch off
+  (`TelephonyManager.isDataRoamingEnabled`), the service runs, the screen is on and unlocked and
+  nobody is on the phone (Android greys the page out during a call). Asked at every check-in and
+  each time the screen goes on or is unlocked.
+- How: the app opens the phone's own page (`Settings.ACTION_DATA_ROAMING_SETTINGS`, with the data
+  SIM's subscription id), finds the row by the title the settings app itself carries in the phone's
+  language (its string resource `roaming`, then a short list of usual titles), taps its switch,
+  answers the "Allow data roaming?" question with the dialog's positive button
+  (`android:id/button1`) and goes back. The driver sees the page for about two seconds and is back
+  where they were. The service declares `flagReportViewIds` for that button.
+- A page the app cannot operate (another layout, a greyed-out switch, a tap the phone ignores) is
+  left again and not opened for six hours, so a phone the app cannot handle is not shown its
+  settings at every check-in. The office reads the real switch as
+  `connection.cellular.dataRoamingEnabled` (§19.1), and an outage abroad with the switch off as
+  `data_roaming_off` (§19.2).
 - Not when `blockDataRoaming` (§6.1) is true: then Android itself keeps the switch off. The server's
   default is false; a device whose box is ticked on its device page stays without roaming.
-- A phone that is not device owner cannot be switched: the driver does it once by hand.
-- A phone that refuses the call keeps its policy and its `policyVersionApplied`. The office reads
-  the real switch as `connection.cellular.dataRoamingEnabled` (§19.1), and an outage abroad with
-  the switch off as `data_roaming_off` (§19.2).
+- Device owner only, like the rest of the policy; a phone whose remote help is off is not switched.
+- The old setting is still written: it is the switch itself before Android 10.
+- The **mobile data** switch is not touched: nobody asked for it. A phone whose mobile data is off
+  has no internet outside Wi-Fi whatever the roaming switch says (`mobile_data_off`, §19.2).
 
-Not verified on a device: that the call moves the switch on a phone with two SIM slots (Android
-keeps a switch per card there, and the device owner may write only the phone-wide one); the
-Samsung and Hammer phones; that nothing is shown to the driver when the app does it.
+Seen on the test phone (Hammer Iron 6, Android 16, one SIM, phone in English, app in Turkish) on
+29 December 2026 with 0.22.2: roaming switched off in the settings, home screen in front; when the
+service started, the app opened the page, the switch was on again and the home screen back in front
+within about two seconds (`data_roaming_switch {on=true}` in the log). Not seen on a device: the
+start at a check-in and after an unlock on their own, a phone with two SIMs, the Hammer Iron V
+(Android 14) and Samsung phones, a phone set to another language than English.
