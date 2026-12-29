@@ -867,6 +867,16 @@ abstract class BindingsModule {
     abstract fun bindRemoteControlAccess(impl: AndroidRemoteControlAccess): RemoteControlAccess
 
     @Binds
+    abstract fun bindRoamingSettingsScreen(
+        impl: com.dynamictransport.dynamicone.core.remote.AndroidRoamingSettingsScreen,
+    ): com.dynamictransport.dynamicone.core.mdm.RoamingSettingsScreen
+
+    @Binds
+    abstract fun bindDataRoamingSwitcher(
+        impl: com.dynamictransport.dynamicone.core.mdm.ScreenDataRoamingSwitcher,
+    ): com.dynamictransport.dynamicone.core.mdm.DataRoamingSwitcher
+
+    @Binds
     abstract fun bindPushSession(impl: FirebasePushSession): PushSession
 
     @Binds

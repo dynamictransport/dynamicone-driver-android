@@ -328,9 +328,25 @@ class DeviceManagementStateStore @Inject constructor(
     @Serializable
     private data class StoredOutage(val id: String, val fromEpochMillis: Long, val toEpochMillis: Long, val cause: String)
 
+    /** The office wants the data roaming switch on (docs/29 §20): the policy does not block roaming. */
+    suspend fun dataRoamingWanted(): Boolean = dataStore.data.first()[DATA_ROAMING_WANTED] ?: false
+
+    suspend fun setDataRoamingWanted(wanted: Boolean) {
+        dataStore.edit { it[DATA_ROAMING_WANTED] = wanted }
+    }
+
+    /** When the app last failed to switch data roaming on in the phone's settings; null after a success. */
+    suspend fun dataRoamingFailedAt(): Instant? = dataStore.data.first()[DATA_ROAMING_FAILED_AT]?.let(Instant::ofEpochMilli)
+
+    suspend fun setDataRoamingFailedAt(at: Instant?) {
+        dataStore.edit { if (at == null) it.remove(DATA_ROAMING_FAILED_AT) else it[DATA_ROAMING_FAILED_AT] = at.toEpochMilli() }
+    }
+
     /** The device was retired: nothing of the old enrolment is kept. */
     suspend fun clearEnrolment() {
         dataStore.edit {
+            it.remove(DATA_ROAMING_WANTED)
+            it.remove(DATA_ROAMING_FAILED_AT)
             it.remove(SIM_WATCH)
             it.remove(CONNECTION_WATCH)
             it.remove(SETUP_GOOGLE_ACCOUNT)
@@ -368,6 +384,8 @@ class DeviceManagementStateStore @Inject constructor(
         private val MANAGED_CONTACTS = stringPreferencesKey("managed_contacts")
         private val SIM_WATCH = stringPreferencesKey("sim_watch")
         private val CONNECTION_WATCH = stringPreferencesKey("connection_watch")
+        private val DATA_ROAMING_WANTED = booleanPreferencesKey("data_roaming_wanted")
+        private val DATA_ROAMING_FAILED_AT = longPreferencesKey("data_roaming_failed_at")
         private const val PACKAGE_SEPARATOR = "\n"
         private const val CONTACT_SEPARATOR = "\t"
     }

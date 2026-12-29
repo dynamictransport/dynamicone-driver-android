@@ -87,7 +87,10 @@ interface DevicePolicyController {
 
     fun isApplicationHidden(packageName: String): Boolean
 
-    /** Turns the phone's "data roaming" switch on (docs/29 §20); device owner only. */
+    /**
+     * Writes Android's one "data roaming" setting (docs/29 §20); device owner only. It is the switch itself before
+     * Android 10 only: newer phones keep a switch per SIM, which [DataRoamingSwitcher] turns on.
+     */
     fun enableDataRoaming()
 }
 
@@ -221,6 +224,7 @@ class DevicePolicyApplier @Inject constructor(
     private val state: DeviceManagementStateStore,
     private val logger: AppLogger,
     private val installBlock: AppInstallBlock = AppInstallBlock(controller, logger),
+    private val roamingSwitcher: DataRoamingSwitcher = DataRoamingSwitcher.None,
 ) {
     /**
      * A device owner holds the permissions the office's commands need without the driver's tap: notifications
@@ -251,6 +255,8 @@ class DevicePolicyApplier @Inject constructor(
         // docs/29 §20: the trucks drive abroad, so the switch is on unless the office blocks roaming. A phone that
         // refuses keeps its policy: the office reads the switch in the connection report (§19.1).
         if (!policy.blockDataRoaming) guarded("data_roaming_on") { controller.enableDataRoaming() }
+        state.setDataRoamingWanted(!policy.blockDataRoaming)
+        roamingSwitcher.ensureOn()
         if (applied) state.setPolicyVersionApplied(policy.version)
         return applied
     }

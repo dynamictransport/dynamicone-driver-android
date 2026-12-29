@@ -90,6 +90,10 @@
         android:required="false" />
 
     <queries>
+        <!-- docs/29 §20: the phone's own roaming page, whose row title the app reads from the settings app. -->
+        <intent>
+            <action android:name="android.settings.DATA_ROAMING_SETTINGS" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="geo" />

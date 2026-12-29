@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   RemoteControlService (docs/29 §4.2): gestures, global keys and text for the office during an accepted remote
-  session. It listens to no events; window content is needed only to set text on the focused field.
+  session. It listens to no events; window content is needed to set text on the focused field and to find the
+  data roaming switch of the phone's settings (docs/29 §20), view ids for that page's confirm button.
   isAccessibilityTool (Android 12+): without it Android 14+ drops this service's taps on buttons an app marks as
   sensitive, such as Install and Continue in Google Play. The app is not distributed through a store.
 -->
@@ -11,7 +12,7 @@
     tools:targetApi="s"
     android:accessibilityEventTypes=""
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagDefault"
+    android:accessibilityFlags="flagDefault|flagReportViewIds"
     android:canPerformGestures="true"
     android:canRetrieveWindowContent="true"
     android:description="@string/remote_control_service_description"

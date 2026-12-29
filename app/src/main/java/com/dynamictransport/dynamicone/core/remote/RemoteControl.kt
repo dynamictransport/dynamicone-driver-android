@@ -3,9 +3,11 @@ package com.dynamictransport.dynamicone.core.remote
 import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.graphics.Path
@@ -205,8 +207,9 @@ object RemoteTextEdits {
 }
 
 /**
- * Taps, swipes, keys and text for the office during a remote session (docs/29 §4.2). The service reads nothing and
- * reacts to nothing on its own: it only performs what [RemoteInputDispatcher] lets through.
+ * Taps, swipes, keys and text for the office during a remote session (docs/29 §4.2): it performs what
+ * [RemoteInputDispatcher] lets through. On its own it does one thing: it switches the SIM's data roaming on in the
+ * phone's settings when the office wants roaming on and it is off (docs/29 §20, [OwnScreenAccess]).
  */
 @AndroidEntryPoint
 class RemoteControlService : AccessibilityService(), RemoteInputInjector {
@@ -214,21 +217,53 @@ class RemoteControlService : AccessibilityService(), RemoteInputInjector {
     @Inject
     lateinit var dispatcher: RemoteInputDispatcher
 
+    @Inject
+    lateinit var ownAccess: OwnScreenAccess
+
+    @Inject
+    lateinit var roamingTrigger: DataRoamingTrigger
+
     private val main = Handler(Looper.getMainLooper())
+
+    /** The screen went on or was unlocked: the roaming page can be operated now (docs/29 §20). */
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) = roamingTrigger.onScreenUsable()
+    }
+    private var screenReceiverRegistered = false
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         dispatcher.attach(this)
+        ownAccess.attach(this)
+        if (!screenReceiverRegistered) {
+            // System broadcasts only: no other app can send them.
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
+            }
+            ContextCompat.registerReceiver(this, screenReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            screenReceiverRegistered = true
+        }
+        roamingTrigger.onScreenUsable()
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
-        dispatcher.detach(this)
+        release()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
-        dispatcher.detach(this)
+        release()
         super.onDestroy()
+    }
+
+    private fun release() {
+        dispatcher.detach(this)
+        ownAccess.detach(this)
+        if (screenReceiverRegistered) {
+            unregisterReceiver(screenReceiver)
+            screenReceiverRegistered = false
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
