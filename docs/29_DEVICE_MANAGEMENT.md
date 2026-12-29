@@ -220,7 +220,7 @@ service is off by default. It is turned on once per device: by hand in Settings,
 app itself when it holds `WRITE_SECURE_SETTINGS` (granted over adb on the test device:
 `adb shell pm grant com.dynamictransport.dynamicone android.permission.WRITE_SECURE_SETTINGS`).
 Outside an accepted session the service does one thing on its own: it switches the SIM's data
-roaming on in the phone's settings (§20, since 0.22.2).
+roaming on in the phone's settings (§20, since 0.22.2), and its mobile data (since 0.22.4).
 
 Since 0.4.0 the service declares `android:isAccessibilityTool="true"`. Android 14+ drops touches
 injected by a service that is not an accessibility tool on views an app marks as sensitive
@@ -1473,12 +1473,41 @@ accessibility service of remote help (§4.2, on every managed phone since §4.3)
   default is false; a device whose box is ticked on its device page stays without roaming.
 - Device owner only, like the rest of the policy; a phone whose remote help is off is not switched.
 - The old setting is still written: it is the switch itself before Android 10.
-- The **mobile data** switch is not touched: nobody asked for it. A phone whose mobile data is off
-  has no internet outside Wi-Fi whatever the roaming switch says (`mobile_data_off`, §19.2).
+- The **mobile data** switch: not touched until 0.22.3, switched on too since 0.22.4 (below).
+
+**Since 0.22.4 the app switches mobile data on as well** (owner's decision 2026-12-29). A freshly
+reset Hammer Iron V starts with mobile data off: the phone-wide default of that ROM is off and no
+value is stored for the SIM yet. On Dyna01 this looked as if the app had switched it off when
+remote help was allowed; the phone's own record and two replays showed that the app only touched
+the roaming row.
+
+- Same page, same visit: the "Mobile data" row first (string resources
+  `mobile_data_settings_title`, `data_usage_enable_mobile`, `mobile_data`, then usual titles), then
+  the roaming row.
+- When: the device is device owner with a policy applied, the phone has a SIM card and reports its
+  mobile data switch off. From Android 12 the report is the switch itself
+  (`isDataEnabledForReason(DATA_ENABLED_REASON_USER)`), which is also what
+  `connection.cellular.dataEnabled` (§19.1) now carries; older phones keep `isDataEnabled`.
+- The office has no setting for it: a vehicle phone without mobile data is out of reach on the
+  road. `restrictMobileData` (§6) is another thing, it holds single apps off mobile data.
+- A switch that shows on while the phone reports off is never tapped (a tap would switch it off);
+  that counts as a failure and the page is not opened again for six hours.
+- Leaving the page: the app steps back only while its own page or question is in front, three
+  steps at most. Until 0.22.3 it stepped back three times while any settings page was in front,
+  which threw a driver who was in the phone's settings out to the home screen. A settings page
+  that was in front before and is not the app's page is not left at all.
+
+Seen on Dyna01 (Hammer Iron V, Android 14, SIM in slot 2, phone in Turkish, MediaTek's own page
+`com.mediatek.settings.network.MobileNetworkSettings`) on 29 December 2026 with 0.22.4 over a
+cable, both switches off each time: from the home screen, from the accessibility settings page and
+with the mobile network page left open in the background, both switches were on within about three
+seconds and the screen the driver was on was back in front
+(`data_roaming_switch {on=true, switches=mobile_data,data_roaming}`).
 
 Seen on the test phone (Hammer Iron 6, Android 16, one SIM, phone in English, app in Turkish) on
 29 December 2026 with 0.22.2: roaming switched off in the settings, home screen in front; when the
 service started, the app opened the page, the switch was on again and the home screen back in front
 within about two seconds (`data_roaming_switch {on=true}` in the log). Not seen on a device: the
-start at a check-in and after an unlock on their own, a phone with two SIMs, the Hammer Iron V
-(Android 14) and Samsung phones, a phone set to another language than English.
+start at a check-in and after an unlock on their own, a phone with two SIMs, Samsung phones.
+Dyna24 (Xiaomi 24040RN64Y) still reported its roaming switch off on 29 December 2026 with 0.22.3:
+the app cannot operate that phone's page (not looked into).

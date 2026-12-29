@@ -14,6 +14,7 @@ import android.telephony.TelephonyManager
 import android.view.accessibility.AccessibilityNodeInfo
 import com.dynamictransport.dynamicone.core.common.ApplicationScope
 import com.dynamictransport.dynamicone.core.mdm.DataRoamingSwitcher
+import com.dynamictransport.dynamicone.core.mdm.NetworkSwitch
 import com.dynamictransport.dynamicone.core.mdm.RoamingSettingsScreen
 import com.dynamictransport.dynamicone.core.mdm.ScreenNode
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -111,9 +112,13 @@ class AndroidRoamingSettingsScreen @Inject constructor(
     private fun inCall(): Boolean =
         quiet { context.getSystemService(TelephonyManager::class.java)?.callState }?.let { it != TelephonyManager.CALL_STATE_IDLE } ?: false
 
-    override fun titles(): Collection<String> {
-        val pkg = settingsPackage ?: return FALLBACK_TITLES
-        val own = quiet { context.createPackageContext(pkg, 0) } ?: return FALLBACK_TITLES
+    override fun titles(switch: NetworkSwitch): Collection<String> {
+        val (resources, fallback) = when (switch) {
+            NetworkSwitch.MOBILE_DATA -> MOBILE_DATA_TITLE_RESOURCES to MOBILE_DATA_FALLBACK_TITLES
+            NetworkSwitch.DATA_ROAMING -> TITLE_RESOURCES to FALLBACK_TITLES
+        }
+        val pkg = settingsPackage ?: return fallback
+        val own = quiet { context.createPackageContext(pkg, 0) } ?: return fallback
         // The app's own language may differ from the phone's (docs/30): the page is in the phone's language.
         val inPhoneLanguage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             quiet {
@@ -124,7 +129,7 @@ class AndroidRoamingSettingsScreen @Inject constructor(
             null
         }
         val found = listOfNotNull(own, inPhoneLanguage).flatMap { source ->
-            TITLE_RESOURCES.mapNotNull { name ->
+            resources.mapNotNull { name ->
                 quiet {
                     @Suppress("DiscouragedApi") // Another app's resource has no compiled id here.
                     val id = source.resources.getIdentifier(name, "string", pkg)
@@ -132,7 +137,7 @@ class AndroidRoamingSettingsScreen @Inject constructor(
                 }
             }
         }
-        return (found + FALLBACK_TITLES).distinct()
+        return (found + fallback).distinct()
     }
 
     override fun open(): Boolean = quiet {
@@ -160,12 +165,9 @@ class AndroidRoamingSettingsScreen @Inject constructor(
         return AccessibilityScreenNode(root)
     }
 
-    override suspend fun close() {
-        repeat(MAX_BACK) {
-            if (window() == null) return
-            access.service?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-            delay(BACK_MILLIS)
-        }
+    override suspend fun back() {
+        access.service?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+        delay(BACK_MILLIS)
     }
 
     private inline fun <T> quiet(read: () -> T?): T? = try {
@@ -176,11 +178,24 @@ class AndroidRoamingSettingsScreen @Inject constructor(
 
     private companion object {
         const val PHONE_PACKAGE = "com.android.phone"
-        const val MAX_BACK = 3
         const val BACK_MILLIS = 500L
 
         /** The names Android's settings app gives the row's title. */
         val TITLE_RESOURCES = listOf("roaming", "data_roaming", "data_roaming_title", "roaming_title")
+
+        /** The names Android's settings app gives the mobile data row's title. */
+        val MOBILE_DATA_TITLE_RESOURCES = listOf("mobile_data_settings_title", "data_usage_enable_mobile", "mobile_data")
+
+        val MOBILE_DATA_FALLBACK_TITLES = listOf(
+            "Mobile data",
+            "Mobil veri",
+            "Mobile Daten",
+            "Mobilna transmisja danych",
+            "Dane mobilne",
+            "Мобильный интернет",
+            "Мобильные данные",
+            "Передача мобильных данных",
+        )
 
         /** For a settings app with other resource names: the usual titles in the languages the phones are set to. */
         val FALLBACK_TITLES = listOf(

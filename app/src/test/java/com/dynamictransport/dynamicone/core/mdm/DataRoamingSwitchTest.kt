@@ -48,13 +48,13 @@ private fun row(title: String, summary: String? = null, toggle: Node? = null) = 
     ),
 )
 
-/** The mobile network page of a phone (seen on a Hammer Iron 6, Android 16). */
-private fun page(roaming: Node, title: String = "Roaming") = Node(
+/** The mobile network page of a phone (seen on a Hammer Iron 6, Android 16, and a Hammer Iron V, Android 14). */
+private fun page(roaming: Node, title: String = "Roaming", mobileData: Node = Node(isCheckable = true, isChecked = true)) = Node(
     kids = listOf(
         Node(text = "T-Mobile.pl"),
         Node(
             kids = listOf(
-                row("Mobile data", "Access data using mobile network", Node(isCheckable = true, isChecked = true)),
+                row("Mobile data", "Access data using mobile network", mobileData),
                 row(title, "Connect to data services when roaming", roaming),
                 row("App data usage", "8.54 GB used"),
                 row("Vo5G", "Use 5G for voice calls", Node(isCheckable = true, isChecked = true)),
@@ -106,10 +106,16 @@ private class FakeRoamingScreen : RoamingSettingsScreen {
     var closed = 0
     var shown: Node? = null
 
+    /** The pages under the one the app opens, nearest first: where the driver was. */
+    val under = ArrayDeque<Node>()
+
     /** What the page shows once it is open. */
     var content: Node? = null
 
-    override fun titles() = listOf("Roaming")
+    override fun titles(switch: NetworkSwitch) = when (switch) {
+        NetworkSwitch.MOBILE_DATA -> listOf("Mobile data")
+        NetworkSwitch.DATA_ROAMING -> listOf("Roaming")
+    }
 
     override fun open(): Boolean {
         opened++
@@ -119,9 +125,9 @@ private class FakeRoamingScreen : RoamingSettingsScreen {
 
     override fun window(): ScreenNode? = shown
 
-    override suspend fun close() {
+    override suspend fun back() {
         closed++
-        shown = null
+        shown = under.removeFirstOrNull()
     }
 }
 
@@ -132,14 +138,16 @@ class ScreenDataRoamingSwitcherTest {
     private val clock = MutableClock()
     private val screen = FakeRoamingScreen()
 
-    /** The SIM's real switch. */
+    /** The SIM's real switches. */
     private var roamingOn: Boolean? = false
+    private var mobileDataOn: Boolean? = true
+    private var simPresent: Boolean? = true
     private val switcher = ScreenDataRoamingSwitcher(
         connection = {
             ConnectionState(
                 ConnectionTransports.WIFI,
                 validated = true,
-                cellular = CellularConnection("vodafone.de", "4g", 1, roaming = false, dataEnabled = false, dataRoamingEnabled = roamingOn, simPresent = true),
+                cellular = CellularConnection("vodafone.de", "4g", 1, roaming = false, dataEnabled = mobileDataOn, dataRoamingEnabled = roamingOn, simPresent = simPresent),
             )
         },
         screen = screen,
@@ -149,6 +157,8 @@ class ScreenDataRoamingSwitcherTest {
     )
 
     private fun wanted() = runBlocking { state.setDataRoamingWanted(true) }
+
+    private fun mobileDataWanted() = runBlocking { state.setMobileDataWanted(true) }
 
     /** A phone that asks "allow data roaming?" before it switches. */
     private fun pageWithQuestion(): Node {
@@ -257,6 +267,122 @@ class ScreenDataRoamingSwitcherTest {
     }
 
     @Test
+    fun `mobile data that is off is switched on, and data roaming after it in one visit`() = runTest {
+        wanted()
+        mobileDataWanted()
+        mobileDataOn = false
+        val order = mutableListOf<String>()
+        screen.content = page(
+            roaming = Node(isCheckable = true, onClick = {
+                order += "roaming"
+                roamingOn = true
+                true
+            }),
+            mobileData = Node(isCheckable = true, onClick = {
+                order += "mobile data"
+                mobileDataOn = true
+                true
+            }),
+        )
+
+        switcher.ensureOn()
+
+        assertEquals(listOf("mobile data", "roaming"), order)
+        assertEquals(1, screen.opened)
+        assertNull(state.dataRoamingFailedAt())
+    }
+
+    @Test
+    fun `mobile data alone is switched on while roaming is blocked by the office`() = runTest {
+        mobileDataWanted()
+        mobileDataOn = false
+        val roaming = Node(isCheckable = true)
+        screen.content = page(roaming, mobileData = Node(isCheckable = true, onClick = {
+            mobileDataOn = true
+            true
+        }))
+
+        switcher.ensureOn()
+
+        assertEquals(true, mobileDataOn)
+        assertEquals(0, roaming.clicks)
+        assertNull(state.dataRoamingFailedAt())
+    }
+
+    @Test
+    fun `mobile data is left alone while it is on, unknown, not wanted or the phone has no SIM card`() = runTest {
+        mobileDataOn = false
+        switcher.ensureOn()
+        assertEquals("not wanted", 0, screen.opened)
+
+        mobileDataWanted()
+        mobileDataOn = true
+        switcher.ensureOn()
+        mobileDataOn = null
+        switcher.ensureOn()
+        assertEquals("on or unknown", 0, screen.opened)
+
+        mobileDataOn = false
+        simPresent = false
+        switcher.ensureOn()
+        assertEquals("no SIM card", 0, screen.opened)
+    }
+
+    @Test
+    fun `a switch that shows on while the phone reports off is never tapped`() = runTest {
+        mobileDataWanted()
+        mobileDataOn = false
+        val shownOn = Node(isCheckable = true, isChecked = true)
+        screen.content = page(Node(isCheckable = true), mobileData = shownOn)
+
+        switcher.ensureOn()
+
+        assertEquals(0, shownOn.clicks)
+        assertNotNull("not opened again at every screen-on", state.dataRoamingFailedAt())
+    }
+
+    @Test
+    fun `the driver's own settings pages under the opened page are not left`() = runTest {
+        wanted()
+        val serviceSwitchPage = Node(kids = listOf(row("Use DynamicONE", toggle = Node(isCheckable = true, isChecked = true))))
+        screen.under += serviceSwitchPage
+        screen.content = pageWithQuestion()
+
+        switcher.ensureOn()
+
+        assertEquals(1, screen.closed)
+        assertSame(serviceSwitchPage, screen.shown)
+    }
+
+    @Test
+    fun `a settings page of the driver's is not left when the opened page did not come to the front`() = runTest {
+        wanted()
+        val driversPage = Node(kids = listOf(row("Use DynamicONE", toggle = Node(isCheckable = true, isChecked = true))))
+        screen.shown = driversPage
+        screen.content = driversPage
+
+        switcher.ensureOn()
+
+        assertEquals(0, screen.closed)
+        assertSame(driversPage, screen.shown)
+        assertNotNull(state.dataRoamingFailedAt())
+    }
+
+    @Test
+    fun `a question that is still open is left too, and then the page`() = runTest {
+        wanted()
+        val content = page(Node(isCheckable = true, onClick = { true }))
+        val question = Node(kids = listOf(Node(text = "Allow data roaming?"), Node(text = "OK", viewId = RoamingRowFinder.CONFIRM_BUTTON_ID)))
+        screen.content = question
+        screen.under += content
+        screen.under += Node(kids = listOf(row("Use DynamicONE", toggle = Node(isCheckable = true))))
+
+        switcher.ensureOn()
+
+        assertEquals(2, screen.closed)
+    }
+
+    @Test
     fun `a phone without the page is a failure and nothing is left open`() = runTest {
         wanted()
         screen.hasPage = false
@@ -281,10 +407,12 @@ class DataRoamingPolicyTest {
     fun `every policy asks for the switch, and a block on roaming takes the wish back`() = runBlocking {
         applier.apply(policy)
         assertTrue(state.dataRoamingWanted())
+        assertTrue(state.mobileDataWanted())
         assertEquals(1, asked)
 
         applier.apply(policy.copy(version = 2, blockDataRoaming = true))
         assertFalse(state.dataRoamingWanted())
+        assertTrue("mobile data stays wanted", state.mobileDataWanted())
     }
 
     @Test
@@ -294,6 +422,7 @@ class DataRoamingPolicyTest {
         applier.apply(policy)
 
         assertFalse(state.dataRoamingWanted())
+        assertFalse(state.mobileDataWanted())
         assertEquals(0, asked)
     }
 }

@@ -256,6 +256,8 @@ class DevicePolicyApplier @Inject constructor(
         // refuses keeps its policy: the office reads the switch in the connection report (§19.1).
         if (!policy.blockDataRoaming) guarded("data_roaming_on") { controller.enableDataRoaming() }
         state.setDataRoamingWanted(!policy.blockDataRoaming)
+        // A vehicle phone without mobile data is out of the office's reach on the road.
+        state.setMobileDataWanted(true)
         roamingSwitcher.ensureOn()
         if (applied) state.setPolicyVersionApplied(policy.version)
         return applied
