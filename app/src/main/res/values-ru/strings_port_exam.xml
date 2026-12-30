@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Port entrance exam study guide: sets, study cards and practice exam (docs/36). -->
+<resources>
+    <string name="port_exam_title">Экзамен для въезда в порт</string>
+    <string name="port_exam_note">Неофициальное пособие. На терминале всегда главнее экраны, знаки и указания персонала. Занимайтесь только на стоянке.</string>
+    <string name="port_exam_exam_language">Язык экзамена</string>
+    <string name="port_exam_translation">Перевод</string>
+    <string name="port_exam_set_progress">Выучено %1$d из %2$d</string>
+    <string name="port_exam_last_exam">Последний пробный экзамен: %1$d из %2$d</string>
+    <string name="port_exam_study_cards">Учить по карточкам</string>
+    <string name="port_exam_practice_exam">Пробный экзамен</string>
+    <string name="port_exam_start_again">Начать заново</string>
+    <string name="port_exam_start_again_body">Все карточки этого раздела будут заданы снова.</string>
+    <string name="port_exam_show_answer">Показать ответ</string>
+    <string name="port_exam_known">Знаю</string>
+    <string name="port_exam_ask_again">Спросить ещё раз</string>
+    <string name="port_exam_answer">Ответ</string>
+    <string name="port_exam_cards_left">Осталось карточек: %1$d</string>
+    <string name="port_exam_cards_done_title">Все карточки выучены</string>
+    <string name="port_exam_cards_done_body">Вы отметили все карточки этого раздела как выученные.</string>
+    <string name="port_exam_question_count">Вопрос %1$d из %2$d</string>
+    <string name="port_exam_correct">Верно</string>
+    <string name="port_exam_wrong">Неверно</string>
+    <string name="port_exam_next">Следующий вопрос</string>
+    <string name="port_exam_see_result">Показать результат</string>
+    <string name="port_exam_result">Результат: %1$d из %2$d</string>
+    <string name="port_exam_result_all_correct">Все ответы верны.</string>
+    <string name="port_exam_result_wrong_note">Вопросы с ошибками возвращены в карточки.</string>
+    <string name="port_exam_new_exam">Новый пробный экзамен</string>
+    <string name="port_exam_load_failed">Не удалось открыть вопросы.</string>
+</resources>

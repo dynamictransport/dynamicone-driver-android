@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.PhonelinkSetup
 import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.SyncProblem
@@ -247,6 +248,7 @@ fun ProfileRoute(
     onOpenRestAlarm: () -> Unit = {},
     onOpenDeviceManagement: () -> Unit = {},
     onOpenHelp: () -> Unit = {},
+    onOpenPortExam: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
     helpViewModel: HelpEntryViewModel = hiltViewModel(),
 ) {
@@ -267,6 +269,7 @@ fun ProfileRoute(
         onOpenDeviceManagement = onOpenDeviceManagement,
         helpAvailable = helpAvailable,
         onOpenHelp = onOpenHelp,
+        onOpenPortExam = onOpenPortExam,
         onRetryAll = viewModel::onRetryAll,
         onAcknowledgeFailure = viewModel::onAcknowledgeFailure,
         onLogoutRequested = viewModel::onLogoutRequested,
@@ -299,6 +302,7 @@ fun ProfileScreen(
     /** The server has a help video for this account (docs/35). */
     helpAvailable: Boolean = false,
     onOpenHelp: () -> Unit = {},
+    onOpenPortExam: () -> Unit = {},
     onRetryAssignedVehicle: () -> Unit = {},
     onSelectLanguage: (AppLanguage) -> Unit = {},
 ) {
@@ -403,6 +407,15 @@ fun ProfileScreen(
                                 modifier = Modifier.testTag("profile_rest_alarm"),
                             )
                         }
+                    }
+                    // Study guide for the terminals' entrance tests (docs/36): drivers only, also on a vehicle tablet.
+                    if (driver) {
+                        SecondaryActionButton(
+                            text = stringResource(R.string.port_exam_title),
+                            onClick = onOpenPortExam,
+                            icon = Icons.Filled.Quiz,
+                            modifier = Modifier.testTag("profile_port_exam"),
+                        )
                     }
                     SecondaryActionButton(
                         text = stringResource(R.string.profile_change_password),

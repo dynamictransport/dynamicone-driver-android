@@ -972,3 +972,22 @@ Bulgu (29.12.2026): mobil verideki (EDGE) tam yönetimli iki TomTom PRO 8275 tab
 - K5 (0.23.1): Kameranın internetsiz Wi-Fi'ında uygulama yalnızca kendi bağlantılarını mobil veriye taşır; diğer
   uygulamalara ve telefonun Wi-Fi ayarına dokunmaz. Bildirim gelemediği için komutlar 20 saniyede bir sorulur
   (oturum isteğinin 90 saniyelik süresine yetişmek için benim seçtiğim aralık).
+
+## Liman giriş sınavı çalışma rehberi (docs/36, 0.24.0, 2026-12-30)
+
+- L1: Kullanıcı kararı: kartlar + deneme sınavı; sorular İngilizce ve Almanca, altında Türkçe veya Rusça çeviri.
+  "İngilizce ve Almanca"yı aynı anda değil, şoförün seçtiği tek sınav dili olarak uyguladım (üç metin üst üste
+  telefonda okunmuyor); seçim bölüm listesinin üstünde.
+- L2: Rehberde yalnızca doğru cevaplar var. Deneme sınavının yanlış şıklarını (soru başına iki) ben yazdım; Almanca
+  ve Rusça metinler de benim çevirim. Hiçbiri o dili bilen biri tarafından gözden geçirilmedi.
+- L3: Sorular uygulamayla gelir, ilerleme yalnızca cihazda durur; ofis kimin çalıştığını görmez. Sunucu tarafı
+  istenmedi, sözleşme önermedim.
+- L4: Deneme sınavı 20 soru, geçme notu yok (terminalin barajını bilmiyoruz). Sınavda yanlış yapılan soru
+  kartlarda yeniden "bilinmiyor" olur.
+- L5: Giriş yalnızca `driver` modülü olan hesapların profilinde; araç tabletinde de görünür. Uygulama aracın
+  hareket edip etmediğine bakmaz, yalnızca "araç park halindeyken çalış" notunu gösterir.
+- L6: Rehberin tarihli cümleleri (ör. "17 Ağustos 2026'dan itibaren") olduğu gibi alındı; içeriği güncellemek
+  kullanıcının işi.
+- L7 (0.24.1, 2026-12-30): Kullanıcı L1'deki tek sınav dili seçimini onayladı ve Hollandacayı üçüncü sınav dili
+  olarak istedi. Hollandaca metinler İngilizceden benim çevirim; terminallerin kendi Hollandaca sınav metniyle
+  karşılaştırılmadı ve Hollandaca bilen biri tarafından gözden geçirilmedi.

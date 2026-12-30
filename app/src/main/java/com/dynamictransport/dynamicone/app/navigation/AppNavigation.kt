@@ -114,6 +114,10 @@ import com.dynamictransport.dynamicone.feature.personnelfiles.FileToView
 import com.dynamictransport.dynamicone.feature.personnelfiles.MyDocumentsRoute
 import com.dynamictransport.dynamicone.feature.help.HelpPlayerRoute
 import com.dynamictransport.dynamicone.feature.help.HelpVideosRoute
+import com.dynamictransport.dynamicone.feature.portexam.PortExamCardsRoute
+import com.dynamictransport.dynamicone.feature.portexam.PortExamHomeRoute
+import com.dynamictransport.dynamicone.feature.portexam.PortExamSetRoute
+import com.dynamictransport.dynamicone.feature.portexam.PortExamTestRoute
 import com.dynamictransport.dynamicone.feature.personnelfiles.VehicleDocumentsRoute
 import com.dynamictransport.dynamicone.feature.personnelfiles.ViewedFileSource
 import com.dynamictransport.dynamicone.feature.profile.ProfileLink
@@ -196,6 +200,22 @@ data object HelpVideosDestination
 /** The player of one help video; the property name is the argument the ViewModel reads. */
 @Serializable
 data class HelpVideoDestination(val videoId: String)
+
+/** The port entrance exam study guide: its sets (docs/36). */
+@Serializable
+data object PortExamDestination
+
+/** One set of the study guide; the property name is the argument the ViewModels read. */
+@Serializable
+data class PortExamSetDestination(val setId: String)
+
+/** The study cards of a set. */
+@Serializable
+data class PortExamCardsDestination(val setId: String)
+
+/** A practice exam of a set. */
+@Serializable
+data class PortExamTestDestination(val setId: String)
 
 /** Cash approved by finance that the account hands over to personnel (docs/28). */
 @Serializable
@@ -617,6 +637,45 @@ private fun MainNavigation(modules: Set<AppModule>) {
                         onOpenRestAlarm = { navController.navigate(RestAlarmSettingsDestination) },
                         onOpenDeviceManagement = { navController.navigate(DeviceManagementDestination) { launchSingleTop = true } },
                         onOpenHelp = { navController.navigate(HelpVideosDestination) { launchSingleTop = true } },
+                        onOpenPortExam = { navController.navigate(PortExamDestination) { launchSingleTop = true } },
+                    )
+                }
+                composable<PortExamDestination> {
+                    PortExamHomeRoute(
+                        onBack = { navController.popBackStack() },
+                        onOpenSet = { navController.navigate(PortExamSetDestination(it)) { launchSingleTop = true } },
+                    )
+                }
+                composable<PortExamSetDestination> {
+                    PortExamSetRoute(
+                        onBack = { navController.popBackStack() },
+                        onStudyCards = { navController.navigate(PortExamCardsDestination(it)) { launchSingleTop = true } },
+                        onPracticeExam = { navController.navigate(PortExamTestDestination(it)) { launchSingleTop = true } },
+                    )
+                }
+                // Cards and exam replace each other, so "back" always returns to the set.
+                composable<PortExamCardsDestination> { entry ->
+                    val setId = entry.toRoute<PortExamCardsDestination>().setId
+                    PortExamCardsRoute(
+                        onBack = { navController.popBackStack() },
+                        onPracticeExam = {
+                            navController.navigate(PortExamTestDestination(setId)) {
+                                popUpTo<PortExamCardsDestination> { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        },
+                    )
+                }
+                composable<PortExamTestDestination> { entry ->
+                    val setId = entry.toRoute<PortExamTestDestination>().setId
+                    PortExamTestRoute(
+                        onBack = { navController.popBackStack() },
+                        onStudyCards = {
+                            navController.navigate(PortExamCardsDestination(setId)) {
+                                popUpTo<PortExamTestDestination> { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        },
                     )
                 }
                 composable<HelpVideosDestination> {

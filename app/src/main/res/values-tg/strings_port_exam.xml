@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Port entrance exam study guide: sets, study cards and practice exam (docs/36). -->
+<resources>
+    <string name="port_exam_title">Имтиҳони воридшавӣ ба бандар</string>
+    <string name="port_exam_note">Дастури ғайрирасмии омӯзишӣ. Дар терминал экранҳо, аломатҳо ва дастури кормандон ҳамеша муҳимтаранд. Танҳо ҳангоми истодани мошин омӯзед.</string>
+    <string name="port_exam_exam_language">Забони имтиҳон</string>
+    <string name="port_exam_translation">Тарҷума</string>
+    <string name="port_exam_set_progress">%1$d аз %2$d омӯхта шуд</string>
+    <string name="port_exam_last_exam">Имтиҳони санҷишии охирин: %1$d аз %2$d дуруст</string>
+    <string name="port_exam_study_cards">Омӯзиш бо кортҳо</string>
+    <string name="port_exam_practice_exam">Имтиҳони санҷишӣ</string>
+    <string name="port_exam_start_again">Аз аввал оғоз кардан</string>
+    <string name="port_exam_start_again_body">Ҳамаи кортҳои ин бахш дубора пурсида мешаванд.</string>
+    <string name="port_exam_show_answer">Нишон додани ҷавоб</string>
+    <string name="port_exam_known">Медонам</string>
+    <string name="port_exam_ask_again">Боз пурсидан</string>
+    <string name="port_exam_answer">Ҷавоб</string>
+    <string name="port_exam_cards_left">Кортҳои боқимонда: %1$d</string>
+    <string name="port_exam_cards_done_title">Ҳамаи кортҳо омӯхта шуданд</string>
+    <string name="port_exam_cards_done_body">Шумо ҳамаи кортҳои ин бахшро ҳамчун омӯхташуда қайд кардед.</string>
+    <string name="port_exam_question_count">Савол %1$d аз %2$d</string>
+    <string name="port_exam_correct">Дуруст</string>
+    <string name="port_exam_wrong">Нодуруст</string>
+    <string name="port_exam_next">Саволи навбатӣ</string>
+    <string name="port_exam_see_result">Дидани натиҷа</string>
+    <string name="port_exam_result">Натиҷа: %1$d аз %2$d дуруст</string>
+    <string name="port_exam_result_all_correct">Ҳамаи ҷавобҳо дурустанд.</string>
+    <string name="port_exam_result_wrong_note">Саволҳои хато ба кортҳо баргардонида шуданд.</string>
+    <string name="port_exam_new_exam">Имтиҳони санҷишии нав</string>
+    <string name="port_exam_load_failed">Саволҳоро кушодан муяссар нашуд.</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Port entrance exam study guide: sets, study cards and practice exam (docs/36). -->
+<resources>
+    <string name="port_exam_title">Portga kirish imtihoni</string>
+    <string name="port_exam_note">Norasmiy o‘quv qo‘llanma. Terminalda ekranlar, belgilar va xodimlar ko‘rsatmasi har doim ustun turadi. Faqat mashina to‘xtab turganda o‘rganing.</string>
+    <string name="port_exam_exam_language">Imtihon tili</string>
+    <string name="port_exam_translation">Tarjima</string>
+    <string name="port_exam_set_progress">%2$d tadan %1$d tasi o‘rganilgan</string>
+    <string name="port_exam_last_exam">Oxirgi sinov imtihoni: %2$d tadan %1$d ta to‘g‘ri</string>
+    <string name="port_exam_study_cards">Kartalar bilan o‘rganish</string>
+    <string name="port_exam_practice_exam">Sinov imtihoni</string>
+    <string name="port_exam_start_again">Boshidan boshlash</string>
+    <string name="port_exam_start_again_body">Bu bo‘limning barcha kartalari qayta so‘raladi.</string>
+    <string name="port_exam_show_answer">Javobni ko‘rsatish</string>
+    <string name="port_exam_known">Bilaman</string>
+    <string name="port_exam_ask_again">Yana so‘rash</string>
+    <string name="port_exam_answer">Javob</string>
+    <string name="port_exam_cards_left">Qolgan kartalar: %1$d</string>
+    <string name="port_exam_cards_done_title">Barcha kartalar o‘rganilgan</string>
+    <string name="port_exam_cards_done_body">Bu bo‘limning barcha kartalarini bilaman deb belgiladingiz.</string>
+    <string name="port_exam_question_count">Savol %1$d / %2$d</string>
+    <string name="port_exam_correct">To‘g‘ri</string>
+    <string name="port_exam_wrong">Noto‘g‘ri</string>
+    <string name="port_exam_next">Keyingi savol</string>
+    <string name="port_exam_see_result">Natijani ko‘rish</string>
+    <string name="port_exam_result">Natija: %2$d tadan %1$d ta to‘g‘ri</string>
+    <string name="port_exam_result_all_correct">Barcha javoblar to‘g‘ri.</string>
+    <string name="port_exam_result_wrong_note">Xato qilingan savollar kartalarga qaytarildi.</string>
+    <string name="port_exam_new_exam">Yangi sinov imtihoni</string>
+    <string name="port_exam_load_failed">Savollarni ochib bo‘lmadi.</string>
+</resources>
