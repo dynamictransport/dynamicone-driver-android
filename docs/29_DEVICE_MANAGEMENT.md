@@ -1531,8 +1531,8 @@ stream. The office's page only shows it differently (backend `docs/DeviceCameraV
 the part of the screen that holds the camera cut out, a panel with the text read from it, and a microphone
 button. Nothing new is needed on the phone for the picture and the reading.
 
-While the phone is on the camera's Wi-Fi it has no internet there: the stream travels over mobile data. The
-phone needs a SIM with data.
+While the phone is on the camera's Wi-Fi it has no internet there: the stream travels over mobile data
+(§21.4). The phone needs a SIM with data.
 
 ### 21.2 The office's voice
 
@@ -1557,3 +1557,27 @@ device and the page shows its microphone button only then.
   unattended or all day needs another design; not built.
 - The phone must be enrolled (§3.1). It does not have to be a device owner.
 - Not verified: the whole chain on the A13 with the camera; latency of the voice over mobile data.
+
+### 21.4 Online beside a Wi-Fi without internet (0.23.1)
+
+Measured on the A13 on 30 December 2026: once the phone's user tells Android to keep the camera's Wi-Fi
+although it has no internet, that Wi-Fi is Android's default network. Mobile data is not even brought up
+(only the operator's telephony network is), nothing reaches the server and no push arrives. The device page
+showed the phone online only because it had been on another Wi-Fi a moment before.
+
+Since 0.23.1 the app helps itself (`core/network/CellularFallback.kt`), from Android 8 on:
+
+- While the default network is a Wi-Fi that Android has not validated for six seconds, the app asks Android
+  for a mobile data network (`requestNetwork`, transport cellular, capability internet; permission
+  `CHANGE_NETWORK_STATE`) and sends this process's connections over it (`bindProcessToNetwork`). Only this
+  app: the camera's app stays on the Wi-Fi and keeps its picture.
+- It gives mobile data back the moment the default network has internet again or is no Wi-Fi.
+- Google's push service is another process and stays offline there. So while the app is online this way it
+  asks for the office's commands with a quick check-in every 20 seconds (the polling of §18.2, which a
+  device without push does every 60 seconds), and once a minute for the rest a push would bring. A remote
+  session request (90 seconds to answer) is therefore seen within 20 seconds. This runs while the app's
+  process lives; the remote help service (§4.3) keeps it alive on an enrolled phone.
+- Mobile data must be switched on and the SIM must have data (abroad: roaming, §20). The periodic check-in
+  of §3.2 is a WorkManager job that waits for a validated network and does not run there.
+
+No backend change. The server sees up to 180 check-ins an hour from such a phone.

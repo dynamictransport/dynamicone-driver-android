@@ -42,7 +42,9 @@ class PushlessPollingTest {
         demo: Boolean = false,
         deviceManagement: Boolean = true,
         driverShift: Boolean = true,
+        onCellular: () -> Boolean = { false },
     ) = PushlessPolling(
+        cellular = { onCellular() },
         availability = { pushAvailable },
         appInfo = FakeAppInfo(isDemoMode = demo, isDeviceManagementEnabled = deviceManagement, isDriverShiftEnabled = driverShift),
         authRepository = auth,
@@ -157,5 +159,26 @@ class PushlessPollingTest {
 
         assertEquals(2, device.quickCheckIns)
         assertEquals(1, dayReads)
+    }
+
+    @Test
+    fun `a phone on a Wi-Fi without internet asks for the office's commands every twenty seconds`() = runTest {
+        var onCellular = true
+        polling(backgroundScope, pushAvailable = true, onCellular = { onCellular }).start()
+
+        advanceTimeBy(PushlessPolling.FALLBACK_INTERVAL_MILLIS + 1)
+        // No push can arrive there, so a remote session request (90 seconds to answer) must be fetched.
+        assertEquals(1, device.quickCheckIns)
+        assertEquals(0, messages.conversationRefreshes)
+
+        advanceTimeBy(PushlessPolling.FALLBACK_INTERVAL_MILLIS * 2)
+        // Once a minute the rest of what a push would bring is read too.
+        assertEquals(3, device.quickCheckIns)
+        assertEquals(1, messages.conversationRefreshes)
+
+        // Back on a network with internet: pushes arrive again and the asking stops.
+        onCellular = false
+        advanceTimeBy(PushlessPolling.INTERVAL_MILLIS * 2)
+        assertEquals(3, device.quickCheckIns)
     }
 }

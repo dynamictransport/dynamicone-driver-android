@@ -7,6 +7,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Mobile data beside a Wi-Fi without internet, for this app only (docs/29 §21.4). -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <!-- Documents are photographed in the in-app scanner. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Office attendance: check-in and check-out tags are read in the app (NFC reader mode). -->

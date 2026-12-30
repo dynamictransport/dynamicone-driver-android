@@ -4,6 +4,7 @@ import android.content.Context
 import com.dynamictransport.dynamicone.core.common.AppLogger
 import com.dynamictransport.dynamicone.core.common.ApplicationScope
 import com.dynamictransport.dynamicone.core.mdm.DeviceCheckInScheduler
+import com.dynamictransport.dynamicone.core.network.CellularLink
 import com.dynamictransport.dynamicone.core.sync.DriverDaySync
 import com.dynamictransport.dynamicone.domain.model.AppModule
 import com.dynamictransport.dynamicone.domain.model.SessionState
@@ -47,6 +48,10 @@ class GooglePushAvailability @Inject constructor(
  *
  * A wake-up call (docs/25) and a road photo request (docs/24) can only be read by the id their push carries, so they
  * do not reach such a device (ASSUMPTIONS.md).
+ *
+ * The same holds for a phone on a Wi-Fi without internet (a camera's own network, docs/29 §21.4): the app itself is
+ * online over mobile data, Google's push service is not. Such a phone asks for the office's commands every twenty
+ * seconds, so a remote session request (90 seconds to answer) is seen in time.
  */
 @Singleton
 class PushlessPolling @Inject constructor(
@@ -59,23 +64,30 @@ class PushlessPolling @Inject constructor(
     private val driverDaySync: DriverDaySync,
     private val logger: AppLogger,
     @param:ApplicationScope private val scope: CoroutineScope,
+    private val cellular: CellularLink = CellularLink { false },
 ) {
     private var started = false
 
-    /** Does nothing on a device a push can reach, and in the demo. */
+    /** Does nothing in the demo, and nothing on a device a push can reach while its default network has internet. */
     fun start() {
-        if (started || appInfo.isDemoMode || availability.isAvailable()) return
+        if (started || appInfo.isDemoMode) return
         started = true
         scope.launch {
+            var round = 0
             while (true) {
-                delay(INTERVAL_MILLIS)
-                pollOnce()
+                delay(FALLBACK_INTERVAL_MILLIS)
+                round++
+                val minute = round % ROUNDS_PER_INTERVAL == 0
+                when {
+                    !availability.isAvailable() -> if (minute) pollOnce()
+                    cellular.isActive() -> pollOnce(commandsOnly = !minute)
+                }
             }
         }
     }
 
     /** One round; a step that fails or takes too long never stops the next step or the next round. */
-    suspend fun pollOnce() {
+    suspend fun pollOnce(commandsOnly: Boolean = false) {
         if (appInfo.isDeviceManagementEnabled) {
             step("device commands") {
                 if (!deviceManagement.isEnrolled()) return@step
@@ -84,6 +96,7 @@ class PushlessPolling @Inject constructor(
                 if (result == null) deviceCheckIns.requestCheckIn()
             }
         }
+        if (commandsOnly) return
         val session = authRepository.sessionState.value as? SessionState.LoggedIn ?: return
         if (AppModule.DRIVER !in session.modules) return
         step("messages") { withTimeoutOrNull(STEP_TIMEOUT_MILLIS) { messages.onMessageSignal() } }
@@ -104,6 +117,10 @@ class PushlessPolling @Inject constructor(
 
     companion object {
         const val INTERVAL_MILLIS = 60_000L
+
+        /** On a Wi-Fi without internet (docs/29 §21.4) the office's commands are asked for this often. */
+        const val FALLBACK_INTERVAL_MILLIS = 20_000L
+        private const val ROUNDS_PER_INTERVAL = (INTERVAL_MILLIS / FALLBACK_INTERVAL_MILLIS).toInt()
         const val STEP_TIMEOUT_MILLIS = 15_000L
     }
 }

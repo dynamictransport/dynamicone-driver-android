@@ -969,3 +969,6 @@ Bulgu (29.12.2026): mobil verideki (EDGE) tam yönetimli iki TomTom PRO 8275 tab
   göndermeyi istedi.
 - K4: Ses medya olarak çalınır (kulaklık varsa kulaklıktan, yoksa hoparlörden) ve telefonun medya ses düzeyine
   uyar; uygulama ses düzeyini değiştirmez.
+- K5 (0.23.1): Kameranın internetsiz Wi-Fi'ında uygulama yalnızca kendi bağlantılarını mobil veriye taşır; diğer
+  uygulamalara ve telefonun Wi-Fi ayarına dokunmaz. Bildirim gelemediği için komutlar 20 saniyede bir sorulur
+  (oturum isteğinin 90 saniyelik süresine yetişmek için benim seçtiğim aralık).

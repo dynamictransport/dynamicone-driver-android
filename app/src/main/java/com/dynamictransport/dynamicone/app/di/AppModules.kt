@@ -883,6 +883,9 @@ abstract class BindingsModule {
     abstract fun bindPushAvailability(impl: GooglePushAvailability): PushAvailability
 
     @Binds
+    abstract fun bindCellularLink(impl: com.dynamictransport.dynamicone.core.network.AndroidCellularFallback): com.dynamictransport.dynamicone.core.network.CellularLink
+
+    @Binds
     abstract fun bindAttendanceSyncScheduler(impl: WorkManagerAttendanceSyncScheduler): AttendanceSyncScheduler
 
     @Binds
