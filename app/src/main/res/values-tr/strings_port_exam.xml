@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Port entrance exam study guide: sets, study cards and practice exam (docs/36). -->
+<resources>
+    <string name="port_exam_title">Liman giriş sınavı</string>
+    <string name="port_exam_note">Gayriresmî çalışma rehberi. Terminalde ekran, tabela ve personel talimatı her zaman önceliklidir. Yalnızca araç park halindeyken çalış.</string>
+    <string name="port_exam_exam_language">Sınav dili</string>
+    <string name="port_exam_translation">Çeviri</string>
+    <string name="port_exam_set_progress">%2$d sorudan %1$d biliniyor</string>
+    <string name="port_exam_last_exam">Son deneme sınavı: %2$d sorudan %1$d doğru</string>
+    <string name="port_exam_study_cards">Kartlarla çalış</string>
+    <string name="port_exam_practice_exam">Deneme sınavı</string>
+    <string name="port_exam_start_again">Baştan başla</string>
+    <string name="port_exam_start_again_body">Bu bölümün bütün kartları yeniden sorulacak.</string>
+    <string name="port_exam_show_answer">Cevabı göster</string>
+    <string name="port_exam_known">Biliyorum</string>
+    <string name="port_exam_ask_again">Tekrar sor</string>
+    <string name="port_exam_answer">Cevap</string>
+    <string name="port_exam_cards_left">Kalan kart: %1$d</string>
+    <string name="port_exam_cards_done_title">Bütün kartlar biliniyor</string>
+    <string name="port_exam_cards_done_body">Bu bölümün bütün kartlarını bildin olarak işaretledin.</string>
+    <string name="port_exam_question_count">Soru %1$d / %2$d</string>
+    <string name="port_exam_correct">Doğru</string>
+    <string name="port_exam_wrong">Yanlış</string>
+    <string name="port_exam_next">Sonraki soru</string>
+    <string name="port_exam_see_result">Sonucu gör</string>
+    <string name="port_exam_result">Sonuç: %2$d sorudan %1$d doğru</string>
+    <string name="port_exam_result_all_correct">Bütün cevaplar doğru.</string>
+    <string name="port_exam_result_wrong_note">Yanlış yaptığın sorular kartlara geri eklendi.</string>
+    <string name="port_exam_new_exam">Yeni deneme sınavı</string>
+    <string name="port_exam_load_failed">Sorular açılamadı.</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Port entrance exam study guide: sets, study cards and practice exam (docs/36). -->
+<resources>
+    <string name="port_exam_title">Egzamin wjazdowy do portu</string>
+    <string name="port_exam_note">Nieoficjalny materiał do nauki. Na terminalu zawsze najważniejsze są ekrany, znaki i polecenia personelu. Ucz się tylko na postoju.</string>
+    <string name="port_exam_exam_language">Język egzaminu</string>
+    <string name="port_exam_translation">Tłumaczenie</string>
+    <string name="port_exam_set_progress">Znasz %1$d z %2$d</string>
+    <string name="port_exam_last_exam">Ostatni egzamin próbny: %1$d z %2$d</string>
+    <string name="port_exam_study_cards">Ucz się z kart</string>
+    <string name="port_exam_practice_exam">Egzamin próbny</string>
+    <string name="port_exam_start_again">Zacznij od nowa</string>
+    <string name="port_exam_start_again_body">Wszystkie karty z tej części zostaną zadane ponownie.</string>
+    <string name="port_exam_show_answer">Pokaż odpowiedź</string>
+    <string name="port_exam_known">Znam</string>
+    <string name="port_exam_ask_again">Zapytaj ponownie</string>
+    <string name="port_exam_answer">Odpowiedź</string>
+    <string name="port_exam_cards_left">Pozostało kart: %1$d</string>
+    <string name="port_exam_cards_done_title">Wszystkie karty opanowane</string>
+    <string name="port_exam_cards_done_body">Wszystkie karty z tej części są oznaczone jako znane.</string>
+    <string name="port_exam_question_count">Pytanie %1$d z %2$d</string>
+    <string name="port_exam_correct">Dobrze</string>
+    <string name="port_exam_wrong">Źle</string>
+    <string name="port_exam_next">Następne pytanie</string>
+    <string name="port_exam_see_result">Pokaż wynik</string>
+    <string name="port_exam_result">Wynik: %1$d z %2$d</string>
+    <string name="port_exam_result_all_correct">Wszystkie odpowiedzi są poprawne.</string>
+    <string name="port_exam_result_wrong_note">Pytania z błędną odpowiedzią wróciły do kart.</string>
+    <string name="port_exam_new_exam">Nowy egzamin próbny</string>
+    <string name="port_exam_load_failed">Nie udało się otworzyć pytań.</string>
+</resources>

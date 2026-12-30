@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Port entrance exam study guide: sets, study cards and practice exam (docs/36). -->
+<resources>
+    <string name="port_exam_title">Limana giriş imtahanı</string>
+    <string name="port_exam_note">Qeyri-rəsmi hazırlıq vəsaiti. Terminalda ekranlar, nişanlar və işçilərin göstərişi həmişə üstündür. Yalnız maşın dayandığı vaxt oxuyun.</string>
+    <string name="port_exam_exam_language">İmtahan dili</string>
+    <string name="port_exam_translation">Tərcümə</string>
+    <string name="port_exam_set_progress">%2$d sualdan %1$d bilinir</string>
+    <string name="port_exam_last_exam">Son sınaq imtahanı: %2$d sualdan %1$d düzgün</string>
+    <string name="port_exam_study_cards">Kartlarla öyrən</string>
+    <string name="port_exam_practice_exam">Sınaq imtahanı</string>
+    <string name="port_exam_start_again">Yenidən başla</string>
+    <string name="port_exam_start_again_body">Bu bölmənin bütün kartları yenidən soruşulacaq.</string>
+    <string name="port_exam_show_answer">Cavabı göstər</string>
+    <string name="port_exam_known">Bilirəm</string>
+    <string name="port_exam_ask_again">Yenidən soruş</string>
+    <string name="port_exam_answer">Cavab</string>
+    <string name="port_exam_cards_left">Qalan kartlar: %1$d</string>
+    <string name="port_exam_cards_done_title">Bütün kartlar bilinir</string>
+    <string name="port_exam_cards_done_body">Bu bölmənin bütün kartlarını bilirəm kimi işarələdiniz.</string>
+    <string name="port_exam_question_count">Sual %1$d / %2$d</string>
+    <string name="port_exam_correct">Düzgün</string>
+    <string name="port_exam_wrong">Səhv</string>
+    <string name="port_exam_next">Növbəti sual</string>
+    <string name="port_exam_see_result">Nəticəyə bax</string>
+    <string name="port_exam_result">Nəticə: %2$d sualdan %1$d düzgün</string>
+    <string name="port_exam_result_all_correct">Bütün cavablar düzgündür.</string>
+    <string name="port_exam_result_wrong_note">Səhv cavab verilən suallar kartlara qaytarıldı.</string>
+    <string name="port_exam_new_exam">Yeni sınaq imtahanı</string>
+    <string name="port_exam_load_failed">Sualları açmaq mümkün olmadı.</string>
+</resources>

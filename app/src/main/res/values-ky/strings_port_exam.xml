@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Port entrance exam study guide: sets, study cards and practice exam (docs/36). -->
+<resources>
+    <string name="port_exam_title">Портко кирүү сынагы</string>
+    <string name="port_exam_note">Расмий эмес окуу колдонмосу. Терминалда экрандар, белгилер жана кызматкерлердин көрсөтмөсү дайыма биринчи турат. Унаа токтоп турганда гана окуңуз.</string>
+    <string name="port_exam_exam_language">Сынак тили</string>
+    <string name="port_exam_translation">Котормо</string>
+    <string name="port_exam_set_progress">%2$d ичинен %1$d үйрөнүлдү</string>
+    <string name="port_exam_last_exam">Акыркы сыноо сынагы: %2$d ичинен %1$d туура</string>
+    <string name="port_exam_study_cards">Карточкалар менен окуу</string>
+    <string name="port_exam_practice_exam">Сыноо сынагы</string>
+    <string name="port_exam_start_again">Башынан баштоо</string>
+    <string name="port_exam_start_again_body">Бул бөлүмдүн бардык карточкалары кайра суралат.</string>
+    <string name="port_exam_show_answer">Жоопту көрсөтүү</string>
+    <string name="port_exam_known">Билем</string>
+    <string name="port_exam_ask_again">Кайра суроо</string>
+    <string name="port_exam_answer">Жооп</string>
+    <string name="port_exam_cards_left">Калган карточкалар: %1$d</string>
+    <string name="port_exam_cards_done_title">Бардык карточкалар үйрөнүлдү</string>
+    <string name="port_exam_cards_done_body">Бул бөлүмдүн бардык карточкаларын билем деп белгиледиңиз.</string>
+    <string name="port_exam_question_count">Суроо %1$d / %2$d</string>
+    <string name="port_exam_correct">Туура</string>
+    <string name="port_exam_wrong">Туура эмес</string>
+    <string name="port_exam_next">Кийинки суроо</string>
+    <string name="port_exam_see_result">Жыйынтыкты көрүү</string>
+    <string name="port_exam_result">Жыйынтык: %2$d ичинен %1$d туура</string>
+    <string name="port_exam_result_all_correct">Бардык жооптор туура.</string>
+    <string name="port_exam_result_wrong_note">Ката кеткен суроолор карточкаларга кайтарылды.</string>
+    <string name="port_exam_new_exam">Жаңы сыноо сынагы</string>
+    <string name="port_exam_load_failed">Суроолорду ачуу мүмкүн болгон жок.</string>
+</resources>

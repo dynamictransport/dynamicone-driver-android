@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Port entrance exam study guide: sets, study cards and practice exam (docs/36). -->
+<resources>
+    <string name="port_exam_title">Port entrance exam</string>
+    <string name="port_exam_note">Unofficial study guide. At the terminal, screens, signs and staff instructions always come first. Study only while the vehicle is parked.</string>
+    <string name="port_exam_exam_language">Exam language</string>
+    <string name="port_exam_translation">Translation</string>
+    <string name="port_exam_set_progress">%1$d of %2$d known</string>
+    <string name="port_exam_last_exam">Last practice exam: %1$d of %2$d</string>
+    <string name="port_exam_study_cards">Study with cards</string>
+    <string name="port_exam_practice_exam">Practice exam</string>
+    <string name="port_exam_start_again">Start again</string>
+    <string name="port_exam_start_again_body">Every card of this set will be asked again.</string>
+    <string name="port_exam_show_answer">Show the answer</string>
+    <string name="port_exam_known">I know it</string>
+    <string name="port_exam_ask_again">Ask again</string>
+    <string name="port_exam_answer">Answer</string>
+    <string name="port_exam_cards_left">Cards left: %1$d</string>
+    <string name="port_exam_cards_done_title">All cards known</string>
+    <string name="port_exam_cards_done_body">You marked every card of this set as known.</string>
+    <string name="port_exam_question_count">Question %1$d of %2$d</string>
+    <string name="port_exam_correct">Correct</string>
+    <string name="port_exam_wrong">Wrong</string>
+    <string name="port_exam_next">Next question</string>
+    <string name="port_exam_see_result">See the result</string>
+    <string name="port_exam_result">Result: %1$d of %2$d</string>
+    <string name="port_exam_result_all_correct">Every answer was correct.</string>
+    <string name="port_exam_result_wrong_note">The questions you got wrong are back in the cards.</string>
+    <string name="port_exam_new_exam">New practice exam</string>
+    <string name="port_exam_load_failed">The questions could not be opened.</string>
+    <string name="port_exam_language_de" translatable="false">Deutsch</string>
+</resources>
