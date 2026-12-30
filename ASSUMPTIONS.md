@@ -958,3 +958,17 @@ Bulgu (29.12.2026): mobil verideki (EDGE) tam yönetimli iki TomTom PRO 8275 tab
 - Y5. Yalnızca uygulamanın kendi güncellemesi kaldığı yerden sürer; başka uygulamaların APK'sı (docs/29 §13.1) ve duvar kâğıdı bu değişikliğin dışında bırakıldı (istenmedi; en küçük değişiklik).
 - Y6. 0.22.3'ü indirecek olan yine eski sürümdür ve o `Range` göndermez: bugün dosyayı bütün indiremeyen cihazın bir kez daha Wi-Fi'a (ya da kabloya) ihtiyacı var.
 - Y7. Cihazda doğrulanmadı; davranış yalnızca testlerde çalıştırıldı.
+
+## Kamera görünümü (docs/29 §21, 30.12.2026, 0.23.0)
+
+- K1: Kamera (LookCam Wi-Fi mini kamera) Android'e kamera olarak görünmediği için görüntü telefonun ekranından
+  alınır; kamera görünümü mevcut uzaktan oturumun (docs/29 §4) kendisidir. Kullanıcıya soruldu, itiraz gelmedi.
+- K2: Onay değişmedi: oturumu telefonun başındaki kişi kabul eder. Kimse dokunmadan başlayan yayın kullanıcının
+  kararına bırakıldı.
+- K3: Ses tek yönlüdür (ofis → telefon). Telefonun mikrofonu kullanılmaz; kullanıcı yalnızca ofisten ses
+  göndermeyi istedi.
+- K4: Ses medya olarak çalınır (kulaklık varsa kulaklıktan, yoksa hoparlörden) ve telefonun medya ses düzeyine
+  uyar; uygulama ses düzeyini değiştirmez.
+- K5 (0.23.1): Kameranın internetsiz Wi-Fi'ında uygulama yalnızca kendi bağlantılarını mobil veriye taşır; diğer
+  uygulamalara ve telefonun Wi-Fi ayarına dokunmaz. Bildirim gelemediği için komutlar 20 saniyede bir sorulur
+  (oturum isteğinin 90 saniyelik süresine yetişmek için benim seçtiğim aralık).

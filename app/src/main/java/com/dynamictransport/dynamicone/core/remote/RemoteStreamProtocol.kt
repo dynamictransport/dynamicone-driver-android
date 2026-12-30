@@ -71,6 +71,9 @@ sealed interface ServerMessage {
 
     data class Quality(val fps: Int?, val maxSide: Int?, val jpegQuality: Int?) : ServerMessage
 
+    /** The office starts or stops speaking (docs/29 §21.2). */
+    data class Voice(val on: Boolean) : ServerMessage
+
     /** The office closed the session. */
     data object End : ServerMessage
 }
@@ -90,11 +93,13 @@ object RemoteStreamMessages {
     const val DEFAULT_SWIPE_MILLIS = 300L
     const val MAX_TEXT_LENGTH = 2_000
 
-    fun hello(size: FrameSize, control: Boolean): String = buildJsonObject {
+    /** [voice]: this app plays the office's voice (docs/29 §21.2). */
+    fun hello(size: FrameSize, control: Boolean, voice: Boolean = true): String = buildJsonObject {
         put("t", "hello")
         put("w", size.width)
         put("h", size.height)
         put("control", control)
+        put("voice", voice)
     }.toString()
 
     fun rotate(size: FrameSize): String = buildJsonObject {
@@ -124,6 +129,7 @@ object RemoteStreamMessages {
             "text" -> message.text("v")?.let { ServerMessage.Input(RemoteInput.Text(it.take(MAX_TEXT_LENGTH))) }
             "type" -> message.text("v")?.takeIf { it.isNotEmpty() }?.let { ServerMessage.Input(RemoteInput.Type(it.take(MAX_TEXT_LENGTH))) }
             "quality" -> ServerMessage.Quality(message.number("fps")?.toInt(), message.number("maxSide")?.toInt(), message.number("q")?.toInt())
+            "voice" -> (message["on"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull?.let(ServerMessage::Voice)
             "end" -> ServerMessage.End
             else -> null
         }
@@ -170,6 +176,34 @@ interface RemoteStreamSocket {
     fun close()
 }
 
+/**
+ * The office's voice on this phone (docs/29 §21.2): 16-bit mono PCM at [SAMPLE_RATE], played on whatever the phone
+ * plays media on (a headset when one is connected). The Android part is `AudioTrackVoiceSink`.
+ */
+interface VoiceSink {
+    fun start()
+
+    /** Never blocks: sound that does not fit the player's buffer is dropped, so the voice cannot fall behind. */
+    fun write(pcm: ByteArray)
+
+    fun stop()
+
+    companion object {
+        const val SAMPLE_RATE = 16_000
+
+        /** Half a second; the office sends about a tenth of a second per message. */
+        const val MAX_CHUNK_BYTES = SAMPLE_RATE
+
+        val NONE = object : VoiceSink {
+            override fun start() = Unit
+
+            override fun write(pcm: ByteArray) = Unit
+
+            override fun stop() = Unit
+        }
+    }
+}
+
 /** Where the office's input goes: the accessibility service, while it is on and a session runs. */
 fun interface RemoteInputSink {
     fun dispatch(input: RemoteInput)
@@ -185,6 +219,7 @@ class RemoteStreamSession(
     private val input: RemoteInputSink,
     private val controlEnabled: () -> Boolean,
     private val nowMillis: () -> Long,
+    private val voice: VoiceSink = VoiceSink.NONE,
 ) {
     var quality: StreamQuality = StreamQuality()
         private set
@@ -192,6 +227,7 @@ class RemoteStreamSession(
     private var size: FrameSize? = null
     private var stalledSince: Long? = null
     private var closed = false
+    private var speaking = false
 
     val frameIntervalMillis: Long
         @Synchronized get() = quality.frameIntervalMillis
@@ -232,10 +268,25 @@ class RemoteStreamSession(
                 quality = StreamQuality.of(message.fps, message.maxSide, message.jpegQuality, quality)
                 if (size != null) resizeIfNeeded()
             }
+            is ServerMessage.Voice -> speak(message.on)
             ServerMessage.End -> return false
             null -> Unit
         }
         return true
+    }
+
+    /** A binary message of the office: its voice. Ignored unless it said it is speaking, and when it is not sound. */
+    @Synchronized
+    fun onVoice(pcm: ByteArray) {
+        if (closed || !speaking) return
+        if (pcm.isEmpty() || pcm.size > VoiceSink.MAX_CHUNK_BYTES || pcm.size % 2 != 0) return
+        voice.write(pcm)
+    }
+
+    private fun speak(on: Boolean) {
+        if (on == speaking) return
+        speaking = on
+        if (on) voice.start() else voice.stop()
     }
 
     /** [reason] null: the office or the server ended it and needs no `bye`. */
@@ -246,6 +297,10 @@ class RemoteStreamSession(
         if (reason != null) socket.sendText(RemoteStreamMessages.bye(reason))
         socket.close()
         frames.stop()
+        if (speaking) {
+            speaking = false
+            voice.stop()
+        }
     }
 
     private fun resizeIfNeeded() {

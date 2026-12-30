@@ -63,6 +63,7 @@ class AppStartup @Inject constructor(
     private val deviceManagement: Provider<DeviceManagementStartup>,
     private val deviceAccountChanges: Provider<DeviceAccountChanges>,
     private val pushlessPolling: Provider<PushlessPolling>,
+    private val cellularFallback: Provider<com.dynamictransport.dynamicone.core.network.AndroidCellularFallback>,
     private val remoteControlGuard: Provider<RemoteControlGuard>,
 ) {
     /** Driver API daily shift with tachograph rest and wake-up alarm (docs/16). */
@@ -85,6 +86,8 @@ class AppStartup @Inject constructor(
             scope.launch { deviceAccountChanges.get().follow(authRepository.sessionState) }
         }
         // A device without Google Play services (an Android 6 vehicle tablet) asks for what a push would bring.
+        // A phone on a Wi-Fi without internet (a camera's own network) reaches the server over mobile data (docs/29 §21.4).
+        if (!appInfo.isDemoMode) cellularFallback.get().start()
         pushlessPolling.get().start()
     }
 

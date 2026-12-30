@@ -189,6 +189,7 @@ Device → server:
 
 - text `{"t":"hello","w":720,"h":1600,"control":true}` first. `w`/`h` are the pixel size of
   the frames. `control` is true when the accessibility service is enabled.
+  Since 0.23.0 also `"voice":true`: the app plays the office's voice (§21.2).
 - binary: one complete JPEG per message. Start at about 5 frames per second, longest side
   960 px, quality 50. Skip a frame when the previous send has not finished.
 - text `{"t":"rotate","w":1600,"h":720}` when the size changes.
@@ -1511,3 +1512,72 @@ within about two seconds (`data_roaming_switch {on=true}` in the log). Not seen 
 start at a check-in and after an unlock on their own, a phone with two SIMs, Samsung phones.
 Dyna24 (Xiaomi 24040RN64Y) still reported its roaming switch off on 29 December 2026 with 0.22.3:
 the app cannot operate that phone's page (not looked into).
+
+## 21. Camera view: a camera's picture on the office's screen, read out, and the office's voice (2026-12-30, app 0.23.0)
+
+The owner's wish (30 December 2026): a phone carries an external camera; the office must see that camera
+live on a page of DynamicONE, have the writing in the picture read by AI as it appears, and speak into the
+headset connected to the phone.
+
+### 21.1 Where the picture comes from
+
+The camera of the first set-up (Galaxy A13, Android 14) is a Wi-Fi mini camera: it opens its own Wi-Fi
+network, the phone joins it, and the maker's app (LookCam, `com.view.ppcs`) shows the picture. Android does
+not list it as a camera (no entry in Camera2, no USB device), so no other app can open it. The one way to
+its picture is the phone's screen while the maker's app shows it.
+
+So the camera view **is a remote session** (§4): the same request, the same consent on the phone, the same
+stream. The office's page only shows it differently (backend `docs/DeviceCameraView.md`): the picture large,
+the part of the screen that holds the camera cut out, a panel with the text read from it, and a microphone
+button. Nothing new is needed on the phone for the picture and the reading.
+
+While the phone is on the camera's Wi-Fi it has no internet there: the stream travels over mobile data
+(§21.4). The phone needs a SIM with data.
+
+### 21.2 The office's voice
+
+Server → device, new in 0.23.0:
+
+- text `{"t":"voice","on":true}` when the office starts speaking and `{"t":"voice","on":false}` when it stops;
+- binary: the sound, raw PCM, 16 bit little endian, mono, 16 000 Hz, about a tenth of a second (3 200 bytes)
+  per message and never more than 16 000 bytes. Binary messages outside `on` are ignored.
+
+The app plays it as media (`AudioTrack`, usage media, content speech): through a connected headset, wired or
+Bluetooth, otherwise the loudspeaker, at the phone's media volume. Sound that does not fit the player's
+three-quarter-second buffer is dropped, so the voice never runs late. Nothing is stored. The phone's own
+microphone is **not** used: sound travels one way, office → phone.
+
+The app says it can do this with `"voice":true` in `hello` (§4.1); the server sends voice only to such a
+device and the page shows its microphone button only then.
+
+### 21.3 Limits and open points
+
+- Consent stays as in §4: somebody at the phone accepts the request and Android's own screen capture
+  question, once per session. A session ends after 30 minutes (server limit). A camera that must stream
+  unattended or all day needs another design; not built.
+- The phone must be enrolled (§3.1). It does not have to be a device owner.
+- Not verified: the whole chain on the A13 with the camera; latency of the voice over mobile data.
+
+### 21.4 Online beside a Wi-Fi without internet (0.23.1)
+
+Measured on the A13 on 30 December 2026: once the phone's user tells Android to keep the camera's Wi-Fi
+although it has no internet, that Wi-Fi is Android's default network. Mobile data is not even brought up
+(only the operator's telephony network is), nothing reaches the server and no push arrives. The device page
+showed the phone online only because it had been on another Wi-Fi a moment before.
+
+Since 0.23.1 the app helps itself (`core/network/CellularFallback.kt`), from Android 8 on:
+
+- While the default network is a Wi-Fi that Android has not validated for six seconds, the app asks Android
+  for a mobile data network (`requestNetwork`, transport cellular, capability internet; permission
+  `CHANGE_NETWORK_STATE`) and sends this process's connections over it (`bindProcessToNetwork`). Only this
+  app: the camera's app stays on the Wi-Fi and keeps its picture.
+- It gives mobile data back the moment the default network has internet again or is no Wi-Fi.
+- Google's push service is another process and stays offline there. So while the app is online this way it
+  asks for the office's commands with a quick check-in every 20 seconds (the polling of §18.2, which a
+  device without push does every 60 seconds), and once a minute for the rest a push would bring. A remote
+  session request (90 seconds to answer) is therefore seen within 20 seconds. This runs while the app's
+  process lives; the remote help service (§4.3) keeps it alive on an enrolled phone.
+- Mobile data must be switched on and the SIM must have data (abroad: roaming, §20). The periodic check-in
+  of §3.2 is a WorkManager job that waits for a validated network and does not run there.
+
+No backend change. The server sees up to 180 check-ins an hour from such a phone.
