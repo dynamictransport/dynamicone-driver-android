@@ -77,8 +77,12 @@ class PortExamScreensTest {
         composeRule.onNodeWithText("105 sorudan 12 biliniyor").assertIsDisplayed()
 
         composeRule.onNodeWithTag("port_exam_language_GERMAN").performClick()
-        composeRule.onNodeWithTag("port_exam_set_ect-delta").performClick()
         assertEquals(ExamLanguage.GERMAN, examLanguage)
+        // The third exam language of the Rotterdam terminals.
+        composeRule.onNodeWithText("Nederlands").assertIsDisplayed()
+        composeRule.onNodeWithTag("port_exam_language_DUTCH").assertHeightIsAtLeast(48.dp).performClick()
+        composeRule.onNodeWithTag("port_exam_set_ect-delta").performClick()
+        assertEquals(ExamLanguage.DUTCH, examLanguage)
         assertEquals("ect-delta", opened)
     }
 

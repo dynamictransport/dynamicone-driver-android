@@ -63,7 +63,7 @@ fun StudyText(
     }
 }
 
-/** Exam language and translation, each a choice of two. */
+/** Exam language (one of three) and translation (one of two). */
 @Composable
 fun StudyLanguageChoices(
     languages: StudyLanguages,
@@ -72,14 +72,14 @@ fun StudyLanguageChoices(
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier) {
-        TwoChoices(
+        Choices(
             label = stringResource(R.string.port_exam_exam_language),
             options = ExamLanguage.entries.map { it to stringResource(it.label()) },
             selected = languages.exam,
             onSelect = onExamLanguage,
             tag = "port_exam_language",
         )
-        TwoChoices(
+        Choices(
             label = stringResource(R.string.port_exam_translation),
             options = StudyTranslation.entries.map { it to stringResource(it.label()) },
             selected = languages.translation,
@@ -92,6 +92,7 @@ fun StudyLanguageChoices(
 private fun ExamLanguage.label(): Int = when (this) {
     ExamLanguage.ENGLISH -> R.string.language_en
     ExamLanguage.GERMAN -> R.string.port_exam_language_de
+    ExamLanguage.DUTCH -> R.string.port_exam_language_nl
 }
 
 private fun StudyTranslation.label(): Int = when (this) {
@@ -100,7 +101,7 @@ private fun StudyTranslation.label(): Int = when (this) {
 }
 
 @Composable
-private fun <T : Enum<T>> TwoChoices(
+private fun <T : Enum<T>> Choices(
     label: String,
     options: List<Pair<T, String>>,
     selected: T,

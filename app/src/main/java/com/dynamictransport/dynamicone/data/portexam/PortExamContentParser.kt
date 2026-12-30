@@ -42,8 +42,8 @@ object PortExamContentParser {
     }
 
     private fun TextDto.toText(what: String): PortExamText {
-        require(listOf(en, de, tr, ru).none { it.isBlank() }) { "$what is missing a language" }
-        return PortExamText(en = en, de = de, tr = tr, ru = ru)
+        require(listOf(en, de, nl, tr, ru).none { it.isBlank() }) { "$what is missing a language" }
+        return PortExamText(en = en, de = de, nl = nl, tr = tr, ru = ru)
     }
 
     @Serializable
@@ -56,5 +56,11 @@ object PortExamContentParser {
     private data class QuestionDto(val n: Int, val q: TextDto, val a: TextDto, val wrong: List<TextDto>)
 
     @Serializable
-    private data class TextDto(val en: String = "", val de: String = "", val tr: String = "", val ru: String = "")
+    private data class TextDto(
+        val en: String = "",
+        val de: String = "",
+        val nl: String = "",
+        val tr: String = "",
+        val ru: String = "",
+    )
 }

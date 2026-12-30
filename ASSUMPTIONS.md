@@ -988,3 +988,6 @@ Bulgu (29.12.2026): mobil verideki (EDGE) tam yönetimli iki TomTom PRO 8275 tab
   hareket edip etmediğine bakmaz, yalnızca "araç park halindeyken çalış" notunu gösterir.
 - L6: Rehberin tarihli cümleleri (ör. "17 Ağustos 2026'dan itibaren") olduğu gibi alındı; içeriği güncellemek
   kullanıcının işi.
+- L7 (0.24.1, 2026-12-30): Kullanıcı L1'deki tek sınav dili seçimini onayladı ve Hollandacayı üçüncü sınav dili
+  olarak istedi. Hollandaca metinler İngilizceden benim çevirim; terminallerin kendi Hollandaca sınav metniyle
+  karşılaştırılmadı ve Hollandaca bilen biri tarafından gözden geçirilmedi.

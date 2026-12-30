@@ -17,11 +17,11 @@ soruları değildir.
 
 Gerçek sınav İngilizce, Almanca veya Hollandaca yapılır; şoförler Türkçe veya Rusça konuşur. Bu yüzden:
 
-- **Sınav dili** (İngilizce / Almanca): soru, cevap ve şıkların ana metni.
+- **Sınav dili** (İngilizce / Almanca / Hollandaca): soru, cevap ve şıkların ana metni.
 - **Çeviri** (Türkçe / Rusça): her metnin altında, daha küçük ve soluk.
 
 İki seçim de bölüm listesinin üstündedir ve hesap başına saklanır. Seçilmeden önce sınav dili İngilizce'dir; çeviri
-uygulama dili Türkçe (veya Azerice) ise Türkçe, diğer dillerde Rusça'dır. Hollandaca yoktur.
+uygulama dili Türkçe (veya Azerice) ise Türkçe, diğer dillerde Rusça'dır.
 
 Terminaldeki tabela ve ekranlarda geçen terimler (CargoCard, Photo Gate, RCI, bypass lane, transfer zone,
 twistlock…) hiçbir dilde çevrilmez.
@@ -58,12 +58,12 @@ twistlock…) hiçbir dilde çevrilmez.
 
 - Soru kimliği `<set id>-<n>` (`ect-delta-12`); ilerleme bu kimlikle tutulur, bu yüzden var olan bir sorunun `n`
   değeri değiştirilmez. Yeni soru yeni numara alır.
-- Her metin dört dilde dolu olmalıdır; `PortExamContentTest` eksik dili, tekrarlanan numarayı ve bir dilde aynı
+- Her metin beş dilde dolu olmalıdır; `PortExamContentTest` eksik dili, tekrarlanan numarayı ve bir dilde aynı
   okunan şıkları yakalar.
 - İçerik güncellemesi yeni uygulama sürümü ister. Soruların sunucudan gelmesi (ofisin sürüm çıkarmadan
   güncellemesi) ve ofisin kimin çalıştığını görmesi bu sürümde yoktur.
 
-Türkçe ve İngilizce metinler rehberden alınmıştır. Yanlış şıklar, Almanca ve Rusça çeviriler rehberde yoktur;
+Türkçe ve İngilizce metinler rehberden alınmıştır. Yanlış şıklar, Almanca, Hollandaca ve Rusça çeviriler rehberde yoktur;
 uygulama için yazılmıştır ve o dilleri bilen biri tarafından gözden geçirilmemiştir.
 
 ## 6. Cihazdaki veri

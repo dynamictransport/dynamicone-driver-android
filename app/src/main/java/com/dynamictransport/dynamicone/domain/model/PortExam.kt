@@ -4,6 +4,7 @@ package com.dynamictransport.dynamicone.domain.model
 enum class ExamLanguage(val tag: String) {
     ENGLISH("en"),
     GERMAN("de"),
+    DUTCH("nl"),
     ;
 
     companion object {
@@ -26,9 +27,13 @@ enum class StudyTranslation(val tag: String) {
     }
 }
 
-/** One text of the study guide in the two exam languages and the two translations. */
-data class PortExamText(val en: String, val de: String, val tr: String, val ru: String) {
-    fun inExam(language: ExamLanguage): String = if (language == ExamLanguage.GERMAN) de else en
+/** One text of the study guide in the three exam languages and the two translations. */
+data class PortExamText(val en: String, val de: String, val nl: String, val tr: String, val ru: String) {
+    fun inExam(language: ExamLanguage): String = when (language) {
+        ExamLanguage.ENGLISH -> en
+        ExamLanguage.GERMAN -> de
+        ExamLanguage.DUTCH -> nl
+    }
     fun translated(translation: StudyTranslation): String = if (translation == StudyTranslation.RUSSIAN) ru else tr
 }
 

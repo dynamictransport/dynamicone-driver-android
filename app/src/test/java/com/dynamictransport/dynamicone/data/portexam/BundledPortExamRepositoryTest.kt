@@ -17,7 +17,7 @@ import org.junit.Test
 
 class BundledPortExamRepositoryTest {
 
-    private val text = """{"en": "T", "de": "T", "tr": "T", "ru": "T"}"""
+    private val text = """{"en": "T", "de": "T", "nl": "T", "tr": "T", "ru": "T"}"""
     private fun question(n: Int) = """{"n": $n, "q": $text, "a": $text, "wrong": [$text]}"""
     private val file = """
         {"version": "v1", "sets": [
@@ -67,13 +67,14 @@ class BundledPortExamRepositoryTest {
         repository.setKnown("delta-2", known = true)
         repository.setKnown("delta-2", known = false)
         repository.setExamLanguage(ExamLanguage.GERMAN)
+        repository.setExamLanguage(ExamLanguage.DUTCH)
         repository.setTranslation(StudyTranslation.RUSSIAN)
         repository.saveExam("delta", PortExamScore(2, 3), wrongQuestionIds = emptySet())
 
         // A second instance over the same file: the app after a restart.
         assertEquals(
             PortExamProgress(
-                examLanguage = ExamLanguage.GERMAN,
+                examLanguage = ExamLanguage.DUTCH,
                 translation = StudyTranslation.RUSSIAN,
                 known = setOf("delta-1"),
                 lastExam = mapOf("delta" to PortExamScore(2, 3)),

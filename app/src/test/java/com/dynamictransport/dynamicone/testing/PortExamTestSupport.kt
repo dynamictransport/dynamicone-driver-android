@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
 /** "Speed?" in the four languages: `en Speed?`, `de Speed?`, … so a test can tell which language is on the screen. */
-fun examText(text: String) = PortExamText(en = "en $text", de = "de $text", tr = "tr $text", ru = "ru $text")
+fun examText(text: String) = PortExamText(en = "en $text", de = "de $text", nl = "nl $text", tr = "tr $text", ru = "ru $text")
 
 fun examQuestion(setId: String, number: Int) = PortExamQuestion(
     id = "$setId-$number",

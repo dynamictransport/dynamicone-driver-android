@@ -27,7 +27,7 @@ class PortExamContentTest {
     }
 
     @Test
-    fun `every question can be asked in the practice exam in both exam languages and both translations`() {
+    fun `every question can be asked in the practice exam in every exam language and both translations`() {
         guide.sets.flatMap { it.questions }.forEach { question ->
             assertEquals("${question.id} wrong answers", 2, question.wrongAnswers.size)
             val options = question.wrongAnswers + question.answer
@@ -47,9 +47,9 @@ class PortExamContentTest {
     @Test
     fun `a text that is missing a language is an error of the file`() {
         val broken = """
-            {"version": "x", "sets": [{"id": "s", "title": {"en": "S", "de": "S", "tr": "S", "ru": "S"}, "questions": [
-              {"n": 1, "q": {"en": "Q", "de": "Q", "tr": "Q"}, "a": {"en": "A", "de": "A", "tr": "A", "ru": "A"},
-               "wrong": [{"en": "W", "de": "W", "tr": "W", "ru": "W"}]}
+            {"version": "x", "sets": [{"id": "s", "title": {"en": "S", "de": "S", "nl": "S", "tr": "S", "ru": "S"}, "questions": [
+              {"n": 1, "q": {"en": "Q", "de": "Q", "tr": "Q", "ru": "Q"}, "a": {"en": "A", "de": "A", "nl": "A", "tr": "A", "ru": "A"},
+               "wrong": [{"en": "W", "de": "W", "nl": "W", "tr": "W", "ru": "W"}]}
             ]}]}
         """.trimIndent()
 
@@ -60,8 +60,8 @@ class PortExamContentTest {
     @Test
     fun `a question without a wrong answer or a number used twice is refused`() {
         fun file(questions: String) =
-            """{"version": "x", "sets": [{"id": "s", "title": {"en": "S", "de": "S", "tr": "S", "ru": "S"}, "questions": [$questions]}]}"""
-        val text = """{"en": "T", "de": "T", "tr": "T", "ru": "T"}"""
+            """{"version": "x", "sets": [{"id": "s", "title": {"en": "S", "de": "S", "nl": "S", "tr": "S", "ru": "S"}, "questions": [$questions]}]}"""
+        val text = """{"en": "T", "de": "T", "nl": "T", "tr": "T", "ru": "T"}"""
 
         assertThrows(IllegalArgumentException::class.java) {
             PortExamContentParser.parse(file("""{"n": 1, "q": $text, "a": $text, "wrong": []}"""))
