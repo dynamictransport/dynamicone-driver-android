@@ -1,0 +1,119 @@
+{
+  "id": "port-exam",
+  "modules": [
+    "driver"
+  ],
+  "sortOrder": 30,
+  "languages": {
+    "tr": {
+      "title": "Liman giriş sınavına hazırlık",
+      "summary": "Kartlarla çalışma ve deneme sınavı.",
+      "durationSeconds": 132,
+      "steps": [
+        {
+          "atSeconds": 0.0,
+          "text": "Liman giriş sınavına hazırlık uygulamanın içinde. Önce alttaki Profil’e dokunun."
+        },
+        {
+          "atSeconds": 14.1,
+          "text": "Profilde “Liman giriş sınavı”na dokunun."
+        },
+        {
+          "atSeconds": 22.2,
+          "text": "Sınav dilini seçin: English, Deutsch veya Nederlands. Sorular bu dilde gösterilir."
+        },
+        {
+          "atSeconds": 39.7,
+          "text": "Çeviriyi seçin: Türkçe veya Rusça. Her sorunun altında yazar."
+        },
+        {
+          "atSeconds": 46.7,
+          "text": "Çalışmak istediğiniz terminali seçin, örneğin ECT Delta."
+        },
+        {
+          "atSeconds": 53.9,
+          "text": "“Kartlarla çalış”a dokunun. Soruyu okuyun ve cevabı düşünün."
+        },
+        {
+          "atSeconds": 61.9,
+          "text": "“Cevabı göster”e dokunun; doğru cevap altta çıkar."
+        },
+        {
+          "atSeconds": 69.9,
+          "text": "Cevabı biliyorsanız “Biliyorum”a dokunun; bu kart bir daha sorulmaz."
+        },
+        {
+          "atSeconds": 83.0,
+          "text": "Bilmiyorsanız “Tekrar sor”a dokunun; kart sonra yeniden gelir."
+        },
+        {
+          "atSeconds": 93.0,
+          "text": "Hazır olunca geri dönüp “Deneme sınavı”na dokunun: 20 soru, üç şık."
+        },
+        {
+          "atSeconds": 101.0,
+          "text": "Doğru şıkka dokunun. Yeşil doğru, kırmızı yanlış demektir."
+        },
+        {
+          "atSeconds": 112.5,
+          "text": "“Sonraki soru” ile devam edin. Sonunda sonucunuzu görürsünüz; yanlışlar kartlara geri döner."
+        }
+      ]
+    },
+    "ru": {
+      "title": "Подготовка к экзамену для въезда в порт",
+      "summary": "Карточки и пробный экзамен.",
+      "durationSeconds": 129,
+      "steps": [
+        {
+          "atSeconds": 0.0,
+          "text": "Подготовка к экзамену для въезда в порт находится в приложении. Сначала нажмите «Профиль» внизу."
+        },
+        {
+          "atSeconds": 13.8,
+          "text": "В профиле нажмите «Экзамен для въезда в порт»."
+        },
+        {
+          "atSeconds": 21.7,
+          "text": "Выберите язык экзамена: English, Deutsch или Nederlands. Вопросы показываются на этом языке."
+        },
+        {
+          "atSeconds": 38.8,
+          "text": "Выберите перевод: турецкий или русский. Он написан под каждым вопросом."
+        },
+        {
+          "atSeconds": 45.7,
+          "text": "Выберите терминал, по которому хотите заниматься, например ECT Delta."
+        },
+        {
+          "atSeconds": 52.5,
+          "text": "Нажмите «Учить по карточкам». Прочитайте вопрос и подумайте над ответом."
+        },
+        {
+          "atSeconds": 60.4,
+          "text": "Нажмите «Показать ответ»: правильный ответ появится ниже."
+        },
+        {
+          "atSeconds": 68.2,
+          "text": "Если знаете ответ, нажмите «Знаю»: эта карточка больше не появится."
+        },
+        {
+          "atSeconds": 81.5,
+          "text": "Если не знаете, нажмите «Спросить ещё раз»: карточка придёт снова позже."
+        },
+        {
+          "atSeconds": 91.3,
+          "text": "Когда будете готовы, вернитесь назад и нажмите «Пробный экзамен»: 20 вопросов, три варианта."
+        },
+        {
+          "atSeconds": 99.1,
+          "text": "Нажмите на правильный вариант. Зелёный значит верно, красный значит неверно."
+        },
+        {
+          "atSeconds": 110.6,
+          "text": "Продолжайте кнопкой «Следующий вопрос». В конце вы увидите результат; ошибки вернутся в карточки."
+        }
+      ]
+    }
+  }
+}

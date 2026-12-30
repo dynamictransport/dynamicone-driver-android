@@ -1,0 +1,54 @@
+{
+  "title": "Liman giriş sınavına hazırlık",
+  "summary": "Kartlarla çalışma ve deneme sınavı.",
+  "steps": [
+    {
+      "mark": null,
+      "text": "Liman giriş sınavına hazırlık uygulamanın içinde. Önce alttaki Profil’e dokunun."
+    },
+    {
+      "mark": "open",
+      "text": "Profilde “Liman giriş sınavı”na dokunun."
+    },
+    {
+      "mark": "language",
+      "text": "Sınav dilini seçin: English, Deutsch veya Nederlands. Sorular bu dilde gösterilir."
+    },
+    {
+      "mark": "translation",
+      "text": "Çeviriyi seçin: Türkçe veya Rusça. Her sorunun altında yazar."
+    },
+    {
+      "mark": "set",
+      "text": "Çalışmak istediğiniz terminali seçin, örneğin ECT Delta."
+    },
+    {
+      "mark": "cards",
+      "text": "“Kartlarla çalış”a dokunun. Soruyu okuyun ve cevabı düşünün."
+    },
+    {
+      "mark": "answer",
+      "text": "“Cevabı göster”e dokunun; doğru cevap altta çıkar."
+    },
+    {
+      "mark": "known",
+      "text": "Cevabı biliyorsanız “Biliyorum”a dokunun; bu kart bir daha sorulmaz."
+    },
+    {
+      "mark": "again",
+      "text": "Bilmiyorsanız “Tekrar sor”a dokunun; kart sonra yeniden gelir."
+    },
+    {
+      "mark": "exam",
+      "text": "Hazır olunca geri dönüp “Deneme sınavı”na dokunun: 20 soru, üç şık."
+    },
+    {
+      "mark": "choose",
+      "text": "Doğru şıkka dokunun. Yeşil doğru, kırmızı yanlış demektir."
+    },
+    {
+      "mark": "next",
+      "text": "“Sonraki soru” ile devam edin. Sonunda sonucunuzu görürsünüz; yanlışlar kartlara geri döner."
+    }
+  ]
+}
