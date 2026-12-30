@@ -62,13 +62,28 @@ class RemoteStreamSessionTest {
     private val inputs = mutableListOf<RemoteInput>()
     private var control = true
     private var now = 0L
-    private val session = RemoteStreamSession(socket, frames, { inputs += it }, { control }, { now })
+    private val voice = object : VoiceSink {
+        val events = mutableListOf<String>()
+
+        override fun start() {
+            events += "start"
+        }
+
+        override fun write(pcm: ByteArray) {
+            events += "pcm:${pcm.size}"
+        }
+
+        override fun stop() {
+            events += "stop"
+        }
+    }
+    private val session = RemoteStreamSession(socket, frames, { inputs += it }, { control }, { now }, voice)
 
     @Test
     fun `hello comes first with the frame size and whether the office can operate the phone`() {
         session.onOpen()
 
-        assertEquals(listOf("""{"t":"hello","w":432,"h":960,"control":true}"""), socket.texts)
+        assertEquals(listOf("""{"t":"hello","w":432,"h":960,"control":true,"voice":true}"""), socket.texts)
         assertEquals(listOf("start 432x960"), frames.log)
         assertTrue(socket.frames.isEmpty())
     }
@@ -87,7 +102,7 @@ class RemoteStreamSessionTest {
 
         session.onOpen()
 
-        assertEquals("""{"t":"hello","w":432,"h":960,"control":false}""", socket.texts.single())
+        assertEquals("""{"t":"hello","w":432,"h":960,"control":false,"voice":true}""", socket.texts.single())
     }
 
     @Test
@@ -327,5 +342,45 @@ class RemoteStreamSessionTest {
         assertFalse(dispatcher.isServiceConnected)
         dispatcher.dispatch(tap)
         assertEquals(2, injected.size)
+    }
+
+    @Test
+    fun `the office's voice is played only between voice on and voice off`() {
+        session.onOpen()
+        session.onVoice(ByteArray(320))
+        assertTrue(voice.events.isEmpty())
+
+        assertTrue(session.onText("""{"t":"voice","on":true}"""))
+        session.onText("""{"t":"voice","on":true}""")
+        session.onVoice(ByteArray(3200))
+        session.onText("""{"t":"voice","on":false}""")
+        session.onVoice(ByteArray(3200))
+
+        assertEquals(listOf("start", "pcm:3200", "stop"), voice.events)
+    }
+
+    @Test
+    fun `binary that cannot be sound is ignored`() {
+        session.onOpen()
+        session.onText("""{"t":"voice","on":true}""")
+
+        session.onVoice(ByteArray(0))
+        session.onVoice(ByteArray(321))
+        session.onVoice(ByteArray(VoiceSink.MAX_CHUNK_BYTES + 2))
+        session.onText("""{"t":"voice","on":"yes"}""")
+        session.onText("""{"t":"voice"}""")
+
+        assertEquals(listOf("start"), voice.events)
+    }
+
+    @Test
+    fun `the end of the session stops the voice`() {
+        session.onOpen()
+        session.onText("""{"t":"voice","on":true}""")
+
+        session.close(ByeReason.DRIVER_STOPPED)
+        session.onVoice(ByteArray(320))
+
+        assertEquals(listOf("start", "stop"), voice.events)
     }
 }

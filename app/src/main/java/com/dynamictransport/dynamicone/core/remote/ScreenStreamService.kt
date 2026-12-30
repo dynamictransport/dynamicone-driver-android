@@ -40,6 +40,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
@@ -50,6 +51,9 @@ interface RemoteStreamEvents {
     fun onOpen()
 
     fun onText(text: String)
+
+    /** The office's voice (docs/29 §21.2). */
+    fun onBinary(bytes: ByteArray)
 
     /** [code] is the WebSocket close code; null when the connection failed. */
     fun onClosed(code: Int?)
@@ -74,6 +78,8 @@ class OkHttpRemoteStreamConnector(
                 override fun onOpen(webSocket: WebSocket, response: Response) = events.onOpen()
 
                 override fun onMessage(webSocket: WebSocket, text: String) = events.onText(text)
+
+                override fun onMessage(webSocket: WebSocket, bytes: ByteString) = events.onBinary(bytes.toByteArray())
 
                 override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                     webSocket.close(NORMAL_CLOSURE, null)
@@ -311,6 +317,10 @@ class ScreenStreamService : Service() {
                 if (session?.onText(text) == false) finish(null)
             }
 
+            override fun onBinary(bytes: ByteArray) {
+                session?.onVoice(bytes)
+            }
+
             override fun onClosed(code: Int?) {
                 if (code == OkHttpRemoteStreamConnector.CLOSE_BAD_CREDENTIAL) checkIns.requestCheckIn()
                 // The office's side is gone: no `bye` can reach it.
@@ -323,6 +333,7 @@ class ScreenStreamService : Service() {
             input = inputDispatcher,
             controlEnabled = { inputDispatcher.isServiceConnected },
             nowMillis = SystemClock::elapsedRealtime,
+            voice = AudioTrackVoiceSink(logger),
         )
         logger.event("remote_session_started")
     }
