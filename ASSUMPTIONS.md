@@ -991,3 +991,14 @@ Bulgu (29.12.2026): mobil verideki (EDGE) tam yönetimli iki TomTom PRO 8275 tab
 - L7 (0.24.1, 2026-12-30): Kullanıcı L1'deki tek sınav dili seçimini onayladı ve Hollandacayı üçüncü sınav dili
   olarak istedi. Hollandaca metinler İngilizceden benim çevirim; terminallerin kendi Hollandaca sınav metniyle
   karşılaştırılmadı ve Hollandaca bilen biri tarafından gözden geçirilmedi.
+
+## Tam ekran güncelleme onayı (docs/29 §5.4, 0.25.0, 2026-12-31)
+
+- G1: Kullanıcı kararı: cihaz sahibi olmayan cihazlarda (PRO 8475) güncelleme onayı tam ekran açılır, "Şimdi
+  güncelle" ve "Sonra" vardır, "Sonra"dan sonra yeniden sorar.
+- G2: Yeniden sorma aralığı 30 dakika: benim seçimim, kullanıcı süre söylemedi. Geri tuşu "Sonra" sayılır.
+- G3: Ekran başka uygulamanın (navigasyon) üstüne de açılır; uygulama aracın hareket edip etmediğine bakmaz,
+  metinde "araç park halindeyken yap" yazar. Ekran kilidini açmaz, kapalı ekranı uyandırmaz.
+- G4: Android 10+ cihaz sahibi olmayan cihazlarda sistem arka plandan ekran açtırmayabilir; orada bildirim kalır
+  (denenmedi). PRO 8475 Android 9, PRO 8275 Android 6: ikisinde de kısıt yok.
+

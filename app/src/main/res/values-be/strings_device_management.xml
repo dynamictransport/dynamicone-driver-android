@@ -41,6 +41,9 @@
     <string name="mdm_message_default_title">Паведамленне з офіса</string>
     <string name="mdm_update_ready_title">Абнаўленне гатова</string>
     <string name="mdm_update_ready_text">Націсніце тут, потым выберыце «Усталяваць». Гэта зойме некалькі хвілін.</string>
+    <string name="mdm_update_screen_text">Націсніце «Абнавіць зараз», потым выберыце «Усталяваць». Гэта зойме некалькі хвілін. Рабіце гэта, калі машына стаіць.</string>
+    <string name="mdm_update_now">Абнавіць зараз</string>
+    <string name="mdm_update_later">Пазней</string>
     <string name="mdm_sync_notification">Сувязь з офісам…</string>
     <string name="mdm_admin_description">Дазваляе офісу блакіраваць і скідаць гэты службовы тэлефон.</string>
     <string name="remote_session_channel_request">Запыты на паказ экрана</string>

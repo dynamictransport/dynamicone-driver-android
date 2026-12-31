@@ -41,6 +41,9 @@
     <string name="mdm_message_default_title">Паём аз офис</string>
     <string name="mdm_update_ready_title">Навсозӣ тайёр аст</string>
     <string name="mdm_update_ready_text">Ин ҷоро пахш кунед, баъд «Насб кардан»-ро интихоб кунед. Чанд дақиқа вақт мегирад.</string>
+    <string name="mdm_update_screen_text">«Ҳозир навсозӣ кунед»-ро пахш кунед, баъд «Насб кардан»-ро интихоб кунед. Чанд дақиқа вақт мегирад. Инро ҳангоми истодани мошин иҷро кунед.</string>
+    <string name="mdm_update_now">Ҳозир навсозӣ кунед</string>
+    <string name="mdm_update_later">Баъдтар</string>
     <string name="mdm_sync_notification">Пайвастшавӣ бо офис…</string>
     <string name="mdm_admin_description">Ба офис имкон медиҳад, ки ин телефони ширкатро қулф ва аз нав танзим кунад.</string>
     <string name="remote_session_channel_request">Дархостҳои намоиши экран</string>
