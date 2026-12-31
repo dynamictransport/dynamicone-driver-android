@@ -43,6 +43,17 @@ class RestAlarmRulesTest {
     }
 
     @Test
+    fun `no alarm on a device the office has not switched it on for`() {
+        val times = restingTimes(end = restEnd, start = restStart)
+        assertEquals(
+            RestAlarmPlan.Off(RestAlarmOffReason.OFFICE_OFF),
+            RestAlarmRules.plan(times, dailyShiftOff, RestAlarmSettings(), now, enabled = false),
+        )
+        assertEquals(false, RestAlarmRules.shouldRing(rest, times, dailyShiftOff, RestAlarmSettings(), snooze = false, enabled = false))
+        assertEquals(true, RestAlarmRules.shouldRing(rest, times, dailyShiftOff, RestAlarmSettings(), snooze = false, enabled = true))
+    }
+
+    @Test
     fun `no alarm without tachograph data or without a rest`() {
         assertEquals(RestAlarmPlan.Off(RestAlarmOffReason.NO_DATA), plan(times = null))
         assertEquals(RestAlarmPlan.Off(RestAlarmOffReason.NO_DATA), plan(times = DriverTimes(DriverTimesAvailability.NOT_LINKED)))

@@ -32,6 +32,9 @@ data class RestAlarmSettings(
 }
 
 enum class RestAlarmOffReason {
+    /** The office has not switched the alarm on for this device (docs/29 §22). */
+    OFFICE_OFF,
+
     /** No tachograph data (not linked, no data, not read yet). */
     NO_DATA,
 
@@ -58,7 +61,8 @@ sealed interface RestAlarmPlan {
 
 /**
  * When the wake-up alarm rings (docs/16 §1, decision 18.09.2026: at the end of every daily rest; the driver can switch
- * it off for one rest). Pure: the caller schedules and cancels.
+ * it off for one rest; decision 31.12.2026: only on a device the office switched it on for, docs/29 §22). Pure: the
+ * caller schedules and cancels.
  */
 object RestAlarmRules {
 
@@ -66,7 +70,8 @@ object RestAlarmRules {
     val LATE_LIMIT: Duration = Duration.ofMinutes(60)
     val SNOOZE: Duration = Duration.ofMinutes(10)
 
-    fun plan(times: DriverTimes?, shift: Shift, settings: RestAlarmSettings, now: Instant): RestAlarmPlan {
+    fun plan(times: DriverTimes?, shift: Shift, settings: RestAlarmSettings, now: Instant, enabled: Boolean = true): RestAlarmPlan {
+        if (!enabled) return RestAlarmPlan.Off(RestAlarmOffReason.OFFICE_OFF)
         if (times == null || !times.isAvailable) return RestAlarmPlan.Off(RestAlarmOffReason.NO_DATA)
         val rest = times.restingRest?.window() ?: return RestAlarmPlan.Off(RestAlarmOffReason.NOT_RESTING)
         val shiftStart = shift.startedAt
@@ -94,7 +99,15 @@ object RestAlarmRules {
      * A fired alarm still rings only for a rest the driver neither switched off nor ended by starting a shift. A snoozed
      * alarm rings again for the rest that already rang.
      */
-    fun shouldRing(rest: RestWindow, times: DriverTimes?, shift: Shift, settings: RestAlarmSettings, snooze: Boolean): Boolean {
+    fun shouldRing(
+        rest: RestWindow,
+        times: DriverTimes?,
+        shift: Shift,
+        settings: RestAlarmSettings,
+        snooze: Boolean,
+        enabled: Boolean = true,
+    ): Boolean {
+        if (!enabled) return false
         val shiftStart = shift.startedAt
         if (shift.isActive || (shift.requiresVehicleCheck && shiftStart != null && shiftStart.isAfter(rest.start))) return false
         if (settings.dismissed?.isSameRest(rest) == true) return false

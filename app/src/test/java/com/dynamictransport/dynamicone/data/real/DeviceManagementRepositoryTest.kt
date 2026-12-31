@@ -44,6 +44,7 @@ import com.dynamictransport.dynamicone.testing.appInstaller
 import com.dynamictransport.dynamicone.testing.appUninstaller
 import com.dynamictransport.dynamicone.testing.appUpdater
 import com.dynamictransport.dynamicone.testing.command
+import com.dynamictransport.dynamicone.core.mdm.PolicyRestAlarmSwitch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -312,6 +313,43 @@ class DeviceManagementRepositoryTest {
 
         assertTrue(controller.restrictions.isEmpty())
         assertNull(gateway.lastPolicyVersionApplied)
+    }
+
+    @Test
+    fun `the wake-up alarm is off until the office switches it on, also on a phone that is not device owner`() = runBlocking {
+        controller.isDeviceOwner = false
+        val alarm = PolicyRestAlarmSwitch(state)
+        val repository = enrolled()
+        assertFalse(alarm.current())
+
+        gateway.checkIns += DeviceCheckIn(900, policy, emptyList())
+        repository.checkIn()
+        assertFalse(alarm.current())
+
+        gateway.checkIns.clear()
+        gateway.checkIns += DeviceCheckIn(900, policy.copy(version = 4, restAlarm = true), emptyList())
+        repository.checkIn()
+        assertTrue(alarm.current())
+        assertTrue(alarm.enabled.first())
+
+        gateway.checkIns.clear()
+        gateway.checkIns += DeviceCheckIn(900, policy.copy(version = 5), emptyList())
+        repository.checkIn()
+        assertFalse(alarm.current())
+    }
+
+    @Test
+    fun `a retired device has no wake-up alarm any more`() = runBlocking {
+        val alarm = PolicyRestAlarmSwitch(state)
+        val repository = enrolled()
+        gateway.checkIns += DeviceCheckIn(900, policy.copy(restAlarm = true), emptyList())
+        repository.checkIn()
+        assertTrue(alarm.current())
+
+        gateway.checkInFailure = RemoteException.Unauthorized(ApiProblem(401, MdmErrorCodes.DEVICE_NOT_ENROLLED, null, null))
+        assertEquals(CheckInResult.RETIRED, repository.checkIn())
+
+        assertFalse(alarm.current())
     }
 
     @Test

@@ -207,6 +207,8 @@ import com.dynamictransport.dynamicone.domain.repository.NetworkMonitor
 import com.dynamictransport.dynamicone.domain.repository.ServerClock
 import com.dynamictransport.dynamicone.domain.repository.PayrollRepository
 import com.dynamictransport.dynamicone.domain.repository.RestAlarmSettingsRepository
+import com.dynamictransport.dynamicone.domain.repository.RestAlarmSwitch
+import com.dynamictransport.dynamicone.core.mdm.PolicyRestAlarmSwitch
 import com.dynamictransport.dynamicone.domain.repository.RoadSnapshotRepository
 import com.dynamictransport.dynamicone.domain.repository.ShiftRepository
 import com.dynamictransport.dynamicone.domain.repository.SignedDocumentRepository
@@ -938,6 +940,9 @@ abstract class BindingsModule {
 
     @Binds
     abstract fun bindRestAlarmSettings(impl: DataStoreRestAlarmSettings): RestAlarmSettingsRepository
+
+    @Binds
+    abstract fun bindRestAlarmSwitch(impl: PolicyRestAlarmSwitch): RestAlarmSwitch
 
     @Binds
     abstract fun bindHrDocumentSyncScheduler(impl: WorkManagerHrDocumentSyncScheduler): HrDocumentSyncScheduler

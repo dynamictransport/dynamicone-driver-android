@@ -192,6 +192,16 @@ interface CheckPhotoStore {
     suspend fun discard(filePath: String)
 }
 
+/**
+ * Whether the office switched the wake-up alarm on for this device (docs/29 §22). Off until a policy says otherwise:
+ * a device that is not enrolled, or whose server does not know the field, has no alarm.
+ */
+interface RestAlarmSwitch {
+    val enabled: Flow<Boolean>
+
+    suspend fun current(): Boolean
+}
+
 /** The wake-up alarm's settings and memory (docs/16 §1). */
 interface RestAlarmSettingsRepository {
     val settings: Flow<RestAlarmSettings>

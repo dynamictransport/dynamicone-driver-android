@@ -90,6 +90,8 @@ data class DevicePolicy(
     val tetheringRoamingDataLimitMb: Long? = null,
     /** docs/29 §16: no developer options and no USB debugging. */
     val blockDebugging: Boolean = false,
+    /** docs/29 §22: the driver's wake-up alarm at the end of the daily rest rings on this device. Off unless said. */
+    val restAlarm: Boolean = false,
     /** docs/29 §13.3. Null: the office asks for no set-up steps on this phone. */
     val setup: DeviceSetup? = null,
     /**

@@ -148,6 +148,59 @@ class RestAlarmControllerTest {
     }
 
     @Test
+    fun `no alarm is set while the office has it switched off, and switching it on sets it`() = runTest {
+        val h = harness()
+        h.office.enabled.value = false
+        h.controller.start()
+        h.times.times.value = restingTimes(end = restEnd, start = restStart)
+        advanceUntilIdle()
+
+        assertNull(h.scheduler.scheduled)
+        assertTrue(h.scheduler.history.isEmpty())
+
+        h.office.enabled.value = true
+        advanceUntilIdle()
+        assertEquals(RecordingRestAlarmScheduler.Alarm(restEnd, rest, snooze = false), h.scheduler.scheduled)
+    }
+
+    @Test
+    fun `the office switching it off cancels the set alarm and silences a ringing one`() = runTest {
+        val h = harness()
+        h.controller.start()
+        h.times.times.value = restingTimes(end = restEnd, start = restStart)
+        advanceUntilIdle()
+        assertEquals(restEnd, h.scheduler.scheduled?.triggerAt)
+
+        h.office.enabled.value = false
+        advanceUntilIdle()
+        assertNull(h.scheduler.scheduled)
+
+        h.office.enabled.value = true
+        h.clock.now = restEnd.plusSeconds(30)
+        h.controller.reconcile()
+        assertTrue(h.notifier.ringing)
+
+        h.office.enabled.value = false
+        advanceUntilIdle()
+        assertFalse(h.notifier.ringing)
+        assertNull(h.controller.ringing.value)
+    }
+
+    @Test
+    fun `an alarm the phone still fires does not ring once the office switched it off`() = runTest {
+        val h = harness()
+        h.times.times.value = restingTimes(end = restEnd, start = restStart)
+        h.office.enabled.value = false
+        h.clock.now = restEnd
+
+        h.controller.onAlarmFired(rest, snooze = false)
+        h.controller.onAlarmFired(rest, snooze = true)
+
+        assertTrue(h.notifier.rings.isEmpty())
+        assertNull(h.settings.current().rung)
+    }
+
+    @Test
     fun `back at work the alarm is cancelled`() = runTest {
         val h = harness()
         h.controller.start()
