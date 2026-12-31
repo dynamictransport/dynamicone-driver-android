@@ -221,13 +221,14 @@
             android:name=".core.mdm.DeviceAlertReceiver"
             android:exported="false" />
 
-        <!-- The tap on "update ready" (docs/29 §5.4): opens the system installer's question and closes. -->
+        <!-- "Update ready" on the whole screen (docs/29 §5.4): "Update now" opens the system installer's question. -->
         <activity
             android:name=".core.mdm.AppUpdateConfirmActivity"
             android:excludeFromRecents="true"
             android:exported="false"
+            android:launchMode="singleTask"
             android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+            android:theme="@style/Theme.DynamicOne" />
 
         <!-- The system installer's answer to an app update from DynamicONE (docs/29 §5.1). -->
         <receiver

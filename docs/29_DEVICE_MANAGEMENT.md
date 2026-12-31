@@ -379,8 +379,15 @@ owner runs steps 2–7 the same way; Android then does not install the session b
 answers `STATUS_PENDING_USER_ACTION` with its own question ("Do you want to install an update
 to this app?"). The app:
 
-- shows one notification that stays ("Update ready · Tap here, then choose Install"); a tap
-  opens the system's question. Nothing opens by itself, the driver may be driving;
+- until 0.25.0: shows one notification that stays ("Update ready · Tap here, then choose
+  Install"); a tap opens the system's question, nothing opens by itself;
+- from 0.25.0 (versionCode 55, owner decision 2026-12-31: the notification alone was too easy to
+  miss): opens "Update ready" on the **whole screen**, over whatever app is in front, with one
+  dominant action "Update now" (opens the system's question) and "Later". After "Later" (or the
+  back key) the screen comes back every 30 minutes while the command lives. The notification
+  stays as before and opens the same screen; on Android 10+ it is all the driver gets when the
+  system does not let the screen open from the background. The screen closes by itself when the
+  installer answered or the command's life ended. Nothing changes for the server;
 - keeps the session and the downloaded file and waits for the driver **as long as the command
   lives** (`expiresAt`, 24 hours when the server gives none) instead of five minutes;
 - the driver chooses Install → the result is the one of §5.1 step 8 (`succeeded` /

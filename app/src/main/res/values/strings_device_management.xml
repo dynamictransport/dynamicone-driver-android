@@ -41,6 +41,9 @@
     <string name="mdm_message_default_title">Message from the office</string>
     <string name="mdm_update_ready_title">Update ready</string>
     <string name="mdm_update_ready_text">Tap here, then choose Install. It takes a few minutes.</string>
+    <string name="mdm_update_screen_text">Tap Update now, then choose Install. It takes a few minutes. Do it while the vehicle is parked.</string>
+    <string name="mdm_update_now">Update now</string>
+    <string name="mdm_update_later">Later</string>
     <string name="mdm_sync_notification">Contacting the office…</string>
     <string name="mdm_admin_description">Lets the office lock and reset this company phone.</string>
     <string name="remote_session_channel_request">Screen sharing requests</string>

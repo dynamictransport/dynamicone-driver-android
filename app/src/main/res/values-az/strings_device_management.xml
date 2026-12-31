@@ -40,6 +40,9 @@
     <string name="mdm_message_default_title">Ofisdən mesaj</string>
     <string name="mdm_update_ready_title">Yeniləmə hazırdır</string>
     <string name="mdm_update_ready_text">Bura toxunun, sonra «Quraşdır» seçin. Bir neçə dəqiqə çəkir.</string>
+    <string name="mdm_update_screen_text">«İndi yenilə» düyməsinə toxunun, sonra «Quraşdır» seçin. Bir neçə dəqiqə çəkir. Bunu maşın dayananda edin.</string>
+    <string name="mdm_update_now">İndi yenilə</string>
+    <string name="mdm_update_later">Sonra</string>
     <string name="mdm_sync_notification">Ofislə əlaqə qurulur…</string>
     <string name="mdm_admin_description">Ofisə bu şirkət telefonunu kilidləməyə və sıfırlamağa imkan verir.</string>
     <string name="remote_session_channel_request">Ekran paylaşımı sorğuları</string>

@@ -41,6 +41,9 @@
     <string name="mdm_message_default_title">Ofisten mesaj</string>
     <string name="mdm_update_ready_title">Güncelleme hazır</string>
     <string name="mdm_update_ready_text">Buraya dokun, sonra Yükle\'yi seç. Birkaç dakika sürer.</string>
+    <string name="mdm_update_screen_text">Şimdi güncelle\'ye dokun, sonra Yükle\'yi seç. Birkaç dakika sürer. Araç park halindeyken yap.</string>
+    <string name="mdm_update_now">Şimdi güncelle</string>
+    <string name="mdm_update_later">Sonra</string>
     <string name="mdm_sync_notification">Ofisle bağlantı kuruluyor…</string>
     <string name="mdm_admin_description">Ofisin bu şirket telefonunu kilitlemesine ve sıfırlamasına izin verir.</string>
     <string name="remote_session_channel_request">Ekran paylaşma istekleri</string>

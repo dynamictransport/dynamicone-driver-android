@@ -41,6 +41,9 @@
     <string name="mdm_message_default_title">Сообщение из офиса</string>
     <string name="mdm_update_ready_title">Обновление готово</string>
     <string name="mdm_update_ready_text">Нажмите здесь, затем выберите «Установить». Это займёт несколько минут.</string>
+    <string name="mdm_update_screen_text">Нажмите «Обновить сейчас», затем выберите «Установить». Это займёт несколько минут. Делайте это, когда машина стоит.</string>
+    <string name="mdm_update_now">Обновить сейчас</string>
+    <string name="mdm_update_later">Позже</string>
     <string name="mdm_sync_notification">Связь с офисом…</string>
     <string name="mdm_admin_description">Позволяет офису блокировать и сбрасывать этот телефон компании.</string>
     <string name="remote_session_channel_request">Запросы показа экрана</string>

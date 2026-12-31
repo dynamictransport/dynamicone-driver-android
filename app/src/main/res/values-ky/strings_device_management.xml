@@ -41,6 +41,9 @@
     <string name="mdm_message_default_title">Кеңседен билдирүү</string>
     <string name="mdm_update_ready_title">Жаңыртуу даяр</string>
     <string name="mdm_update_ready_text">Бул жерди басыңыз, анан «Орнотуу» дегенди тандаңыз. Бир нече мүнөт талап кылынат.</string>
+    <string name="mdm_update_screen_text">«Азыр жаңыртуу» баскычын басыңыз, анан «Орнотуу» дегенди тандаңыз. Бир нече мүнөт талап кылынат. Муну унаа токтоп турганда жасаңыз.</string>
+    <string name="mdm_update_now">Азыр жаңыртуу</string>
+    <string name="mdm_update_later">Кийинчерээк</string>
     <string name="mdm_sync_notification">Кеңсе менен байланышууда…</string>
     <string name="mdm_admin_description">Кеңсеге бул компаниянын телефонун кулпулоого жана баштапкы абалга келтирүүгө мүмкүндүк берет.</string>
     <string name="remote_session_channel_request">Экранды көрсөтүү өтүнүчтөрү</string>
