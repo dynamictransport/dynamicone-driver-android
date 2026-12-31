@@ -1588,3 +1588,48 @@ Since 0.23.1 the app helps itself (`core/network/CellularFallback.kt`), from And
   of §3.2 is a WorkManager job that waits for a validated network and does not run there.
 
 No backend change. The server sees up to 180 check-ins an hour from such a phone.
+
+## 22. Wake-up alarm switch (owner's decision 2026-12-31, app 0.26.0; backend not built)
+
+Owner decision (2026-12-31): the office must be able to switch the driver's wake-up alarm at the end of the
+daily rest (docs/16 §1) off and on from DynamicONE, per phone and per tablet, and it is **off unless the
+office switched it on**.
+
+### 22.1 New policy field (check-in response, `policy`)
+
+```json
+{ "restAlarm": true }
+```
+
+Missing or false (an older server included) = no wake-up alarm on this device. The app keeps the last value
+it was given and follows it:
+
+- false: no alarm is set, an alarm already set is cancelled, a ringing one stops, and an alarm Android still
+  fires does not ring. The alarm line on the tachograph card and the "Wake-up alarm" entry in the profile
+  are not shown. The tachograph card itself stays.
+- true: the alarm works as in docs/16 §1, with the driver's own choices (sound or notification, lead time,
+  off for one rest).
+
+It does not need a device owner: every enrolled device follows it, the tablets with limited control
+included. A device that is not enrolled, or was retired, has no alarm. It is not a restriction and is not
+counted for `policyVersionApplied`. The value is per device, not per driver: a driver with a phone and a
+tablet is woken only by the devices the office chose.
+
+### 22.2 Backend work (not built)
+
+- `ManagedDevice.RestAlarm` (boolean, default false, the devices already enrolled included).
+  `policy.restAlarm` carries it; a change raises `policy.version` and asks the device to check in the way
+  the other policy changes do.
+- A checkbox "Wake-up alarm at the end of the daily rest" on the device page, and in the bulk edit if the
+  device list has one.
+- No new endpoint, no new check-in request field.
+
+### 22.3 What changes when 0.26.0 reaches the devices
+
+Until now the alarm rang on every device whose build has the daily shift (`app.driverShift=true`). From
+0.26.0 on it rings nowhere until the backend sends `restAlarm: true` for a device. A switch made in the
+office is in force after the device's next check-in (at the latest 15 minutes, §3.2).
+
+### 22.4 Not verified on a device
+
+Nothing here was seen on a phone or tablet.

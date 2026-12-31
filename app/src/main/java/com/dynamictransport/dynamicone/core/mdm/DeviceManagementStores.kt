@@ -17,6 +17,7 @@ import com.dynamictransport.dynamicone.domain.model.DeviceSetup
 import com.dynamictransport.dynamicone.domain.model.PhoneSetup
 import com.dynamictransport.dynamicone.domain.model.SimEvent
 import com.dynamictransport.dynamicone.domain.model.SimSlot
+import com.dynamictransport.dynamicone.domain.repository.RestAlarmSwitch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -107,6 +108,14 @@ class DeviceCredentialStore @Inject constructor(
     }
 }
 
+/** The office's switch for the wake-up alarm, as the last policy set it (docs/29 §22). */
+@Singleton
+class PolicyRestAlarmSwitch @Inject constructor(private val state: DeviceManagementStateStore) : RestAlarmSwitch {
+    override val enabled: Flow<Boolean> get() = state.restAlarm
+
+    override suspend fun current(): Boolean = state.restAlarm()
+}
+
 /** What the phone remembers between check-ins; no credentials. */
 @Singleton
 class DeviceManagementStateStore @Inject constructor(
@@ -172,6 +181,18 @@ class DeviceManagementStateStore @Inject constructor(
 
     suspend fun setBeaconScan(enabled: Boolean) {
         if (beaconScan() != enabled) dataStore.edit { it[BEACON_SCAN] = enabled }
+    }
+
+    /**
+     * `restAlarm` of the last policy the phone holds (docs/29 §22): the driver's wake-up alarm is on only while this
+     * is true. Nothing stored (not enrolled, retired, an older server) = off.
+     */
+    val restAlarm: Flow<Boolean> = dataStore.data.map { it[REST_ALARM] ?: false }.distinctUntilChanged()
+
+    suspend fun restAlarm(): Boolean = dataStore.data.first()[REST_ALARM] ?: false
+
+    suspend fun setRestAlarm(enabled: Boolean) {
+        if (restAlarm() != enabled) dataStore.edit { it[REST_ALARM] = enabled }
     }
 
     /**
@@ -365,6 +386,7 @@ class DeviceManagementStateStore @Inject constructor(
             it.remove(DATA_PERIOD_START)
             it.remove(TRACK_LOCATION)
             it.remove(BEACON_SCAN)
+            it.remove(REST_ALARM)
             it.remove(LAST_PUSH_TOKEN)
         }
     }
@@ -380,6 +402,7 @@ class DeviceManagementStateStore @Inject constructor(
         private val DATA_PERIOD_START = stringPreferencesKey("data_period_start")
         private val TRACK_LOCATION = booleanPreferencesKey("track_location")
         private val BEACON_SCAN = booleanPreferencesKey("beacon_scan")
+        private val REST_ALARM = booleanPreferencesKey("rest_alarm")
         private val METERED_PACKAGES = stringPreferencesKey("metered_data_disabled_packages")
         private val MOBILE_DATA_RESTRICTED = booleanPreferencesKey("mobile_data_restricted")
         private val TETHERING_QUOTA_BLOCK = stringPreferencesKey("tethering_quota_block")

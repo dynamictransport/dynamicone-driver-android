@@ -4,6 +4,7 @@ import com.dynamictransport.dynamicone.core.common.ApplicationScope
 import com.dynamictransport.dynamicone.domain.model.RestWindow
 import com.dynamictransport.dynamicone.domain.repository.DriverTimesRepository
 import com.dynamictransport.dynamicone.domain.repository.RestAlarmSettingsRepository
+import com.dynamictransport.dynamicone.domain.repository.RestAlarmSwitch
 import com.dynamictransport.dynamicone.domain.repository.ShiftRepository
 import com.dynamictransport.dynamicone.domain.rules.RestAlarmMode
 import com.dynamictransport.dynamicone.domain.rules.RestAlarmOffReason
@@ -46,6 +47,7 @@ class RestAlarmController @Inject constructor(
     private val driverTimes: DriverTimesRepository,
     private val shifts: ShiftRepository,
     private val settings: RestAlarmSettingsRepository,
+    private val office: RestAlarmSwitch,
     private val scheduler: RestAlarmScheduler,
     private val notifier: RestAlarmNotifier,
     private val permissionReader: RestAlarmPermissions,
@@ -68,8 +70,9 @@ class RestAlarmController @Inject constructor(
         shifts.observeShift(),
         settings.settings,
         permissions,
-    ) { times, shift, current, granted ->
-        RestAlarmStatus(RestAlarmRules.plan(times, shift, current, clock.instant()), current.mode, current.lead, granted)
+        office.enabled,
+    ) { times, shift, current, granted, enabled ->
+        RestAlarmStatus(RestAlarmRules.plan(times, shift, current, clock.instant(), enabled), current.mode, current.lead, granted)
     }
 
     /** Follows data changes for the life of the process. */
@@ -78,50 +81,50 @@ class RestAlarmController @Inject constructor(
         started = true
         notifier.ensureChannels()
         scope.launch {
-            combine(driverTimes.observeDriverTimes(), shifts.observeShift(), settings.settings, ::Triple).collectLatest { (times, shift, current) ->
-                mutex.withLock { apply(RestAlarmRules.plan(times, shift, current, clock.instant()), force = false) }
-            }
+            combine(driverTimes.observeDriverTimes(), shifts.observeShift(), settings.settings, office.enabled) { times, shift, current, enabled ->
+                RestAlarmRules.plan(times, shift, current, clock.instant(), enabled)
+            }.collectLatest { plan -> mutex.withLock { apply(plan, force = false) } }
         }
     }
 
     /** From stored data only (restart, time change, background read). [force] sets the alarm again even if unchanged. */
     suspend fun reconcile(force: Boolean = false) = mutex.withLock {
-        apply(RestAlarmRules.plan(driverTimes.current(), shifts.currentShift(), settings.current(), clock.instant()), force)
+        apply(currentPlan(), force)
     }
 
     /** The phone's alarm went off. It rings only if the rest still calls for it. */
     suspend fun onAlarmFired(rest: RestWindow, snooze: Boolean) = mutex.withLock {
         val current = settings.current()
-        val ring = RestAlarmRules.shouldRing(rest, driverTimes.current(), shifts.currentShift(), current, snooze)
+        val ring = RestAlarmRules.shouldRing(rest, driverTimes.current(), shifts.currentShift(), current, snooze, office.current())
         armed = null
         if (ring) ringLocked(rest, current.mode)
-        apply(RestAlarmRules.plan(driverTimes.current(), shifts.currentShift(), settings.current(), clock.instant()), force = false)
+        apply(currentPlan(), force = false)
     }
 
     /** Rings again in [RestAlarmRules.SNOOZE]. */
     suspend fun snooze(rest: RestWindow) = mutex.withLock {
         silence()
         settings.update { it.copy(rung = rest, snoozedUntil = clock.instant().plus(RestAlarmRules.SNOOZE)) }
-        apply(RestAlarmRules.plan(driverTimes.current(), shifts.currentShift(), settings.current(), clock.instant()), force = true)
+        apply(currentPlan(), force = true)
     }
 
     /** The driver answered the alarm (stop, or opened the shift start). */
     suspend fun stop(rest: RestWindow?) = mutex.withLock {
         silence()
         settings.update { it.copy(rung = rest ?: it.rung, snoozedUntil = null) }
-        apply(RestAlarmRules.plan(driverTimes.current(), shifts.currentShift(), settings.current(), clock.instant()), force = false)
+        apply(currentPlan(), force = false)
     }
 
     /** No alarm for this rest (e.g. weekly rest at home); [restore] undoes it. */
     suspend fun dismiss(rest: RestWindow) = mutex.withLock {
         silence()
         settings.update { it.copy(dismissed = rest, snoozedUntil = null) }
-        apply(RestAlarmRules.plan(driverTimes.current(), shifts.currentShift(), settings.current(), clock.instant()), force = false)
+        apply(currentPlan(), force = false)
     }
 
     suspend fun restore() = mutex.withLock {
         settings.update { it.copy(dismissed = null) }
-        apply(RestAlarmRules.plan(driverTimes.current(), shifts.currentShift(), settings.current(), clock.instant()), force = false)
+        apply(currentPlan(), force = false)
     }
 
     suspend fun setMode(mode: RestAlarmMode) = settings.update { it.copy(mode = mode) }
@@ -148,6 +151,9 @@ class RestAlarmController @Inject constructor(
         // An exact alarm can be set once it is allowed (and falls back to an inexact one when it is withdrawn).
         scope.launch { reconcile(force = true) }
     }
+
+    private suspend fun currentPlan(): RestAlarmPlan =
+        RestAlarmRules.plan(driverTimes.current(), shifts.currentShift(), settings.current(), clock.instant(), office.current())
 
     /** Stops the sound and closes the alarm screen. */
     private fun silence() {
@@ -176,9 +182,13 @@ class RestAlarmController @Inject constructor(
                 // Also an alarm set before this process started (it would not ring, but it would wake the phone).
                 scheduler.cancel()
                 armed = null
-                // The driver is up or switched it off: a ringing alarm stops too.
-                if (plan.reason == RestAlarmOffReason.SHIFT_STARTED || plan.reason == RestAlarmOffReason.DISMISSED) silence()
+                // The driver is up or switched it off, or the office did: a ringing alarm stops too.
+                if (plan.reason in SILENCING) silence()
             }
         }
+    }
+
+    private companion object {
+        val SILENCING = setOf(RestAlarmOffReason.SHIFT_STARTED, RestAlarmOffReason.DISMISSED, RestAlarmOffReason.OFFICE_OFF)
     }
 }

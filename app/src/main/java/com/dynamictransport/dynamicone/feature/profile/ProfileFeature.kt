@@ -79,6 +79,7 @@ import com.dynamictransport.dynamicone.domain.repository.AppInfo
 import com.dynamictransport.dynamicone.domain.repository.AuthRepository
 import com.dynamictransport.dynamicone.domain.repository.DemoBackendControls
 import com.dynamictransport.dynamicone.domain.repository.NetworkMonitor
+import com.dynamictransport.dynamicone.domain.repository.RestAlarmSwitch
 import com.dynamictransport.dynamicone.domain.repository.SyncRepository
 import com.dynamictransport.dynamicone.feature.help.HelpEntryViewModel
 import com.dynamictransport.dynamicone.feature.common.AppLanguage
@@ -132,12 +133,13 @@ class ProfileViewModel @Inject constructor(
     appInfo: AppInfo,
     private val demoControls: DemoBackendControls,
     private val appLanguage: AppLanguageChooser,
+    restAlarmSwitch: RestAlarmSwitch,
 ) : ViewModel() {
 
     private val showLogoutConfirmation = MutableStateFlow(false)
     private val singleFlight = SingleFlight()
 
-    private val flags = combine(singleFlight.busy, showLogoutConfirmation, ::Pair)
+    private val flags = combine(singleFlight.busy, showLogoutConfirmation, restAlarmSwitch.enabled, ::Triple)
     private val account = combine(
         authRepository.observeProfile(),
         authRepository.sessionState,
@@ -152,7 +154,7 @@ class ProfileViewModel @Inject constructor(
         networkMonitor.isOnline,
         demoControls.simulateOffline,
         flags,
-    ) { (profile, session, vehicle, photo), overview, online, simulateOffline, (busy, confirmLogout) ->
+    ) { (profile, session, vehicle, photo), overview, online, simulateOffline, (busy, confirmLogout, restAlarmOn) ->
         ProfileUiState(
             profile = profile,
             photoPath = photo,
@@ -166,7 +168,8 @@ class ProfileViewModel @Inject constructor(
             busy = busy,
             showLogoutConfirmation = confirmLogout,
             isDemoMode = appInfo.isDemoMode,
-            restAlarmAvailable = appInfo.isDriverShiftEnabled && AppModule.DRIVER in (session as? SessionState.LoggedIn)?.modules.orEmpty(),
+            // docs/29 §22: no settings for an alarm the office has not switched on for this device.
+            restAlarmAvailable = restAlarmOn && appInfo.isDriverShiftEnabled && AppModule.DRIVER in (session as? SessionState.LoggedIn)?.modules.orEmpty(),
             deviceManagementAvailable = appInfo.isDeviceManagementEnabled,
         )
     }.stateIn(

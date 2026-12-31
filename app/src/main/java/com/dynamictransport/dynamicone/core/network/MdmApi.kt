@@ -312,6 +312,8 @@ data class MdmPolicyDto(
     val tetheringRoamingDataLimitMb: Long? = null,
     // docs/29 §16; missing (an older server) = false.
     val blockDebugging: Boolean = false,
+    // docs/29 §22; missing (an older server) = false: no wake-up alarm.
+    val restAlarm: Boolean = false,
     // docs/29 §13.3; null = no set-up steps.
     val setup: MdmSetupDto? = null,
     // docs/29 §13.6; null = the office does not manage contacts.

@@ -1002,3 +1002,16 @@ Bulgu (29.12.2026): mobil verideki (EDGE) tam yönetimli iki TomTom PRO 8275 tab
 - G4: Android 10+ cihaz sahibi olmayan cihazlarda sistem arka plandan ekran açtırmayabilir; orada bildirim kalır
   (denenmedi). PRO 8475 Android 9, PRO 8275 Android 6: ikisinde de kısıt yok.
 
+## Dinlenme alarmı ofisten açılır, varsayılan kapalı (docs/29 §22, 0.26.0, 2026-12-31)
+
+- R1: Kullanıcı kararı: dinlenme (uyandırma) alarmını ofis uzaktan kapatıp açabilir; varsayılan kapalıdır, ofis
+  istediği cihazda açar.
+- R2: Anahtar cihaz başınadır (`policy.restAlarm`), şoför başına değil: kullanıcı "telefon ve tabletlerde" dedi.
+  Hem telefonu hem tableti olan şoförü yalnızca ofisin açtığı cihaz uyandırır. Benim yorumum.
+- R3: Cihaz yönetimine kayıtlı olmayan (elle kurulmuş) telefonlarda alarm kapalıdır ve açılamaz: ofisin ulaşacağı
+  bir ayar yok. Benim seçimim; gerekirse şoför hesabına bağlı ikinci bir anahtar ayrı bir sözleşme ister.
+- R4: Kapalıyken takograf kartı kalır; yalnızca alarm satırı ve profildeki "Uyandırma alarmı" girişi gizlenir.
+  Şoföre "alarm kapalı" yazısı gösterilmez.
+- R5: Tam yönetimde olmayan (Limited) tabletler de anahtara uyar: cihaz sahibi yetkisi gerekmez.
+- R6: Backend tarafı (alan, cihaz sayfasındaki kutu) bu sürümde yok; o yayınlanana kadar 0.26.0 kurulan her
+  cihazda alarm kapalıdır.

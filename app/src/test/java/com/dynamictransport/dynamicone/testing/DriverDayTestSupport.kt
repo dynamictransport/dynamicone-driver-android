@@ -32,6 +32,7 @@ import com.dynamictransport.dynamicone.domain.model.VehicleLookup
 import com.dynamictransport.dynamicone.domain.repository.CheckPhotoStore
 import com.dynamictransport.dynamicone.domain.repository.DailyShiftRepository
 import com.dynamictransport.dynamicone.domain.repository.DriverTimesRepository
+import com.dynamictransport.dynamicone.domain.repository.RestAlarmSwitch
 import com.dynamictransport.dynamicone.domain.repository.ShiftRepository
 import com.dynamictransport.dynamicone.domain.repository.VehicleCheckRepository
 import com.dynamictransport.dynamicone.domain.rules.RestAlarmMode
@@ -129,6 +130,13 @@ class FakeRestAlarmPermissions(var state: RestAlarmPermissionState = RestAlarmPe
     override fun read(): RestAlarmPermissionState = state
 }
 
+/** The office's switch (docs/29 §22); on, as most alarm tests need it. */
+class FakeRestAlarmSwitch(on: Boolean = true) : RestAlarmSwitch {
+    override val enabled = MutableStateFlow(on)
+
+    override suspend fun current(): Boolean = enabled.value
+}
+
 /** The controller with its Android parts replaced; settings in an in-memory DataStore. */
 class RestAlarmHarness(
     val times: FakeDriverTimesRepository = FakeDriverTimesRepository(),
@@ -140,7 +148,8 @@ class RestAlarmHarness(
     val scheduler = RecordingRestAlarmScheduler()
     val notifier = RecordingRestAlarmNotifier()
     val permissions = FakeRestAlarmPermissions()
-    val controller = RestAlarmController(times, shifts, settings, scheduler, notifier, permissions, clock, scope)
+    val office = FakeRestAlarmSwitch()
+    val controller = RestAlarmController(times, shifts, settings, office, scheduler, notifier, permissions, clock, scope)
 }
 
 class RecordingShiftSyncScheduler : ShiftSyncScheduler {

@@ -9,12 +9,15 @@ import com.dynamictransport.dynamicone.testing.FakeAppInfo
 import com.dynamictransport.dynamicone.testing.FakeAppLanguageChooser
 import com.dynamictransport.dynamicone.testing.FakeAuthRepository
 import com.dynamictransport.dynamicone.testing.FakeNetworkMonitor
+import com.dynamictransport.dynamicone.testing.FakeRestAlarmSwitch
 import com.dynamictransport.dynamicone.testing.FakeSyncRepository
 import com.dynamictransport.dynamicone.testing.MainDispatcherRule
 import com.dynamictransport.dynamicone.testing.keepCollecting
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -24,14 +27,16 @@ class ProfileViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val auth = FakeAuthRepository()
+    private val restAlarmSwitch = FakeRestAlarmSwitch(on = false)
 
-    private fun viewModel() = ProfileViewModel(
+    private fun viewModel(appInfo: FakeAppInfo = FakeAppInfo()) = ProfileViewModel(
         authRepository = auth,
         syncRepository = FakeSyncRepository(),
         networkMonitor = FakeNetworkMonitor(),
-        appInfo = FakeAppInfo(),
+        appInfo = appInfo,
         demoControls = UnavailableDemoBackendControls,
         appLanguage = FakeAppLanguageChooser(),
+        restAlarmSwitch = restAlarmSwitch,
     )
 
     @Test
@@ -50,6 +55,20 @@ class ProfileViewModelTest {
 
         auth.assignedVehicle.value = AssignedVehicleState.NotAssigned
         assertEquals(AssignedVehicleState.NotAssigned, viewModel.uiState.value.assignedVehicle)
+    }
+
+    @Test
+    fun `the wake-up alarm settings are offered only on a device the office switched the alarm on for`() = runTest {
+        auth.sessionState.value = SessionState.LoggedIn("drv-1", setOf(AppModule.DRIVER))
+        val viewModel = viewModel(FakeAppInfo(isDriverShiftEnabled = true))
+        keepCollecting(viewModel.uiState)
+        assertFalse(viewModel.uiState.value.restAlarmAvailable)
+
+        restAlarmSwitch.enabled.value = true
+        assertTrue(viewModel.uiState.value.restAlarmAvailable)
+
+        restAlarmSwitch.enabled.value = false
+        assertFalse(viewModel.uiState.value.restAlarmAvailable)
     }
 
     @Test

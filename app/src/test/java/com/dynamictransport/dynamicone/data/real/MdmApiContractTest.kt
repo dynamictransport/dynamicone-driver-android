@@ -257,6 +257,7 @@ class MdmApiContractTest {
                              "blockTethering": true,
                              "tetheringDataLimitMb": 102400, "tetheringRoamingDataLimitMb": 51200,
                              "blockDebugging": true,
+                             "restAlarm": true,
                              "mobileDataLimitMb": 5000, "dataPeriodStart": "2026-12-01T00:00:00+01:00",
                              "dataAllowedPackages": ["com.whatsapp", "com.whatsapp.w4b", "com.google.android.apps.maps"],
                              "trackLocation": true,
@@ -303,6 +304,7 @@ class MdmApiContractTest {
         assertEquals(102_400L, policy.tetheringDataLimitMb)
         assertEquals(51_200L, policy.tetheringRoamingDataLimitMb)
         assertTrue(policy.blockDebugging)
+        assertTrue(policy.restAlarm)
         assertFalse(policy.restrictMobileData)
         assertEquals(5_000L, policy.mobileDataLimitMb)
         assertEquals("2026-12-01T00:00:00+01:00", policy.dataPeriodStart)
@@ -383,6 +385,8 @@ class MdmApiContractTest {
         assertNull(old.tetheringDataLimitMb)
         assertNull(old.tetheringRoamingDataLimitMb)
         assertFalse(old.blockDebugging)
+        // docs/29 §22: a server that does not know the switch leaves the wake-up alarm off.
+        assertFalse(old.restAlarm)
         assertNull(old.mobileDataLimitMb)
         assertNull(old.dataPeriodStart)
         assertTrue(old.dataAllowedPackages.isEmpty())

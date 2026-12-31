@@ -277,6 +277,7 @@ class ApiDeviceManagementGateway @Inject constructor(
                     tetheringDataLimitMb = dto.tetheringDataLimitMb?.takeIf { it >= 0 },
                     tetheringRoamingDataLimitMb = dto.tetheringRoamingDataLimitMb?.takeIf { it >= 0 },
                     blockDebugging = dto.blockDebugging,
+                    restAlarm = dto.restAlarm,
                     setup = dto.setup?.toDomain(),
                     contacts = dto.contacts?.toContacts(),
                 )
@@ -449,6 +450,8 @@ class RealDeviceManagementRepository @Inject constructor(
         val appsChanged = reply.policy?.let {
             // docs/29 §13.3: kept for the set-up screen, device owner or not.
             state.setSetup(it.setup)
+            // docs/29 §22: the wake-up alarm follows the office's switch on every enrolled device.
+            state.setRestAlarm(it.restAlarm)
             // docs/29 §17: a used-up data allowance keeps the hotspot off like the office's own block does.
             policyApplier.apply(it, tetheringQuotaReached = managed.tetheringQuotaBlock(it) != null)
             // docs/29 §6, §8: evaluated at every check-in, whatever the policy's version.
