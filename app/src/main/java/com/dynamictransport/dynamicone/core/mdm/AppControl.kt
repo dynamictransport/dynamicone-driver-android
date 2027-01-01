@@ -28,7 +28,10 @@ interface PhoneAppCatalog {
      */
     fun launcherApps(alsoHidden: Set<String>): List<CatalogApp>
 
-    /** Never hidden: this app, the home screen and the phone dialer, so the phone stays usable and reachable. */
+    /**
+     * Never hidden: this app, the home screen, the phone dialer and the apps that hold pages of the phone's own
+     * settings ([AppControlRule.SETTINGS_HOST_PACKAGES]), so the phone stays usable and reachable.
+     */
     fun protectedPackages(): Set<String>
 
     /** A small PNG of the app's icon, or null. */
@@ -38,6 +41,13 @@ interface PhoneAppCatalog {
 /** App control as plain set arithmetic (docs/29 §8.3). */
 object AppControlRule {
     const val MAX_LABEL_LENGTH = 120
+
+    /**
+     * Apps with a home-screen icon that also hold pages of the phone's own settings. Hidden, the settings row that
+     * opens such a page finds nothing and the phone's settings close: on Xiaomi the data roaming page lives in
+     * the Security app (docs/29 §8.3, seen on a Redmi 2027-01-01).
+     */
+    val SETTINGS_HOST_PACKAGES: Set<String> = setOf("com.miui.securitycenter")
 
     /** The apps to hide: every launcher app the office did not allow, except the protected ones and this app. */
     fun toHide(launcher: Set<String>, visible: Set<String>?, protected: Set<String>, ownPackage: String): Set<String> =
@@ -158,6 +168,7 @@ class AndroidPhoneAppCatalog @Inject constructor(
     override fun protectedPackages(): Set<String> = buildSet {
         add(context.packageName)
         add(SYSTEM_UI)
+        addAll(AppControlRule.SETTINGS_HOST_PACKAGES)
         packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
             .mapNotNullTo(this) { it.activityInfo?.packageName }
         try {

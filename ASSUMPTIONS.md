@@ -1035,3 +1035,13 @@ Kullanıcı isteği: sefer başlarken uygulama bir şase yakaladıysa "bu şase 
 - H7: Azerbaycanca, Kırgızca, Tacikçe ve Özbekçe yeni metinler gözden geçirilmedi.
 - H8: Cihaz yönetiminde olmayan ya da şase cihazı duymayan telefonlarda liste her zaman "Yakında şase
   duyulmadı" uyarısıyla açılır.
+
+## Xiaomi Güvenlik uygulaması gizlenmez (docs/29 §8.3, 0.27.1, 01.01.2027)
+
+- X1: Xiaomi telefonlarda "Veri dolaşımı" sayfası Güvenlik uygulamasının (`com.miui.securitycenter`) içindedir;
+  uygulama gizliyken satır sayfayı bulamıyor ve ayarlar kapanıyordu (Dyna24'te görüldü). Bu uygulama artık
+  hiç gizlenmez ve ofisten kaldırılamaz. Yalnızca bu tek paket eklendi; başka üreticilerde benzeri görülmedi.
+- X2: Güvenlik uygulamasının simgesi şoförün ana ekranında görünür (temizleyici, pil, izinler de içinde).
+  Gizlemenin bedeli ayarların bozulması olduğu için benim seçimim.
+- X3: Uygulamanın roaming anahtarını kendisinin açması bu Xiaomi sayfasında hâlâ çalışmıyor; bu değişiklik
+  yalnızca sayfanın açılabilmesini sağlar.
