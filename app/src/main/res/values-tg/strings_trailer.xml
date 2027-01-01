@@ -19,4 +19,18 @@
     <!-- Trip screen while the trip cannot start yet -->
     <string name="trailer_required_hint">Пеш аз оғоз прицепи тягачи худро тасдиқ кунед.</string>
     <string name="trailer_select_action">Интихоби прицеп</string>
+    <!-- Прицепе, ки дар наздикии ронанда ёфт шуд (docs/20) -->
+    <string name="trailer_heard_question">Прицепи паси тягачи шумо ҳамин аст?</string>
+    <string name="trailer_heard_label">Прицепи дар наздикӣ ёфтшуда</string>
+    <string name="trailer_heard_now">%1$s · ҳозир ёфт шуд</string>
+    <string name="trailer_signal_very_close">Хеле наздик</string>
+    <string name="trailer_signal_close">Наздик</string>
+    <string name="trailer_signal_far">Дур</string>
+    <string name="trailer_heard_yes">Ҳа, ҳамин прицеп</string>
+    <string name="trailer_heard_other">Не, прицепи дигарро интихоб кунед</string>
+    <string name="trailer_heard_planned_same">Офис низ ҳамин прицепро нақша кардааст.</string>
+    <string name="trailer_heard_planned_other">Офис барои ин сафар %1$s-ро нақша кардааст. Прицепи ёфтшуда дигар аст: пеш аз тасдиқ ба прицепи пушти худ нигаред.</string>
+    <string name="trailer_heard_section">Дар наздикӣ ёфтшудаҳо</string>
+    <string name="trailer_all_section">Ҳамаи прицепҳо</string>
+    <string name="trailer_none_heard">Дар наздикӣ прицеп ёфт нашуд. Аз рӯйхат прицепи паси тягачи худро интихоб кунед.</string>
 </resources>

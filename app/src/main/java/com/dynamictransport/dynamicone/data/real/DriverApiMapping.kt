@@ -9,6 +9,7 @@ import com.dynamictransport.dynamicone.core.network.DriverDocumentSlotDto
 import com.dynamictransport.dynamicone.core.network.DriverDocumentTypeNames
 import com.dynamictransport.dynamicone.core.network.DriverExecutionNames
 import com.dynamictransport.dynamicone.core.network.DriverExecutionResponseDto
+import com.dynamictransport.dynamicone.core.network.DriverHeardTrailerDto
 import com.dynamictransport.dynamicone.core.network.DriverLocationDto
 import com.dynamictransport.dynamicone.core.network.DriverMessageDto
 import com.dynamictransport.dynamicone.core.network.DriverMessageNames
@@ -48,7 +49,9 @@ import com.dynamictransport.dynamicone.domain.model.StopActivity
 import com.dynamictransport.dynamicone.domain.model.StopStatus
 import com.dynamictransport.dynamicone.domain.model.TerminalAppointment
 import com.dynamictransport.dynamicone.domain.model.SyncState
+import com.dynamictransport.dynamicone.domain.model.HeardTrailer
 import com.dynamictransport.dynamicone.domain.model.TrailerOption
+import com.dynamictransport.dynamicone.domain.model.TrailerSignal
 import com.dynamictransport.dynamicone.domain.model.Trip
 import com.dynamictransport.dynamicone.domain.model.TripActionRecord
 import com.dynamictransport.dynamicone.domain.model.TripActionType
@@ -220,6 +223,7 @@ internal object DriverApiMapping {
      */
     fun trailerState(tripId: String, dto: DriverTrailerStateDto): TripTrailerState {
         val version = dto.version?.takeIf { it.isNotBlank() } ?: throw RemoteException.InvalidResponse()
+        val options = dto.trailers.orEmpty().mapNotNull(::trailerOption)
         return TripTrailerState(
             tripId = tripId,
             version = version,
@@ -227,8 +231,29 @@ internal object DriverApiMapping {
             confirmedTrailerId = dto.confirmedTrailerId?.takeIf { it.isNotBlank() },
             confirmedAt = dto.confirmedAtUtc?.toInstantOrNull(),
             canConfirm = dto.canConfirm,
-            trailers = dto.trailers.orEmpty().mapNotNull(::trailerOption),
+            trailers = options,
+            heard = heardTrailers(dto.heardTrailers, options),
         )
+    }
+
+    /**
+     * The heard trailers in the server's order. One that is not in the list cannot be confirmed and is dropped; a
+     * trailer named twice is kept once; a signal word the app does not know is shown without one.
+     */
+    fun heardTrailers(dtos: List<DriverHeardTrailerDto>?, options: List<TrailerOption>): List<HeardTrailer> {
+        val byId = options.associateBy { it.id }
+        return dtos.orEmpty().mapNotNull { dto ->
+            val option = byId[dto.trailerId] ?: return@mapNotNull null
+            HeardTrailer(
+                option = option,
+                signal = when (dto.signal) {
+                    DriverExecutionNames.SIGNAL_VERY_CLOSE -> TrailerSignal.VERY_CLOSE
+                    DriverExecutionNames.SIGNAL_CLOSE -> TrailerSignal.CLOSE
+                    DriverExecutionNames.SIGNAL_FAR -> TrailerSignal.FAR
+                    else -> null
+                },
+            )
+        }.distinctBy { it.option.id }
     }
 
     fun trailerOption(dto: DriverTrailerOptionDto): TrailerOption? {

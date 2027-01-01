@@ -602,6 +602,10 @@ A phone with Bluetooth switched off hears nothing; the app does not switch it on
   hearing or check-in. A report the server refuses is dropped so it cannot block the others.
 - While a tag stays near, this is a report every 30 to 45 seconds.
 
+What the office does with it for the driver: the trailers heard near a truck are offered first when the
+driver confirms the trailer of a trip (docs/20, "Yakında duyulan şase"). The app itself does not connect the
+two: it never learns which tag is on which trailer.
+
 ## 10. App install block (proposed 2026-12-24; the app side is built, the backend is not)
 
 The office can forbid every installation on a managed phone: Google Play, Galaxy Store, an APK from

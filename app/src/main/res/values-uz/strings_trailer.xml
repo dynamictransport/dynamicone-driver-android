@@ -17,4 +17,18 @@
     <string name="trailer_none_body">Ofisga qo‘ng‘iroq qiling. Ilova tirkama qo‘sha olmaydi.</string>
     <string name="trailer_required_hint">Boshlashdan oldin mashinangizdagi tirkamani tasdiqlang.</string>
     <string name="trailer_select_action">Tirkamani tanlash</string>
+    <!-- Haydovchi yonida aniqlangan tirkama (docs/20) -->
+    <string name="trailer_heard_question">Mashinangiz ortidagi tirkama shumi?</string>
+    <string name="trailer_heard_label">Yaqin atrofda aniqlangan tirkama</string>
+    <string name="trailer_heard_now">%1$s · hozirgina aniqlandi</string>
+    <string name="trailer_signal_very_close">Juda yaqin</string>
+    <string name="trailer_signal_close">Yaqin</string>
+    <string name="trailer_signal_far">Uzoq</string>
+    <string name="trailer_heard_yes">Ha, shu tirkama</string>
+    <string name="trailer_heard_other">Yo‘q, boshqa tirkamani tanlash</string>
+    <string name="trailer_heard_planned_same">Ofis ham shu tirkamani rejalashtirgan.</string>
+    <string name="trailer_heard_planned_other">Ofis bu reys uchun %1$s ni rejalashtirgan. Aniqlangan tirkama boshqa: tasdiqlashdan oldin ortingizdagi tirkamaga qarang.</string>
+    <string name="trailer_heard_section">Yaqin atrofda aniqlanganlar</string>
+    <string name="trailer_all_section">Barcha tirkamalar</string>
+    <string name="trailer_none_heard">Yaqin atrofda tirkama aniqlanmadi. Ro‘yxatdan mashinangiz ortidagi tirkamani tanlang.</string>
 </resources>

@@ -19,6 +19,15 @@ data class TrailerOption(
     val searchText: String get() = listOfNotNull(registrationNumber, companyCode).joinToString(" ")
 }
 
+/** How near a trailer's tag was heard, in the server's words; the app never reads the signal strength itself. */
+enum class TrailerSignal { VERY_CLOSE, CLOSE, FAR }
+
+/**
+ * A trailer whose Bluetooth tag a managed device near the driver heard a moment ago (docs/20 "Heard trailers").
+ * Only a suggestion: the driver confirms it or picks another trailer.
+ */
+data class HeardTrailer(val option: TrailerOption, val signal: TrailerSignal?)
+
 /** The trailer state of one trip: what was planned, what the driver confirmed and what can be chosen. */
 data class TripTrailerState(
     val tripId: String,
@@ -31,6 +40,8 @@ data class TripTrailerState(
     val canConfirm: Boolean,
     /** Active trailers, in the server's order. Empty means the office has to be called. */
     val trailers: List<TrailerOption>,
+    /** Trailers heard near the driver now, the server's suggestion first. Each one is in [trailers]. */
+    val heard: List<HeardTrailer> = emptyList(),
 ) {
     val planned: TrailerOption? get() = trailers.firstOrNull { it.id == plannedTrailerId }
 

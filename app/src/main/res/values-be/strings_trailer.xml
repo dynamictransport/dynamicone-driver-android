@@ -20,4 +20,18 @@
     <!-- Экран рэйса, пакуль рэйс нельга пачаць -->
     <string name="trailer_required_hint">Перад пачаткам пацвердзіце прычэп пад вашым цягачом.</string>
     <string name="trailer_select_action">Выбраць прычэп</string>
+    <!-- Прычэп, выяўлены побач з кіроўцам (docs/20) -->
+    <string name="trailer_heard_question">Гэта прычэп за вашым цягачом?</string>
+    <string name="trailer_heard_label">Прычэп выяўлены побач</string>
+    <string name="trailer_heard_now">%1$s · выяўлены толькі што</string>
+    <string name="trailer_signal_very_close">Вельмі блізка</string>
+    <string name="trailer_signal_close">Блізка</string>
+    <string name="trailer_signal_far">Далёка</string>
+    <string name="trailer_heard_yes">Так, гэты прычэп</string>
+    <string name="trailer_heard_other">Не, выбраць іншы прычэп</string>
+    <string name="trailer_heard_planned_same">Офіс запланаваў гэты самы прычэп.</string>
+    <string name="trailer_heard_planned_other">Офіс запланаваў на гэты рэйс прычэп %1$s. Выяўлены іншы прычэп: перад пацвярджэннем паглядзіце на прычэп за цягачом.</string>
+    <string name="trailer_heard_section">Выяўлены побач</string>
+    <string name="trailer_all_section">Усе прычэпы</string>
+    <string name="trailer_none_heard">Побач прычэп не выяўлены. Выберыце са спіса прычэп за вашым цягачом.</string>
 </resources>

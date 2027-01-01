@@ -17,4 +17,18 @@
     <string name="trailer_none_body">Ofisə zəng edin. Tətbiq qoşqu əlavə edə bilməz.</string>
     <string name="trailer_required_hint">Başlamazdan əvvəl dartıcınıza qoşulmuş qoşqunu təsdiqləyin.</string>
     <string name="trailer_select_action">Qoşqunu seç</string>
+    <!-- Sürücünün yaxınlığında aşkarlanan qoşqu (docs/20) -->
+    <string name="trailer_heard_question">Dartıcınızın arxasındakı qoşqu budur?</string>
+    <string name="trailer_heard_label">Yaxınlıqda aşkarlanan qoşqu</string>
+    <string name="trailer_heard_now">%1$s · indicə aşkarlandı</string>
+    <string name="trailer_signal_very_close">Çox yaxın</string>
+    <string name="trailer_signal_close">Yaxın</string>
+    <string name="trailer_signal_far">Uzaq</string>
+    <string name="trailer_heard_yes">Bəli, bu qoşqu</string>
+    <string name="trailer_heard_other">Xeyr, başqa qoşqu seç</string>
+    <string name="trailer_heard_planned_same">Ofis də bu qoşqunu planlaşdırıb.</string>
+    <string name="trailer_heard_planned_other">Ofis bu reys üçün %1$s planlaşdırıb. Aşkarlanan qoşqu başqadır: təsdiqləməzdən əvvəl arxadakı qoşquya baxın.</string>
+    <string name="trailer_heard_section">Yaxınlıqda aşkarlananlar</string>
+    <string name="trailer_all_section">Bütün qoşqular</string>
+    <string name="trailer_none_heard">Yaxınlıqda qoşqu aşkarlanmadı. Siyahıdan dartıcınızın arxasındakı qoşqunu seçin.</string>
 </resources>

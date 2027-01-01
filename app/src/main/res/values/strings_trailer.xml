@@ -20,4 +20,18 @@
     <!-- Trip screen while the trip cannot start yet -->
     <string name="trailer_required_hint">Confirm the trailer under your truck before you start.</string>
     <string name="trailer_select_action">Select the trailer</string>
+    <!-- Trailer heard near the driver (docs/20, heard trailers) -->
+    <string name="trailer_heard_question">Is this the trailer behind your truck?</string>
+    <string name="trailer_heard_label">Trailer heard nearby</string>
+    <string name="trailer_heard_now">%1$s · heard just now</string>
+    <string name="trailer_signal_very_close">Very close</string>
+    <string name="trailer_signal_close">Close</string>
+    <string name="trailer_signal_far">Far</string>
+    <string name="trailer_heard_yes">Yes, this trailer</string>
+    <string name="trailer_heard_other">No, pick another trailer</string>
+    <string name="trailer_heard_planned_same">The office planned this trailer too.</string>
+    <string name="trailer_heard_planned_other">The office planned %1$s for this trip. The trailer heard is a different one: look at the trailer behind you before you confirm.</string>
+    <string name="trailer_heard_section">Heard nearby</string>
+    <string name="trailer_all_section">All trailers</string>
+    <string name="trailer_none_heard">No trailer was heard nearby. Pick the trailer behind your truck from the list.</string>
 </resources>

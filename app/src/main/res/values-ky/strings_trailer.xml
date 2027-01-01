@@ -20,4 +20,18 @@
     <!-- Trip screen while the trip cannot start yet -->
     <string name="trailer_required_hint">Баштоодон мурун тягачыңыздагы прицепти ырастаңыз.</string>
     <string name="trailer_select_action">Прицепти тандоо</string>
+    <!-- Айдоочунун жанында табылган прицеп (docs/20) -->
+    <string name="trailer_heard_question">Тягачыңыздын артындагы прицеп ушулбу?</string>
+    <string name="trailer_heard_label">Жакын жерден табылган прицеп</string>
+    <string name="trailer_heard_now">%1$s · азыр эле табылды</string>
+    <string name="trailer_signal_very_close">Абдан жакын</string>
+    <string name="trailer_signal_close">Жакын</string>
+    <string name="trailer_signal_far">Алыс</string>
+    <string name="trailer_heard_yes">Ооба, ушул прицеп</string>
+    <string name="trailer_heard_other">Жок, башка прицепти тандоо</string>
+    <string name="trailer_heard_planned_same">Кеңсе да ушул прицепти пландаган.</string>
+    <string name="trailer_heard_planned_other">Кеңсе бул каттамга %1$s пландаган. Табылган прицеп башка: ырастоодон мурун артыңыздагы прицепти караңыз.</string>
+    <string name="trailer_heard_section">Жакын жерден табылгандар</string>
+    <string name="trailer_all_section">Бардык прицептер</string>
+    <string name="trailer_none_heard">Жакын жерден прицеп табылган жок. Тизмеден тягачыңыздын артындагы прицепти тандаңыз.</string>
 </resources>
