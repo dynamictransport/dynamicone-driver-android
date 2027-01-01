@@ -173,12 +173,11 @@ class ManagedDeviceSettingsTest {
     // --- §6.5 report -------------------------------------------------------------------------------------------
 
     @Test
-    fun `a phone that is not device owner reports nothing and applies nothing`() = runBlocking {
+    fun `a phone that is not device owner reports nothing and applies nothing but the wallpaper`() = runBlocking {
         controller.isDeviceOwner = false
         phone.location.freshFix = fix
-        gateway.wallpapers[WALLPAPER_ID] = image
 
-        settings.apply(policy(restrictMobileData = true, trackLocation = true, wallpaper = wallpaper, blockWallpaperChange = true))
+        settings.apply(policy(restrictMobileData = true, trackLocation = true, blockWallpaperChange = true))
 
         assertEquals(DeviceManagedReport.NONE, settings.report())
         assertTrue(controller.meteredDataCalls.isEmpty())
@@ -187,6 +186,44 @@ class ManagedDeviceSettingsTest {
         assertTrue(phone.wallpaperSetter.images.isEmpty())
         assertTrue(phone.location.freshReads.isEmpty())
         assertFalse(settings.tracksLocation())
+    }
+
+    @Test
+    fun `a phone that is not device owner gets the company wallpaper once, without the block`() = runBlocking {
+        controller.isDeviceOwner = false
+        gateway.wallpapers[WALLPAPER_ID] = image
+
+        settings.apply(policy(restrictMobileData = true, trackLocation = true, wallpaper = wallpaper, blockWallpaperChange = true))
+        settings.apply(policy(wallpaper = wallpaper, blockWallpaperChange = true))
+
+        assertEquals(listOf("wallpaper:$WALLPAPER_ID"), gateway.calls)
+        assertArrayEquals(image, phone.wallpaperSetter.images.single())
+        // The id is the only field such a phone reports.
+        assertEquals(DeviceManagedReport.NONE.copy(wallpaperIdApplied = WALLPAPER_ID), settings.report())
+        // Nothing that needs the role is asked of the system.
+        assertTrue(controller.restrictions.isEmpty())
+        assertTrue(controller.meteredDataCalls.isEmpty())
+        assertTrue(controller.grantedPermissions.isEmpty())
+        assertTrue(phone.cacheDir.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
+    fun `a phone that is not device owner takes a new wallpaper from the office and retries a failed one`() = runBlocking {
+        controller.isDeviceOwner = false
+        settings.apply(policy(wallpaper = wallpaper))
+        assertTrue(phone.wallpaperSetter.images.isEmpty())
+        assertNull(settings.report().wallpaperIdApplied)
+
+        gateway.wallpapers[WALLPAPER_ID] = image
+        settings.apply(policy(wallpaper = wallpaper))
+        val nextImage = ByteArray(500) { 7 }
+        val next = DeviceWallpaper(OTHER_WALLPAPER_ID, sha256(nextImage), nextImage.size.toLong())
+        gateway.wallpapers[OTHER_WALLPAPER_ID] = nextImage
+        settings.apply(policy(wallpaper = next))
+
+        assertEquals(2, phone.wallpaperSetter.images.size)
+        assertEquals(OTHER_WALLPAPER_ID, settings.report().wallpaperIdApplied)
+        assertTrue(controller.restrictions.isEmpty())
     }
 
     @Test

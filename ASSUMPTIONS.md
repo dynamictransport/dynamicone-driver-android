@@ -1045,3 +1045,13 @@ Kullanıcı isteği: sefer başlarken uygulama bir şase yakaladıysa "bu şase 
   Gizlemenin bedeli ayarların bozulması olduğu için benim seçimim.
 - X3: Uygulamanın roaming anahtarını kendisinin açması bu Xiaomi sayfasında hâlâ çalışmıyor; bu değişiklik
   yalnızca sayfanın açılabilmesini sağlar.
+
+
+## Kısıtlı cihazlarda da şirket duvar kağıdı (docs/29 §6.3, 0.27.2, 01.01.2027)
+
+- W1: Kullanıcı isteği (01.01.2027): cihaz sahibi olmayan ("Kısıtlı") telefon ve tabletler de şirket duvar
+  kağıdını alır. Duvar kağıdını koymak rol gerektirmez; yalnızca şoförün değiştirmesini engellemek gerektirir.
+- W2: Kısıtlı cihazda şoför duvar kağıdını değiştirebilir. Uygulama bunu fark edip geri koymaz; şirket duvar
+  kağıdı ancak ofis yeni bir görsel yüklediğinde yeniden gelir. Her bağlantıda yeniden koymak benim
+  seçmediğim yol: gereksiz indirme ve ekran titremesi olurdu.
+- W3: Sunucuda değişiklik gerekmedi: duvar kağıdı her cihazın ilkesinde zaten var, bildirilen kimlik saklanıyor.
