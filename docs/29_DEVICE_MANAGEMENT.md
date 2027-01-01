@@ -550,7 +550,12 @@ characters. A failed send is not retried by itself: the next check-in asks again
 ### 8.3 Applying
 
 Hidden = every listed app − `visiblePackages` − protected apps. **Protected** (never hidden): the
-app itself, every home screen app (`CATEGORY_HOME`), the default dialer and `com.android.systemui`.
+app itself, every home screen app (`CATEGORY_HOME`), the default dialer, `com.android.systemui` and,
+since app 0.27.1, the apps that hold pages of the phone's own settings: `com.miui.securitycenter`
+(Xiaomi "Security"). On Xiaomi the "Data roaming" row of the mobile network page opens a page of that
+app; while it was hidden the row found nothing, the phone's settings closed and roaming could not be
+switched on (seen on a Redmi 24040RN64Y, Android 16, 2027-01-01). Such an app is reported with
+`protected: true`, so the office's list shows it as always visible.
 Only apps whose hidden state differs are touched. The packages hidden now are stored on the phone
 (they outlive the enrolment) so they can be shown again. On retirement (`401 device_not_enrolled`)
 every hidden app is shown again. A newly installed app is hidden at the next check-in.
