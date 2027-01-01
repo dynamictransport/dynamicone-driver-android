@@ -17,4 +17,18 @@
     <string name="trailer_none_body">Зателефонуйте в офіс. Застосунок не може додати причіп.</string>
     <string name="trailer_required_hint">Перед початком підтвердьте причіп вашого тягача.</string>
     <string name="trailer_select_action">Вибрати причіп</string>
+    <!-- Причіп, виявлений поруч із водієм (docs/20) -->
+    <string name="trailer_heard_question">Це причіп за вашим тягачем?</string>
+    <string name="trailer_heard_label">Причіп виявлено поруч</string>
+    <string name="trailer_heard_now">%1$s · виявлено щойно</string>
+    <string name="trailer_signal_very_close">Дуже близько</string>
+    <string name="trailer_signal_close">Близько</string>
+    <string name="trailer_signal_far">Далеко</string>
+    <string name="trailer_heard_yes">Так, цей причіп</string>
+    <string name="trailer_heard_other">Ні, вибрати інший причіп</string>
+    <string name="trailer_heard_planned_same">Офіс запланував цей самий причіп.</string>
+    <string name="trailer_heard_planned_other">Офіс запланував на цей рейс причіп %1$s. Виявлено інший причіп: перед підтвердженням подивіться на причіп за тягачем.</string>
+    <string name="trailer_heard_section">Виявлені поруч</string>
+    <string name="trailer_all_section">Усі причепи</string>
+    <string name="trailer_none_heard">Поруч причіп не виявлено. Виберіть зі списку причіп за вашим тягачем.</string>
 </resources>

@@ -25,6 +25,44 @@ yoktur; uygulama yeni dorse yaratamaz.
 `blockingReason="trailer_confirmation_required"` olması, sefer ekranında başlatma düğmesi
 yerine **DORSEYİ SEÇ** adımını gösterir. Engellenen aksiyon hiçbir koşulda sunucuya gönderilmez.
 
+## Yakında duyulan şase (01.01.2027, uygulama 0.27.0)
+
+Şaselerdeki Bluetooth cihazlarını (docs/29 §9) kabindeki yönetilen telefon ve tabletler duyar. Sunucu,
+`GET trips/{tripId}/trailers` yanıtına bu şoförün yakınında **son 5 dakikada** duyulan şaseleri ekler;
+uygulama önce onu sorar, şoför tek dokunuşla onaylar ya da listeden başkasını seçer.
+
+```json
+"heardTrailers": [
+  { "trailerId": "UUID", "signal": "veryClose", "rssi": -58, "heardAtUtc": "2027-01-01T09:00:12Z" }
+]
+```
+
+- Kaynak: seferin aracına eşlenmiş cihaz ya da şoförün oturum açtığı cihaz; yalnızca ofiste bir şaseye
+  bağlanmış cihazlar (Filo > Şase takip) ve `trailers` listesindeki aktif şaseler. Alan yoksa ya da boşsa
+  hiçbir şey duyulmamıştır (eski sunucu dahil).
+- **Sıra sunucunundur**, en güçlü sinyal önce. Uygulama `rssi` değerini okumaz; `signal` yalnızca gösterilir:
+  `veryClose` → *Çok yakın*, `close` → *Yakın*, `far` → *Uzak*; bilinmeyen sözcük etiketsiz gösterilir.
+- `canConfirm=false` iken dizi boştur. Öneri hiçbir şeyi kaydetmez; onay yine şoförün
+  `POST .../trailer-confirmation` isteğidir.
+
+Ekran (`feature/trailer/ConfirmTrailerFeature.kt`):
+
+- Onay yokken ve bir şase duyulduysa liste yerine tek soru: **Çekicinin arkasındaki şase bu mu?** Büyük
+  plaka, şirket kodu, sinyal (ikon + yazı). Tek baskın aksiyon **Evet, bu şase**; altında
+  *Hayır, başka şase seç*.
+- Sorulan şase, duyulmaya devam ettiği sürece değişmez: daha güçlü bir başka şase duyulsa bile plaka
+  şoförün parmağının altında değişmez. Artık duyulmuyorsa sıradaki sorulur.
+- Planlanan şase aynıysa yeşil "Ofis de bu şaseyi planladı", farklıysa sarı uyarı (planlanan plaka ile).
+  Karar her iki durumda da şoföründür.
+- "Hayır" listeyi açar: **Yakında duyulanlar** (sinyal etiketiyle) en üstte, altında **Tüm şaseler**.
+  Geri tuşu soruya döner.
+- Hiç şase duyulmadıysa soru sorulmaz, liste "Yakında şase duyulmadı" uyarısıyla açılır.
+- Onay beklenirken liste 15 saniyede bir sessizce yeniden okunur (cihaz yaklaşık yarım dakikada bir
+  bildirir); onaydan sonra ya da ekran arka plandayken okunmaz.
+
+Türkçe arayüzde bu adım artık **Şase** diye geçer (ofisteki Şase takip sayfasıyla aynı sözcük); diğer
+dillerde sözcük değişmedi.
+
 ## Uygulama tarafı
 
 | Katman | Dosya |

@@ -12,6 +12,8 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dynamictransport.dynamicone.core.design.theme.DynamicOneTheme
 import com.dynamictransport.dynamicone.domain.model.ExecutionActionCode
+import com.dynamictransport.dynamicone.domain.model.HeardTrailer
+import com.dynamictransport.dynamicone.domain.model.TrailerSignal
 import com.dynamictransport.dynamicone.domain.model.TripState
 import com.dynamictransport.dynamicone.domain.model.TripWorkflow
 import com.dynamictransport.dynamicone.feature.common.PRIMARY_ACTION_TAG
@@ -40,6 +42,8 @@ class TrailerScreenTest {
     private val selected = mutableListOf<String>()
     private var confirmed = 0
     private var trailerRequested = 0
+    private val accepted = mutableListOf<String>()
+    private var otherRequested = 0
 
     private val options = listOf(
         testTrailer("tr1", "WGM 45T2", "DYNA-120"),
@@ -57,6 +61,8 @@ class TrailerScreenTest {
                     onConfirm = { confirmed++ },
                     onRetry = {},
                     onMessageShown = {},
+                    onAcceptSuggestion = { accepted += it },
+                    onChooseOther = { otherRequested++ },
                 )
             }
         }
@@ -168,5 +174,70 @@ class TrailerScreenTest {
 
         composeRule.onNodeWithText("WGM 45T2 · DYNA-120").assertIsDisplayed()
         composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("I started the trip")
+    }
+
+    private fun heardState(plannedId: String?, choosingOther: Boolean = false) = ConfirmTrailerUiState(
+        loading = false,
+        tripNo = "TRP-1",
+        options = options,
+        plannedId = plannedId,
+        canConfirm = true,
+        heard = listOf(HeardTrailer(options[0], TrailerSignal.VERY_CLOSE), HeardTrailer(options[1], TrailerSignal.FAR)),
+        suggestedId = "tr1",
+        choosingOther = choosingOther,
+    )
+
+    @Test
+    fun aHeardTrailerIsOneQuestionWithOneDominantAnswer() {
+        setTrailerScreen(heardState(plannedId = "tr1"))
+
+        composeRule.onNodeWithText("Is this the trailer behind your truck?").assertIsDisplayed()
+        composeRule.onNodeWithTag("trailer_heard_plate").assertTextContains("WGM 45T2")
+        // How near it was heard is words beside an icon, not a colour.
+        composeRule.onNodeWithText("Very close · heard just now").assertIsDisplayed()
+        composeRule.onNodeWithTag("trailer_heard_planned_same").assertIsDisplayed()
+        composeRule.onNodeWithTag("trailer_list").assertDoesNotExist()
+
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertTextContains("Yes, this trailer")
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).performClick()
+        assertEquals(listOf("tr1"), accepted)
+        assertEquals(0, confirmed)
+
+        composeRule.onNodeWithTag("trailer_other").assertTextContains("No, pick another trailer")
+        composeRule.onNodeWithTag("trailer_other").performClick()
+        assertEquals(1, otherRequested)
+    }
+
+    @Test
+    fun aHeardTrailerThatIsNotThePlannedOneIsPointedOut() {
+        setTrailerScreen(heardState(plannedId = "tr2"))
+
+        composeRule.onNodeWithTag("trailer_heard_planned_other").assertIsDisplayed()
+        composeRule.onNodeWithText("The office planned WGM 88X1 for this trip.", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithTag("trailer_heard_planned_same").assertDoesNotExist()
+    }
+
+    @Test
+    fun theListPutsTheHeardTrailersFirstWithHowNearTheyAre() {
+        setTrailerScreen(heardState(plannedId = null, choosingOther = true))
+
+        composeRule.onNodeWithTag("trailer_heard_question").assertDoesNotExist()
+        composeRule.onNodeWithTag("trailer_heard_section").assertIsDisplayed()
+        composeRule.onNodeWithText("Very close").assertIsDisplayed()
+        composeRule.onNodeWithText("Far").assertIsDisplayed()
+        composeRule.onNodeWithTag("trailer_none_heard").assertDoesNotExist()
+        composeRule.onNodeWithTag(PRIMARY_ACTION_TAG).assertIsNotEnabled()
+
+        composeRule.onNodeWithTag("trailer_option_tr2").performClick()
+        assertEquals(listOf("tr2"), selected)
+    }
+
+    @Test
+    fun aTripWithNothingHeardGoesStraightToTheListAndSaysSo() {
+        setTrailerScreen(ConfirmTrailerUiState(loading = false, tripNo = "TRP-1", options = options, canConfirm = true))
+
+        composeRule.onNodeWithTag("trailer_none_heard").assertIsDisplayed()
+        composeRule.onNodeWithTag("trailer_heard_question").assertDoesNotExist()
+        composeRule.onNodeWithTag("trailer_option_tr1").assertIsDisplayed()
     }
 }

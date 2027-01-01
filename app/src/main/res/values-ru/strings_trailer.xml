@@ -20,4 +20,18 @@
     <!-- Экран рейса, пока рейс ещё нельзя начать -->
     <string name="trailer_required_hint">Перед началом подтвердите прицеп вашего тягача.</string>
     <string name="trailer_select_action">Выбрать прицеп</string>
+    <!-- Прицеп, обнаруженный рядом с водителем (docs/20) -->
+    <string name="trailer_heard_question">Это прицеп за вашим тягачом?</string>
+    <string name="trailer_heard_label">Прицеп обнаружен рядом</string>
+    <string name="trailer_heard_now">%1$s · обнаружен только что</string>
+    <string name="trailer_signal_very_close">Очень близко</string>
+    <string name="trailer_signal_close">Близко</string>
+    <string name="trailer_signal_far">Далеко</string>
+    <string name="trailer_heard_yes">Да, этот прицеп</string>
+    <string name="trailer_heard_other">Нет, выбрать другой прицеп</string>
+    <string name="trailer_heard_planned_same">Офис запланировал этот же прицеп.</string>
+    <string name="trailer_heard_planned_other">Офис запланировал на этот рейс прицеп %1$s. Обнаружен другой прицеп: перед подтверждением посмотрите на прицеп за тягачом.</string>
+    <string name="trailer_heard_section">Обнаружены рядом</string>
+    <string name="trailer_all_section">Все прицепы</string>
+    <string name="trailer_none_heard">Рядом прицеп не обнаружен. Выберите из списка прицеп за вашим тягачом.</string>
 </resources>

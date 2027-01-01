@@ -76,6 +76,17 @@ data class DriverTrailerStateDto(
     val confirmedAtUtc: String? = null,
     val canConfirm: Boolean = false,
     val trailers: List<DriverTrailerOptionDto>? = null,
+    /** Trailers whose tag was heard near the driver, the one to suggest first; missing on an older server. */
+    val heardTrailers: List<DriverHeardTrailerDto>? = null,
+)
+
+/** One heard trailer: an id of `trailers` and `veryClose`, `close` or `far`. `rssi` is for the office, not for the app. */
+@Serializable
+data class DriverHeardTrailerDto(
+    val trailerId: String? = null,
+    val signal: String? = null,
+    val rssi: Int? = null,
+    val heardAtUtc: String? = null,
 )
 
 /**
@@ -268,6 +279,11 @@ object DriverExecutionNames {
 
     /** `blockingReason` of Start while the trailer under the truck is not confirmed (docs/20). */
     const val BLOCKED_TRAILER_CONFIRMATION = "trailer_confirmation_required"
+
+    /** `signal` of a heard trailer (docs/20). */
+    const val SIGNAL_VERY_CLOSE = "veryClose"
+    const val SIGNAL_CLOSE = "close"
+    const val SIGNAL_FAR = "far"
 
     /** `blockingReason` of CompleteStop at an export loading stop (docs/27); also the 409 codes. */
     const val BLOCKED_LOADING_CONFIRMATION = "loading_confirmation_required"

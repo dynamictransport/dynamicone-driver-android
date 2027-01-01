@@ -1015,3 +1015,23 @@ Bulgu (29.12.2026): mobil verideki (EDGE) tam yönetimli iki TomTom PRO 8275 tab
 - R5: Tam yönetimde olmayan (Limited) tabletler de anahtara uyar: cihaz sahibi yetkisi gerekmez.
 - R6: Backend tarafı (alan, cihaz sayfasındaki kutu) bu sürümde yok; o yayınlanana kadar 0.26.0 kurulan her
   cihazda alarm kapalıdır.
+
+## Yakında duyulan şase önerisi (01.01.2027)
+
+Kullanıcı isteği: sefer başlarken uygulama bir şase yakaladıysa "bu şase görünüyor, doğru mu" desin; değilse
+şoför istediği şaseyi seçebilsin. Örnek ekran onaylandı ("Bu haliyle geliştir"). Sözleşme: docs/20.
+
+- H1: Soru, mevcut şase (dorse) onayı adımında, sefer başlamadan hemen önce sorulur; başlamış seferde
+  şase değiştirilemediği için sonrasında sorulmaz. Benim seçimim, örnek ekranla birlikte onaylandı.
+- H2: Hangi şasenin sorulacağına sunucu karar verir (listenin ilk kaydı, en güçlü sinyal). Uygulama sinyal
+  değerini yorumlamaz; eşik değişirse yeni sürüm gerekmez.
+- H3: Sunucu son 5 dakikada duyulanları verir; kaynak seferin aracındaki cihaz ya da şoförün oturum açtığı
+  cihazdır. 5 dakika benim seçimim: garaj testinin sayılarıyla değişebilir.
+- H4: "Uzak" sinyalli bir şase de sorulur (yandaki park etmiş şase olabilir). Bu yüzden onay hep şoförde
+  kalır; otomatik onay yoktur.
+- H5: Sorulan şase duyulmaya devam ettikçe değişmez (yanlış dokunmayı önlemek için). Benim seçimim.
+- H6: Türkçe arayüzde "Dorse" yerine "Şase" yazıldı (yalnızca bu adımın metinleri). Mesai, stok ve sefer
+  özetindeki "dorse" sözcükleri değişmedi.
+- H7: Azerbaycanca, Kırgızca, Tacikçe ve Özbekçe yeni metinler gözden geçirilmedi.
+- H8: Cihaz yönetiminde olmayan ya da şase cihazı duymayan telefonlarda liste her zaman "Yakında şase
+  duyulmadı" uyarısıyla açılır.

@@ -20,4 +20,18 @@
     <!-- Ekran przejazdu, zanim przejazd może się rozpocząć -->
     <string name="trailer_required_hint">Przed startem potwierdź naczepę pod ciągnikiem.</string>
     <string name="trailer_select_action">Wybierz naczepę</string>
+    <!-- Naczepa wykryta w pobliżu kierowcy (docs/20) -->
+    <string name="trailer_heard_question">Czy to naczepa za Twoim ciągnikiem?</string>
+    <string name="trailer_heard_label">Naczepa wykryta w pobliżu</string>
+    <string name="trailer_heard_now">%1$s · wykryta przed chwilą</string>
+    <string name="trailer_signal_very_close">Bardzo blisko</string>
+    <string name="trailer_signal_close">Blisko</string>
+    <string name="trailer_signal_far">Daleko</string>
+    <string name="trailer_heard_yes">Tak, to ta naczepa</string>
+    <string name="trailer_heard_other">Nie, wybierz inną naczepę</string>
+    <string name="trailer_heard_planned_same">Biuro zaplanowało tę samą naczepę.</string>
+    <string name="trailer_heard_planned_other">Biuro zaplanowało na ten kurs naczepę %1$s. Wykryta naczepa jest inna: zanim potwierdzisz, sprawdź naczepę za ciągnikiem.</string>
+    <string name="trailer_heard_section">Wykryte w pobliżu</string>
+    <string name="trailer_all_section">Wszystkie naczepy</string>
+    <string name="trailer_none_heard">W pobliżu nie wykryto naczepy. Wybierz z listy naczepę za Twoim ciągnikiem.</string>
 </resources>

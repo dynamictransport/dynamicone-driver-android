@@ -16,6 +16,7 @@ import com.dynamictransport.dynamicone.domain.model.ShiftStatus
 import com.dynamictransport.dynamicone.domain.model.StopActivity
 import com.dynamictransport.dynamicone.domain.model.StopStatus
 import com.dynamictransport.dynamicone.domain.model.SyncState
+import com.dynamictransport.dynamicone.domain.model.HeardTrailer
 import com.dynamictransport.dynamicone.domain.model.TrailerOption
 import com.dynamictransport.dynamicone.domain.model.Trip
 import com.dynamictransport.dynamicone.domain.model.TripActionType
@@ -153,7 +154,8 @@ fun testTrailerState(
     confirmedAt: Instant? = null,
     canConfirm: Boolean = true,
     trailers: List<TrailerOption> = emptyList(),
-) = TripTrailerState(tripId, version, plannedTrailerId, confirmedTrailerId, confirmedAt, canConfirm, trailers)
+    heard: List<HeardTrailer> = emptyList(),
+) = TripTrailerState(tripId, version, plannedTrailerId, confirmedTrailerId, confirmedAt, canConfirm, trailers, heard)
 
 fun testSlot(
     key: String,
