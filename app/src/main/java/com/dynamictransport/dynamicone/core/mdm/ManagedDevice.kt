@@ -17,8 +17,9 @@ import javax.inject.Singleton
 import kotlin.time.TimeSource
 
 /**
- * Mobile data, wallpaper and location of a managed phone (docs/29 §6). All of it is for the device owner only and
- * is looked at with every check-in, whatever the policy's version: the data counter moves between two check-ins.
+ * Mobile data, wallpaper and location of a managed phone (docs/29 §6). All of it but the wallpaper image is for
+ * the device owner only and is looked at with every check-in, whatever the policy's version: the data counter
+ * moves between two check-ins.
  */
 @Singleton
 class ManagedDeviceSettings @Inject constructor(
@@ -41,7 +42,8 @@ class ManagedDeviceSettings @Inject constructor(
      * phone holds: the server's answer with the current one is not there yet.
      */
     suspend fun report(): DeviceManagedReport {
-        if (!controller.isDeviceOwner) return DeviceManagedReport.NONE
+        // docs/29 §6.3: the wallpaper is put on every enrolled device, so its id is the one field they all report.
+        if (!controller.isDeviceOwner) return DeviceManagedReport.NONE.copy(wallpaperIdApplied = state.wallpaperIdApplied())
         val periodStart = state.dataPeriodStart()
         val usedMb = usedBytes(periodStart)?.let(MobileDataRule::megabytes)
         return DeviceManagedReport(
@@ -73,7 +75,11 @@ class ManagedDeviceSettings @Inject constructor(
      * @return true when an app was hidden or shown, so the office's app list is out of date.
      */
     suspend fun apply(policy: DevicePolicy): Boolean {
-        if (!controller.isDeviceOwner) return false
+        if (!controller.isDeviceOwner) {
+            // docs/29 §6.3: setting a wallpaper needs no role; only keeping the driver from changing it does.
+            wallpaper.sync(policy.wallpaper, blockChange = false)
+            return false
+        }
         state.setHeldPolicy(policy.dataPeriodStart, policy.trackLocation)
         // Apps first: a newly hidden app is then also left out of the mobile data list below.
         val appsChanged = appControl.apply(policy.visiblePackages)

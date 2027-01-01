@@ -417,7 +417,7 @@ apps" on Android 8+, "unknown sources" before): one more screen, once per device
 ## 6. Mobile data, wallpaper and location (agreed 2026-12-03, app 0.4.0)
 
 Everything here needs device owner; a phone that is not device owner ignores the fields and
-reports nothing for them. All of it is evaluated at **every** check-in, not only when
+reports nothing for them, except the wallpaper image itself (§6.3, app 0.27.2). All of it is evaluated at **every** check-in, not only when
 `policy.version` changes.
 
 ### 6.1 New policy fields (check-in response, `policy`)
@@ -467,6 +467,13 @@ When `wallpaper.id` differs from the id the phone applied last: download
 `WallpaperManager.setBitmap(bitmap, null, true, FLAG_SYSTEM or FLAG_LOCK)` and remember the id.
 The bitmap is decoded no larger than twice the screen's longest side. A failure is retried at
 the next check-in; nothing is reported except `wallpaperIdApplied`.
+
+Since app 0.27.2 a phone or tablet that is **not device owner** ("Limited" control) sets the
+wallpaper too and reports `wallpaperIdApplied`: setting a wallpaper needs only the
+`SET_WALLPAPER` permission. `blockWallpaperChange` stays device owner only, so on such a device
+the driver can change the wallpaper; the company one comes back only when the office sets a new
+one (a new `wallpaper.id`). Nothing changes for the server: it already names the wallpaper in
+the policy of every device and stores the reported id.
 
 ### 6.4 Location
 

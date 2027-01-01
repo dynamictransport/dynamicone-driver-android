@@ -99,7 +99,8 @@ class DeviceWallpaperSync @Inject constructor(
 ) {
     /**
      * [wallpaper] null leaves the wallpaper alone. The driver is kept from changing it ([blockChange]) only while
-     * a company wallpaper is on the phone, or when the office sends none at all.
+     * a company wallpaper is on the phone, or when the office sends none at all. A phone that is not device owner
+     * gets the wallpaper too; there the driver can change it, and it comes back only with a new one from the office.
      */
     suspend fun sync(wallpaper: DeviceWallpaper?, blockChange: Boolean) {
         if (!blockChange) restrict(false)
@@ -142,6 +143,8 @@ class DeviceWallpaperSync @Inject constructor(
     }
 
     private fun restrict(blocked: Boolean) {
+        // Only a device owner can set the restriction; without the role there is none to lift either.
+        if (!controller.isDeviceOwner) return
         try {
             controller.setRestriction(DeviceRestriction.SET_WALLPAPER, blocked)
         } catch (e: RuntimeException) {
