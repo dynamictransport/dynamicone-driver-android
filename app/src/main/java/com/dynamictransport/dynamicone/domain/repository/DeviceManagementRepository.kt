@@ -72,6 +72,9 @@ interface DeviceManagementGateway {
     /** docs/29 §13.1: the APK of another app from the office's list, streamed into [target] like an app release. */
     suspend fun downloadAppPackage(packageId: String, target: File, maxBytes: Long)
 
+    /** docs/29 §23.2: the PDF the office sends to the printer, streamed into [target] like an app release. */
+    suspend fun downloadPrintDocument(documentId: String, target: File, maxBytes: Long)
+
     /** docs/29 §6.3: the wallpaper image [wallpaperId], streamed into [target] like an app release. */
     suspend fun downloadWallpaper(wallpaperId: String, target: File, maxBytes: Long)
 

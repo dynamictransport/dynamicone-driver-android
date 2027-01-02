@@ -148,7 +148,7 @@ A command is returned until its result is posted or it expires. Execute each `id
 Answer `unsupported` for an unknown type or when the device-owner requirement is not met.
 
 Later sections add commands: `app.update` (§5.1), `locate` (§6.4), `app.uninstall` (§11.1), `app.install` (§13.1)
-and `apps.removeUnlisted` (§13.2). §15 adds the SIM card report to the check-in.
+`apps.removeUnlisted` (§13.2), `print.document` and `print.test` (§23). §15 adds the SIM card report to the check-in.
 
 ### 3.5 Policy
 
@@ -1649,3 +1649,155 @@ office is in force after the device's next check-in (at the latest 15 minutes, �
 ### 22.4 Not verified on a device
 
 Nothing here was seen on a phone or tablet.
+
+## 23. Printing a PDF on the A4 printer beside the device (owner's request 2027-01-02, app 0.28.0; backend not built)
+
+Owner's request (2027-01-02): a Fichero A4 thermal printer is connected to a vehicle's tablet over Bluetooth.
+The office chooses a PDF on the device's page in DynamicONE and the tablet prints it. The driver does
+nothing on the tablet.
+
+It does not need a device owner: every enrolled device prints, as long as the app may use Bluetooth (§23.4).
+
+### 23.1 Command `print.document`
+
+Payload:
+
+```json
+{
+  "documentId": "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+  "sizeBytes": 184320,
+  "sha256": "64 hex digits",
+  "copies": 1,
+  "fileName": "CMR 4711.pdf"
+}
+```
+
+- `sizeBytes`: 1 to 20 971 520 (20 MB).
+- `copies`: optional, 1 to 5, default 1. Copies come out one whole document after the other.
+- `fileName` is for people; the device does not read it.
+
+Device action, in this order:
+
+1. A missing or malformed field (`documentId` not a uuid, `sizeBytes` out of range, `sha256` not 64 hex
+   digits, `copies` not a whole number from 1 to 5) → `failed` / `invalid_payload`.
+2. Less free space than `sizeBytes` plus 50 MB → `failed` / `no_space`.
+3. `GET mdm/print-documents/{documentId}/download` (§23.2) into the app's cache → on any failure `failed` /
+   `download_failed`.
+4. The file is not `sizeBytes` long or its SHA-256 is not `sha256` → `failed` / `checksum_mismatch`.
+5. The file is opened as a PDF. Not a PDF the device can draw (damaged, password protected) → `failed` /
+   `not_a_pdf`. Pages times `copies` more than 30 → `failed` / `too_many_pages`.
+6. The printer is looked for and greeted (§23.4), then every page is drawn, sent and fed out, one after the
+   other. The results are in §23.3.
+
+The downloaded file is deleted when the command ends, whatever its outcome. It is never shown to the driver
+and never kept.
+
+Like `app.install`, the command does not run inside the check-in a push started (§3.6): the push asks for the
+worker's check-in, which runs it. A print is never started twice: a process or a check-in that ended while the
+command ran answers `failed` / `interrupted` at the next check-in, because paper may already be out. The
+office sends a new command to print again.
+
+### 23.2 `GET mdm/print-documents/{documentId}/download` (device credential)
+
+The PDF as `application/pdf`, read as a stream. `404 print_document_not_found` when the document is not for
+this device or is gone. The server may delete the file once the command has a result or has expired.
+
+### 23.3 Command `print.test` and the results of both commands
+
+`print.test` has no payload: the device prints one test page (§23.5). It is the way to see from the office
+that a printer is there and works.
+
+| status | detail | meaning |
+|---|---|---|
+| `succeeded` | `printed:{sheets}` | the printer took every page; `sheets` = pages × copies |
+| `unsupported` | `no_bluetooth` | the device has no Bluetooth Low Energy |
+| `failed` | `bluetooth_off` | Bluetooth is switched off on the device |
+| `failed` | `bluetooth_permission` | the app may not use Bluetooth and cannot give itself the permission (§23.4) |
+| `failed` | `printer_not_found` | no such printer is paired, connected or heard nearby |
+| `failed` | `printer_connect_failed` | the printer was found but no connection came up (switched off, out of reach) |
+| `failed` | `printer_unknown` | something with the printer's name answers, but not as the model does |
+| `failed` | `printer_no_answer` | the printer did not confirm a page within 2 minutes |
+| `failed` | `printer_error` | the printer answered with an error |
+| `failed` | `printer_link_lost` | the connection broke while a page was sent |
+| `failed` | `busy` | another print is running on the device |
+| `failed` | `not_a_pdf`, `too_many_pages`, `interrupted` | see §23.1 |
+
+A failure after the first sheet carries the number of sheets that are already out: `printer_no_answer:2`
+means two sheets came out and the third was not confirmed. A failure before the first sheet has no number.
+
+**`printed` is not "somebody holds the paper".** This printer does not tell whether it has paper or whether
+its lid is closed (§23.4). It confirms that it took the page. The office page should say "sent to the
+printer", not "printed", and the driver is the one who can tell the rest.
+
+### 23.4 The printer: what the app knows and where it comes from
+
+The printer is the Fichero A4 portable thermal printer (model name `FICHERO_6181`, sold by Action). It is
+not a receipt printer: it does not speak ESC/POS, and no Android print service knows it. Its maker publishes
+no description of its language. What the app sends is what third parties read out of the maker's own app and
+tried on the printer (`gueritta/fichero-protocol-re`, `PROTOCOL-6181.md`, read 2027-01-02). That repository
+has no licence: nothing was copied from it, the app's code is its own, written from the described facts.
+
+- **Finding it.** A Bluetooth Low Energy device whose name starts with `FICHERO_6181` (it advertises
+  `FICHERO_6181_BLE`): first among the devices paired in the system's settings, then among those something
+  is connected to, then by listening for 15 seconds. Listening needs Android's location permission, which the
+  app never takes for printing: it works on a device the office already lets listen for trailer tags (§9),
+  on any other device the printer has to be paired in the settings once.
+- **Permission.** Android 12 and newer: `BLUETOOTH_CONNECT`. A device owner grants it to itself. A device
+  with limited control cannot: there the printer trial (§23.5) asks for it on the screen once, or the command
+  answers `bluetooth_permission`.
+- **Talking to it.** Service `FF00`; writes to `FF02` in packets of 20 bytes; the printer's answers come as
+  notifications on `FF01` and `FF03`.
+- **Greeting.** `10 FF 20 F0` asks for the model. Only a device that answers with `FICHERO_6181` within
+  5 seconds gets a page (`printer_unknown` otherwise).
+- **A page.** `10 FF 10 03 01` (continuous paper), twelve `00`, `10 FF FE 01` (enable), the picture,
+  `1D 0C`, `1F 11 50`, `1B 4A 50` (feed 10 mm), `10 FF FE 45` (stop). Then the app waits up to 2 minutes for
+  the printer's `AA`. A two-byte answer that starts with `FF` is an error.
+- **The picture.** 1648 dots wide (the whole print head, 8 dots a millimetre, 206 mm), one bit a dot, as
+  `1F 10` + width in bytes (2 bytes, high first) + rows (2 bytes, high first) + packed length (4 bytes, high
+  first) + the rows packed with zlib. The app never builds a wider row: the source says a wider one locks the
+  printer up until it is switched off and on.
+- **Drawing.** A PDF page is drawn by Android's own renderer to the width of the print head; a landscape page
+  is turned a quarter so it fills the paper. Grey and colour become a pattern of black dots.
+
+What the printer cannot tell, by the same source: paper out, lid open, overheating (its status command stays
+silent on this model). A stuck printer recovers only by switching it off and on.
+
+### 23.5 The printer trial
+
+`print.test` and the trial print the same page: a frame on the outermost dots, a filled top left corner, a
+ruler in centimetres across and down, sixteen shades of grey, thin lines, letters of the app's languages.
+It carries no sentence, so it is the same in every language.
+
+The trial is an activity only a computer on the USB cable can start (it is protected by a permission the adb
+shell holds and no app can get); it is in no menu:
+
+```
+adb shell am start -n com.dynamictransport.dynamicone/.core.print.PrinterTrialActivity
+```
+
+`--es framing plain` sends the page unpacked (`1D 76 30 00` + width and rows, low byte first). `--ez pdf true`
+prints `print-trial.pdf` from the app's folder on the shared storage
+(`/sdcard/Android/data/com.dynamictransport.dynamicone/files/`). The outcome is on the screen and in the log
+under `PrinterTrial`.
+
+### 23.6 Backend work (not built)
+
+- Storage for the uploaded PDF (at most 20 MB, `application/pdf` only, checked by its first bytes), its
+  SHA-256 and size; kept until the command has a result or expired, then deleted.
+- On the device page: "Print a PDF" (file, copies 1–5) and "Print a test page". Each creates a command
+  (`print.document` / `print.test`) and a push like every command. Shown only for a device whose DynamicONE
+  is 0.28.0 (60) or newer: an older one answers `unsupported` / `unknown_type`.
+- §23.2's download endpoint, with the device credential, for the device the command belongs to only.
+- The device's history shows the result with the texts of §23.3. Suggested expiry of the command:
+  15 minutes, so a document does not come out of the printer hours later in front of somebody else.
+- Who may print: the same right as the other device commands, unless the owner decides otherwise.
+
+### 23.7 Open, and not verified on a device
+
+- **Nothing here has printed a page yet.** The bytes come from a third party's notes. The first trial on the
+  tablet decides whether the packed picture or the plain one is used, whether a set bit is black, and whether
+  the page is the right way round.
+- Whether the printer paired in the tablet's settings is the Low Energy device the app needs is not known.
+- Single sheets against a roll: only the setting for continuous paper was seen printing.
+- Several pages over one connection were not seen in the source; the app sends each page as its own job.
+- A page takes as long as its packed size: text is seconds, a full-page photo can be minutes.

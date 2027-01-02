@@ -366,6 +366,10 @@ object DeviceCommandTypes {
     /** docs/29 §6.4. */
     const val LOCATE = "locate"
 
+    /** docs/29 §23. */
+    const val PRINT_DOCUMENT = "print.document"
+    const val PRINT_TEST = "print.test"
+
     /** docs/34 §3. */
     const val ACCOUNT_SIGN_IN = "account.signIn"
     const val ACCOUNT_SIGN_OUT = "account.signOut"

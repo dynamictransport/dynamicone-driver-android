@@ -79,6 +79,7 @@ class DeviceCommandExecutor @Inject constructor(
     private val checkIns: DeviceCheckInSender,
     private val logger: AppLogger,
     private val accounts: AccountSessionCommands = AccountSessionCommands.Unavailable,
+    private val prints: PrintCommands = PrintCommands.Unavailable,
 ) {
     /** Commands waiting in this process: for the driver (remote session consent) or for the system's installer. */
     private val waiting: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
@@ -122,7 +123,8 @@ class DeviceCommandExecutor @Inject constructor(
                     } catch (e: CancellationException) {
                         // The system stopped the check-in (docs/29 §5.1 step 5): the download starts again with the
                         // next one instead of being reported as interrupted.
-                        if (command.type in LONG_RUNNING) withContext(NonCancellable) { ledger.forget(command.id) }
+                        // A print is not started again: paper may already be out. It answers `interrupted` (docs/29 §23.3).
+                        if (command.type in LONG_RUNNING && command.type !in NEVER_REPEATED) withContext(NonCancellable) { ledger.forget(command.id) }
                         throw e
                     }
                     when (outcome) {
@@ -156,6 +158,9 @@ class DeviceCommandExecutor @Inject constructor(
             DeviceCommandTypes.LOCATE -> Outcome.Done(locate())
             DeviceCommandTypes.ACCOUNT_SIGN_IN -> Outcome.Done(accountSignIn(command))
             DeviceCommandTypes.ACCOUNT_SIGN_OUT -> Outcome.Done(accountSignOut())
+            // docs/29 §23: any enrolled device prints; the roles matter only for the Bluetooth permission.
+            DeviceCommandTypes.PRINT_DOCUMENT -> Outcome.Done(prints.document(command))
+            DeviceCommandTypes.PRINT_TEST -> Outcome.Done(prints.testPage())
             else -> Outcome.Done(DeviceCommandResult.unsupported(DETAIL_UNKNOWN_TYPE))
         }
     } catch (e: CancellationException) {
@@ -313,13 +318,21 @@ class DeviceCommandExecutor @Inject constructor(
     }
 
     companion object {
-        /** Commands that do not fit a push's seconds: a download, or waiting for the system to install or remove an app. */
+        /**
+         * Commands that do not fit a push's seconds: a download, waiting for the system to install or remove an app,
+         * or a page going through the printer.
+         */
         val LONG_RUNNING = setOf(
             DeviceCommandTypes.APP_UPDATE,
             DeviceCommandTypes.APP_UNINSTALL,
             DeviceCommandTypes.APP_INSTALL,
             DeviceCommandTypes.APPS_REMOVE_UNLISTED,
+            DeviceCommandTypes.PRINT_DOCUMENT,
+            DeviceCommandTypes.PRINT_TEST,
         )
+
+        /** Long-running commands that a stopped check-in does not start over. */
+        val NEVER_REPEATED = setOf(DeviceCommandTypes.PRINT_DOCUMENT, DeviceCommandTypes.PRINT_TEST)
 
         const val DEFAULT_RING_SECONDS = 60
         const val MIN_RING_SECONDS = 5

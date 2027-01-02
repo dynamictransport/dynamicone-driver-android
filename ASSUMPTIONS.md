@@ -1055,3 +1055,29 @@ Kullanıcı isteği: sefer başlarken uygulama bir şase yakaladıysa "bu şase 
   kağıdı ancak ofis yeni bir görsel yüklediğinde yeniden gelir. Her bağlantıda yeniden koymak benim
   seçmediğim yol: gereksiz indirme ve ekran titremesi olurdu.
 - W3: Sunucuda değişiklik gerekmedi: duvar kağıdı her cihazın ilkesinde zaten var, bildirilen kimlik saklanıyor.
+
+
+## Ofisten A4 yazıcıya PDF yazdırma (docs/29 §23, 0.28.0, 02.01.2027)
+
+- P1: Kullanıcı isteği (02.01.2027): ofis Cihaz yönetimi sayfasından bir PDF seçer, aracın tableti yanındaki
+  Fichero A4 termal yazıcıya (FICHERO_6181) Bluetooth ile basar. Şoför tablette hiçbir şey yapmaz.
+- P2: Yazıcının dili üreticiye özeldir ve belgesi yoktur. Gönderilen baytlar üçüncü kişilerin çözümlemesinden
+  (gueritta/fichero-protocol-re) alınan bilgidir. O depoda lisans yok: kod kopyalanmadı, bilgiye göre yeniden
+  yazıldı. Gerçek yazıcıda henüz tek sayfa basılmadı.
+- P3: Yazıcı kâğıt bitti / kapak açık bilgisini vermiyor. Bu yüzden sonuç "yazıcıya gönderildi" anlamına
+  gelir, "kâğıda basıldı" anlamına gelmez. Ofis sayfasının metni buna göre yazılmalı.
+- P4: Sınırlar benim seçimim: PDF en çok 20 MB, kopya 1–5, bir komutta en çok 30 yaprak. Kâğıt ve pil
+  şoförün elinde olduğu için düşük tuttum; değişebilir.
+- P5: Yarıda kesilen yazdırma yeniden başlatılmaz ("interrupted"); kâğıt çıkmış olabilir. Yeniden basmak
+  ofisin kararıdır. Başarısızlıkta çıkan yaprak sayısı sonuca eklenir.
+- P6: Cihaz sahibi olmak gerekmez. Bluetooth iznini cihaz sahibi kendine verir; kısıtlı cihazda izin bir kez
+  USB'den açılan deneme ekranında istenir.
+- P7: Yazıcıyı havada aramak için konum izni alınmaz. Şase cihazlarını dinleyen tabletlerde arama çalışır;
+  diğerlerinde yazıcının tabletin Bluetooth ayarlarında eşleştirilmiş olması gerekir.
+- P8: Gri ve renkli alanlar siyah nokta desenine çevrilir (Floyd–Steinberg). Yatay sayfa kâğıdı doldurması
+  için çeyrek tur döndürülür. İkisi de benim seçimim.
+- P9: Deneme sayfasında cümle yoktur (cetvel, gri tonlar, harfler); bu yüzden çevirisi de yoktur. Deneme
+  ekranı uygulamanın bir ekranı değildir, yalnızca USB kablosundaki bilgisayar açabilir; satırları teknisyen
+  içindir ve çevrilmedi.
+- P10: "Deneme sayfası yazdır" komutu (print.test) istenmedi, ben ekledim: ofisin yazıcının çalıştığını
+  şoföre sormadan görebilmesi için.
