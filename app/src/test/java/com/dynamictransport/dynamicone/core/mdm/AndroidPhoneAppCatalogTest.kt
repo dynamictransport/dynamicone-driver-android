@@ -32,4 +32,15 @@ class AndroidPhoneAppCatalogTest {
 
         assertEquals(setOf("com.miui.notes"), toHide)
     }
+
+    @Test
+    fun `the phone's torch app is never on the hide list, whatever the office allowed`() {
+        // Hammer: the torch tile of the quick settings comes from this vendor app (docs/29 §8.3).
+        val launcher = setOf("com.pri.superflashlight", "com.pri.compass", application.packageName)
+
+        val toHide = AppControlRule.toHide(launcher, visible = emptySet(), catalog.protectedPackages(), catalog.ownPackage)
+
+        assertTrue("com.pri.superflashlight" in catalog.protectedPackages())
+        assertEquals(setOf("com.pri.compass"), toHide)
+    }
 }
