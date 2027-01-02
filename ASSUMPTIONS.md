@@ -1081,3 +1081,18 @@ Kullanıcı isteği: sefer başlarken uygulama bir şase yakaladıysa "bu şase 
   içindir ve çevrilmedi.
 - P10: "Deneme sayfası yazdır" komutu (print.test) istenmedi, ben ekledim: ofisin yazıcının çalıştığını
   şoföre sormadan görebilmesi için.
+
+## Bluetooth hep açık (02.01.2027)
+
+Kullanıcı kararı: telefonlarda ve tabletlerde Bluetooth kendiliğinden açık olsun, ofis açıp kapatabilsin.
+Sözleşme: docs/29 §24.
+
+- B1: Ayar cihaz başınadır (`policy.bluetoothOn`) ve varsayılan açıktır; alanı bilmeyen eski sunucu da "açık"
+  sayılır. Böylece 0.29.0 kurulan her kayıtlı cihazda backend beklenmeden Bluetooth açık tutulur.
+- B2: Şoför kapatırsa uygulama birkaç saniye içinde geri açar. Şoförün Bluetooth ayarlarına girmesi
+  engellenmez (araç kiti ve yazıcı eşleştirmesi için). Benim seçimim.
+- B3: Ofis "kapalı" derse uygulama Bluetooth'u bir kez kapatır, sonra şoföre bırakır (kapalı tutmaz). Benim
+  yorumum: "açıp kapatabilmeliyiz" zorla kapalı tutmak anlamına gelmiyor diye okudum.
+- B4: Android 13 ve üstünde cihaz sahibi olmayan (sınırlı yönetimdeki) cihazlarda Android buna izin vermez;
+  bu cihazlar yalnızca durumu bildirir.
+- B5: Cihaz yönetimine kayıtlı olmayan telefonlara dokunulmaz.

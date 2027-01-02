@@ -148,6 +148,8 @@ data class MdmCheckInRequestDto(
     val sim: MdmSimDto? = null,
     // docs/29 §19; null (left out) from a build that does not watch the connection.
     val connection: MdmConnectionDto? = null,
+    // docs/29 §24; null (left out) from a device without Bluetooth.
+    val bluetoothOn: Boolean? = null,
 ) {
     /** The position, the account name and the SIM numbers stay out of logs. */
     override fun toString(): String = "MdmCheckInRequestDto(appVersionCode=$appVersionCode)"
@@ -319,6 +321,8 @@ data class MdmPolicyDto(
     val blockDebugging: Boolean = false,
     // docs/29 §22; missing (an older server) = false: no wake-up alarm.
     val restAlarm: Boolean = false,
+    // docs/29 §24; missing or null (an older server) = true: Bluetooth is kept on.
+    val bluetoothOn: Boolean? = null,
     // docs/29 §13.3; null = no set-up steps.
     val setup: MdmSetupDto? = null,
     // docs/29 §13.6; null = the office does not manage contacts.

@@ -258,6 +258,7 @@ class MdmApiContractTest {
                              "tetheringDataLimitMb": 102400, "tetheringRoamingDataLimitMb": 51200,
                              "blockDebugging": true,
                              "restAlarm": true,
+                             "bluetoothOn": false,
                              "mobileDataLimitMb": 5000, "dataPeriodStart": "2026-12-01T00:00:00+01:00",
                              "dataAllowedPackages": ["com.whatsapp", "com.whatsapp.w4b", "com.google.android.apps.maps"],
                              "trackLocation": true,
@@ -279,6 +280,7 @@ class MdmApiContractTest {
                 mobileDataRestricted = false,
                 mobileDataRoamingPeriodMb = 321,
                 tetheringQuotaBlock = "roaming",
+                bluetoothOn = false,
                 wallpaperIdApplied = "3c0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61",
                 location = DeviceLocation(54.5189, 18.5305, 12.5, Instant.parse("2026-12-03T14:05:00Z")),
             ),
@@ -290,6 +292,7 @@ class MdmApiContractTest {
         assertFalse(body.getValue("mobileDataRestricted").jsonPrimitive.boolean)
         assertEquals(321L, body.getValue("mobileDataRoamingPeriodMb").jsonPrimitive.long)
         assertEquals("roaming", body.getValue("tetheringQuotaBlock").jsonPrimitive.content)
+        assertEquals("false", body.getValue("bluetoothOn").jsonPrimitive.content)
         assertEquals("3c0f4c1e-52a8-4f0e-9a43-7d1c5e8f2a61", body.getValue("wallpaperIdApplied").jsonPrimitive.content)
         val location = body.getValue("location").jsonObject
         assertEquals(54.5189, location.getValue("lat").jsonPrimitive.double, 0.0)
@@ -305,6 +308,7 @@ class MdmApiContractTest {
         assertEquals(51_200L, policy.tetheringRoamingDataLimitMb)
         assertTrue(policy.blockDebugging)
         assertTrue(policy.restAlarm)
+        assertFalse(policy.keepBluetoothOn)
         assertFalse(policy.restrictMobileData)
         assertEquals(5_000L, policy.mobileDataLimitMb)
         assertEquals("2026-12-01T00:00:00+01:00", policy.dataPeriodStart)
@@ -387,6 +391,8 @@ class MdmApiContractTest {
         assertFalse(old.blockDebugging)
         // docs/29 §22: a server that does not know the switch leaves the wake-up alarm off.
         assertFalse(old.restAlarm)
+        // docs/29 §24: a server that does not know the switch gets Bluetooth kept on.
+        assertTrue(old.keepBluetoothOn)
         assertNull(old.mobileDataLimitMb)
         assertNull(old.dataPeriodStart)
         assertTrue(old.dataAllowedPackages.isEmpty())

@@ -143,6 +143,7 @@ class ApiDeviceManagementGateway @Inject constructor(
                 accountDisplayName = managed.accountDisplayName,
                 googleAccountAdded = managed.googleAccountAdded,
                 deviceKind = status.deviceKind,
+                bluetoothOn = managed.bluetoothOn,
                 sim = managed.sim?.let { sim ->
                     MdmSimDto(
                         slots = sim.slots.map { MdmSimSlotDto(it.slot, it.state, it.carrier, it.iccid) },
@@ -281,6 +282,7 @@ class ApiDeviceManagementGateway @Inject constructor(
                     tetheringRoamingDataLimitMb = dto.tetheringRoamingDataLimitMb?.takeIf { it >= 0 },
                     blockDebugging = dto.blockDebugging,
                     restAlarm = dto.restAlarm,
+                    keepBluetoothOn = dto.bluetoothOn ?: true,
                     setup = dto.setup?.toDomain(),
                     contacts = dto.contacts?.toContacts(),
                 )

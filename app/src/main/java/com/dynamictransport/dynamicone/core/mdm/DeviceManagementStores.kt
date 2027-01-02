@@ -196,6 +196,16 @@ class DeviceManagementStateStore @Inject constructor(
     }
 
     /**
+     * `bluetoothOn` of the last policy the device holds (docs/29 §24): true = the app keeps Bluetooth on, false = the
+     * office switched it off. Null (not enrolled, retired, no check-in yet) = the switch is left alone.
+     */
+    suspend fun bluetoothWanted(): Boolean? = dataStore.data.first()[BLUETOOTH_WANTED]
+
+    suspend fun setBluetoothWanted(wanted: Boolean?) {
+        if (bluetoothWanted() != wanted) dataStore.edit { if (wanted == null) it.remove(BLUETOOTH_WANTED) else it[BLUETOOTH_WANTED] = wanted }
+    }
+
+    /**
      * The apps kept off mobile data by the last call that worked (docs/29 §6.2): the system is told again only when
      * the list changes. It describes the phone, not the enrolment, and outlives [clearEnrolment].
      */
@@ -387,6 +397,7 @@ class DeviceManagementStateStore @Inject constructor(
             it.remove(TRACK_LOCATION)
             it.remove(BEACON_SCAN)
             it.remove(REST_ALARM)
+            it.remove(BLUETOOTH_WANTED)
             it.remove(LAST_PUSH_TOKEN)
         }
     }
@@ -403,6 +414,7 @@ class DeviceManagementStateStore @Inject constructor(
         private val TRACK_LOCATION = booleanPreferencesKey("track_location")
         private val BEACON_SCAN = booleanPreferencesKey("beacon_scan")
         private val REST_ALARM = booleanPreferencesKey("rest_alarm")
+        private val BLUETOOTH_WANTED = booleanPreferencesKey("bluetooth_wanted")
         private val METERED_PACKAGES = stringPreferencesKey("metered_data_disabled_packages")
         private val MOBILE_DATA_RESTRICTED = booleanPreferencesKey("mobile_data_restricted")
         private val TETHERING_QUOTA_BLOCK = stringPreferencesKey("tethering_quota_block")
