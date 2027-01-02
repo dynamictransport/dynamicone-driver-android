@@ -563,6 +563,11 @@ since app 0.27.1, the apps that hold pages of the phone's own settings: `com.miu
 app; while it was hidden the row found nothing, the phone's settings closed and roaming could not be
 switched on (seen on a Redmi 24040RN64Y, Android 16, 2027-01-01). Such an app is reported with
 `protected: true`, so the office's list shows it as always visible.
+Since app 0.28.1 the phone's torch app is protected too: `com.pri.superflashlight` (Hammer "Flashlight").
+On a Hammer Iron 6 the torch tile of the quick settings comes from that app and the phone has no other
+torch; while it was hidden the tile was gone and the driver had no light (seen 2027-01-02). An app hidden
+before the update comes back with the next policy run, and the phone puts the tile back at the end of
+the quick settings by itself (seen on the same phone with 0.28.1).
 Only apps whose hidden state differs are touched. The packages hidden now are stored on the phone
 (they outlive the enrolment) so they can be shown again. On retirement (`401 device_not_enrolled`)
 every hidden app is shown again. A newly installed app is hidden at the next check-in.

@@ -30,7 +30,8 @@ interface PhoneAppCatalog {
 
     /**
      * Never hidden: this app, the home screen, the phone dialer and the apps that hold pages of the phone's own
-     * settings ([AppControlRule.SETTINGS_HOST_PACKAGES]), so the phone stays usable and reachable.
+     * settings ([AppControlRule.SETTINGS_HOST_PACKAGES]) or its torch ([AppControlRule.TORCH_PACKAGES]), so the phone
+     * stays usable and reachable.
      */
     fun protectedPackages(): Set<String>
 
@@ -48,6 +49,12 @@ object AppControlRule {
      * the Security app (docs/29 §8.3, seen on a Redmi 2027-01-01).
      */
     val SETTINGS_HOST_PACKAGES: Set<String> = setOf("com.miui.securitycenter")
+
+    /**
+     * Vendor apps that are the phone's torch: the quick settings torch tile comes from them, and the phone has no
+     * other. Hidden, the tile goes too and the driver has no light (docs/29 §8.3, seen on a Hammer Iron 6 2027-01-02).
+     */
+    val TORCH_PACKAGES: Set<String> = setOf("com.pri.superflashlight")
 
     /** The apps to hide: every launcher app the office did not allow, except the protected ones and this app. */
     fun toHide(launcher: Set<String>, visible: Set<String>?, protected: Set<String>, ownPackage: String): Set<String> =
@@ -169,6 +176,7 @@ class AndroidPhoneAppCatalog @Inject constructor(
         add(context.packageName)
         add(SYSTEM_UI)
         addAll(AppControlRule.SETTINGS_HOST_PACKAGES)
+        addAll(AppControlRule.TORCH_PACKAGES)
         packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
             .mapNotNullTo(this) { it.activityInfo?.packageName }
         try {

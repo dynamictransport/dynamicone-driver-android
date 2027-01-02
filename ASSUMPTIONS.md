@@ -1081,3 +1081,12 @@ Kullanıcı isteği: sefer başlarken uygulama bir şase yakaladıysa "bu şase 
   içindir ve çevrilmedi.
 - P10: "Deneme sayfası yazdır" komutu (print.test) istenmedi, ben ekledim: ofisin yazıcının çalıştığını
   şoföre sormadan görebilmesi için.
+
+## Fener uygulaması gizlenmez (docs/29 §8.3, 0.28.1, 02.01.2027)
+
+- F1: Hammer Iron 6'da fener, üreticinin `com.pri.superflashlight` uygulamasıdır; hızlı ayarlardaki fener kutucuğu da
+  ondan gelir, telefonda başka fener yoktur. Ofis listesinde olmadığı için gizlenmiş, kutucuk da kaybolmuştu
+  (seri 20250507703'te görüldü). Bu uygulama artık hiç gizlenmez ve ofisten kaldırılamaz (kullanıcı kararı).
+- F2: Yalnızca bu tek paket eklendi; başka üreticilerde fener sistemin kendi kutucuğudur, benzeri görülmedi.
+- F3: Güncellemeden sonra uygulama geri gelir, telefon fener kutucuğunu hızlı ayarların sonuna kendisi geri koyar
+  (aynı telefonda 0.28.1 ile görüldü); şoförün bir şey yapması gerekmez.
