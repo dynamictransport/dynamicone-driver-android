@@ -1791,17 +1791,20 @@ adb shell am start -n com.dynamictransport.dynamicone/.core.print.PrinterTrialAc
 (`/sdcard/Android/data/com.dynamictransport.dynamicone/files/`). The outcome is on the screen and in the log
 under `PrinterTrial`.
 
-### 23.6 Backend work (not built)
+### 23.6 Backend (built 2027-01-02, draft PR DynamicONE#1203, not delivered)
 
-- Storage for the uploaded PDF (at most 20 MB, `application/pdf` only, checked by its first bytes), its
-  SHA-256 and size; kept until the command has a result or expired, then deleted.
-- On the device page: "Print a PDF" (file, copies 1–5) and "Print a test page". Each creates a command
-  (`print.document` / `print.test`) and a push like every command. Shown only for a device whose DynamicONE
-  is 0.28.0 (60) or newer: an older one answers `unsupported` / `unknown_type`.
-- §23.2's download endpoint, with the device credential, for the device the command belongs to only.
-- The device's history shows the result with the texts of §23.3. Suggested expiry of the command:
-  15 minutes, so a document does not come out of the printer hours later in front of somebody else.
-- Who may print: the same right as the other device commands, unless the owner decides otherwise.
+Backend repository, branch `feature/device-print-document` (its `docs/91_DeviceManagement.md`, "Printing on
+the vehicle's printer"). Not merged and not in production.
+
+- The uploaded PDF (at most 20 MB, a PDF by its first bytes) is kept in blob storage under its document id,
+  not in the database, and deleted when the device answers; no table and no migration.
+- On the page of a phone or tablet: the card "Printer in the vehicle" with a PDF, copies 1–5, "Print" and
+  "Print a test page". Shown as a form only for a device whose DynamicONE is 0.28.0 (60) or newer.
+- §23.2's download endpoint gives the file only to the device the waiting command belongs to.
+- Both commands expire after 15 minutes, so a document does not come out of the printer hours later in
+  front of somebody else. A second press on the test page while one waits sends nothing new.
+- The device's history shows the file's name and the result in words with the number of sheets (§23.3).
+- Who may print: `device-management.manage`, the same right as the other device commands.
 
 ### 23.7 The trial of 2027-01-02, and what is still open
 
