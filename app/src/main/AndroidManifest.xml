@@ -58,6 +58,11 @@
     <uses-permission
         android:name="android.permission.BLUETOOTH_ADMIN"
         android:maxSdkVersion="30" />
+    <!--
+      Device management (docs/29 §23): the office prints a PDF on the A4 printer beside the device. The device owner
+      grants the permission to itself; on any other device the printer trial asks for it once.
+    -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Device management (docs/29 §6.3): the company wallpaper on a managed phone. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Device management (docs/29 §11): the office removes an app; a device owner is not asked to confirm. -->
@@ -139,6 +144,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+          The printer trial (docs/29 §23.5). Exported for the computer on the USB cable only: DUMP is a permission
+          the adb shell holds and no app can get.
+        -->
+        <activity
+            android:name=".core.print.PrinterTrialActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:taskAffinity=""
+            android:theme="@style/Theme.DynamicOne" />
 
         <!-- Wake-up alarm over the lock screen (opened only by the alarm's full-screen notification). -->
         <activity

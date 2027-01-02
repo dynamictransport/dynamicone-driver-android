@@ -812,6 +812,21 @@ abstract class BindingsModule {
     abstract fun bindAppPackageInstaller(impl: AndroidAppPackageInstaller): AppPackageInstaller
 
     @Binds
+    abstract fun bindPrinterLink(impl: com.dynamictransport.dynamicone.core.print.BlePrinterLink): com.dynamictransport.dynamicone.core.print.PrinterLink
+
+    @Binds
+    abstract fun bindPrintableDocumentOpener(impl: com.dynamictransport.dynamicone.core.print.AndroidPrintableDocumentOpener): com.dynamictransport.dynamicone.core.print.PrintableDocumentOpener
+
+    @Binds
+    abstract fun bindTestPageSource(impl: com.dynamictransport.dynamicone.core.print.AndroidTestPageSource): com.dynamictransport.dynamicone.core.print.TestPageSource
+
+    @Binds
+    abstract fun bindPrintSpool(impl: com.dynamictransport.dynamicone.core.mdm.AndroidPrintSpool): com.dynamictransport.dynamicone.core.mdm.PrintSpool
+
+    @Binds
+    abstract fun bindPrintCommands(impl: com.dynamictransport.dynamicone.core.mdm.OfficePrints): com.dynamictransport.dynamicone.core.mdm.PrintCommands
+
+    @Binds
     abstract fun bindGoogleAccountAdder(impl: AndroidGoogleAccountAdder): GoogleAccountAdder
 
     @Binds

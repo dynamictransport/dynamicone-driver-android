@@ -787,4 +787,27 @@ class MdmApiContractTest {
             assertEquals("app_package_not_found", e.problem?.code)
         }
     }
+
+    @Test
+    fun `the office's PDF is downloaded from print-documents as a stream with the device credential`() = runBlocking {
+        val pdf = ByteArray(90_000) { (it % 241).toByte() }
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/pdf").setBody(Buffer().write(pdf)))
+        server.enqueue(problemResponse(404, "print_document_not_found"))
+        val target = File.createTempFile("document", ".pdf").apply { deleteOnExit() }
+
+        gateway.downloadPrintDocument("7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f", target, maxBytes = pdf.size + 1L)
+
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/api/driver/v1/mdm/print-documents/7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f/download", request.requestUrl?.encodedPath)
+        assertEquals("Device 6f1d2c3b4a594e6f8a7b9c0d1e2f3a4b.$TEST_DEVICE_SECRET", request.getHeader("Authorization"))
+        assertNull(request.getHeader("Range"))
+        assertArrayEquals(pdf, target.readBytes())
+        try {
+            gateway.downloadPrintDocument("7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f", target, maxBytes = 100)
+            fail("expected NotFound")
+        } catch (e: RemoteException.NotFound) {
+            assertEquals("print_document_not_found", e.problem?.code)
+        }
+    }
 }

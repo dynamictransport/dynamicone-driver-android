@@ -54,6 +54,11 @@ interface MdmApi {
     @GET("app-packages/{packageId}/download")
     suspend fun downloadAppPackage(@Path("packageId") packageId: String): Response<ResponseBody>
 
+    /** docs/29 §23.2: the PDF of a `print.document` command, read as a stream. 404 `print_document_not_found`. */
+    @Streaming
+    @GET("print-documents/{documentId}/download")
+    suspend fun downloadPrintDocument(@Path("documentId") documentId: String): Response<ResponseBody>
+
     /** docs/29 §8.2: 204. */
     @POST("apps")
     suspend fun reportApps(@Body body: MdmAppsReportDto): Response<Unit>

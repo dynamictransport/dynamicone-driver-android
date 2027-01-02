@@ -525,6 +525,15 @@ class FakeDeviceManagementGateway : DeviceManagementGateway {
         target.writeBytes(bytes.copyOf(minOf(bytes.size.toLong(), maxBytes).toInt()))
     }
 
+    /** What the server sends for each print document id (docs/29 §23.2); an unknown id is a 404. */
+    val printDocuments = mutableMapOf<String, ByteArray>()
+
+    override suspend fun downloadPrintDocument(documentId: String, target: File, maxBytes: Long) {
+        calls += "print:$documentId"
+        val bytes = printDocuments[documentId] ?: throw RemoteException.NotFound()
+        target.writeBytes(bytes.copyOf(minOf(bytes.size.toLong(), maxBytes).toInt()))
+    }
+
     /** What the server sends for each wallpaper id (docs/29 §6.3); an unknown id is a 404. */
     val wallpapers = mutableMapOf<String, ByteArray>()
 

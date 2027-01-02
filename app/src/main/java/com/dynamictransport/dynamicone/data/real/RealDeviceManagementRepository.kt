@@ -197,6 +197,9 @@ class ApiDeviceManagementGateway @Inject constructor(
     override suspend fun downloadAppPackage(packageId: String, target: File, maxBytes: Long) =
         download(target, maxBytes) { _ -> api.downloadAppPackage(packageId) }
 
+    override suspend fun downloadPrintDocument(documentId: String, target: File, maxBytes: Long) =
+        download(target, maxBytes) { _ -> api.downloadPrintDocument(documentId) }
+
     override suspend fun downloadWallpaper(wallpaperId: String, target: File, maxBytes: Long) =
         download(target, maxBytes) { _ -> api.downloadWallpaper(wallpaperId) }
 
