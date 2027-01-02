@@ -1063,9 +1063,11 @@ Kullanıcı isteği: sefer başlarken uygulama bir şase yakaladıysa "bu şase 
   Fichero A4 termal yazıcıya (FICHERO_6181) Bluetooth ile basar. Şoför tablette hiçbir şey yapmaz.
 - P2: Yazıcının dili üreticiye özeldir ve belgesi yoktur. Gönderilen baytlar üçüncü kişilerin çözümlemesinden
   (gueritta/fichero-protocol-re) alınan bilgidir. O depoda lisans yok: kod kopyalanmadı, bilgiye göre yeniden
-  yazıldı. Gerçek yazıcıda henüz tek sayfa basılmadı.
-- P3: Yazıcı kâğıt bitti / kapak açık bilgisini vermiyor. Bu yüzden sonuç "yazıcıya gönderildi" anlamına
-  gelir, "kâğıda basıldı" anlamına gelmez. Ofis sayfasının metni buna göre yazılmalı.
+  yazıldı. 02.01.2027 denemesinde deneme sayfası tabletten basıldı (bir A4 sayfa 222 saniye).
+- P3: Sonuç "yazıcıya gönderildi" anlamına gelir, "kâğıda basıldı" anlamına gelmez: ters takılan termal
+  kâğıt boş çıkar ve yazıcı bunu fark etmez (denemede yaşandı). Ofis sayfasının metni buna göre yazılmalı.
+  Yazıcı kâğıt bitti / kapak açık bilgisini yalnızca baskı sırasında verir (printer_no_paper,
+  printer_lid_open); bu iki kodun bit anlamı kaynaktan alındı, yalnızca kâğıt çekilince gelen `FF 06` görüldü.
 - P4: Sınırlar benim seçimim: PDF en çok 20 MB, kopya 1–5, bir komutta en çok 30 yaprak. Kâğıt ve pil
   şoförün elinde olduğu için düşük tuttum; değişebilir.
 - P5: Yarıda kesilen yazdırma yeniden başlatılmaz ("interrupted"); kâğıt çıkmış olabilir. Yeniden basmak
@@ -1079,5 +1081,9 @@ Kullanıcı isteği: sefer başlarken uygulama bir şase yakaladıysa "bu şase 
 - P9: Deneme sayfasında cümle yoktur (cetvel, gri tonlar, harfler); bu yüzden çevirisi de yoktur. Deneme
   ekranı uygulamanın bir ekranı değildir, yalnızca USB kablosundaki bilgisayar açabilir; satırları teknisyen
   içindir ve çevrilmedi.
+- P11: Sıkıştırılmış resim biçimi kullanılmıyor: denemede iki kez kâğıdın durmadan çıkmasına yol açtı,
+  nedeni bilinmiyor. Yazıcı bağlantıdan yavaş olduğu için düz biçim süreyi uzatmıyor.
+- P12: Yalnızca düşük enerjili Bluetooth kullanılıyor; yazıcının klasik (seri) tarafı bağlantıyı kabul edip
+  hiçbir yanıt vermedi.
 - P10: "Deneme sayfası yazdır" komutu (print.test) istenmedi, ben ekledim: ofisin yazıcının çalıştığını
   şoföre sormadan görebilmesi için.

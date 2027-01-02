@@ -1718,6 +1718,8 @@ that a printer is there and works.
 | `failed` | `printer_unknown` | something with the printer's name answers, but not as the model does |
 | `failed` | `printer_no_answer` | the printer did not confirm a page within 2 minutes |
 | `failed` | `printer_error` | the printer answered with an error |
+| `failed` | `printer_no_paper` | the printer said, while printing, that it has no paper |
+| `failed` | `printer_lid_open` | the printer said, while printing, that its lid is open |
 | `failed` | `printer_link_lost` | the connection broke while a page was sent |
 | `failed` | `busy` | another print is running on the device |
 | `failed` | `not_a_pdf`, `too_many_pages`, `interrupted` | see §23.1 |
@@ -1725,9 +1727,10 @@ that a printer is there and works.
 A failure after the first sheet carries the number of sheets that are already out: `printer_no_answer:2`
 means two sheets came out and the third was not confirmed. A failure before the first sheet has no number.
 
-**`printed` is not "somebody holds the paper".** This printer does not tell whether it has paper or whether
-its lid is closed (§23.4). It confirms that it took the page. The office page should say "sent to the
-printer", not "printed", and the driver is the one who can tell the rest.
+**`printed` is not "somebody holds the paper".** The printer confirms that it took the page. Thermal paper
+put in the wrong way round comes out empty and the printer does not notice (this happened on the trial,
+§23.7). The office page should say "sent to the printer", not "printed", and the driver is the one who can
+tell the rest.
 
 ### 23.4 The printer: what the app knows and where it comes from
 
@@ -1745,22 +1748,31 @@ has no licence: nothing was copied from it, the app's code is its own, written f
 - **Permission.** Android 12 and newer: `BLUETOOTH_CONNECT`. A device owner grants it to itself. A device
   with limited control cannot: there the printer trial (§23.5) asks for it on the screen once, or the command
   answers `bluetooth_permission`.
-- **Talking to it.** Service `FF00`; writes to `FF02` in packets of 20 bytes; the printer's answers come as
-  notifications on `FF01` and `FF03`.
+- **Talking to it.** Service `FF00`; writes to `FF02` in packets of 20 bytes, without waiting for an answer
+  to each; the printer's answers come as notifications on `FF01` and `FF03`. Only Low Energy prints: the
+  printer's classic side (its serial port) takes a connection and answers nothing.
 - **Greeting.** `10 FF 20 F0` asks for the model. Only a device that answers with `FICHERO_6181` within
   5 seconds gets a page (`printer_unknown` otherwise).
 - **A page.** `10 FF 10 03 01` (continuous paper), twelve `00`, `10 FF FE 01` (enable), the picture,
-  `1D 0C`, `1F 11 50`, `1B 4A 50` (feed 10 mm), `10 FF FE 45` (stop). Then the app waits up to 2 minutes for
-  the printer's `AA`. A two-byte answer that starts with `FF` is an error.
-- **The picture.** 1648 dots wide (the whole print head, 8 dots a millimetre, 206 mm), one bit a dot, as
-  `1F 10` + width in bytes (2 bytes, high first) + rows (2 bytes, high first) + packed length (4 bytes, high
-  first) + the rows packed with zlib. The app never builds a wider row: the source says a wider one locks the
-  printer up until it is switched off and on.
+  `1B 4A 50` (feed 10 mm), `10 FF FE 45` (stop). Then the app waits up to 2 minutes for the printer's `AA`,
+  which comes after the stop.
+- **Credits.** The printer says on `FF03` how many packets it has room for: `01 NN` adds NN (it gives 7 when
+  the connection comes up and 3 at a time while it prints). A packet of the picture costs one credit and one
+  credit stays with the printer; without a credit for 30 seconds the print ends with `printer_no_answer`.
+  A picture sent faster than the credits overruns the printer's memory: the paper comes out empty or does
+  not stop coming. `02 lo hi` on the same channel is the packet size the printer would take, not a credit.
+- **Errors.** `FF nn` on `FF01`: bit `02` lid open, bit `04` no paper (`FF 06` was seen when the paper was
+  pulled out during a print), anything else `printer_error`; `FF 00` says the trouble is over.
+- **The picture.** 1648 dots wide (the whole print head, 8 dots a millimetre, 206 mm), one bit a dot, a set
+  bit black, the leftmost dot in the highest bit, as `1D 76 30 00` + width in bytes (2 bytes, low first) +
+  rows (2 bytes, low first) + the rows as they are. The app never builds a wider row: the source says a wider
+  one locks the printer up until it is switched off and on. The packed form the source also describes
+  (`1F 10`, zlib) is not used: after such a page the printer ran paper through without stopping, twice.
 - **Drawing.** A PDF page is drawn by Android's own renderer to the width of the print head; a landscape page
   is turned a quarter so it fills the paper. Grey and colour become a pattern of black dots.
 
-What the printer cannot tell, by the same source: paper out, lid open, overheating (its status command stays
-silent on this model). A stuck printer recovers only by switching it off and on.
+The printer tells about paper and lid only while it prints. A stuck printer recovers only by switching it
+off and on.
 
 ### 23.5 The printer trial
 
@@ -1775,8 +1787,7 @@ shell holds and no app can get); it is in no menu:
 adb shell am start -n com.dynamictransport.dynamicone/.core.print.PrinterTrialActivity
 ```
 
-`--es framing plain` sends the page unpacked (`1D 76 30 00` + width and rows, low byte first). `--ez pdf true`
-prints `print-trial.pdf` from the app's folder on the shared storage
+`--ez pdf true` prints `print-trial.pdf` from the app's folder on the shared storage
 (`/sdcard/Android/data/com.dynamictransport.dynamicone/files/`). The outcome is on the screen and in the log
 under `PrinterTrial`.
 
@@ -1792,12 +1803,16 @@ under `PrinterTrial`.
   15 minutes, so a document does not come out of the printer hours later in front of somebody else.
 - Who may print: the same right as the other device commands, unless the owner decides otherwise.
 
-### 23.7 Open, and not verified on a device
+### 23.7 The trial of 2027-01-02, and what is still open
 
-- **Nothing here has printed a page yet.** The bytes come from a third party's notes. The first trial on the
-  tablet decides whether the packed picture or the plain one is used, whether a set bit is black, and whether
-  the page is the right way round.
-- Whether the printer paired in the tablet's settings is the Low Energy device the app needs is not known.
-- Single sheets against a roll: only the setting for continuous paper was seen printing.
-- Several pages over one connection were not seen in the source; the app sends each page as its own job.
-- A page takes as long as its packed size: text is seconds, a full-page photo can be minutes.
+On the Webfleet PRO X tablet (Android 13) with the user's printer (firmware `V3.0.0_YC`):
+
+- The test page printed from the tablet over Low Energy: one A4 page in 222 seconds. Short strips sent from
+  a computer printed in about 4 mm a second, so the tablet is the slow side; nothing was tried yet to make
+  it faster.
+- Paper that came out empty had two causes. The picture was first sent without waiting for credits, and the
+  thermal paper was in the wrong way round. With both put right the same bytes printed.
+- The packed picture ran paper through without stopping (see §23.4). Why is not known.
+- After the first failed attempts the printer took no Low Energy connection until it was switched off and on.
+- Not tried: a PDF of several pages, copies, a landscape page, paper running out in the middle of a page,
+  a printer that is not paired in the tablet's settings, a device with limited control.

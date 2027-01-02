@@ -48,15 +48,24 @@ class BlePrinterLink @Inject constructor(
         }
         if (!permitted(CONNECT_PERMISSIONS)) throw PrinterException(PrintFailure.BLUETOOTH_PERMISSION)
         if (!adapter.isEnabled) throw PrinterException(PrintFailure.BLUETOOTH_OFF)
-        val device = known(manager, adapter) ?: heard(adapter) ?: throw PrinterException(PrintFailure.PRINTER_NOT_FOUND)
-        val session = GattPrinterSession(context, device, logger)
-        try {
-            session.connect()
-        } catch (e: PrinterException) {
-            session.close()
-            throw e
+        // The printer's classic side (its serial port) takes a connection and answers nothing: only Low Energy
+        // prints. When no connection comes up to the paired entry, the printer is listened for.
+        val paired = known(manager, adapter)
+        var failure = PrintFailure.PRINTER_NOT_FOUND
+        val attempts = sequenceOf<suspend () -> BluetoothDevice?>({ paired }, { heard(adapter) })
+        for (attempt in attempts) {
+            val device = attempt() ?: continue
+            val session = GattPrinterSession(context, device, logger)
+            try {
+                session.connect()
+                return session
+            } catch (e: PrinterException) {
+                session.close()
+                logger.warn("printer ${e.failure.detail}")
+                failure = e.failure
+            }
         }
-        return session
+        throw PrinterException(failure)
     }
 
     /** A device owner gives itself what is missing; nobody is asked. Any other device holds it or does not. */
@@ -86,7 +95,10 @@ class BlePrinterLink @Inject constructor(
         val callback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 val name = result.scanRecord?.deviceName ?: result.device.name
-                if (isPrinter(name)) found.complete(result.device)
+                if (isPrinter(name)) {
+                    logger.event("printer_heard", mapOf("name" to name.orEmpty(), "type" to result.device.type.toString(), "connectable" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || result.isConnectable).toString()))
+                    found.complete(result.device)
+                }
             }
 
             override fun onScanFailed(errorCode: Int) {

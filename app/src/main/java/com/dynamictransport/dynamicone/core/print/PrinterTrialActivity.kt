@@ -21,7 +21,7 @@ import javax.inject.Inject
  *
  *     adb shell am start -n <package>/com.dynamictransport.dynamicone.core.print.PrinterTrialActivity
  *
- * prints the test page. `--es framing plain` sends the page unpacked; `--ez pdf true` prints `print-trial.pdf` from
+ * prints the test page; `--ez pdf true` prints `print-trial.pdf` from
  * the app's own folder on the shared storage instead. What happens is shown on the screen and written to the log
  * under `PrinterTrial`. The lines are for the technician and are not translated.
  */
@@ -53,7 +53,7 @@ class PrinterTrialActivity : ComponentActivity() {
     }
 
     private fun run() {
-        val framing = if (intent.getStringExtra(EXTRA_FRAMING) == "plain") PageFraming.PLAIN else PageFraming.COMPRESSED
+        val framing = if (intent.getStringExtra(EXTRA_FRAMING) == "packed") PageFraming.COMPRESSED else PageFraming.PLAIN
         val pdf = intent.getBooleanExtra(EXTRA_PDF, false)
         lifecycleScope.launch {
             val started = System.currentTimeMillis()

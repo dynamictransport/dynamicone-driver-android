@@ -4,6 +4,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.zip.Inflater
@@ -98,11 +99,17 @@ class A4PrinterProtocolTest {
     fun `what the printer says is told apart`() {
         assertTrue(A4PrinterProtocol.isAck(bytes(0xAA)))
         assertFalse(A4PrinterProtocol.isAck(bytes(0xAA, 0x00)))
-        assertTrue(A4PrinterProtocol.isError(bytes(0xFF, 0x04)))
-        assertTrue(A4PrinterProtocol.isError(bytes(0xFF, 0x10, 0x00, 0x00, 0x01, 0x00)))
-        // The same report with nothing in it, and the busy and idle marks of a running print.
-        assertFalse(A4PrinterProtocol.isError(bytes(0xFF, 0x10, 0x00, 0x00, 0x00, 0x00)))
-        assertFalse(A4PrinterProtocol.isError(bytes(0xFB, 0x02)))
+        assertEquals(PrintFailure.PRINTER_NO_PAPER, A4PrinterProtocol.failure(bytes(0xFF, 0x04)))
+        assertEquals(PrintFailure.PRINTER_LID_OPEN, A4PrinterProtocol.failure(bytes(0xFF, 0x06)))
+        assertEquals(PrintFailure.PRINTER_ERROR, A4PrinterProtocol.failure(bytes(0xFF, 0x08)))
+        assertEquals(PrintFailure.PRINTER_ERROR, A4PrinterProtocol.failure(bytes(0xFF, 0x10, 0x00, 0x00, 0x01, 0x00)))
+        // The end of a trouble, the same report with nothing in it, and the busy mark of a running print.
+        assertNull(A4PrinterProtocol.failure(bytes(0xFF, 0x00)))
+        assertNull(A4PrinterProtocol.failure(bytes(0xFF, 0x10, 0x00, 0x00, 0x00, 0x00)))
+        assertNull(A4PrinterProtocol.failure(bytes(0xFB, 0x02)))
+        // A credit for three packets; the packet size the printer announces is none.
+        assertEquals(3, A4PrinterProtocol.credit(bytes(0x01, 0x03)))
+        assertEquals(0, A4PrinterProtocol.credit(bytes(0x02, 0xB9, 0x00)))
         assertTrue(A4PrinterProtocol.isModelAnswer("FICHERO_6181".toByteArray()))
         assertFalse(A4PrinterProtocol.isModelAnswer("D11s".toByteArray()))
     }
