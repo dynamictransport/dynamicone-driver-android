@@ -1801,3 +1801,67 @@ under `PrinterTrial`.
 - Single sheets against a roll: only the setting for continuous paper was seen printing.
 - Several pages over one connection were not seen in the source; the app sends each page as its own job.
 - A page takes as long as its packed size: text is seconds, a full-page photo can be minutes.
+
+## 24. Bluetooth stays on (owner's decision 2027-01-02, app 0.29.0; backend not built)
+
+Owner decision (2027-01-02), after a trailer tag (§9) went unheard by the phone of the truck it was coupled to:
+Bluetooth must be on by itself on the phones and the tablets, and the office must be able to switch it off and
+on from DynamicONE.
+
+### 24.1 New policy field (check-in response, `policy`)
+
+```json
+{ "bluetoothOn": true }
+```
+
+Missing, null or true (an older server included) = the app keeps Bluetooth on. False = the office switched it
+off. The app keeps the last value it was given:
+
+- true: Bluetooth is switched on at every check-in that finds it off, at process start, and at once when
+  somebody switches it off (the app follows the system's Bluetooth state while its process lives; a process
+  that is not running puts it right at the next check-in, at the latest 15 minutes later, §3.2). When it comes
+  on, the trailer tag scan (§9.1) starts again at once.
+- false: Bluetooth is switched off once, when the value arrives. After that the switch is the driver's: the
+  app neither switches it off again nor on.
+
+It is not a restriction and is not counted for `policyVersionApplied`. A device that is not enrolled, or was
+retired, is left alone.
+
+### 24.2 New check-in request field
+
+```json
+{ "bluetoothOn": true }
+```
+
+The state of the switch when the check-in is sent; left out on a device without Bluetooth. Sent by every
+enrolled device. It is the state before the answer of the same check-in is applied: after the office switches
+Bluetooth on, the device page shows it with the check-in after.
+
+### 24.3 Which devices can do it
+
+Android lets an ordinary app switch Bluetooth only up to Android 12; from Android 13 on only a device owner
+may.
+
+| Device | Switches Bluetooth |
+|---|---|
+| Device owner, any Android version | yes (it grants itself the "nearby devices" permission on Android 12+) |
+| Limited control, Android 11 and older (PRO 8475, PRO 8275) | yes |
+| Limited control, Android 12 | only when the "nearby devices" permission was given (the printer trial of §23 asks for it) |
+| Limited control, Android 13+ (a PRO X without device owner) | no: the app only reports the state |
+
+The driver is not kept out of the Bluetooth settings (no `DISALLOW_BLUETOOTH`, no `DISALLOW_CONFIG_BLUETOOTH`):
+pairing the truck's hands-free set and the printer stays possible.
+
+### 24.4 Backend work (not built)
+
+- `ManagedDevice.BluetoothOn` (boolean, default true, the devices already enrolled included);
+  `policy.bluetoothOn` carries it, and a change raises `policy.version` and asks the device to check in the
+  way the other policy changes do.
+- The check-in stores the reported `bluetoothOn` (nullable) and the device page shows it: on, off, or unknown.
+- A checkbox "Keep Bluetooth on" on the device page of a phone and of a tablet, ticked by default.
+
+### 24.5 Verified
+
+2027-01-02 on the Hammer Test phone (Android 15, device owner) with this build: Bluetooth was off, the first
+check-in switched it on; switched off from the shell, it was on again within three seconds. Not tried: a tablet
+with limited control, and the office's off (the backend does not send the field yet).

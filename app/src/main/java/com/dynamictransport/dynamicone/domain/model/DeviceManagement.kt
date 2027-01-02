@@ -92,6 +92,8 @@ data class DevicePolicy(
     val blockDebugging: Boolean = false,
     /** docs/29 §22: the driver's wake-up alarm at the end of the daily rest rings on this device. Off unless said. */
     val restAlarm: Boolean = false,
+    /** docs/29 §24: the app keeps Bluetooth on. On unless the office said off. */
+    val keepBluetoothOn: Boolean = true,
     /** docs/29 §13.3. Null: the office asks for no set-up steps on this phone. */
     val setup: DeviceSetup? = null,
     /**
@@ -193,6 +195,8 @@ data class DeviceManagedReport(
     val sim: SimReport? = null,
     /** docs/29 §19: the connection now and the times without internet the office has not heard of. */
     val connection: ConnectionReport? = null,
+    /** docs/29 §24: whether Bluetooth is on now; null on a device without Bluetooth. Sent by every enrolled device. */
+    val bluetoothOn: Boolean? = null,
 ) {
     companion object {
         val NONE = DeviceManagedReport()

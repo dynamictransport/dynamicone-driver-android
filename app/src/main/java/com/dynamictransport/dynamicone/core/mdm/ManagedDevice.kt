@@ -36,6 +36,7 @@ class ManagedDeviceSettings @Inject constructor(
     private val logger: AppLogger,
     private val roaming: MobileRoaming,
     private val quotaNotice: TetheringQuotaNotice,
+    private val bluetooth: BluetoothKeeper,
 ) {
     /**
      * The fields of docs/29 §6.5 for the check-in that is about to be sent, measured against the last policy the
@@ -43,7 +44,9 @@ class ManagedDeviceSettings @Inject constructor(
      */
     suspend fun report(): DeviceManagedReport {
         // docs/29 §6.3: the wallpaper is put on every enrolled device, so its id is the one field they all report.
-        if (!controller.isDeviceOwner) return DeviceManagedReport.NONE.copy(wallpaperIdApplied = state.wallpaperIdApplied())
+        // docs/29 §24: so is the Bluetooth switch.
+        val bluetoothOn = bluetooth.isOn()
+        if (!controller.isDeviceOwner) return DeviceManagedReport.NONE.copy(wallpaperIdApplied = state.wallpaperIdApplied(), bluetoothOn = bluetoothOn)
         val periodStart = state.dataPeriodStart()
         val usedMb = usedBytes(periodStart)?.let(MobileDataRule::megabytes)
         return DeviceManagedReport(
@@ -61,6 +64,7 @@ class ManagedDeviceSettings @Inject constructor(
                 null
             },
             appsHash = appControl.hash(),
+            bluetoothOn = bluetoothOn,
         )
     }
 
@@ -75,6 +79,8 @@ class ManagedDeviceSettings @Inject constructor(
      * @return true when an app was hidden or shown, so the office's app list is out of date.
      */
     suspend fun apply(policy: DevicePolicy): Boolean {
+        // docs/29 §24: on every enrolled device, and before the tags are listened for.
+        bluetooth.apply(policy.keepBluetoothOn)
         if (!controller.isDeviceOwner) {
             // docs/29 §6.3: setting a wallpaper needs no role; only keeping the driver from changing it does.
             wallpaper.sync(policy.wallpaper, blockChange = false)
@@ -128,6 +134,7 @@ class ManagedDeviceSettings @Inject constructor(
         appControl.clear()
         beacons.clear()
         contacts.clear()
+        bluetooth.clear()
         if (state.tetheringQuotaBlock() != null) state.setTetheringQuotaBlock(null)
         if (!controller.isDeviceOwner || !controller.canRestrictMeteredData) return
         if (state.meteredDataDisabledPackages().isEmpty() && !state.mobileDataRestricted()) return

@@ -128,6 +128,7 @@ class DeviceManagementStartup @Inject constructor(
     private val alerts: DeviceAlerts,
     private val remoteSessionNotifier: RemoteSessionNotifier,
     private val beacons: TrailerBeaconScanning,
+    private val bluetooth: BluetoothKeeper,
     private val provisioning: ProvisioningEnrollment,
     private val sim: SimWatch,
     private val connection: ConnectionMonitor,
@@ -137,6 +138,8 @@ class DeviceManagementStartup @Inject constructor(
     fun start() {
         alerts.ensureChannels()
         remoteSessionNotifier.ensureChannels()
+        // docs/29 §24: Bluetooth comes back the moment the driver switches it off.
+        bluetooth.start()
         scope.launch {
             repository.enrolled.collect { enrolled ->
                 if (enrolled) scheduler.startPeriodic(state.checkInSeconds()) else scheduler.stop()

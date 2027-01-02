@@ -25,6 +25,8 @@ import com.dynamictransport.dynamicone.core.mdm.BeaconReportScheduler
 import com.dynamictransport.dynamicone.core.mdm.BeaconReporter
 import com.dynamictransport.dynamicone.core.mdm.BeaconScanner
 import com.dynamictransport.dynamicone.core.mdm.BeaconSightingBuffer
+import com.dynamictransport.dynamicone.core.mdm.BluetoothKeeper
+import com.dynamictransport.dynamicone.core.mdm.BluetoothRadio
 import com.dynamictransport.dynamicone.core.mdm.TrailerBeaconScanning
 import com.dynamictransport.dynamicone.core.common.AppDirectories
 import com.dynamictransport.dynamicone.core.mdm.CatalogApp
@@ -299,6 +301,29 @@ class FakeBeaconScanner(var works: Boolean = true) : BeaconScanner {
     }
 }
 
+class FakeBluetoothRadio(var on: Boolean? = true, var switchable: Boolean = true) : BluetoothRadio {
+    val calls = mutableListOf<String>()
+    var listener: ((Boolean) -> Unit)? = null
+
+    override val isOn: Boolean? get() = on
+
+    override fun switchOn(): Boolean {
+        calls += "on"
+        if (switchable) on = true
+        return switchable
+    }
+
+    override fun switchOff(): Boolean {
+        calls += "off"
+        if (switchable) on = false
+        return switchable
+    }
+
+    override fun watch(onChange: (on: Boolean) -> Unit) {
+        listener = onChange
+    }
+}
+
 class FakeBeaconReportScheduler : BeaconReportScheduler {
     var requests = 0
     var cancels = 0
@@ -340,6 +365,8 @@ class ManagedDeviceHarness(
     val beaconReporter = BeaconReporter(beaconBuffer, beaconOutbox, location, state, gateway, NoOpLogger)
     val contactBook = FakePhoneContactBook()
     val contacts = DefaultContactsSync(controller, contactBook, state, NoOpLogger)
+    val bluetoothRadio = FakeBluetoothRadio()
+    val bluetooth = BluetoothKeeper(controller, bluetoothRadio, state, beacons, NoOpLogger, CoroutineScope(Dispatchers.Unconfined))
     val settings = ManagedDeviceSettings(
         controller,
         state,
@@ -354,6 +381,7 @@ class ManagedDeviceHarness(
         NoOpLogger,
         roaming,
         quotaNotice,
+        bluetooth,
     )
     val checkIns = DeviceCheckInSender(gateway, FixedDeviceStatusCollector(), pushTokens, state, settings, accounts, sim, connection)
 }

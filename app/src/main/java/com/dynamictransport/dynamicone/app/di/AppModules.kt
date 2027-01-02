@@ -863,6 +863,9 @@ abstract class BindingsModule {
     abstract fun bindBeaconScanner(impl: AndroidBeaconScanner): BeaconScanner
 
     @Binds
+    abstract fun bindBluetoothRadio(impl: com.dynamictransport.dynamicone.core.mdm.AndroidBluetoothRadio): com.dynamictransport.dynamicone.core.mdm.BluetoothRadio
+
+    @Binds
     abstract fun bindBeaconReportScheduler(impl: WorkManagerBeaconReportScheduler): BeaconReportScheduler
 
     @Binds

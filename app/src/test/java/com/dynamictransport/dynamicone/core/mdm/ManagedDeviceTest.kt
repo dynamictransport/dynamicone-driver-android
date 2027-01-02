@@ -179,7 +179,7 @@ class ManagedDeviceSettingsTest {
 
         settings.apply(policy(restrictMobileData = true, trackLocation = true, blockWallpaperChange = true))
 
-        assertEquals(DeviceManagedReport.NONE, settings.report())
+        assertEquals(DeviceManagedReport.NONE.copy(bluetoothOn = true), settings.report())
         assertTrue(controller.meteredDataCalls.isEmpty())
         assertTrue(controller.restrictions.isEmpty())
         assertTrue(controller.grantedPermissions.isEmpty())
@@ -199,7 +199,7 @@ class ManagedDeviceSettingsTest {
         assertEquals(listOf("wallpaper:$WALLPAPER_ID"), gateway.calls)
         assertArrayEquals(image, phone.wallpaperSetter.images.single())
         // The id is the only field such a phone reports.
-        assertEquals(DeviceManagedReport.NONE.copy(wallpaperIdApplied = WALLPAPER_ID), settings.report())
+        assertEquals(DeviceManagedReport.NONE.copy(wallpaperIdApplied = WALLPAPER_ID, bluetoothOn = true), settings.report())
         // Nothing that needs the role is asked of the system.
         assertTrue(controller.restrictions.isEmpty())
         assertTrue(controller.meteredDataCalls.isEmpty())
